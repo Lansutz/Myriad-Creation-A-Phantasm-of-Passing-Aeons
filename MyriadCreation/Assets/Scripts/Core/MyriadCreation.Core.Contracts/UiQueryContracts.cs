@@ -159,12 +159,59 @@ public sealed class SettlementBlockRowDto
 	public bool enabled = true;
 }
 
+/// <summary>聚落内部城市区划的只读视图键；不是政权行政区划 AdminDivision。</summary>
+public sealed class SettlementDistrictRowDto
+{
+	/// <summary>无独立区划时，根级建筑与 FacilityData 所在的确定性视图分组。</summary>
+	public const string CommonDistrictId = "settlement-common";
+
+	public string districtId = "";
+	public string districtName = "";
+	public int districtType;
+	public float development;
+	public bool isCommon;
+}
+
+/// <summary>区划内建筑/设施行。块级建筑沿用 blockId，旧设施使用 facility: 前缀避免键冲突。</summary>
+public sealed class SettlementStructureRowDto
+{
+	public string structureId = "";
+	public string districtId = "";
+	public string displayName = "";
+	public string kindLabel = "";
+	public string statusLabel = "";
+	public bool isFacility;
+	public bool enabled = true;
+	public bool supportsOccupants;
+	public int occupantCount;
+	public int containmentCapacity;
+}
+
+/// <summary>单个建筑的真实占用对账结果；totalCount 不受 characters 展示上限影响。</summary>
+public sealed class SettlementStructureOccupantsDto
+{
+	public string structureId = "";
+	public string displayName = "";
+	public bool supportsOccupants;
+	public int totalCount;
+	public List<CharacterRowDto> characters = new List<CharacterRowDto>();
+}
+
 public interface ISettlementQuery
 {
 	SettlementSnapshotDto GetSettlement(int anchorId);
 
 	/// <summary>聚落区块列表（俯视图用）；未知聚落返回空表。</summary>
 	IReadOnlyList<SettlementBlockRowDto> GetSettlementBlocks(int anchorId);
+
+	/// <summary>聚落页下钻用城市区划；只读查询，不生成区划或修改世界。</summary>
+	IReadOnlyList<SettlementDistrictRowDto> GetSettlementDistricts(int anchorId);
+
+	/// <summary>指定区划的建筑与设施；占用人数按存活人物 currentBlockId 对账。</summary>
+	IReadOnlyList<SettlementStructureRowDto> GetSettlementStructures(int anchorId, string districtId);
+
+	/// <summary>建筑内人物；maxRows 只限制 DTO 行数，不截断 totalCount，未知结构返回 null。</summary>
+	SettlementStructureOccupantsDto GetSettlementStructureOccupants(int anchorId, string structureId, int maxRows);
 
 	IReadOnlyList<SettlementSnapshotDto> GetSettlementsInRealm(int realmId);
 

@@ -56,6 +56,15 @@ namespace MyriadCreation.Simulation.WorldState
 
         IReadOnlyList<SettlementBlockRowDto> ISettlementQuery.GetSettlementBlocks(int anchorId) => ReadModel.GetSettlementBlocks(anchorId);
 
+        IReadOnlyList<SettlementDistrictRowDto> ISettlementQuery.GetSettlementDistricts(int anchorId)
+            => ReadModel.GetSettlementDistricts(anchorId);
+
+        IReadOnlyList<SettlementStructureRowDto> ISettlementQuery.GetSettlementStructures(int anchorId, string districtId)
+            => ReadModel.GetSettlementStructures(anchorId, districtId);
+
+        SettlementStructureOccupantsDto ISettlementQuery.GetSettlementStructureOccupants(int anchorId, string structureId, int maxRows)
+            => ReadModel.GetSettlementStructureOccupants(anchorId, structureId, maxRows);
+
         IReadOnlyList<SettlementSnapshotDto> ISettlementQuery.GetSettlementsInRealm(int realmId) => ReadModel.GetSettlementsInRealm(realmId);
 
         IReadOnlyList<SettlementSnapshotDto> ISettlementQuery.GetSettlementsNearTile(int tileIndex, int radius) => ReadModel.GetSettlementsNearTile(tileIndex, radius);
