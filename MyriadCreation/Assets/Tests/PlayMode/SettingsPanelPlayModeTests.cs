@@ -97,6 +97,10 @@ namespace MyriadCreation.Tests
             TMP_Dropdown mapSize = FindByName(dropdowns, "新游戏默认地图尺寸");
             Assert.IsNotNull(mapSize, "应有新游戏默认地图尺寸下拉");
             Assert.GreaterOrEqual(mapSize.options.Count, 4, "默认地图尺寸应包含 4 档");
+            TMP_Dropdown structureLimit = FindByName(dropdowns, "建筑人物显示上限");
+            Assert.IsNotNull(structureLimit, "应有建筑人物显示上限下拉");
+            Assert.AreEqual(4, structureLimit.options.Count, "应提供 10/20/25(默认)/30 人档位");
+            Assert.AreEqual(2, structureLimit.value, "未保存时默认显示 25 人");
 
             Slider master = FindByName(sliders, "主音量");
             Slider music = FindByName(sliders, "音乐音量");
@@ -107,6 +111,7 @@ namespace MyriadCreation.Tests
 
             // 分辨率切到「自动」，避免 PlayMode 测试真的改窗口分辨率
             resolution.value = 0;
+            structureLimit.value = 3; // 30 人
             master.value = 0.35f;
             music.value = 0.45f;
             sfx.value = 0.55f;
@@ -136,6 +141,8 @@ namespace MyriadCreation.Tests
             Assert.AreEqual(0.55f, PlayerPrefs.GetFloat(SettingsModel.KeySfxVolume), 0.01f,
                 "音效音量应写入 PlayerPrefs");
             Assert.AreEqual(0.35f, AudioListener.volume, 0.01f, "主音量应应用到 AudioListener");
+            Assert.AreEqual(30, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit),
+                "建筑人物显示上限应写入 PlayerPrefs");
 
             // 重新打开面板：应读取已保存的当前值
             panel.Show();
@@ -174,6 +181,8 @@ namespace MyriadCreation.Tests
             Assert.AreEqual(1f, PlayerPrefs.GetFloat(SettingsModel.KeyMasterVolume), 0.01f,
                 "重置默认后应把默认值写回 PlayerPrefs");
             Assert.IsTrue(SettingsModel.HasSaved(), "重置默认后仍应保留保存标记");
+            Assert.AreEqual(25, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit),
+                "重置默认后建筑人物显示上限应恢复 25");
         }
     }
 }
