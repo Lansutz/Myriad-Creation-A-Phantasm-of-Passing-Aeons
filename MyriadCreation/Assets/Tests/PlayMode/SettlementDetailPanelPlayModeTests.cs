@@ -1,7 +1,10 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
+using MyriadCreation.App.Settings;
 using MyriadCreation.Core.Data;
 using MyriadCreation.Simulation.Systems;
 using MyriadCreation.Simulation.Units;
@@ -29,6 +32,7 @@ namespace MyriadCreation.Tests
         [TearDown]
         public void TearDown()
         {
+            SettingsModel.DeleteSaved();
             if (_panelGo != null)
             {
                 Object.DestroyImmediate(_panelGo);
@@ -93,6 +97,9 @@ namespace MyriadCreation.Tests
             StringAssert.Contains("所属政权", _panel.BodyText, "正文应显示所属政权");
             StringAssert.Contains("守军", _panel.BodyText, "正文应显示守军");
             StringAssert.Contains("首都", _panel.BodyText, "正文应显示首都是否");
+            StringAssert.Contains("形态：", _panel.BodyText, "正文应显示可读聚落形态");
+            Assert.IsTrue(_panel.BodyText.Contains("城市") || _panel.BodyText.Contains("村镇"),
+                "聚落形态不得显示为枚举整数");
 
             _panel.Hide();
             yield return null;
@@ -107,6 +114,144 @@ namespace MyriadCreation.Tests
             _panel.Hide();
             yield return null;
             Assert.IsFalse(_panel.IsOpen, "再次 Hide 后面板应不可见");
+        }
+
+        [UnityTest]
+        public IEnumerator SettlementDetailPanel_DistrictStructurePeopleClickChain_AndDisplayLimit()
+        {
+            SettingsModel.DeleteSaved();
+            _worldGo = new GameObject("SettlementInteriorTestWorld");
+            _world = _worldGo.AddComponent<GameWorld>();
+            _world.mapWidth = 64;
+            _world.mapHeight = 32;
+            _world.randomSeed = 12345;
+            _world.SetupOptions = WorldSetupOptions.Create(InitialContentMode.Minimal);
+            _world.InitializeWorld();
+            _world.GenerateTerrain(12345);
+            yield return null;
+
+            SettlementData target = null;
+            int anchorId = -1;
+            foreach (var pair in _world.settlements)
+            {
+                if (pair.Value != null)
+                {
+                    target = pair.Value;
+                    anchorId = pair.Key;
+                    break;
+                }
+            }
+            Assert.IsNotNull(target, "前置：小世界应生成聚落");
+
+            SettlementBlock district = target.AddBlock(SettlementBlockKind.District);
+            district.districtType = CityDistrictType.Commercial;
+            target.districts.Add(new CityDistrict
+            {
+                districtType = CityDistrictType.Commercial,
+                districtName = "测试区"
+            });
+            SettlementBlock market = district.AddChild(SettlementBlockKind.Market);
+            market.displayName = "测试市场";
+            market.containmentKind = ContainmentKind.Duty;
+            market.containmentCapacity = 40;
+
+            CharacterManager manager = _world.Characters;
+            Assert.IsNotNull(manager, "测试前置：人物管理器应已初始化");
+            var charsField = typeof(CharacterManager).GetField("_characters",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(charsField, "测试前置：人物字典字段应存在");
+            var chars = (System.Collections.Generic.Dictionary<int, CharacterData>)charsField.GetValue(manager);
+            Assert.IsNotNull(chars, "测试前置：人物字典应已初始化");
+            for (int i = 0; i < 30; i++)
+            {
+                int id = 5000 + i;
+                chars[id] = new CharacterData
+                {
+                    characterId = id,
+                    firstName = "居民",
+                    lastName = i.ToString("00"),
+                    age = 20 + i,
+                    isMale = i % 2 == 0,
+                    deathDay = -1,
+                    currentSettlementAnchorId = anchorId,
+                    currentBlockId = market.blockId
+                };
+            }
+
+            _panelGo = new GameObject("SettlementInteriorPanelTest");
+            _panel = _panelGo.AddComponent<SettlementDetailPanel>();
+            _panel.BindWorld(new WorldReadModel(_world));
+            _panel.Build(null);
+            _panel.Show(anchorId);
+            yield return null;
+
+            Button districtButton = FindButton("District_" + district.blockId);
+            Assert.IsNotNull(districtButton, "聚落概要应列出真实区划按钮");
+            districtButton.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(district.blockId, _panel.CurrentDistrictId);
+
+            Button structureButton = FindButton("Structure_" + market.blockId);
+            Assert.IsNotNull(structureButton, "区划页应列出真实市场按钮");
+            structureButton.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(market.blockId, _panel.CurrentStructureId);
+            StringAssert.Contains("建筑内共 30 人", _panel.BodyText);
+            StringAssert.Contains("当前显示 25 人", _panel.BodyText);
+            Assert.AreEqual(25, _panel.VisibleListItemCount, "默认只构造 25 个人物行");
+            Assert.IsNotNull(FindNamedObject("Character_5000"));
+            Assert.IsNotNull(FindNamedObject("Character_5024"));
+            Assert.IsNull(FindNamedObject("Character_5025"), "第 26 行不得进入 DTO/UI");
+
+            PlayerPrefs.SetInt(SettingsModel.KeySettlementStructureDisplayLimit, 10);
+            PlayerPrefs.Save();
+            _panel.RefreshAfterSettingsChanged();
+            yield return null;
+            StringAssert.Contains("建筑内共 30 人", _panel.BodyText, "改显示上限不得改变真实总人数");
+            StringAssert.Contains("当前显示 10 人", _panel.BodyText);
+            Assert.AreEqual(10, _panel.VisibleListItemCount);
+            Assert.IsNotNull(FindNamedObject("Character_5009"));
+            Assert.IsNull(FindNamedObject("Character_5010"));
+
+            _panel.Back();
+            yield return null;
+            Assert.AreEqual(district.blockId, _panel.CurrentDistrictId);
+            Assert.AreEqual("", _panel.CurrentStructureId);
+            Assert.IsNotNull(FindButton("Structure_" + market.blockId), "建筑页应能返回区划页");
+
+            _panel.ShowStructure("missing-structure");
+            yield return null;
+            Assert.AreEqual("", _panel.CurrentStructureId);
+            Assert.AreEqual(district.blockId, _panel.CurrentDistrictId);
+            StringAssert.Contains("未找到设施或建筑", _panel.BodyText);
+            Assert.IsNotNull(FindButton("Structure_" + market.blockId),
+                "无效建筑页仍应重建区划列表，避免返回层级错乱");
+
+            _panel.Back();
+            yield return null;
+            Assert.AreEqual("", _panel.CurrentDistrictId);
+            Assert.IsNotNull(FindButton("District_" + district.blockId), "区划页应能返回聚落概要");
+            SettingsModel.DeleteSaved();
+        }
+
+        private Button FindButton(string objectName)
+        {
+            Button[] buttons = _panelGo.GetComponentsInChildren<Button>(true);
+            foreach (Button button in buttons)
+            {
+                if (button.gameObject.name == objectName) return button;
+            }
+            return null;
+        }
+
+        private Transform FindNamedObject(string objectName)
+        {
+            Transform[] transforms = _panelGo.GetComponentsInChildren<Transform>(true);
+            foreach (Transform item in transforms)
+            {
+                if (item.gameObject.name == objectName) return item;
+            }
+            return null;
         }
     }
 }
