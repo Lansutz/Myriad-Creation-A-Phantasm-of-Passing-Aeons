@@ -56,5 +56,7 @@
 
 ## 6. 当前工具性入口
 
-- 构建/测试：`_fc_verify/build.cmd`（脱离 shell，写 `RUNNING` → `EXIT=<code>`），日志 `_fc_verify/test-run-last.log`，结果 `_fc_verify/test-editmode-last.xml`
-- 项目状态：仓库根 `PROJECT.md`（每个动作后更新「当前状态」）
+- 编译：Unity 批处理执行 `MyriadCreation.Editor.BatchCompileCheck.Run`，以日志中的 `COMPILE_OK` 和退出码为准。
+- 测试：Unity Test Framework 分别运行 EditMode / PlayMode，XML 结果保存到 `Logs/`；不能用静态语法检查代替。
+- WebGL：以 `-buildTarget WebGL` 启动 Unity 批处理并执行 `MyriadCreation.EditorTools.WebGLBuild.Build`，可用 `-myriadOutput <目录>` 指定输出；默认 `MyriadCreation/Build/WebGL`。该入口只构建 `EditorBuildSettings` 中已有的启用场景；为避免 `-executeMethod` 内切换目标触发域重载，目标不符时直接失败，不在脚本内切换。
+- 项目状态：仓库根 `PROJECT.md`（每个动作后更新「当前状态」）。
