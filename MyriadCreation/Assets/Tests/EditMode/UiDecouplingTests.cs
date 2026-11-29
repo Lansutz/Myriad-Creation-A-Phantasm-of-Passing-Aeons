@@ -455,6 +455,15 @@ namespace MyriadCreation.Tests.EditMode
             public IReadOnlyList<SettlementBlockRowDto> GetSettlementBlocks(int anchorId)
                 => new List<SettlementBlockRowDto>();
 
+            public IReadOnlyList<SettlementDistrictRowDto> GetSettlementDistricts(int anchorId)
+                => new List<SettlementDistrictRowDto>();
+
+            public IReadOnlyList<SettlementStructureRowDto> GetSettlementStructures(int anchorId, string districtId)
+                => new List<SettlementStructureRowDto>();
+
+            public SettlementStructureOccupantsDto GetSettlementStructureOccupants(int anchorId, string structureId, int maxRows)
+                => null;
+
             public IReadOnlyList<SettlementSnapshotDto> GetSettlementsInRealm(int realmId)
                 => new List<SettlementSnapshotDto>();
 
