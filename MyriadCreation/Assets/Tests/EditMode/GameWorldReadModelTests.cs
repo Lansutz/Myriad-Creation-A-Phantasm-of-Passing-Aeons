@@ -189,6 +189,12 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(standaloneSettlement.siteMode, hostSettlement.siteMode);
             Assert.AreEqual(standaloneSettlement.settlementForm, hostSettlement.settlementForm);
             Assert.AreEqual(_standalone.GetSettlementsInRealm(RealmA).Count, _host.GetSettlementsInRealm(RealmA).Count);
+            Assert.AreEqual(_standalone.GetSettlementDistricts(CapitalAnchor).Count,
+                _host.GetSettlementDistricts(CapitalAnchor).Count);
+            Assert.AreEqual(_standalone.GetSettlementStructures(CapitalAnchor, SettlementDistrictRowDto.CommonDistrictId).Count,
+                _host.GetSettlementStructures(CapitalAnchor, SettlementDistrictRowDto.CommonDistrictId).Count);
+            Assert.AreEqual(_standalone.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25),
+                _host.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25));
 
             CharacterRowDto hostRuler = _host.GetRuler(RealmA);
             CharacterRowDto standaloneRuler = _standalone.GetRuler(RealmA);
@@ -241,6 +247,9 @@ namespace MyriadCreation.Tests.EditMode
                 int realms = model.RealmCount;
                 RealmSnapshotDto realm = model.GetRealm(RealmA);
                 SettlementSnapshotDto settlement = model.GetSettlement(CapitalAnchor);
+                int districts = model.GetSettlementDistricts(CapitalAnchor).Count;
+                int structures = model.GetSettlementStructures(CapitalAnchor, "missing").Count;
+                SettlementStructureOccupantsDto occupants = model.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25);
                 CharacterRowDto ruler = model.GetRuler(RealmA);
                 SocietySnapshotDto society = model.GetSociety(RealmA);
                 InnovationSnapshotDto innovation = model.GetInnovationSnapshot(RealmA);
@@ -275,6 +284,9 @@ namespace MyriadCreation.Tests.EditMode
                 int realmCount = model.RealmCount;
                 RealmSnapshotDto realm = model.GetRealm(RealmA);
                 SettlementSnapshotDto settlement = model.GetSettlement(CapitalAnchor);
+                int districts = model.GetSettlementDistricts(CapitalAnchor).Count;
+                int structures = model.GetSettlementStructures(CapitalAnchor, "missing").Count;
+                SettlementStructureOccupantsDto occupants = model.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25);
                 CharacterRowDto ruler = model.GetRuler(RealmA);
                 Assert.GreaterOrEqual(width, 0);
                 Assert.GreaterOrEqual(realmCount, 0);
