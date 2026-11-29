@@ -320,6 +320,149 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void SettlementInteriorQuery_UsesRealDistrictsStructuresAndAuthoritativeOccupants()
+        {
+            SettlementData capital = _world.settlements[CapitalAnchor];
+            var districtBlock = capital.AddBlock(SettlementBlockKind.District);
+            districtBlock.districtType = CityDistrictType.Commercial;
+            capital.districts.Add(new CityDistrict
+            {
+                districtType = CityDistrictType.Commercial,
+                districtName = "商业区",
+                development = 66f
+            });
+            SettlementBlock market = districtBlock.AddChild(SettlementBlockKind.Market);
+            market.displayName = "测试市场";
+            market.containmentCapacity = 40;
+            market.containmentKind = ContainmentKind.Duty;
+            districtBlock.AddChild(SettlementBlockKind.Temple).displayName = "空神庙";
+            SettlementBlock nestedDistrict = market.AddChild(SettlementBlockKind.District);
+            nestedDistrict.displayName = "嵌套区划不得冒充建筑";
+            capital.facilities.Add(new FacilityData
+            {
+                facilityId = "legacy-gate",
+                facilityType = FacilityType.Gate,
+                constructionState = ConstructionState.Complete,
+                damageState = FacilityDamageState.Intact
+            });
+
+            CharacterManager manager = _world.Characters;
+            Assert.IsNotNull(manager, "测试前置：人物管理器应已初始化");
+            var charsField = typeof(CharacterManager).GetField("_characters",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(charsField, "测试前置：人物字典字段应存在");
+            var chars = (Dictionary<int, CharacterData>)charsField.GetValue(manager);
+            Assert.IsNotNull(chars, "测试前置：人物字典应已初始化");
+            for (int i = 0; i < 31; i++)
+            {
+                int id = 1000 + i;
+                chars[id] = new CharacterData
+                {
+                    characterId = id,
+                    firstName = "居民",
+                    lastName = i.ToString("00"),
+                    age = 20 + i,
+                    isMale = i % 2 == 0,
+                    deathDay = -1,
+                    currentSettlementAnchorId = CapitalAnchor,
+                    currentBlockId = market.blockId
+                };
+            }
+            chars[2000] = new CharacterData
+            {
+                characterId = 2000,
+                firstName = "死者",
+                deathDay = 1,
+                currentSettlementAnchorId = CapitalAnchor,
+                currentBlockId = market.blockId
+            };
+            chars[2001] = new CharacterData
+            {
+                characterId = 2001,
+                firstName = "外地人",
+                deathDay = -1,
+                currentSettlementAnchorId = OtherAnchor,
+                currentBlockId = market.blockId
+            };
+            market.occupantCharacterIds.Add(99999); // 陈旧对账索引不得增加真实人数。
+
+            int blockCount = capital.blocks.Count;
+            int districtCount = capital.districts.Count;
+            int characterCount = chars.Count;
+            IReadOnlyList<SettlementDistrictRowDto> districts = _settlementQuery.GetSettlementDistricts(CapitalAnchor);
+            Assert.AreEqual(2, districts.Count, "真实商业区 + 旧设施所在公共分组");
+            Assert.AreEqual(districtBlock.blockId, districts[0].districtId);
+            Assert.AreEqual("商业区", districts[0].districtName);
+            Assert.AreEqual(SettlementDistrictRowDto.CommonDistrictId, districts[1].districtId);
+
+            IReadOnlyList<SettlementStructureRowDto> structures =
+                _settlementQuery.GetSettlementStructures(CapitalAnchor, districtBlock.blockId);
+            Assert.AreEqual(2, structures.Count);
+            SettlementStructureRowDto marketRow = null;
+            foreach (SettlementStructureRowDto row in structures)
+            {
+                if (row.structureId == market.blockId) marketRow = row;
+            }
+            Assert.IsNotNull(marketRow);
+            Assert.AreEqual(31, marketRow.occupantCount, "只统计存活且位置权威字段匹配的人物");
+            Assert.AreEqual(40, marketRow.containmentCapacity);
+            Assert.IsTrue(marketRow.supportsOccupants);
+
+            SettlementStructureOccupantsDto occupants =
+                _settlementQuery.GetSettlementStructureOccupants(CapitalAnchor, market.blockId, 25);
+            Assert.AreEqual(31, occupants.totalCount, "展示上限不得截断总人数");
+            Assert.AreEqual(25, occupants.characters.Count);
+            Assert.AreEqual(1000, occupants.characters[0].characterId);
+            Assert.AreEqual(1024, occupants.characters[24].characterId);
+            Assert.AreEqual(10, _settlementQuery.GetSettlementStructureOccupants(
+                CapitalAnchor, market.blockId, 10).characters.Count);
+            SettlementStructureOccupantsDto zeroRows =
+                _settlementQuery.GetSettlementStructureOccupants(CapitalAnchor, market.blockId, -1);
+            Assert.AreEqual(31, zeroRows.totalCount);
+            Assert.AreEqual(0, zeroRows.characters.Count);
+
+            IReadOnlyList<SettlementStructureRowDto> common = _settlementQuery.GetSettlementStructures(
+                CapitalAnchor, SettlementDistrictRowDto.CommonDistrictId);
+            Assert.AreEqual(1, common.Count);
+            Assert.IsTrue(common[0].isFacility);
+            Assert.IsFalse(common[0].supportsOccupants);
+            SettlementStructureOccupantsDto facility = _settlementQuery.GetSettlementStructureOccupants(
+                CapitalAnchor, "facility:legacy-gate", 25);
+            Assert.IsNotNull(facility);
+            Assert.IsFalse(facility.supportsOccupants);
+            Assert.AreEqual(0, facility.totalCount);
+            Assert.IsNull(_settlementQuery.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25));
+            Assert.AreEqual(0, _settlementQuery.GetSettlementStructures(CapitalAnchor, "missing").Count);
+            Assert.AreEqual(blockCount, capital.blocks.Count, "查询不得生成区块");
+            Assert.AreEqual(districtCount, capital.districts.Count, "查询不得生成区划");
+            Assert.AreEqual(characterCount, chars.Count, "查询不得生成或删除人物");
+            Assert.AreEqual(capital.blocks.Count, _settlementQuery.GetSettlementBlocks(CapitalAnchor).Count,
+                "城市俯视图原有根块查询语义不变");
+
+            Assert.AreEqual(SettlementDistrictRowDto.CommonDistrictId,
+                _settlementQuery.GetSettlementDistricts(OtherAnchor)[0].districtId,
+                "无区划聚落仍提供安全的设施空态入口");
+        }
+
+        [Test]
+        public void SettlementInteriorQuery_LegacyDistrictWithoutBlockIsReadOnlyAndEmptySafe()
+        {
+            SettlementData other = _world.settlements[OtherAnchor];
+            other.districts.Add(new CityDistrict
+            {
+                districtType = CityDistrictType.Religious,
+                districtName = "旧宗教区"
+            });
+
+            IReadOnlyList<SettlementDistrictRowDto> rows = _settlementQuery.GetSettlementDistricts(OtherAnchor);
+            Assert.AreEqual(1, rows.Count);
+            StringAssert.StartsWith("district:", rows[0].districtId);
+            Assert.AreEqual("旧宗教区", rows[0].districtName);
+            Assert.AreEqual(0, _settlementQuery.GetSettlementStructures(OtherAnchor, rows[0].districtId).Count);
+            Assert.AreEqual(0, other.blocks.Count, "旧区划没有块时不得为了 UI 自动补块");
+        }
+
+        [Test]
         public void CharacterQuery_MatchesManager_RulerOfficeAndRealmFiltering()
         {
             CharacterRowDto ruler = _characterQuery.GetCharacter(RulerA);
@@ -375,6 +518,9 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.AreEqual(0, realmQuery.GetAllRealms().Count);
                 Assert.AreEqual(0, realmQuery.GetAdminDivisions(0).Count);
                 Assert.IsNull(settlementQuery.GetSettlement(0));
+                Assert.AreEqual(0, settlementQuery.GetSettlementDistricts(0).Count);
+                Assert.AreEqual(0, settlementQuery.GetSettlementStructures(0, "missing").Count);
+                Assert.IsNull(settlementQuery.GetSettlementStructureOccupants(0, "missing", 25));
                 Assert.AreEqual(0, settlementQuery.GetSettlementsInRealm(0).Count);
                 Assert.AreEqual(0, settlementQuery.GetSettlementsNearTile(0, 2).Count);
                 Assert.IsNull(characterQuery.GetCharacter(0));
