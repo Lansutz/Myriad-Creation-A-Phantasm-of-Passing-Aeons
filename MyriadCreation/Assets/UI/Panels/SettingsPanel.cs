@@ -35,6 +35,7 @@ namespace MyriadCreation.UI.Panels
         private TMP_Dropdown _languageDropdown;
         private TMP_Dropdown _fontChoiceDropdown;
         private TMP_Dropdown _mapSizeDropdown;
+        private TMP_Dropdown _settlementStructureDisplayLimitDropdown;
         private Slider _masterSlider;
         private Slider _musicSlider;
         private Slider _sfxSlider;
@@ -147,6 +148,11 @@ namespace MyriadCreation.UI.Panels
             CreateRowLabel(panel, "新游戏默认地图尺寸", y);
             _mapSizeDropdown = CreateDropdown(panel, "新游戏默认地图尺寸",
                 new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.MapSizeLabels));
+            y -= 42f;
+
+            CreateRowLabel(panel, "建筑人物显示上限", y);
+            _settlementStructureDisplayLimitDropdown = CreateDropdown(panel, "建筑人物显示上限",
+                new Vector2(120, y - 6), new Vector2(380, 32), BuildSettlementStructureDisplayLimitLabels());
             y -= 46f;
 
             _hintText = CreateText(panel, "Hint",
@@ -207,6 +213,7 @@ namespace MyriadCreation.UI.Panels
             SettingsService.Apply(_model);
             // 界面字体：应用后立即刷新全场景 TMP（新字体缓存按 choice）。
             TMPFontUtility.ApplyFontChoice(_model.FontChoice);
+            RefreshOpenSettlementPanel();
             // 语言切换后本面板保留旧文本；提示后关闭，由用户重开面板/场景生效。
             if (_hintText != null)
             {
@@ -223,6 +230,7 @@ namespace MyriadCreation.UI.Panels
             _model.Save();
             SettingsService.Apply(_model);
             TMPFontUtility.ApplyFontChoice(_model.FontChoice);
+            RefreshOpenSettlementPanel();
             RefreshControlsFromModel();
             if (_hintText != null)
             {
@@ -233,6 +241,12 @@ namespace MyriadCreation.UI.Panels
         private void OnCancelClicked()
         {
             _onClose?.Invoke();
+        }
+
+        private static void RefreshOpenSettlementPanel()
+        {
+            var panel = FindAnyObjectByType<SettlementDetailPanel>(FindObjectsInactive.Include);
+            panel?.RefreshAfterSettingsChanged();
         }
 
         // ===== 模型 ↔ 控件同步 =====
@@ -290,6 +304,11 @@ namespace MyriadCreation.UI.Panels
             if (_mapSizeDropdown != null)
             {
                 _mapSizeDropdown.value = SettingsModel.IndexOfMapSize(_model.DefaultMapSize);
+            }
+            if (_settlementStructureDisplayLimitDropdown != null)
+            {
+                _settlementStructureDisplayLimitDropdown.value =
+                    SettingsModel.IndexOfSettlementStructureDisplayLimit(_model.SettlementStructureDisplayLimit);
             }
             if (_masterSlider != null)
             {
@@ -358,6 +377,13 @@ namespace MyriadCreation.UI.Panels
                 int index = Mathf.Clamp(_mapSizeDropdown.value, 0, SettingsModel.MapSizes.Length - 1);
                 _model.DefaultMapSize = SettingsModel.MapSizes[index];
             }
+            if (_settlementStructureDisplayLimitDropdown != null)
+            {
+                int index = Mathf.Clamp(_settlementStructureDisplayLimitDropdown.value, 0,
+                    SettingsModel.AllowedSettlementStructureDisplayLimits.Length - 1);
+                _model.SettlementStructureDisplayLimit =
+                    SettingsModel.AllowedSettlementStructureDisplayLimits[index];
+            }
             if (_masterSlider != null)
             {
                 _model.MasterVolume = _masterSlider.value;
@@ -416,6 +442,19 @@ namespace MyriadCreation.UI.Panels
             for (int i = 0; i < SettingsModel.AllowedUiScales.Length; i++)
             {
                 labels.Add(SettingsModel.AllowedUiScales[i].ToString("0.0") + "×");
+            }
+            return labels;
+        }
+
+        private static List<string> BuildSettlementStructureDisplayLimitLabels()
+        {
+            var labels = new List<string>(SettingsModel.AllowedSettlementStructureDisplayLimits.Length);
+            for (int i = 0; i < SettingsModel.AllowedSettlementStructureDisplayLimits.Length; i++)
+            {
+                int value = SettingsModel.AllowedSettlementStructureDisplayLimits[i];
+                labels.Add(value == SettingsModel.DefaultSettlementStructureDisplayLimit
+                    ? value + " 人（默认）"
+                    : value + " 人");
             }
             return labels;
         }

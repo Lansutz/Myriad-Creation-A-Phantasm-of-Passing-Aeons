@@ -1,4 +1,5 @@
 using System.Text;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -21,8 +22,21 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
         private TextMeshProUGUI _titleText;
         private TextMeshProUGUI _subtitleText;
         private TextMeshProUGUI _bodyText;
+        private RectTransform _listContent;
+        private Button _cityViewButton;
+        private Button _backButton;
         private bool _built;
         private int _currentAnchorId = -1;
+        private string _currentDistrictId = "";
+        private string _currentStructureId = "";
+        private NavigationLevel _navigationLevel;
+
+        private enum NavigationLevel
+        {
+            Settlement,
+            District,
+            Structure
+        }
 
         // 4d：契约入口（不再保留 GameWorld fallback）
         private ISettlementQuery _settlementQuery;
@@ -54,6 +68,12 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
 
         /// <summary>当前显示的聚落锚点 id（无效 id 时也会记录，用于排错；-1 表示尚未 Show）。</summary>
         public int CurrentAnchorId => _currentAnchorId;
+
+        public string CurrentDistrictId => _currentDistrictId;
+
+        public string CurrentStructureId => _currentStructureId;
+
+        public int VisibleListItemCount => _listContent != null ? _listContent.childCount : 0;
 
         /// <summary>当前标题文本（测试/调试用）。</summary>
         public string TitleText => _titleText != null ? _titleText.text : string.Empty;
@@ -142,24 +162,26 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
             lineObj.GetComponent<Image>().color = new Color(0.30f, 0.31f, 0.36f, 1f);
             lineObj.GetComponent<Image>().raycastTarget = false;
 
-            // 正文（多行）
+            // 概要/当前层级说明；下方滚动列表承载区划→结构→人物的下钻。
             _bodyText = CreateText(panel, "Body", "", 17, Color.white, FontStyles.Normal, TextAlignmentOptions.TopLeft);
             var bodyRt = _bodyText.GetComponent<RectTransform>();
-            bodyRt.anchorMin = new Vector2(0f, 0f);
+            bodyRt.anchorMin = new Vector2(0f, 1f);
             bodyRt.anchorMax = new Vector2(1f, 1f);
             bodyRt.pivot = new Vector2(0.5f, 1f);
-            bodyRt.offsetMin = new Vector2(36f, 92f);
-            bodyRt.offsetMax = new Vector2(-36f, -122f);
+            bodyRt.anchoredPosition = new Vector2(0f, -122f);
+            bodyRt.sizeDelta = new Vector2(-72f, 88f);
+            BuildNavigationList(panel);
 
             // 城市俯视图入口（P4.2）：独立面板，由 UIManager 注册与开关。
-            CreateButton(panel, "城市视图", new Vector2(-200f, 20f), new Vector2(180, 44), OpenCityView);
+            _cityViewButton = CreateButton(panel, "城市视图", new Vector2(-200f, 20f), new Vector2(180, 44), OpenCityView);
+            _backButton = CreateButton(panel, "返回", new Vector2(-200f, 20f), new Vector2(180, 44), Back);
 
             // 关闭按钮
             Button closeButton = CreateButton(panel, "关闭", new Vector2(0f, 20f), new Vector2(170, 44), Hide);
             closeButton.transform.SetParent(panel, false);
 
             // ESC 提示
-            TextMeshProUGUI escHint = CreateText(panel, "EscHint", "ESC 关闭", 13,
+            TextMeshProUGUI escHint = CreateText(panel, "EscHint", "ESC 返回 / 关闭", 13,
                 new Color(0.55f, 0.57f, 0.62f, 1f), FontStyles.Normal, TextAlignmentOptions.MidlineRight);
             var hintRt = escHint.GetComponent<RectTransform>();
             hintRt.anchorMin = new Vector2(1f, 0f);
@@ -169,13 +191,14 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
             hintRt.sizeDelta = new Vector2(140f, 22f);
 
             _root.SetActive(false);
-            // 4b5b：若 UIManager 已注入聚合视图，新面板自取契约入口；否则走 Legacy BindWorld/GameWorld fallback。
+            // 若 UIManager 已注入聚合视图，新面板自取只读契约入口。
             if (_settlementQuery == null)
             {
                 var ui = FindAnyObjectByType<MyriadCreation.UI.Common.UIManager>(FindObjectsInactive.Include);
                 if (ui != null) _settlementQuery = ui.WorldReadModel;
             }
             _built = true;
+            UpdateNavigationButtons();
         }
 
         /// <summary>打开并显示指定锚点聚落的详情；聚落不存在时显示"无数据"（不抛异常）。</summary>
@@ -186,41 +209,226 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
                 Build(null);
             }
             _currentAnchorId = settlementAnchorId;
+            _currentDistrictId = "";
+            _currentStructureId = "";
+            _navigationLevel = NavigationLevel.Settlement;
             if (_settlementQuery != null)
             {
                 RefreshContentFromQuery(settlementAnchorId);
             }
             else
             {
+                ClearList();
                 SetTexts("聚落详情", "无数据", "聚落查询未注入");
             }
+            UpdateNavigationButtons();
             if (_root != null)
             {
                 _root.SetActive(true);
             }
         }
 
-        /// <summary>4d：ISettlementQuery 契约渲染（DTO 最小字段）。</summary>
+        /// <summary>聚落概要层：只读 DTO 渲染，并在同一面板列出城市区划。</summary>
         private void RefreshContentFromQuery(int anchorId)
         {
             if (_titleText == null || _subtitleText == null || _bodyText == null)
             {
                 return;
             }
+            _navigationLevel = NavigationLevel.Settlement;
+            _currentDistrictId = "";
+            _currentStructureId = "";
+            ClearList();
             SettlementSnapshotDto settlement = _settlementQuery.GetSettlement(anchorId);
             if (settlement == null)
             {
                 SetTexts("聚落详情", "无数据", $"未找到聚落（anchorId = {anchorId}）");
+                UpdateNavigationButtons();
                 return;
             }
-            string name = string.IsNullOrEmpty(settlement.settlementName) ? $"聚落 #{anchorId}" : settlement.settlementName;
+            string name = SettlementName(settlement);
             string subtitle = $"等级 {settlement.constructionTier} · 人口 {settlement.population:N0} · 财富 {settlement.wealth:F0}";
             var sb = new StringBuilder();
             sb.Append("所属政权：").Append(settlement.realmId >= 0 ? settlement.realmId.ToString() : "无").Append('\n');
             sb.Append("守军：").Append(settlement.garrison.ToString()).Append("（素质 ").Append(settlement.garrisonQuality.ToString("F2")).Append("）\n");
             sb.Append("首都：").Append(settlement.isCapital ? "是" : "否").Append(" | 港口：").Append(settlement.isPort ? "是" : "否").Append('\n');
-            sb.Append("形态：").Append(settlement.settlementForm).Append(" | 等级：").Append(settlement.settlementLevel);
+            sb.Append("形态：").Append(SettlementFormLabel(settlement.settlementForm))
+                .Append(" | 等级：").Append(SettlementLevelLabel(settlement.settlementLevel));
             SetTexts(name, subtitle, sb.ToString());
+
+            IReadOnlyList<SettlementDistrictRowDto> districts = _settlementQuery.GetSettlementDistricts(anchorId);
+            if (districts == null || districts.Count == 0)
+            {
+                AddListMessage("暂无区划或设施记录");
+            }
+            else
+            {
+                for (int i = 0; i < districts.Count; i++)
+                {
+                    SettlementDistrictRowDto district = districts[i];
+                    if (district == null || string.IsNullOrEmpty(district.districtId))
+                    {
+                        continue;
+                    }
+                    string id = district.districtId;
+                    AddListButton("District_" + id, district.districtName + " · 查看设施与建筑", () => ShowDistrict(id));
+                }
+            }
+            UpdateNavigationButtons();
+        }
+
+        /// <summary>区划层：列出真实 SettlementBlock 与 FacilityData，不创建或分配人物。</summary>
+        public void ShowDistrict(string districtId)
+        {
+            if (!_built) Build(null);
+            if (_settlementQuery == null || string.IsNullOrEmpty(districtId))
+            {
+                return;
+            }
+            SettlementDistrictRowDto selected = null;
+            IReadOnlyList<SettlementDistrictRowDto> districts = _settlementQuery.GetSettlementDistricts(_currentAnchorId);
+            if (districts != null)
+            {
+                foreach (SettlementDistrictRowDto district in districts)
+                {
+                    if (district != null && district.districtId == districtId)
+                    {
+                        selected = district;
+                        break;
+                    }
+                }
+            }
+            SettlementSnapshotDto settlement = _settlementQuery.GetSettlement(_currentAnchorId);
+            if (selected == null || settlement == null)
+            {
+                _navigationLevel = NavigationLevel.Settlement;
+                _currentDistrictId = "";
+                _currentStructureId = "";
+                ClearList();
+                SetTexts("区划详情", "无数据", $"未找到区划（districtId = {districtId}）");
+                UpdateNavigationButtons();
+                return;
+            }
+
+            _navigationLevel = NavigationLevel.District;
+            _currentDistrictId = districtId;
+            _currentStructureId = "";
+            ClearList();
+            SetTexts(selected.districtName, SettlementName(settlement) + " / 区划", "设施与建筑");
+            IReadOnlyList<SettlementStructureRowDto> structures =
+                _settlementQuery.GetSettlementStructures(_currentAnchorId, districtId);
+            if (structures == null || structures.Count == 0)
+            {
+                AddListMessage("该区划暂无设施或建筑记录");
+            }
+            else
+            {
+                foreach (SettlementStructureRowDto structure in structures)
+                {
+                    if (structure == null || string.IsNullOrEmpty(structure.structureId))
+                    {
+                        continue;
+                    }
+                    string id = structure.structureId;
+                    string label = structure.displayName + " · " + structure.kindLabel;
+                    if (structure.supportsOccupants)
+                    {
+                        label += " · " + structure.occupantCount + " 人";
+                        if (structure.containmentCapacity > 0)
+                        {
+                            label += " / 容量 " + structure.containmentCapacity;
+                        }
+                    }
+                    if (!structure.enabled)
+                    {
+                        label += " · 停用";
+                    }
+                    AddListButton("Structure_" + id, label, () => ShowStructure(id));
+                }
+            }
+            UpdateNavigationButtons();
+            if (_root != null) _root.SetActive(true);
+        }
+
+        /// <summary>结构层：总人数来自真实位置对账，角色行数只受 UI 设置限制。</summary>
+        public void ShowStructure(string structureId)
+        {
+            if (!_built) Build(null);
+            if (_settlementQuery == null || string.IsNullOrEmpty(structureId)
+                || string.IsNullOrEmpty(_currentDistrictId))
+            {
+                return;
+            }
+            int limit = SettingsModel.LoadSettlementStructureDisplayLimit();
+            SettlementStructureOccupantsDto occupants = _settlementQuery.GetSettlementStructureOccupants(
+                _currentAnchorId, structureId, limit);
+            SettlementSnapshotDto settlement = _settlementQuery.GetSettlement(_currentAnchorId);
+            if (occupants == null || settlement == null)
+            {
+                _currentStructureId = "";
+                if (settlement != null && !string.IsNullOrEmpty(_currentDistrictId))
+                {
+                    // 重建当前区划列表，使无效建筑页的“返回”仍只返回聚落概要一级。
+                    ShowDistrict(_currentDistrictId);
+                }
+                else
+                {
+                    RefreshContentFromQuery(_currentAnchorId);
+                }
+                SetTexts("建筑详情", "无数据", $"未找到设施或建筑（structureId = {structureId}）");
+                return;
+            }
+
+            _navigationLevel = NavigationLevel.Structure;
+            _currentStructureId = structureId;
+            ClearList();
+            SetTexts(occupants.displayName, SettlementName(settlement) + " / 建筑内人物",
+                occupants.supportsOccupants
+                    ? $"建筑内共 {occupants.totalCount} 人\n当前显示 {occupants.characters.Count} 人 · 显示上限 {limit} 人"
+                    : "该设施没有块级人物容纳关系，不显示虚构人物。");
+            if (occupants.supportsOccupants && occupants.characters.Count == 0)
+            {
+                AddListMessage("当前没有人物位于此处");
+            }
+            foreach (CharacterRowDto character in occupants.characters)
+            {
+                if (character == null)
+                {
+                    continue;
+                }
+                string name = string.IsNullOrEmpty(character.name) ? "人物 #" + character.characterId : character.name;
+                AddListMessage("Character_" + character.characterId,
+                    name + " · " + character.age + " 岁 · " + (character.isMale ? "男" : "女"));
+            }
+            UpdateNavigationButtons();
+            if (_root != null) _root.SetActive(true);
+        }
+
+        public void Back()
+        {
+            if (_navigationLevel == NavigationLevel.Structure && !string.IsNullOrEmpty(_currentDistrictId))
+            {
+                ShowDistrict(_currentDistrictId);
+            }
+            else if (_navigationLevel == NavigationLevel.District)
+            {
+                RefreshContentFromQuery(_currentAnchorId);
+            }
+        }
+
+        public void RefreshAfterSettingsChanged()
+        {
+            if (IsOpen && _navigationLevel == NavigationLevel.Structure && !string.IsNullOrEmpty(_currentStructureId))
+            {
+                ShowStructure(_currentStructureId);
+            }
+        }
+
+        private void UpdateNavigationButtons()
+        {
+            bool settlementLevel = _navigationLevel == NavigationLevel.Settlement;
+            if (_cityViewButton != null) _cityViewButton.gameObject.SetActive(settlementLevel);
+            if (_backButton != null) _backButton.gameObject.SetActive(!settlementLevel);
         }
 
         public void Hide()
@@ -234,10 +442,11 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
 
         private void Update()
         {
-            // ESC 关闭（仅面板打开时；不拦截其它系统已处理的 ESC）
+            // 下钻时 ESC 返回上一层；聚落概要层才关闭面板。
             if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
             {
-                Hide();
+                if (_navigationLevel == NavigationLevel.Settlement) Hide();
+                else Back();
             }
         }
 
@@ -260,6 +469,127 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
         private static string YesNo(bool value)
         {
             return value ? "是" : "否";
+        }
+
+        private string SettlementName(SettlementSnapshotDto settlement)
+        {
+            return !string.IsNullOrEmpty(settlement.settlementName)
+                ? settlement.settlementName
+                : $"聚落 #{_currentAnchorId}";
+        }
+
+        private static string SettlementFormLabel(int value)
+        {
+            switch ((SettlementForm)value)
+            {
+                case SettlementForm.Village: return "村镇";
+                case SettlementForm.City: return "城市";
+                default: return "未知";
+            }
+        }
+
+        private static string SettlementLevelLabel(int value)
+        {
+            switch ((SettlementLevel)value)
+            {
+                case SettlementLevel.LevelI: return "Ⅰ级";
+                case SettlementLevel.LevelII: return "Ⅱ级";
+                case SettlementLevel.LevelIII: return "Ⅲ级";
+                case SettlementLevel.LevelIV: return "Ⅳ级";
+                case SettlementLevel.LevelV: return "Ⅴ级";
+                default: return "未知";
+            }
+        }
+
+        private void BuildNavigationList(Transform panel)
+        {
+            var listObj = new GameObject("NavigationList",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D), typeof(ScrollRect));
+            listObj.transform.SetParent(panel, false);
+            var listRt = listObj.GetComponent<RectTransform>();
+            listRt.anchorMin = new Vector2(0f, 0f);
+            listRt.anchorMax = new Vector2(1f, 1f);
+            listRt.offsetMin = new Vector2(36f, 92f);
+            listRt.offsetMax = new Vector2(-36f, -220f);
+            listObj.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.07f, 0.32f);
+
+            var contentObj = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentObj.transform.SetParent(listObj.transform, false);
+            _listContent = contentObj.GetComponent<RectTransform>();
+            _listContent.anchorMin = new Vector2(0f, 1f);
+            _listContent.anchorMax = new Vector2(1f, 1f);
+            _listContent.pivot = new Vector2(0.5f, 1f);
+            _listContent.anchoredPosition = Vector2.zero;
+            _listContent.sizeDelta = Vector2.zero;
+            var layout = contentObj.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(6, 6, 6, 6);
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            contentObj.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = listObj.GetComponent<ScrollRect>();
+            scroll.viewport = listRt;
+            scroll.content = _listContent;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+        }
+
+        private void ClearList()
+        {
+            if (_listContent == null)
+            {
+                return;
+            }
+            for (int i = _listContent.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = _listContent.GetChild(i).gameObject;
+                child.transform.SetParent(null, false);
+                Destroy(child);
+            }
+        }
+
+        private void AddListButton(string objectName, string label, System.Action onClick)
+        {
+            var obj = new GameObject(objectName,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            obj.transform.SetParent(_listContent, false);
+            obj.GetComponent<Image>().color = new Color(0.18f, 0.19f, 0.23f, 1f);
+            obj.GetComponent<LayoutElement>().preferredHeight = 42f;
+            Button button = obj.GetComponent<Button>();
+            button.onClick.AddListener(() => onClick?.Invoke());
+            obj.AddComponent<UIButtonHover>();
+            TextMeshProUGUI text = CreateText(obj.transform, "Label", label, 16,
+                new Color(0.88f, 0.82f, 0.66f, 1f), FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            var rt = text.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(14f, 0f);
+            rt.offsetMax = new Vector2(-14f, 0f);
+        }
+
+        private void AddListMessage(string text)
+        {
+            AddListMessage("Message", text);
+        }
+
+        private void AddListMessage(string objectName, string text)
+        {
+            var obj = new GameObject(objectName, typeof(RectTransform), typeof(LayoutElement));
+            obj.transform.SetParent(_listContent, false);
+            obj.GetComponent<LayoutElement>().preferredHeight = 36f;
+            TextMeshProUGUI label = CreateText(obj.transform, "Label", text, 16,
+                Color.white, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            var rt = label.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(12f, 0f);
+            rt.offsetMax = new Vector2(-12f, 0f);
         }
 
         private static TextMeshProUGUI CreateText(Transform parent, string name, string text, int fontSize, Color color,
