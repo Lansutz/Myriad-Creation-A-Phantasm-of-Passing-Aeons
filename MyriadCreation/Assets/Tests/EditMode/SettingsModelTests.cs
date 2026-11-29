@@ -42,6 +42,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(SettingsModel.DefaultMusicVolume, model.MusicVolume, 0.0001f);
             Assert.AreEqual(SettingsModel.DefaultSfxVolume, model.SfxVolume, 0.0001f);
             Assert.AreEqual(MapSizePreset.Large, model.DefaultMapSize, "默认新游戏地图尺寸 Large");
+            Assert.AreEqual(25, model.SettlementStructureDisplayLimit, "建筑人物列表默认最多显示 25 人");
             Assert.IsFalse(SettingsModel.HasSaved(), "未 Save 前不应有保存标记");
         }
 
@@ -61,6 +62,7 @@ namespace MyriadCreation.Tests.EditMode
             model.SfxVolume = 0.25f;
             model.Language = "xx-unsupported";
             model.DefaultMapSize = (MapSizePreset)99;
+            model.SettlementStructureDisplayLimit = 24;
 
             model.Clamp(3);
 
@@ -76,6 +78,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.25f, model.SfxVolume, 0.0001f, "合法音量保持不变");
             Assert.AreEqual("zh-Hans", model.Language, "非法语言应回退中文");
             Assert.AreEqual(MapSizePreset.Large, model.DefaultMapSize, "非法地图尺寸应回退 Large");
+            Assert.AreEqual(25, model.SettlementStructureDisplayLimit, "非法显示上限应回退默认 25");
         }
 
         [Test]
@@ -165,6 +168,7 @@ namespace MyriadCreation.Tests.EditMode
             model.MusicVolume = 0.35f;
             model.SfxVolume = 0.45f;
             model.DefaultMapSize = MapSizePreset.Huge;
+            model.SettlementStructureDisplayLimit = 30;
             model.Save();
 
             Assert.IsTrue(SettingsModel.HasSaved(), "Save 后应有保存标记");
@@ -186,6 +190,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.35f, PlayerPrefs.GetFloat(SettingsModel.KeyMusicVolume), 0.0001f);
             Assert.AreEqual(0.45f, PlayerPrefs.GetFloat(SettingsModel.KeySfxVolume), 0.0001f);
             Assert.AreEqual((int)MapSizePreset.Huge, PlayerPrefs.GetInt(SettingsModel.KeyDefaultMapSize));
+            Assert.AreEqual(30, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit));
 
             SettingsModel loaded = SettingsModel.Load();
             Assert.AreEqual(1920, loaded.ResolutionWidth);
@@ -201,6 +206,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.35f, loaded.MusicVolume, 0.0001f);
             Assert.AreEqual(0.45f, loaded.SfxVolume, 0.0001f);
             Assert.AreEqual(MapSizePreset.Huge, loaded.DefaultMapSize);
+            Assert.AreEqual(30, loaded.SettlementStructureDisplayLimit);
         }
 
         [Test]
@@ -388,6 +394,29 @@ namespace MyriadCreation.Tests.EditMode
             SettingsModel.DeleteSaved();
             Assert.IsFalse(PlayerPrefs.HasKey(SettingsModel.KeyFontChoice), "DeleteSaved 应清理字体键");
             Assert.AreEqual(0, SettingsModel.Load().FontChoice, "无保存值时字体默认 0");
+        }
+
+        [Test]
+        public void SettlementStructureDisplayLimit_OptionsRoundTripAndReset()
+        {
+            int[] expected = { 10, 20, 25, 30 };
+            CollectionAssert.AreEqual(expected, SettingsModel.AllowedSettlementStructureDisplayLimits);
+            Assert.AreEqual(25, SettingsModel.LoadSettlementStructureDisplayLimit());
+
+            foreach (int value in expected)
+            {
+                SettingsModel model = SettingsModel.CreateDefault();
+                model.SettlementStructureDisplayLimit = value;
+                model.Save();
+                Assert.AreEqual(value, SettingsModel.Load().SettlementStructureDisplayLimit);
+                Assert.AreEqual(value, SettingsModel.LoadSettlementStructureDisplayLimit());
+            }
+
+            PlayerPrefs.SetInt(SettingsModel.KeySettlementStructureDisplayLimit, -100);
+            Assert.AreEqual(25, SettingsModel.LoadSettlementStructureDisplayLimit());
+            SettingsModel reset = SettingsModel.ResetToDefaults();
+            Assert.AreEqual(25, reset.SettlementStructureDisplayLimit);
+            Assert.IsFalse(PlayerPrefs.HasKey(SettingsModel.KeySettlementStructureDisplayLimit));
         }
     }
 }

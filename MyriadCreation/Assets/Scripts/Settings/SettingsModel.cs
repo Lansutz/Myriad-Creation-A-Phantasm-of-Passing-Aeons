@@ -30,14 +30,20 @@ namespace MyriadCreation.App.Settings
         public const string KeySfxVolume = KeyPrefix + "Volume.Sfx";
         public const string KeyDefaultMapSize = KeyPrefix + "DefaultMapSize";
         public const string KeyFontChoice = KeyPrefix + "FontChoice";
+        public const string KeySettlementStructureDisplayLimit = KeyPrefix + "SettlementStructureDisplayLimit";
 
         /// <summary>全部持久化键（重置/清理用；新增设置项必须同步加入此表）。</summary>
         public static readonly string[] AllKeys =
         {
             KeyInitialized, KeyResolutionWidth, KeyResolutionHeight, KeyResolutionRefreshRate, KeyDisplayMode,
             KeyVSync, KeyQualityLevel, KeyTargetFrameRate, KeyUiScale, KeyLanguage,
-            KeyMasterVolume, KeyMusicVolume, KeySfxVolume, KeyDefaultMapSize, KeyFontChoice
+            KeyMasterVolume, KeyMusicVolume, KeySfxVolume, KeyDefaultMapSize, KeyFontChoice,
+            KeySettlementStructureDisplayLimit
         };
+
+        /// <summary>建筑内人物只限制 UI 构造/显示行数；默认 25，设置页可切换 10/20/25/30。</summary>
+        public const int DefaultSettlementStructureDisplayLimit = 25;
+        public static readonly int[] AllowedSettlementStructureDisplayLimits = { 10, 20, 25, 30 };
 
         /// <summary>帧率上限的可选值（-1 = 无限制）。</summary>
         public static readonly int[] AllowedFrameRates = { -1, 30, 60, 120, 144 };
@@ -132,6 +138,7 @@ namespace MyriadCreation.App.Settings
         public MapSizePreset DefaultMapSize { get; set; } = MapSizePreset.Large;
         /// <summary>界面字体选择：0=系统黑体(simhei)/1=思源黑体/2=思源宋体。</summary>
         public int FontChoice { get; set; } = 0;
+        public int SettlementStructureDisplayLimit { get; set; } = DefaultSettlementStructureDisplayLimit;
 
         public static SettingsModel CreateDefault()
         {
@@ -150,7 +157,8 @@ namespace MyriadCreation.App.Settings
                 MusicVolume = DefaultMusicVolume,
                 SfxVolume = DefaultSfxVolume,
                 DefaultMapSize = MapSizePreset.Large,
-                FontChoice = 0
+                FontChoice = 0,
+                SettlementStructureDisplayLimit = DefaultSettlementStructureDisplayLimit
             };
         }
 
@@ -186,6 +194,7 @@ namespace MyriadCreation.App.Settings
                 model.MusicVolume = music.Volume;
             }
             model.DefaultMapSize = LoadDefaultMapSize(MapSizePreset.Large);
+            model.SettlementStructureDisplayLimit = LoadSettlementStructureDisplayLimit();
             model.Clamp(GetQualityLevelCount());
             return model;
         }
@@ -217,7 +226,9 @@ namespace MyriadCreation.App.Settings
                 MusicVolume = PlayerPrefs.GetFloat(KeyMusicVolume, DefaultMusicVolume),
                 SfxVolume = PlayerPrefs.GetFloat(KeySfxVolume, DefaultSfxVolume),
                 DefaultMapSize = (MapSizePreset)PlayerPrefs.GetInt(KeyDefaultMapSize, (int)MapSizePreset.Large),
-                FontChoice = PlayerPrefs.GetInt(KeyFontChoice, 0)
+                FontChoice = PlayerPrefs.GetInt(KeyFontChoice, 0),
+                SettlementStructureDisplayLimit = PlayerPrefs.GetInt(
+                    KeySettlementStructureDisplayLimit, DefaultSettlementStructureDisplayLimit)
             };
             model.Clamp(GetQualityLevelCount());
             return model;
@@ -245,6 +256,7 @@ namespace MyriadCreation.App.Settings
             PlayerPrefs.SetFloat(KeySfxVolume, SfxVolume);
             PlayerPrefs.SetInt(KeyDefaultMapSize, (int)DefaultMapSize);
             PlayerPrefs.SetInt(KeyFontChoice, FontChoice);
+            PlayerPrefs.SetInt(KeySettlementStructureDisplayLimit, SettlementStructureDisplayLimit);
             PlayerPrefs.SetInt(KeyInitialized, 1);
             PlayerPrefs.Save();
         }
@@ -305,6 +317,7 @@ namespace MyriadCreation.App.Settings
             {
                 FontChoice = 0;
             }
+            SettlementStructureDisplayLimit = ClampSettlementStructureDisplayLimit(SettlementStructureDisplayLimit);
             if (qualityLevelCount <= 0)
             {
                 QualityLevel = KeepCurrentQualityLevel;
@@ -382,6 +395,26 @@ namespace MyriadCreation.App.Settings
         {
             int index = Array.IndexOf(MapSizes, preset);
             return index < 0 ? 0 : index;
+        }
+
+        /// <summary>非法/旧值回退默认 25，不把损坏设置静默改成另一档。</summary>
+        public static int ClampSettlementStructureDisplayLimit(int value)
+        {
+            return Array.IndexOf(AllowedSettlementStructureDisplayLimits, value) >= 0
+                ? value
+                : DefaultSettlementStructureDisplayLimit;
+        }
+
+        public static int IndexOfSettlementStructureDisplayLimit(int value)
+        {
+            return Array.IndexOf(AllowedSettlementStructureDisplayLimits,
+                ClampSettlementStructureDisplayLimit(value));
+        }
+
+        public static int LoadSettlementStructureDisplayLimit()
+        {
+            return ClampSettlementStructureDisplayLimit(PlayerPrefs.GetInt(
+                KeySettlementStructureDisplayLimit, DefaultSettlementStructureDisplayLimit));
         }
 
         public static int IndexOfDisplayMode(FullScreenMode mode)
