@@ -1496,3 +1496,15 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **scout_detach → 斥候分遣**（既有）：解锁后才允许 `TryDetachScouts`。
 - 三个动作都有"未解锁必须失败"的测试；配合 `SpecialtyPerkTests` 的"高技能零实践不解锁"。
 - 验证：全量 EditMode `EXIT=0`、1111 例、1099 通过、0 失败、11 Explicit、零 warning/error CS。
+
+
+## D169 聚落内视只读查询与 WebGL 构建入口（2026-11-29）
+
+- **同一面板、同一模拟**：在既有 `SettlementDetailPanel` 内完成“聚落概要 → 城市区划 → 设施/建筑 → 人物”下钻；不新增大厅、模式、场景或平行人物系统。Esc 在下钻层返回，在概要层关闭。
+- **契约扩展**：`ISettlementQuery` 增加区划、结构和结构内人物三个只读查询；城市区划 `CityDistrict` 不混同于政权行政区划。公共分组 `settlement-common` 只承接无独立区划或根级结构/旧设施，不在查询时创建区块。
+- **人数单一真源**：只统计存活且 `currentSettlementAnchorId`、`currentBlockId` 同时匹配的人物；`occupantCharacterIds` 仅作陈旧对账索引，不增加人数。人物按 id 稳定排序；`totalCount` 先于 UI 截断取得，显示上限只限制 DTO 行数。
+- **设置与空态**：显示档位为 10/20/25/30，默认 25；接入 `SettingsModel`、PlayerPrefs、设置页应用/重置和已打开建筑页刷新。无块级容纳关系的旧 `FacilityData` 明确显示空态，不虚构人物。聚落形态/等级改为可读文本，不再显示枚举整数。
+- **测试与审查**：已新增查询、设置往返、GameWorld 转发和真实 Button 点击链测试代码；独立静态审查发现的嵌套 District 被误列为建筑的问题已修复并加入回归断言。以上均不等于 Unity 测试已运行。
+- **WebGL 入口**：`MyriadCreation.EditorTools.WebGLBuild.Build` 只构建 `EditorBuildSettings` 已启用场景（当前 `Main`），关闭压缩以便普通静态服务器预览；批处理必须以 `-buildTarget WebGL` 启动，脚本不在 `-executeMethod` 内切换目标，避免域重载中断构建；不是另写网页替代游戏。
+- **当前验证阻塞**：精确 Unity `6000.6.3f1` 与 WebGL 模块已真实启动，但批处理在脚本编译前因 0 个可用授权、`com.unity.editor.headless` 缺失而 `EXIT=198`，未出现 `COMPILE_OK`。本批没有 EditMode/PlayMode 结果、WebGL 产物、浏览器验证或网页预览；D168 仍是最近完整测试基线。
+- **未收口欠账**：P11.7 的 `Save.World` 折进 `Simulation` 的 A2 最终形态仍按 D167 保留，不借本轮 UI 工作宣称完成。
