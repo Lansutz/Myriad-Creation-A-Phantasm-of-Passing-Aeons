@@ -12,8 +12,7 @@
         "MyriadCreation.UI",
         "MyriadCreation.Save.Contracts",
         "MyriadCreation.Save.Runtime",
-        "MyriadCreation.Simulation.Hosts",
-        "MyriadCreation.Save.World"
+        "MyriadCreation.Simulation.Hosts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

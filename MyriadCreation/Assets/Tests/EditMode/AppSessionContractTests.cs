@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using MyriadCreation.App.Contracts;
 using MyriadCreation.Core.Contracts;
+using MyriadCreation.Core.Data;
 using MyriadCreation.Core.Enums;
 using MyriadCreation.Simulation.WorldState;
 using MyriadCreation.UI;
@@ -85,10 +87,12 @@ namespace MyriadCreation.Tests.EditMode
             AssertMethod(typeof(IGameSession), nameof(IGameSession.StartNewGame), typeof(NewGameRequestDto));
             AssertMethod(typeof(IGameSession), nameof(IGameSession.StartNewGameAsync),
                 typeof(NewGameRequestDto), typeof(Action));
+            AssertMethod(typeof(IGameSession), nameof(IGameSession.TrySaveGame), typeof(string));
 
             AssertMethod(typeof(GameManager), nameof(GameManager.StartNewGame), typeof(NewGameRequestDto));
             AssertMethod(typeof(GameManager), nameof(GameManager.StartNewGameAsync),
                 typeof(NewGameRequestDto), typeof(Action));
+            AssertMethod(typeof(GameManager), nameof(GameManager.TrySaveGame), typeof(string));
 
             // 通过接口调用安全入口，不触发世界生成。
             IGameSession session = manager;
@@ -103,6 +107,72 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsNotNull(dtoMethod);
             Assert.DoesNotThrow(() =>
                 dtoMethod.CreateDelegate(typeof(Action<NewGameRequestDto>), manager));
+        }
+
+        [Test]
+        public void WorldRules_SessionReturnsCopiesAndNormalizesUpdates()
+        {
+            GameManager manager = CreateInactiveManager();
+            Assert.IsNull(manager.GetWorldRuleSettings());
+            Assert.IsFalse(manager.TryUpdateWorldRuleSettings(WorldRuleSettings.CreateDefault()));
+
+            var worldGo = new GameObject("AppSessionContractWorldRules");
+            worldGo.SetActive(false);
+            _created.Add(worldGo);
+            GameWorld world = worldGo.AddComponent<GameWorld>();
+            WorldField.SetValue(manager, world);
+
+            var requested = new WorldRuleSettings
+            {
+                settlementBuildingLimit = 91,
+                settlementFacilityLimit = -4,
+                districtBuildingLimit = 92,
+                districtFacilityLimit = 99999
+            };
+            Assert.IsTrue(manager.TryUpdateWorldRuleSettings(requested));
+            WorldRuleSettings first = manager.GetWorldRuleSettings();
+            Assert.AreEqual(91, first.settlementBuildingLimit);
+            Assert.AreEqual(0, first.settlementFacilityLimit);
+            Assert.AreEqual(92, first.districtBuildingLimit);
+            Assert.AreEqual(WorldRuleSettings.MaxStructureLimit, first.districtFacilityLimit);
+
+            first.settlementBuildingLimit = 1;
+            Assert.AreEqual(91, manager.GetWorldRuleSettings().settlementBuildingLimit,
+                "调用方修改返回副本不得直接改写当前世界规则");
+        }
+
+        [Test]
+        public void TrySaveGame_FailureDoesNotRaiseSavedNotification()
+        {
+            GameManager manager = CreateInactiveManager();
+            var worldGo = new GameObject("AppSessionContractSaveWorld");
+            worldGo.SetActive(false);
+            _created.Add(worldGo);
+            WorldField.SetValue(manager, worldGo.AddComponent<GameWorld>());
+
+            int savedNotifications = 0;
+            manager.OnGameSaved += () => savedNotifications++;
+            LogAssert.ignoreFailingMessages = true;
+            Assert.IsFalse(manager.TrySaveGame("../invalid"), "非法名称写盘必须失败");
+            Assert.AreEqual(0, savedNotifications, "保存失败不得发出已保存通知");
+        }
+
+        [Test]
+        public void MainMenu_PausesRetainedWorldAfterFailedLoad()
+        {
+            GameManager manager = CreateInactiveManager();
+            float previousTimeScale = Time.timeScale;
+            try
+            {
+                manager.ChangeState(GameState.Playing);
+                manager.ChangeState(GameState.MainMenu);
+                Assert.IsTrue(manager.IsPaused, "主菜单必须暂停保留的旧世界，防止读档失败后后台继续 tick");
+                Assert.AreEqual(0f, Time.timeScale, 0.0001f);
+            }
+            finally
+            {
+                Time.timeScale = previousTimeScale;
+            }
         }
 
         [Test]

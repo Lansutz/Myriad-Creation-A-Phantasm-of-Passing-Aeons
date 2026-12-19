@@ -1,6 +1,38 @@
 {
  "recipes": [
   {
+   "outputGoodsId": 60,
+   "outputAmount": 1.0,
+   "inputs": [
+    {
+     "goodsId": 62,
+     "amount": 1.0
+    }
+   ],
+   "process": 1,
+   "requiredInnovation": 2086,
+   "craftDays": 0.5,
+   "recipeId": "refine_gold",
+   "outputKind": 0,
+   "displayName": "淘金选矿"
+  },
+  {
+   "outputGoodsId": 61,
+   "outputAmount": 1.0,
+   "inputs": [
+    {
+     "goodsId": 63,
+     "amount": 1.0
+    }
+   ],
+   "process": 1,
+   "requiredInnovation": 201,
+   "craftDays": 0.5,
+   "recipeId": "smelt_silver",
+   "outputKind": 0,
+   "displayName": "银矿冶炼"
+  },
+  {
    "outputGoodsId": 56,
    "outputAmount": 1.0,
    "inputs": [
@@ -170,6 +202,48 @@
    "displayName": ""
   },
   {
+   "outputGoodsId": 72,
+   "outputAmount": 1.0,
+   "inputs": [
+    {
+     "goodsId": 52,
+     "amount": 0.4
+    },
+    {
+     "goodsId": 31,
+     "amount": 0.6
+    }
+   ],
+   "process": 3,
+   "requiredInnovation": 921,
+   "craftDays": 0.75,
+   "requiredBuilding": 200,
+   "recipeId": "forge_farm_tools",
+   "outputKind": 0,
+   "displayName": "锻打铁农具"
+  },
+  {
+   "outputGoodsId": 144,
+   "outputAmount": 1.0,
+   "inputs": [
+    {
+     "goodsId": 145,
+     "amount": 1.0
+    },
+    {
+     "goodsId": 142,
+     "amount": 0.25
+    }
+   ],
+   "process": 9,
+   "requiredInnovation": 2006,
+   "craftDays": 1.0,
+   "requiredBuilding": 203,
+   "recipeId": "process_chemical_fertilizer",
+   "outputKind": 0,
+   "displayName": "配制化学肥料"
+  },
+  {
    "outputGoodsId": 100,
    "outputAmount": 1.0,
    "inputs": [
@@ -179,7 +253,10 @@
     }
    ],
    "process": 0,
-   "requiredInnovation": 903,
+   "requiredInnovation": 0,
+   "requiredBuilding": 0,
+   "priority": 0,
+   "requiresRiver": false,
    "craftDays": 0.1,
    "recipeId": "mill_wheat",
    "outputKind": 0,
@@ -195,11 +272,54 @@
     }
    ],
    "process": 0,
-   "requiredInnovation": 903,
+   "requiredInnovation": 0,
+   "requiredBuilding": 0,
+   "priority": 0,
+   "requiresRiver": false,
    "craftDays": 0.1,
    "recipeId": "mill_rice",
    "outputKind": 0,
    "displayName": ""
+  },
+  {
+   "outputGoodsId": 100,
+   "outputAmount": 2.0,
+   "inputs": [
+    {
+     "goodsId": 0,
+     "amount": 1.0
+    }
+   ],
+   "process": 0,
+   "requiredInnovation": 106,
+   "requiredBuilding": 103,
+   "priority": 10,
+   "requiresRiver": true,
+   "craftDays": 0.1,
+   "recipeId": "watermill_wheat",
+   "outputKind": 0,
+   "displayName": "水力磨面",
+   "processDetail": "水轮驱动磨盘；每批产出系数待自然局长跑校准"
+  },
+  {
+   "outputGoodsId": 101,
+   "outputAmount": 2.0,
+   "inputs": [
+    {
+     "goodsId": 10,
+     "amount": 1.0
+    }
+   ],
+   "process": 0,
+   "requiredInnovation": 106,
+   "requiredBuilding": 103,
+   "priority": 10,
+   "requiresRiver": true,
+   "craftDays": 0.1,
+   "recipeId": "watermill_rice",
+   "outputKind": 0,
+   "displayName": "水力舂米",
+   "processDetail": "水轮驱动杵锤；每批产出系数待自然局长跑校准"
   },
   {
    "outputGoodsId": 120,

@@ -20,8 +20,9 @@ public static class EconomySchedule
 		}
 		scheduler.Register("economy.daily", SimulationCadence.Daily, 12, (SimulationTickContext context) =>
 		{
-			economy.DailyTick(context.deltaDays);
-			events?.Publish(new EconomyDayTickedEvent(dayProvider?.Invoke() ?? 0));
+			int absoluteDay = dayProvider?.Invoke() ?? 0;
+			economy.DailyTick(context.deltaDays, absoluteDay);
+			events?.Publish(new EconomyDayTickedEvent(absoluteDay));
 		});
 	}
 }

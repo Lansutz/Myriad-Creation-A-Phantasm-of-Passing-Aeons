@@ -36,10 +36,11 @@ public sealed class ConstructionPlanSystem
 		{
 			return null;
 		}
-		Plan plan = _plans.CreatePlan(PlanType.Construction, initiatorId, buildingId, _world.currentDay, "建造：" + buildingDef.Value.buildingName, "由统一计划系统调度的实际建筑工程。", buildingDef.Value.buildDays);
+		int constructionDays = _buildings.GetConstructionDays(buildingDef.Value);
+		Plan plan = _plans.CreatePlan(PlanType.Construction, initiatorId, buildingId, _world.currentDay, "建造：" + buildingDef.Value.buildingName, "由统一计划系统调度的实际建筑工程。", constructionDays);
 		plan.ownerId = realmId;
 		plan.requirements.Add(new PlanRequirement("treasury", buildingDef.Value.buildCost));
-		plan.requirements.Add(new PlanRequirement("construction_days", buildingDef.Value.buildDays));
+		plan.requirements.Add(new PlanRequirement("construction_days", constructionDays));
 		if (builderCharacterId >= 0)
 		{
 			plan.participants.Add(new PlanParticipant(builderCharacterId, "builder"));
@@ -60,11 +61,11 @@ public sealed class ConstructionPlanSystem
 	internal PlanExecutionResult Execute(Plan plan, float deltaDays)
 	{
 		float num = _buildings.AdvancePlannedConstruction(plan.planId, deltaDays);
+		if (num < 0f)
+			return PlanExecutionResult.Fail("construction_entity_failed", "施工记录缺失或真实建筑／设施完工失败");
 		float progressDelta = num - plan.progress;
 		if (num >= 1f)
-		{
 			return PlanExecutionResult.Complete("construction_completed", "施工");
-		}
 		return PlanExecutionResult.Continue(progressDelta, "施工");
 	}
 }

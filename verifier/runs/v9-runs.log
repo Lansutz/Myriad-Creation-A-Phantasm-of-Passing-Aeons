@@ -1,0 +1,210 @@
+[2026-12-06T12:58:25Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(743,14): error CS0246: The type or namespace name 'CaravanSaveData' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(779,35): error CS0246: The type or namespace name 'CaravanSaveData' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T12:58:34Z] exit_code: 1 check: coinage-caravan-first
+
+[2026-12-06T12:58:43Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release (after DTO namespace fix)
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(294,9): error CS0019: Operator '!=' cannot be applied to operands of type 'GoodsDef' and '<null>' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CurrencySystem.cs(74,7): error CS0019: Operator '==' cannot be applied to operands of type 'GoodsDef' and '<null>' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T12:58:46Z] exit_code: 1 check: coinage-caravan-dto-namespace-fix
+
+[2026-12-06T12:58:53Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release (after GoodsDef struct fix)
+Unhandled exception. System.InvalidOperationException: ASSERT 35: route endpoints survive
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/Program.cs:line 21
+   at Program.CaravanRoundTrip() in /mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/Program.cs:line 118
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/Program.cs:line 246
+[2026-12-06T12:58:58Z] exit_code: 134 check: coinage-caravan-goodsdef-struct-fix
+
+[2026-12-06T12:59:05Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release (JSON IncludeFields fixture fix)
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+[2026-12-06T12:59:25Z] exit_code: 0 check: coinage-caravan-json-fixture-fix
+
+[2026-12-06T12:59:44Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+[2026-12-06T12:59:49Z] exit_code: 0 check: storage-v6-regression
+
+[2026-12-06T12:59:49Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+[2026-12-06T12:59:54Z] exit_code: 0 check: storage-v7-regression
+
+[2026-12-06T12:59:54Z] command: python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1546
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+[2026-12-06T13:00:33Z] exit_code: 0 check: a2-regression
+
+[2026-12-06T13:01:29Z] command: python3 inline D181 documentation and verifier consistency checks
+D181_DOC_AND_VERIFIER_OK files=6
+[2026-12-06T13:01:30Z] exit_code: 0 check: d181-docs
+
+[2026-12-06T13:01:39Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+[2026-12-06T13:01:41Z] exit_code: 134 check: market-regression
+
+[2026-12-06T13:01:49Z] command: env ECONOMY_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+[2026-12-06T13:01:51Z] exit_code: 0 check: market-regression-correct-path
+
+[2026-12-06T13:01:51Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+[2026-12-06T13:01:54Z] exit_code: 0 check: camp-storage-regression
+
+[2026-12-06T13:01:54Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+[2026-12-06T13:01:57Z] exit_code: 0 check: generation-v3-regression
+
+[2026-12-06T13:01:57Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj -c Release
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+[2026-12-06T13:02:00Z] exit_code: 0 check: generation-v4-regression
+
+[2026-12-06T13:04:10Z] command: dotnet restore verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts --nologo --verbosity quiet
+[2026-12-06T13:04:12Z] exit_code: 0 check: save-policy-restore
+
+[2026-12-06T13:04:12Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_EDITOR -p:AssemblyName=SavePolicyCoreCheck_UNITY_EDITOR
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.71
+[2026-12-06T13:04:16Z] exit_code: 0 check: save-policy-UNITY_EDITOR-build
+
+[2026-12-06T13:04:16Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_EDITOR.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T13:04:17Z] exit_code: 0 check: save-policy-UNITY_EDITOR-run
+
+[2026-12-06T13:04:17Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_STANDALONE -p:AssemblyName=SavePolicyCoreCheck_UNITY_STANDALONE
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.97
+[2026-12-06T13:04:21Z] exit_code: 0 check: save-policy-UNITY_STANDALONE-build
+
+[2026-12-06T13:04:21Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T13:04:21Z] exit_code: 0 check: save-policy-UNITY_STANDALONE-run
+
+[2026-12-06T13:04:21Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_STANDALONE_OSX -p:AssemblyName=SavePolicyCoreCheck_UNITY_STANDALONE_OSX
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.27
+[2026-12-06T13:04:25Z] exit_code: 0 check: save-policy-UNITY_STANDALONE_OSX-build
+
+[2026-12-06T13:04:25Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE_OSX.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T13:04:26Z] exit_code: 0 check: save-policy-UNITY_STANDALONE_OSX-run
+
+[2026-12-06T13:04:26Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_WEBGL -p:AssemblyName=SavePolicyCoreCheck_UNITY_WEBGL
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.03
+[2026-12-06T13:04:29Z] exit_code: 0 check: save-policy-UNITY_WEBGL-build
+
+[2026-12-06T13:04:29Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_WEBGL.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T13:04:30Z] exit_code: 0 check: save-policy-UNITY_WEBGL-run
+[2026-12-06T13:43:02Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release (Core.Data PopulationLedger compatibility)
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(851,30): error CS0117: 'SettlementMarketEmergence' does not contain a definition for 'RecordExchange' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T13:43:09Z] exit_code: 1 check: coinage-caravan-population-api
+[2026-12-06T13:43:28Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release (market exchange fixture compatibility)
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+[2026-12-06T13:43:46Z] exit_code: 0 check: coinage-caravan-market-exchange-fixture
+
+[2026-12-06T22:16:24+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-10T20:11:01+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+timestamp=2026-12-10T20:26:43+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+exit_code=0
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+
+[2026-12-10T12:54:50Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-10T13:05:41Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1039,49): error CS0117: 'AgricultureYield' does not contain a definition for 'FarmBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1040,54): error CS0117: 'AgricultureYield' does not contain a definition for 'IrrigationBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1043,27): error CS0117: 'AgricultureYield' does not contain a definition for 'AssetMultiplier' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1065,82): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1074,46): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T13:08:07Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-12T13:35:44Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-12T14:02:33Z] command=dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:25Z] command=dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+[2026-12-12T14:14:39Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/Stubs.cs(367,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/Stubs.cs(367,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:17:58Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-12T14:27:46Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:30:18Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+
+[2026-12-13T11:36:58Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-13T11:45:11Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0

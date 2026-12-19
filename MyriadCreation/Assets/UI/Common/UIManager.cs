@@ -83,13 +83,19 @@ public partial class UIManager : MonoBehaviour, MyriadCreation.App.Contracts.IGa
         {
         }
 
+        private int _lastChronicleEntryId = 0;
+        private bool _chronicleCursorInitialized;
+
         /// <summary>4d：注入聚合视图并刷新相关面板（null 时显示空/不抛）。</summary>
         public void SetWorldReadModel(IWorldReadModel view)
         {
             _worldReadModel = view;
             _mapStatsView = view;
+            // 绑定当下即建立游标：不回放既有历史，也不漏掉绑定后、首次轮询前发生的新事件。
+            _lastChronicleEntryId = view?.GetLatestChronicleEntryId() ?? 0;
+            _chronicleCursorInitialized = view != null;
             UpdateTopBar();
-            var settlementPanel = FindAnyObjectByType<MyriadCreation.UI.Panels.SettlementDetailPanel>(
+            var settlementPanel = UnityEngine.Object.FindAnyObjectByType<MyriadCreation.UI.Panels.SettlementDetailPanel>(
                 FindObjectsInactive.Include);
             if (settlementPanel != null)
             {
@@ -454,7 +460,49 @@ public partial class UIManager : MonoBehaviour, MyriadCreation.App.Contracts.IGa
                     RefreshSocietyPanel();
                 if (musicPanel != null && musicPanel.activeSelf)
                     RefreshMusicPanel();
+                PollChronicle();
             }
+        }
+
+        private void PollChronicle()
+        {
+            if (_worldReadModel == null) return;
+            if (!_chronicleCursorInitialized)
+            {
+                _lastChronicleEntryId = _worldReadModel.GetLatestChronicleEntryId();
+                _chronicleCursorInitialized = true;
+                return;
+            }
+            var reports = _worldReadModel.GetPublicReportsAfter(_lastChronicleEntryId, 50);
+            if (reports == null) return;
+            for (int i = 0; i < reports.Count; i++)
+            {
+                var r = reports[i];
+                if (r == null) continue;
+                if (!string.IsNullOrEmpty(r.text))
+                {
+                    string prefix = r.certainty < 0.7f ? "据传：" : "";
+                    string msg = prefix + r.text;
+                    EventLogKind kind = MapEventTypeToLogKind(r.eventType);
+                    AddEventLog(msg, kind);
+                }
+                // 空公开文本也要推进游标，避免下轮重复扫描同一批记录。
+                if (r.entryId > _lastChronicleEntryId)
+                    _lastChronicleEntryId = r.entryId;
+            }
+        }
+
+        private static EventLogKind MapEventTypeToLogKind(string eventType)
+        {
+            if (string.IsNullOrEmpty(eventType)) return EventLogKind.Info;
+            string t = eventType.ToLowerInvariant();
+            if (t.Contains("war") || t.Contains("peace"))
+                return EventLogKind.War;
+            if (t.Contains("economy") || t.Contains("economic") || t.Contains("famine"))
+                return EventLogKind.Economy;
+            if (t.Contains("warning") || t.Contains("rebellion") || t.Contains("disaster") || t.Contains("crisis"))
+                return EventLogKind.Warning;
+            return EventLogKind.Info;
         }
 
  /// <summary>初始化UI</summary>

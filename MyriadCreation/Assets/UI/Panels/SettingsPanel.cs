@@ -12,8 +12,8 @@ namespace MyriadCreation.UI.Panels
 {
     /// <summary>
     /// 完整游戏设置面板（代码动态生成，沿用 TMPFontUtility 中文字体）：
-    /// 分辨率 / 显示模式 / 垂直同步 / 画质 / 帧率上限 / UI 缩放 / 语言 /
-    /// 主·音乐·音效音量 / 新游戏默认地图尺寸 / 存档路径只读提示 / 重置默认。
+    /// 画面与场景表现 / 界面与世界信息 / 音频 / 新游戏与存档。
+    /// 建筑人物显示上限只是 UI 展示偏好；聚落与区划结构容量由局内设置单独管理。
     /// 所有设置经 <see cref="SettingsModel"/> 持久化（PlayerPrefs，前缀 MyriadCreation.Settings.*），
     /// 应用时由 <see cref="SettingsService"/> 落到引擎；面板打开时重新读取当前值。
     /// </summary>
@@ -25,6 +25,7 @@ namespace MyriadCreation.UI.Panels
         private GameObject _root;
         private Action _onClose;
         private SettingsModel _model;
+        private ScrollRect _panelScroll;
 
         private TMP_Dropdown _resolutionDropdown;
         private TMP_Dropdown _displayModeDropdown;
@@ -36,6 +37,7 @@ namespace MyriadCreation.UI.Panels
         private TMP_Dropdown _fontChoiceDropdown;
         private TMP_Dropdown _mapSizeDropdown;
         private TMP_Dropdown _settlementStructureDisplayLimitDropdown;
+        private TMP_Dropdown _autoSaveIntervalDropdown;
         private Slider _masterSlider;
         private Slider _musicSlider;
         private Slider _sfxSlider;
@@ -72,26 +74,41 @@ namespace MyriadCreation.UI.Panels
             overlayObj.GetComponent<Image>().color = new Color(0, 0, 0, 0.75f);
             overlayObj.transform.SetParent(parent, false);
 
-            // 面板
-            var panelObj = new GameObject("Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            // 视口随窗口高度收缩，内容保持固定高度并可滚动；低分辨率也能访问底部按钮。
+            var panelObj = new GameObject("Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
             var prt = panelObj.GetComponent<RectTransform>();
-            prt.anchorMin = new Vector2(0.5f, 0.5f); prt.anchorMax = new Vector2(0.5f, 0.5f);
+            prt.anchorMin = new Vector2(0.5f, 0f); prt.anchorMax = new Vector2(0.5f, 1f);
             prt.pivot = new Vector2(0.5f, 0.5f);
             prt.anchoredPosition = Vector2.zero;
-            prt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            prt.sizeDelta = new Vector2(PanelWidth, -48f);
             panelObj.GetComponent<Image>().color = new Color(0.10f, 0.11f, 0.14f, 0.98f);
             panelObj.transform.SetParent(overlayObj.transform, false);
-            var panel = panelObj.transform;
 
-            float y = 470f;
-            CreateText(panel, "Title", "设置", 32, new Color(0.88f, 0.75f, 0.45f, 1f), FontStyles.Bold,
+            var contentObj = new GameObject("Content", typeof(RectTransform));
+            var crt = contentObj.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0.5f, 1f); crt.anchorMax = new Vector2(0.5f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.anchoredPosition = Vector2.zero;
+            crt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            contentObj.transform.SetParent(panelObj.transform, false);
+            _panelScroll = panelObj.AddComponent<ScrollRect>();
+            _panelScroll.viewport = prt;
+            _panelScroll.content = crt;
+            _panelScroll.horizontal = false;
+            _panelScroll.vertical = true;
+            _panelScroll.movementType = ScrollRect.MovementType.Clamped;
+            _panelScroll.scrollSensitivity = 32f;
+            var panel = contentObj.transform;
+
+            float y = -30f;
+            CreateText(panel, "Title", "游戏设置", 32, new Color(0.88f, 0.75f, 0.45f, 1f), FontStyles.Bold,
                 new Vector2(0, y), TextAlignmentOptions.Center, new Vector2(400, 40));
             y -= 40f;
             CreateSeparator(panel, y);
             y -= 34f;
 
-            // ===== 显示 =====
-            CreateSection(panel, "显示", ref y);
+            // ===== 画面与场景表现 =====
+            CreateSection(panel, "画面与场景表现", ref y);
 
             CreateRowLabel(panel, "分辨率", y);
             _resolutionDropdown = CreateDropdown(panel, "分辨率",
@@ -117,9 +134,27 @@ namespace MyriadCreation.UI.Panels
                 new Vector2(120, y - 6), new Vector2(380, 32), BuildFrameRateLabels());
             y -= 42f;
 
+            // ===== 界面与世界信息：只影响阅读与展示，不改变人口或结构模拟容量 =====
+            CreateSection(panel, "界面与世界信息", ref y);
+
             CreateRowLabel(panel, "UI 缩放", y);
             _uiScaleDropdown = CreateDropdown(panel, "UI 缩放",
                 new Vector2(120, y - 6), new Vector2(380, 32), BuildUiScaleLabels());
+            y -= 42f;
+
+            CreateRowLabel(panel, "界面字体", y);
+            _fontChoiceDropdown = CreateDropdown(panel, "界面字体",
+                new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.FontChoiceLabels));
+            y -= 42f;
+
+            CreateRowLabel(panel, "语言", y);
+            _languageDropdown = CreateDropdown(panel, "语言",
+                new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.LanguageLabels));
+            y -= 42f;
+
+            CreateRowLabel(panel, "建筑人物显示上限", y);
+            _settlementStructureDisplayLimitDropdown = CreateDropdown(panel, "建筑人物显示上限",
+                new Vector2(120, y - 6), new Vector2(380, 32), BuildSettlementStructureDisplayLimitLabels());
             y -= 42f;
 
             // ===== 音频 =====
@@ -132,31 +167,21 @@ namespace MyriadCreation.UI.Panels
             _sfxSlider = CreateSlider(panel, "音效音量", y, out _sfxValue);
             y -= 42f;
 
-            // ===== 其它 =====
-            CreateSection(panel, "其它", ref y);
-
-            CreateRowLabel(panel, "界面字体", y);
-            _fontChoiceDropdown = CreateDropdown(panel, "界面字体",
-                new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.FontChoiceLabels));
-            y -= 42f;
-
-            CreateRowLabel(panel, "语言", y);
-            _languageDropdown = CreateDropdown(panel, "语言",
-                new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.LanguageLabels));
-            y -= 42f;
+            // ===== 新游戏与存档：默认值只影响此后创建的世界，不回写既有局内规则 =====
+            CreateSection(panel, "新游戏与存档", ref y);
 
             CreateRowLabel(panel, "新游戏默认地图尺寸", y);
             _mapSizeDropdown = CreateDropdown(panel, "新游戏默认地图尺寸",
                 new Vector2(120, y - 6), new Vector2(380, 32), new List<string>(SettingsModel.MapSizeLabels));
             y -= 42f;
 
-            CreateRowLabel(panel, "建筑人物显示上限", y);
-            _settlementStructureDisplayLimitDropdown = CreateDropdown(panel, "建筑人物显示上限",
-                new Vector2(120, y - 6), new Vector2(380, 32), BuildSettlementStructureDisplayLimitLabels());
+            CreateRowLabel(panel, "自动存档间隔", y);
+            _autoSaveIntervalDropdown = CreateDropdown(panel, "自动存档间隔",
+                new Vector2(120, y - 6), new Vector2(380, 32), BuildAutoSaveIntervalLabels());
             y -= 46f;
 
             _hintText = CreateText(panel, "Hint",
-                "提示：vSync 开启时帧率上限不生效；语言切换后部分已打开面板文本需重开生效。",
+                "提示：自动存档按现实时间计时；语言切换后部分已打开面板文本需重开生效。",
                 13, new Color(0.65f, 0.68f, 0.72f, 1f), FontStyles.Normal,
                 new Vector2(0, y), TextAlignmentOptions.Center, new Vector2(PanelWidth - 80, 40));
             y -= 46f;
@@ -190,6 +215,7 @@ namespace MyriadCreation.UI.Panels
             // 打开时重新读取当前值（含启动默认/其它入口修改）
             _model = SettingsModel.LoadOrCreate();
             RefreshControlsFromModel();
+            if (_panelScroll != null) _panelScroll.verticalNormalizedPosition = 1f;
             _root.SetActive(true);
         }
 
@@ -310,6 +336,10 @@ namespace MyriadCreation.UI.Panels
                 _settlementStructureDisplayLimitDropdown.value =
                     SettingsModel.IndexOfSettlementStructureDisplayLimit(_model.SettlementStructureDisplayLimit);
             }
+            if (_autoSaveIntervalDropdown != null)
+            {
+                _autoSaveIntervalDropdown.value = SettingsModel.IndexOfAutoSaveInterval(_model.AutoSaveIntervalMinutes);
+            }
             if (_masterSlider != null)
             {
                 _masterSlider.value = _model.MasterVolume;
@@ -384,6 +414,12 @@ namespace MyriadCreation.UI.Panels
                 _model.SettlementStructureDisplayLimit =
                     SettingsModel.AllowedSettlementStructureDisplayLimits[index];
             }
+            if (_autoSaveIntervalDropdown != null)
+            {
+                int index = Mathf.Clamp(_autoSaveIntervalDropdown.value, 0,
+                    AutoSaveIntervalPolicy.AllowedMinutes.Length - 1);
+                _model.AutoSaveIntervalMinutes = AutoSaveIntervalPolicy.AllowedMinutes[index];
+            }
             if (_masterSlider != null)
             {
                 _model.MasterVolume = _masterSlider.value;
@@ -455,6 +491,19 @@ namespace MyriadCreation.UI.Panels
                 labels.Add(value == SettingsModel.DefaultSettlementStructureDisplayLimit
                     ? value + " 人（默认）"
                     : value + " 人");
+            }
+            return labels;
+        }
+
+        private static List<string> BuildAutoSaveIntervalLabels()
+        {
+            var labels = new List<string>(AutoSaveIntervalPolicy.AllowedMinutes.Length);
+            for (int i = 0; i < AutoSaveIntervalPolicy.AllowedMinutes.Length; i++)
+            {
+                int value = AutoSaveIntervalPolicy.AllowedMinutes[i];
+                labels.Add(value == AutoSaveIntervalPolicy.DefaultMinutes
+                    ? value + " 分钟（默认）"
+                    : value + " 分钟");
             }
             return labels;
         }

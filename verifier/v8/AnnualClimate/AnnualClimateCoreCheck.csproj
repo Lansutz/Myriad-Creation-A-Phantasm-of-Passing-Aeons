@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>AnnualClimateCoreCheck</AssemblyName>
+    <PROJECT_ROOT Condition="'$(PROJECT_ROOT)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../..'))</PROJECT_ROOT>
+    <CORE_SRC Condition="'$(CORE_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/Core</CORE_SRC>
+    <WORLD_SRC Condition="'$(WORLD_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/World</WORLD_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Enums/GameEnums.cs" Link="GameEnums.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Data/GameCalendar.cs" Link="GameCalendar.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Climate/AnnualClimateModel.cs" Link="AnnualClimateModel.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Climate/AtmosphericCirculation.cs" Link="AtmosphericCirculation.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Climate/PlanetClimateSimulator.cs" Link="PlanetClimateSimulator.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Climate/HumidityProvince.cs" Link="HumidityProvince.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Climate/ThermalBelt.cs" Link="ThermalBelt.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Biome/HoldridgeBiomeClassifier.cs" Link="HoldridgeBiomeClassifier.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Biome/BiomeAttributes.cs" Link="BiomeAttributes.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Biome/BiomeRegistry.cs" Link="BiomeRegistry.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Biome/BiomeDef.cs" Link="BiomeDef.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Terrain/EcologyModel.cs" Link="EcologyModel.cs" />
+  </ItemGroup>
+</Project>

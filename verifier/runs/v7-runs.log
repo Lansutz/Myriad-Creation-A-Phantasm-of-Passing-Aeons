@@ -1,0 +1,87 @@
+
+[2026-12-06T04:57:19Z] command=PROJECT_ROOT=.../myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+[2026-12-06T04:57:28Z] end
+[2026-12-06T13:43:02Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release (Core.Data PopulationLedger compatibility)
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(851,30): error CS0117: 'SettlementMarketEmergence' does not contain a definition for 'RecordExchange' [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T13:43:09Z] exit_code: 1 check: storage-readmodel-population-api
+[2026-12-06T13:43:28Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release (market exchange fixture compatibility)
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+[2026-12-06T13:43:34Z] exit_code: 0 check: storage-readmodel-market-exchange-fixture
+
+[2026-12-06T22:16:24+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-10T20:11:01+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+timestamp=2026-12-10T20:26:56+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+exit_code=0
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+timestamp=2026-12-10T20:42:06+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+exit_code=0
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+
+[2026-12-10T13:08:34Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-12T13:36:08Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-12T14:02:41Z] command=dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:37Z] command=dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+[2026-12-12T14:14:48Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/Stubs.cs(367,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/Stubs.cs(367,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:18:13Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-12T14:27:54Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:30:31Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+
+[2026-12-13T11:37:26Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-13T11:45:36Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0

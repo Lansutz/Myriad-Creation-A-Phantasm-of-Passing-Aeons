@@ -1,3 +1,71 @@
 {
-  "races": []
+  "races": [
+    {
+      "raceId": 0,
+      "raceName": "人族",
+      "description": "以人类物种生理定义为寿命、繁殖和体型基线；族群频率仅决定创始人抽样。",
+      "baseLifespan": 1.0,
+      "growthRate": 1.0,
+      "reproductionRate": 1.0,
+      "physicalStrength": 1.0,
+      "diseaseResistance": 1.0,
+      "environmentalTolerance": 1.0,
+      "visualAcuity": 1.0,
+      "auditoryRange": 1.0,
+      "olfactorySensitivity": 1.0,
+      "cognitiveCapacity": 1.0,
+      "transformativity": 50.0,
+      "infantryBonus": 1.0,
+      "cavalryBonus": 1.0,
+      "navyBonus": 1.0,
+      "moraleBase": 1.0,
+      "genomeId": "genome_human",
+      "speciesId": "species_human",
+      "intelligenceBaseline": 50.0,
+      "martialBaseline": 50.0,
+      "lifespanBaseYears": 75.0,
+      "lifespanRangeYears": 15.0,
+      "resistanceBaseline": 50.0,
+      "inheritSpeciesPhysiology": true,
+      "coldTolerance": 0.5,
+      "heatTolerance": 0.5,
+      "aridityTolerance": 0.5,
+      "humidityTolerance": 0.5,
+      "altitudeTolerance": 0.5,
+      "populationAlleleFrequencies": [
+        {
+          "locusId": "lifespan_dna_repair",
+          "alleles": [
+            { "alleleId": "lifespan_dna_repair_decrease", "frequency": 0.2 },
+            { "alleleId": "lifespan_dna_repair_reference", "frequency": 0.55 },
+            { "alleleId": "lifespan_dna_repair_increase", "frequency": 0.25 }
+          ]
+        },
+        {
+          "locusId": "intelligence_neural_plasticity",
+          "alleles": [
+            { "alleleId": "intelligence_neural_plasticity_decrease", "frequency": 0.25 },
+            { "alleleId": "intelligence_neural_plasticity_reference", "frequency": 0.5 },
+            { "alleleId": "intelligence_neural_plasticity_increase", "frequency": 0.25 }
+          ]
+        },
+        {
+          "locusId": "martial_muscle_fiber_composition",
+          "alleles": [
+            { "alleleId": "martial_muscle_fiber_composition_decrease", "frequency": 0.3 },
+            { "alleleId": "martial_muscle_fiber_composition_reference", "frequency": 0.5 },
+            { "alleleId": "martial_muscle_fiber_composition_increase", "frequency": 0.2 }
+          ]
+        },
+        {
+          "locusId": "resistance_immune_recognition",
+          "alleles": [
+            { "alleleId": "resistance_immune_recognition_decrease", "frequency": 0.2 },
+            { "alleleId": "resistance_immune_recognition_reference", "frequency": 0.6 },
+            { "alleleId": "resistance_immune_recognition_increase", "frequency": 0.2 }
+          ]
+        }
+      ]
+    }
+  ]
 }

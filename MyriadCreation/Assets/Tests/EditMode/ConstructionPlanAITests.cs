@@ -64,6 +64,12 @@ namespace MyriadCreation.Tests.EditMode
             RealmData realm = FirstRealm(world);
             Assert.IsNotNull(realm, "前置：应有政权");
             realm.treasury = 10000f;
+            // 富裕政权会选择 500 集市；真实世界开工还必须由地块所属区域库提供木材。
+            foreach (TradeCenter center in world.tradeCenters.Values)
+            {
+                Assert.AreEqual(100f, center.AddGoodsReturningAccepted(30, 100f), 0.001f,
+                    "测试前提：区域库应有足够普通货物容量接收建材");
+            }
 
             RunAIDays(world, realm, 400);
 
@@ -72,6 +78,23 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsNotNull(construction, "有财政余量的政权应通过 AI 下建造令");
             Assert.IsTrue(construction.requirements.Exists(r => r.key == "treasury"),
                 "建造计划必须带财政需求，不允许绕过统一计划系统直接落建筑");
+        }
+
+        [Test]
+        public void RichRealmWithoutConstructionMaterials_DoesNotIssueConstructionPlan()
+        {
+            var world = NewWorld();
+            RealmData realm = FirstRealm(world);
+            Assert.IsNotNull(realm, "前置：应有政权");
+            realm.treasury = 10000f;
+            foreach (TradeCenter center in world.tradeCenters.Values)
+                center.inventory.Remove(30);
+
+            RunAIDays(world, realm, 400);
+
+            List<PlanSaveData> plans = world.Plans.CapturePlans();
+            Assert.IsFalse(plans.Exists(p => p.type == (int)PlanType.Construction),
+                "国库充足但真实区域库没有木材时不得立项");
         }
 
         [Test]

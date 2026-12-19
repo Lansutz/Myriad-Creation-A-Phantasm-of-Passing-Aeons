@@ -113,6 +113,9 @@ namespace MyriadCreation.Save.Contracts
         public string material;
         public float repair_progress;
         public FacilityFormSaveData facility_form;
+        // v19：空间承载与区划容量统计；旧档缺省为空字符串。
+        public string host_block_id;
+        public string district_block_id;
     }
 
     [Serializable]

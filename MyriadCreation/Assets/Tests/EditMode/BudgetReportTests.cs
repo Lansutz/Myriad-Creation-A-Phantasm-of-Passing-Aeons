@@ -27,6 +27,7 @@ namespace MyriadCreation.Tests.EditMode
             }
             _objects.Clear();
             TreasuryLedger.ClearHistory();
+            TaxReceiptLedger.Clear();
         }
 
         private GameWorld NewWorld()
@@ -113,6 +114,40 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(120f, report.expense, 0.01f, "窗口内支出应被统计");
             Assert.IsFalse(report.lines.Exists(l => l.reason == "old"), "窗口外流水应被过滤");
             Assert.AreEqual(-120f, report.net, 0.01f, "净额 = 收入 - 支出");
+        }
+
+        [Test]
+        public void LedgerPersistence_RestoresEvidenceWithoutSettlingAgain()
+        {
+            var realm = new RealmData { realmId = 7, treasury = 500f };
+            TreasuryLedger.Record(7, 100, 25f, "tax");
+            TreasuryLedger.Record(7, 101, -5f, "construction");
+            TaxReceiptLedger.Record(7, 100, 3, 53, 2.5f);
+            var treasurySaved = TreasuryLedger.CaptureHistory();
+            var taxSaved = TaxReceiptLedger.CaptureHistory();
+            TreasuryLedger.Record(8, 999, 999f, "other_world");
+            TaxReceiptLedger.Record(8, 999, 9, 99, 99f);
+
+            TreasuryLedger.RestoreHistory(treasurySaved);
+            TaxReceiptLedger.RestoreHistory(taxSaved);
+
+            var treasury = TreasuryLedger.GetHistory(7, 0);
+            var receipts = TaxReceiptLedger.GetHistory(7, 0);
+            Assert.AreEqual(2, treasury.Count, "货币收支凭据完整恢复");
+            Assert.AreEqual("tax", treasury[0].reason);
+            Assert.AreEqual(-5f, treasury[1].amount, 0.001f);
+            Assert.AreEqual(1, receipts.Count, "实物税凭据完整恢复");
+            Assert.AreEqual(3, receipts[0].regionId);
+            Assert.AreEqual(53, receipts[0].goodsId);
+            Assert.AreEqual(2.5f, receipts[0].delivered, 0.001f);
+            Assert.AreEqual(500f, realm.treasury, 0.001f, "恢复只读凭据不得再次改变国库余额");
+            Assert.AreEqual(0, TreasuryLedger.GetHistory(8, 0).Count, "恢复前清除其他世界货币流水");
+            Assert.AreEqual(0, TaxReceiptLedger.GetHistory(8, 0).Count, "恢复前清除其他世界实物税流水");
+
+            TreasuryLedger.RestoreHistory(null);
+            TaxReceiptLedger.RestoreHistory(null);
+            Assert.AreEqual(0, TreasuryLedger.GetHistory(7, 0).Count, "旧档缺货币流水段时恢复空表");
+            Assert.AreEqual(0, TaxReceiptLedger.GetHistory(7, 0).Count, "旧档缺实物税段时恢复空表");
         }
     }
 }

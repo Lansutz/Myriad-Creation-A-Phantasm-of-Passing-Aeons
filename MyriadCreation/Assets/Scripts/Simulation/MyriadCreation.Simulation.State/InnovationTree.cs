@@ -24,6 +24,7 @@ public class InnovationTree
 
 	private readonly Dictionary<int, HashSet<int>> _realmDiscovered = new Dictionary<int, HashSet<int>>();
 
+	// 旧月度模型的存档兼容数据；现行实践池／研究点主链不再调用 MonthlyTickProgress。
 	private readonly Dictionary<int, InnovationProgress> _innovationProgress = new Dictionary<int, InnovationProgress>();
 
 	private readonly Dictionary<string, float> _resourceCumulativeOutput = new Dictionary<string, float>();
@@ -230,6 +231,13 @@ public class InnovationTree
 		if (world != null && !HasMinimumPractice(realmId, def))
 		{
 			return false;
+		}
+		// 研究点属于具体项目；换项不能把旧项目的完成度移植给新项目。
+		// 重复开始同一项目则保留现有点数，避免 UI/命令重复提交造成意外清零。
+		if (_realmCurrentResearch.TryGetValue(realmId, out int currentInnovationId)
+			&& currentInnovationId != innovationId)
+		{
+			_realmResearchPoints[realmId] = 0f;
 		}
 		_realmCurrentResearch[realmId] = innovationId;
 		if (!_realmResearchPoints.ContainsKey(realmId))
@@ -666,9 +674,6 @@ public class InnovationTree
 	public float GetEffectiveResearchRate(int realmId, int innovationId, float baseRate, CultureData culture)
 	{
 		float num = baseRate * GetLearningDifficulty(realmId, innovationId);
-		if (_innovations.TryGetValue(innovationId, out var value))
-		{
-		}
 		if (culture != null && _innovations.TryGetValue(innovationId, out var value2))
 		{
 			bool flag = culture.HasInnovationAffinity(value2.field.ToString());
@@ -845,110 +850,6 @@ public class InnovationTree
 				{
 					num += resource.EffectiveOutput * 10f;
 				}
-			}
-		}
-		return num;
-	}
-
-	public void MonthlyTickProgress(GameWorld world, int realmId, int innovationId, float monthlyOutput, float averageQuality, int researcherCount, bool hasFacility)
-	{
-		if (!_innovations.TryGetValue(innovationId, out var value) || HasInnovation(realmId, innovationId))
-		{
-			return;
-		}
-		InnovationProgress progress = GetProgress(innovationId);
-		progress.isAvailable = ArePrerequisitesMet(world, realmId, value);
-		if (!progress.isAvailable)
-		{
-			progress.lockedReason = GetLockedReason(world, realmId, value);
-			progress.monthlyGain = 0f;
-			return;
-		}
-		progress.gainBreakdown.Clear();
-		progress.cumulativeOutput += monthlyOutput;
-		progress.averageQuality = averageQuality;
-		if (monthlyOutput > 0f)
-		{
-			progress.oldMethodPracticeCount++;
-		}
-		if (value.requiredAnyResources != null)
-		{
-			foreach (int requiredAnyResource in value.requiredAnyResources)
-			{
-				AccumulateResourceOutput(realmId, requiredAnyResource, GetResourceMonthlyOutput(world, realmId, requiredAnyResource));
-			}
-		}
-		if (value.requiredAllResources != null)
-		{
-			foreach (int requiredAllResource in value.requiredAllResources)
-			{
-				AccumulateResourceOutput(realmId, requiredAllResource, GetResourceMonthlyOutput(world, realmId, requiredAllResource));
-			}
-		}
-		float num = averageQuality * 50f;
-		float num2 = Mathf.Min(progress.cumulativeOutput, num);
-		float num3 = 0f;
-		if (num2 > 0f)
-		{
-			float num4 = 1f + (averageQuality - 5f) * 0.1f;
-			num3 = Mathf.Log(1f + num2) * 0.4f * Mathf.Max(0.1f, num4);
-			progress.gainBreakdown["生产实践"] = num3;
-		}
-		if (progress.cumulativeOutput > num)
-		{
-			progress.gainBreakdown["产量已达品质上限(需提升品质)"] = 0f;
-		}
-		float num5 = (float)researcherCount * 0.15f;
-		if (progress.oldMethodPracticeCount >= 30)
-		{
-			num5 *= 2f;
-			progress.gainBreakdown["角色灵感加成"] = num5 * 0.5f;
-		}
-		if (researcherCount > 0)
-		{
-			progress.gainBreakdown["角色研究"] = num5;
-		}
-		float num6 = 0f;
-		if (hasFacility)
-		{
-			num6 = 0.2f;
-			progress.gainBreakdown["设施支持"] = num6;
-		}
-		float num7 = 0.1f;
-		progress.gainBreakdown["基础观察"] = num7;
-		float num8 = num7 + num3 + num5 + num6;
-		float num9 = 1f / (1f + progress.progress / 60f);
-		progress.gainBreakdown["边际递减系数"] = num9;
-		float num10 = num8 * num9;
-		progress.progress += (progress.monthlyGain = Mathf.Min(num10, 2f));
-		progress.lockedReason = "";
-		if (progress.progress >= 100f)
-		{
-			CompleteResearch(realmId, innovationId);
-			progress.progress = 100f;
-		}
-	}
-
-	private float GetRelevantResourceOutput(GameWorld world, int realmId, InnovationDef def)
-	{
-		float num = 0f;
-		if (def.requiredAnyResources != null && def.requiredAnyResources.Count > 0)
-		{
-			foreach (int requiredAnyResource in def.requiredAnyResources)
-			{
-				num = Mathf.Max(num, GetResourceMonthlyOutput(world, realmId, requiredAnyResource));
-			}
-		}
-		if (def.requiredAllResources != null && def.requiredAllResources.Count > 0)
-		{
-			float num2 = float.MaxValue;
-			foreach (int requiredAllResource in def.requiredAllResources)
-			{
-				num2 = Mathf.Min(num2, GetResourceMonthlyOutput(world, realmId, requiredAllResource));
-			}
-			if (num2 < float.MaxValue)
-			{
-				num = num2;
 			}
 		}
 		return num;

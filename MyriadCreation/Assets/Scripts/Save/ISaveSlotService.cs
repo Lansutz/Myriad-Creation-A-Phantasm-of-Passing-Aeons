@@ -8,6 +8,12 @@ public interface ISaveSlotService
 {
 	string GetSaveDirectory();
 
+	string AutoSaveSlotName { get; }
+
+	bool IsAutoSave(string saveName);
+
+	bool IsValidManualSaveName(string saveName);
+
 	string[] ListSaves();
 
 	bool DeleteSave(string saveName);

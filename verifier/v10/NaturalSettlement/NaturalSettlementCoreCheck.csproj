@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>NaturalSettlementCoreCheck</AssemblyName>
+    <PROJECT_ROOT Condition="'$(PROJECT_ROOT)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../..'))</PROJECT_ROOT>
+    <GAME_SRC Condition="'$(GAME_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts</GAME_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Data/PopulationBlock.cs" Link="PopulationBlock.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Data/PopulationLedger.cs" Link="PopulationLedger.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Enums/EconomicClass.cs" Link="EconomicClass.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Enums/SocialStratum.cs" Link="SocialStratum.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Enums/OccupationFlags.cs" Link="OccupationFlags.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Enums/SiteMode.cs" Link="SiteMode.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementFunction.cs" Link="SettlementFunction.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementMarket.cs" Link="SettlementMarket.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs" Link="TradeCenter.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs" Link="SettlementProduction.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs" Link="SettlementProductionRuntime.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/SettlementLocalSpecialization.cs" Link="SettlementLocalSpecialization.cs" />
+  </ItemGroup>
+</Project>

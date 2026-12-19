@@ -82,6 +82,24 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void TradeCenter_MutationsRejectInvalidAmounts_WithoutCreatingOrRemovingStock()
+        {
+            var center = new TradeCenter { inventoryCapacity = 100f };
+            center.inventory[0] = 10f;
+            Assert.AreEqual(0f, center.AddGoodsReturningAccepted(0, float.NaN));
+            Assert.AreEqual(0f, center.AddGoodsReturningAccepted(0, float.PositiveInfinity));
+            Assert.AreEqual(0f, center.AddGoodsReturningAccepted(0, -2f));
+            Assert.IsFalse(center.RemoveGoods(0, float.NaN));
+            Assert.IsFalse(center.RemoveGoods(0, -2f), "负扣减不得变成入库");
+            Assert.AreEqual(10f, center.inventory[0]);
+
+            center.inventory[1] = float.NaN;
+            Assert.AreEqual(0f, center.AddGoodsReturningAccepted(1, 1f));
+            Assert.IsFalse(center.RemoveGoods(1, 1f));
+            Assert.IsTrue(float.IsNaN(center.inventory[1]));
+        }
+
+        [Test]
         public void ShelfLife_UsesShelfLifeDays_PerDay()
         {
             var goods = DefaultGoods();
@@ -109,11 +127,71 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void CaravanShelfLife_LegacyRestoreConservesLossAndUsesActualDays()
+        {
+            var goods = DefaultGoods();
+            goods[1].hasShelfLife = true;
+            goods[1].shelfLifeDays = 10f;
+            var source = new EconomyManager(new TileData[0], new Dictionary<int, TradeCenter>(),
+                goods, new CurrencySystem(), new TaxSystem());
+            var caravan = new Caravan { caravanId = 71, fromRegionId = 0, toRegionId = 1 };
+            caravan.cargo[1] = 100f;
+            caravan.cargo[0] = 5f;
+            source.RegisterCaravan(caravan);
+            var restored = new EconomyManager(new TileData[0], new Dictionary<int, TradeCenter>(),
+                goods, new CurrencySystem(), new TaxSystem());
+            restored.RestoreCaravans(source.CaptureCaravans(), source.NextCaravanId);
+
+            float lost = restored.ProcessCaravanShelfLife(2f);
+
+            Caravan loaded = restored.GetActiveCaravans()[0];
+            Assert.AreEqual(81f, loaded.cargo[1], 0.001f, "旧商队 DTO 恢复后按实际两天连续衰减");
+            Assert.AreEqual(5f, loaded.cargo[0], 0.001f, "无保质期货物不衰减");
+            Assert.AreEqual(19f, lost, 0.001f, "报告损失必须等于原量减剩余量");
+            Assert.AreEqual(105f, loaded.cargo[1] + loaded.cargo[0] + lost, 0.001f, "商队货物与损失守恒");
+        }
+
+        [Test]
+        public void CaravanShelfLife_DailyTickDoesNotDecayDeliveredCargoTwice()
+        {
+            var tiles = new TileData[64];
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i] = new TileData { tileIndex = i, regionId = i / 16, buildingLevels = new int[6] };
+            var goods = DefaultGoods();
+            goods[1].hasShelfLife = true;
+            goods[1].shelfLifeDays = 10f;
+            var origin = new TradeCenter { regionId = 0, inventoryCapacity = 1000f };
+            var destination = new TradeCenter { regionId = 1, inventoryCapacity = 1000f };
+            origin.tradeRoutes.Add(new TradeRoute
+            {
+                fromRegionId = 0, toRegionId = 1, currentEfficiency = 1f,
+                nodeTileIndices = new List<int> { 0, 1 }
+            });
+            var economy = new EconomyManager(tiles,
+                new Dictionary<int, TradeCenter> { { 0, origin }, { 1, destination } },
+                goods, new CurrencySystem(), new TaxSystem());
+            var caravan = new Caravan
+            {
+                caravanId = 72, fromRegionId = 0, toRegionId = 1,
+                currentNodeIndex = 1, isMoving = false
+            };
+            caravan.cargo[1] = 100f;
+            economy.RegisterCaravan(caravan);
+
+            economy.DailyTick(2, 100);
+
+            Assert.AreEqual(0, economy.GetActiveCaravans().Count, "到货商队已经卸货退役");
+            Assert.AreEqual(81f, destination.inventory.GetValueOrDefault(1), 0.001f,
+                "到货只走区域两天衰减；若在途和区域重复计算会错误变成 72.9");
+            Assert.AreEqual(0f, origin.inventory.GetValueOrDefault(1), 0.001f, "来源区域不得复制货物");
+        }
+
+        [Test]
         public void EnsureTradeRoutes_CreatesRouteFromSurplusToDeficit()
         {
             var tiles = new TileData[32];
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = true, regionId = i / 16, buildingLevels = new int[6] };
+                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = true, passable = true, regionId = i / 16, buildingLevels = new int[6] };
             var origin = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 1000f };
             var target = new TradeCenter { regionId = 1, centerTileIndex = 16, inventoryCapacity = 1000f };
             origin.localSupply[0] = 100f;
@@ -126,6 +204,85 @@ namespace MyriadCreation.Tests.EditMode
             Assert.Greater(economy.EnsureTradeRoutes(), 0, "供需差应创建路线");
             Assert.AreEqual(1, origin.tradeRoutes.Count, "出向路线数");
             Assert.AreEqual(1, origin.tradeRoutes[0].toRegionId, "路线方向");
+            Assert.Greater(origin.tradeRoutes[0].nodeTileIndices.Count, 2, "新商路必须包含真实中间节点");
+            Assert.IsTrue(TradeRoutePathfinding.IsUsablePath(tiles, 128,
+                origin.tradeRoutes[0], 0, 16), "首尾与每个中间节点都必须真实可通行");
+        }
+
+        [Test]
+        public void TradeRoutePathfinding_DetoursAroundImpassableAndRejectsIsolatedTarget()
+        {
+            var tiles = new TileData[25];
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = true, passable = true };
+            tiles[1].passable = false;
+            tiles[6].passable = false;
+
+            Assert.IsTrue(TradeRoutePathfinding.TryFindPath(tiles, 5, 0, 4,
+                out var path, out var mode), "存在绕行时必须找到路线");
+            Assert.AreEqual(MyriadCreation.World.Hydrology.TransportMode.Land, mode);
+            CollectionAssert.DoesNotContain(1, path);
+            CollectionAssert.DoesNotContain(6, path);
+            Assert.IsTrue(path.Count > 5, "不能穿过障碍走原直线");
+
+            tiles[3].passable = false;
+            tiles[8].passable = false;
+            tiles[9].passable = false;
+            Assert.IsFalse(TradeRoutePathfinding.TryFindPath(tiles, 5, 0, 4,
+                out _, out _), "目标全部入口不可通行时不得瞬移到终点");
+        }
+
+        [Test]
+        public void TradeRoutePathfinding_WaterPathHasRealNodes()
+        {
+            var tiles = new TileData[5];
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = true, passable = true };
+            for (int i = 1; i <= 3; i++)
+                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = false,
+                    oceanTier = GameEnums.OceanTier.DeepSea };
+
+            Assert.IsTrue(TradeRoutePathfinding.TryFindPath(tiles, 5, 0, 4,
+                out var path, out var mode));
+            Assert.AreEqual(MyriadCreation.World.Hydrology.TransportMode.Sea, mode);
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, path);
+            Assert.IsTrue(TradeRoutePathfinding.IsUsablePath(tiles, 5,
+                new TradeRoute { transportMode = mode, nodeTileIndices = path }, 0, 4));
+        }
+
+        [Test]
+        public void EnsureTradeRoutes_RepairsLegacyPathWithoutResettingCaravan()
+        {
+            var tiles = new TileData[32];
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i] = new TileData { tileIndex = i, exists = true, isLand = true, passable = true,
+                    regionId = i / 16, buildingLevels = new int[6] };
+            var origin = new TradeCenter { regionId = 0, centerTileIndex = 0 };
+            var target = new TradeCenter { regionId = 1, centerTileIndex = 7 };
+            origin.tradeRoutes.Add(new TradeRoute
+            {
+                fromRegionId = 0, toRegionId = 1, nodeTileIndices = new List<int> { 0, 7 }
+            });
+            var economy = new EconomyManager(tiles,
+                new Dictionary<int, TradeCenter> { [0] = origin, [1] = target },
+                DefaultGoods(), new CurrencySystem(), new TaxSystem(), mapWidth: 8);
+            var caravan = new Caravan
+            {
+                caravanId = 88, fromRegionId = 0, toRegionId = 1, toSettlementId = 42,
+                currentNodeIndex = 1, moveProgress = 0.4f
+            };
+            caravan.cargo[0] = 25f;
+            economy.RegisterCaravan(caravan);
+
+            economy.EnsureTradeRoutes();
+
+            Assert.Greater(origin.tradeRoutes[0].nodeTileIndices.Count, 2);
+            Assert.AreEqual(88, caravan.caravanId);
+            Assert.AreEqual(42, caravan.toSettlementId);
+            Assert.AreEqual(25f, caravan.cargo[0]);
+            Assert.AreEqual(0.4f, caravan.moveProgress, 0.0001f);
+            Assert.AreEqual(origin.tradeRoutes[0].nodeTileIndices.Count - 1,
+                caravan.currentNodeIndex, "旧二节点的末段进度映射到新路径末段，不重置回起点");
         }
 
         // ---------- 2. 商队结算守恒 ----------
@@ -221,6 +378,52 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(50f, origin.inventory.GetValueOrDefault(0), 0.001f, "在途货物应退回起点区域库，不得蒸发");
             Assert.AreEqual(10050f, origin.GetTotalInventory() + destination.GetTotalInventory(), 0.001f,
                 "退役后总量守恒：区域库 50 + 目的地 10000 = 出发前 10000 + 在途 50");
+        }
+
+        [Test]
+        public void CaravanPersistence_PreservesCargoRouteProgressAndStuckDays()
+        {
+            var origin = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+            var destination = new TradeCenter { regionId = 1, inventoryCapacity = 10000f };
+            destination.inventory[99] = 10000f;
+            origin.tradeRoutes.Add(new TradeRoute { fromRegionId = 0, toRegionId = 1 });
+            var source = NewEconomy(new TileData[0], new Dictionary<int, TradeCenter> { { 0, origin }, { 1, destination } });
+            var caravan = new Caravan
+            {
+                caravanId = 7,
+                fromRegionId = 0,
+                toRegionId = 1,
+                currentNodeIndex = 2,
+                capacity = 333f,
+                speed = 1.75f,
+                isMoving = false,
+                transportMode = MyriadCreation.World.Hydrology.TransportMode.Sea,
+                moveProgress = 0.375f
+            };
+            caravan.cargo[0] = 50f;
+            source.RegisterCaravan(caravan);
+            source.MoveCaravans(); // 第一次无法入库，stuckDays=1
+
+            var saved = source.CaptureCaravans();
+            var restored = NewEconomy(new TileData[0], new Dictionary<int, TradeCenter> { { 0, origin }, { 1, destination } });
+            restored.RestoreCaravans(saved, source.NextCaravanId);
+
+            CaravanSaveData loaded = restored.CaptureCaravans()[0];
+            Assert.AreEqual(7, loaded.caravanId);
+            Assert.AreEqual(2, loaded.currentNodeIndex);
+            Assert.AreEqual(333f, loaded.capacity, 0.001f);
+            Assert.AreEqual(1.75f, loaded.speed, 0.001f);
+            Assert.AreEqual(MyriadCreation.World.Hydrology.TransportMode.Sea, loaded.transportMode);
+            Assert.AreEqual(0.375f, loaded.moveProgress, 0.001f);
+            Assert.AreEqual(1, loaded.stuckDays, "到货滞留天数必须入档，不能重置宽限期");
+            Assert.AreEqual(50f, loaded.cargo[0].amount, 0.001f, "在途货物必须守恒");
+            Assert.AreEqual(8, restored.NextCaravanId, "下一商队 ID 不得回退");
+
+            for (int day = 2; day <= 4; day++) restored.MoveCaravans();
+            Assert.AreEqual(1, restored.GetActiveCaravans().Count, "恢复后的第 2–4 个滞留日仍应在宽限期内");
+            restored.MoveCaravans();
+            Assert.AreEqual(0, restored.GetActiveCaravans().Count, "累计第 5 个滞留日应按原规则退役");
+            Assert.AreEqual(50f, origin.inventory.GetValueOrDefault(0), 0.001f, "恢复后的退役仍须退回真实货物");
         }
 
         [Test]

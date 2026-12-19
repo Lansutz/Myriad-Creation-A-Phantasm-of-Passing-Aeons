@@ -14,6 +14,11 @@ public static class FacilityKeys
 			FacilityType.Palisade => "palisade", 
 			FacilityType.Earthwork => "earthwork", 
 			FacilityType.Other => "other", 
+			FacilityType.AssociationHall => "association_hall",
+			FacilityType.GuildHall => "guild_hall",
+			FacilityType.Farm => "farm",
+			FacilityType.Manor => "manor",
+			FacilityType.Warehouse => "warehouse",
 			_ => throw new ArgumentOutOfRangeException("type", type, "Unknown facility type."), 
 		};
 	}
@@ -39,6 +44,21 @@ public static class FacilityKeys
 			return true;
 		case "other":
 			type = FacilityType.Other;
+			return true;
+		case "association_hall":
+			type = FacilityType.AssociationHall;
+			return true;
+		case "guild_hall":
+			type = FacilityType.GuildHall;
+			return true;
+		case "farm":
+			type = FacilityType.Farm;
+			return true;
+		case "manor":
+			type = FacilityType.Manor;
+			return true;
+		case "warehouse":
+			type = FacilityType.Warehouse;
 			return true;
 		default:
 			type = FacilityType.Wall;

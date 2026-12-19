@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>ResearchConsistencyCoreCheck</AssemblyName>
+    <PROJECT_ROOT Condition="'$(PROJECT_ROOT)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../..'))</PROJECT_ROOT>
+    <SIM_SRC Condition="'$(SIM_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/Simulation</SIM_SRC>
+    <CONTENT_SRC Condition="'$(CONTENT_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/Content</CONTENT_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.State/InnovationTree.cs" Link="InnovationTree.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.State/InnovationTreeSaveData.cs" Link="InnovationTreeSaveData.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.State/InnovationProgress.cs" Link="InnovationProgress.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.Systems/InnovationResearchSchedule.cs" Link="InnovationResearchSchedule.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.Scheduling/ISimulationScheduler.cs" Link="ISimulationScheduler.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.Scheduling/SimulationTickContext.cs" Link="SimulationTickContext.cs" />
+    <Compile Include="$(SIM_SRC)/MyriadCreation.Simulation.Scheduling/SimulationCadence.cs" Link="SimulationCadence.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationDef.cs" Link="InnovationDef.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationField.cs" Link="InnovationField.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationDomain.cs" Link="InnovationDomain.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationDomainMap.cs" Link="InnovationDomainMap.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationKind.cs" Link="InnovationKind.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationPrerequisiteNode.cs" Link="InnovationPrerequisiteNode.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationPrerequisiteRationale.cs" Link="InnovationPrerequisiteRationale.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationSoftPrerequisite.cs" Link="InnovationSoftPrerequisite.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/InnovationUnlock.cs" Link="InnovationUnlock.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/CapabilityModifier.cs" Link="CapabilityModifier.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/CapabilityRequirement.cs" Link="CapabilityRequirement.cs" />
+    <Compile Include="$(CONTENT_SRC)/MyriadCreation.Content.Definitions/CapabilityChannels.cs" Link="CapabilityChannels.cs" />
+  </ItemGroup>
+</Project>

@@ -79,6 +79,33 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void DefinedWarehouseCapacity_SumsValidHostsAndDoesNotReviveDisabledStorage()
+        {
+            var settlement = new SettlementData();
+            var first = settlement.AddBlock(SettlementBlockKind.Warehouse, null, 2, buildingDefId: 102);
+            var second = settlement.AddBlock(SettlementBlockKind.Warehouse, null, 3, buildingDefId: 104);
+            settlement.facilities.Add(new FacilityData
+            {
+                facilityType = FacilityType.Warehouse,
+                hostBlockId = first.blockId,
+                constructionState = ConstructionState.Complete,
+            });
+            var disabled = new FacilityData
+            {
+                facilityType = FacilityType.Warehouse,
+                hostBlockId = second.blockId,
+                constructionState = ConstructionState.Complete,
+                damageState = FacilityDamageState.Disabled,
+            };
+            settlement.facilities.Add(disabled);
+
+            float Capacity(SettlementBlock host) => 2500f * host.level;
+            Assert.AreEqual(5000f, SettlementEconomy.GetWarehouseCapacity(settlement, Capacity), 0.01f);
+            disabled.damageState = FacilityDamageState.Intact;
+            Assert.AreEqual(12500f, SettlementEconomy.GetWarehouseCapacity(settlement, Capacity), 0.01f);
+        }
+
+        [Test]
         public void TradeConnectivity_IsClamped()
         {
             var settlement = new SettlementData();

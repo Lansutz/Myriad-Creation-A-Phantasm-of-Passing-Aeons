@@ -3,6 +3,7 @@ using MyriadCreation.Core.Contracts;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.WorldState;
 using MyriadCreation.Simulation.Laws;
+using MyriadCreation.Simulation.Systems;
 
 namespace MyriadCreation.Simulation.LawHost
 {
@@ -261,9 +262,21 @@ public sealed class LawContracts : ILawQuery, ILawCommand
 			reason = "法令不存在：" + decreeId;
 			return false;
 		}
+		CurrencySystem currency = realm.currencySystem;
+		if (decree.coinPurityReduction > 0f
+			&& (currency == null || currency.GetDebaseAmount(decree.coinPurityReduction) <= 0.0001f))
+		{
+			reason = "当前没有可继续贬损的铸币纯度";
+			return false;
+		}
 		float authority = realm.lawState.authority;
 		ActiveDecree active = LawAndDecreeSystem.EnactDecree(decree, realm.lawState, realm.decreeState, ref realm.treasury, ref authority, realm.lawState.legitimacy, currentDay, OwnedInnovationIds(realmId), out reason);
 		realm.lawState.authority = authority;
+		if (active != null && decree.coinPurityReduction > 0f)
+		{
+			// 一次性政策效果只在通用颁布事务成功后结算，日步和读档不重复执行。
+			currency.TryDebaseCoin(decree.coinPurityReduction, out _);
+		}
 		return active != null;
 	}
 

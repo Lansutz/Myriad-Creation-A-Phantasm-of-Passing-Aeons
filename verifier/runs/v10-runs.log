@@ -1,0 +1,95 @@
+[2026-12-06T13:38:36Z] command: dotnet build verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+  Determining projects to restore...
+  Restored /mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj (in 60 ms).
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs(55,15): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs(56,22): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj]
+
+Build FAILED.
+
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs(55,15): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs(56,22): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:06.26
+[2026-12-06T13:38:43Z] exit_code: 1 check: natural-settlement-first-build
+
+[2026-12-06T13:40:10Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 17: full region accepts nothing; expected=0, actual=2
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/Program.cs:line 22
+   at Program.Near(Single actual, Single expected, String message, Single epsilon) in /mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/Program.cs:line 26
+   at Program.ProductionConservation() in /mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/Program.cs:line 85
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v10/NaturalSettlement/Program.cs:line 245
+[2026-12-06T13:40:17Z] exit_code: 134 check: natural-settlement-first-run
+
+[2026-12-06T13:40:37Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release (partial-delivery fixture correction)
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=50 wiring=16
+[2026-12-06T13:40:42Z] exit_code: 0 check: natural-settlement-partial-delivery-fixture
+[2026-12-06T13:43:02Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release (real recipe gates)
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=50 wiring=18
+[2026-12-06T13:43:10Z] exit_code: 0 check: natural-settlement-real-recipe-gates
+
+[2026-12-06T14:06:27Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release (reviewer building-gate and multi-block specialization fixes)
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+[2026-12-06T14:06:36Z] exit_code: 0 check: natural-settlement-reviewer-fixes
+
+[2026-12-06T14:09:20Z] reviewer_followup: failed_to_start account_quota_exhausted; no second-review pass recorded
+
+[2026-12-06T14:09:21Z] command: python3 inline D182 documentation and fixture consistency checks
+D182_DOC_AND_VERIFIER_OK files=9
+[2026-12-06T14:09:23Z] exit_code: 0 check: d182-docs-and-fixtures
+timestamp=2026-12-10T20:26:54+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+exit_code=0
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+timestamp=2026-12-10T20:41:07+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+exit_code=0
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+
+[2026-12-10T12:55:37Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-10T13:05:36Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T13:35:40Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T14:02:30Z] command=dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+[2026-12-12T14:14:37Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T14:17:37Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T14:27:44Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T14:30:04Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+
+[2026-12-13T11:36:54Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-13T11:45:08Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0

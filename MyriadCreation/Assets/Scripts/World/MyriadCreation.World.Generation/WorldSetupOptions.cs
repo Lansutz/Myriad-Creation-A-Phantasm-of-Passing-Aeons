@@ -12,6 +12,9 @@ public class WorldSetupOptions
 
 	public bool generateSettlements;
 
+	[Tooltip("自然演化开局：以可演化的采集营地替代预设村镇；成熟沙盒应保持关闭")]
+	public bool startWithForagerCamps;
+
 	public bool generateInitialUnits;
 
 	[Range(0f, 12f)]
@@ -44,6 +47,7 @@ public class WorldSetupOptions
 		worldSetupOptions.generatePolities = false;
 		worldSetupOptions.initialPolityCount = 0;
 		worldSetupOptions.generateSettlements = true;
+		worldSetupOptions.startWithForagerCamps = true;
 		worldSetupOptions.initialSettlementCount = -1;
 		worldSetupOptions.generateInitialUnits = false;
 		worldSetupOptions.initialUnitCount = 0;
@@ -61,7 +65,7 @@ public class WorldSetupOptions
 	{
 		WorldSetupOptions worldSetupOptions = new WorldSetupOptions();
 		worldSetupOptions.initialContent = InitialContentMode.Standard;
-		worldSetupOptions.ApplyPreset();
+		worldSetupOptions.Normalize();
 		return worldSetupOptions;
 	}
 
@@ -69,12 +73,14 @@ public class WorldSetupOptions
 	{
 		WorldSetupOptions worldSetupOptions = new WorldSetupOptions();
 		worldSetupOptions.initialContent = mode;
-		worldSetupOptions.ApplyPreset();
+		worldSetupOptions.Normalize();
 		return worldSetupOptions;
 	}
 
 	public void ApplyPreset()
 	{
+		// 采集起点只属于自然 Custom 基线；切换到任何成熟／空预设都必须清除它。
+		if (initialContent != InitialContentMode.Custom) startWithForagerCamps = false;
 		switch (initialContent)
 		{
 		case InitialContentMode.Empty:

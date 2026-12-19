@@ -253,7 +253,9 @@ public sealed class SettlementSimulationSystem
 			{
 				continue;
 			}
-			// 村镇→城市：人口/开发/市场/剩余到位才转形态；不读年份。
+			// 真实交换与口粮剩余先供养自由民；人口只在既有块间转移，不为城市化凭空造人。
+			SettlementLocalSpecialization.DifferentiateLocalLabor(_world, settlement, context.deltaDays);
+			// 村镇→城市：人口/开发/市场/中心地/非农分工/营建/剩余到位才转形态；不读年份。
 			if (settlement.settlementForm == SettlementForm.Village)
 			{
 				SettlementEvolutionSystem.TryUrbanize(_world, settlement);

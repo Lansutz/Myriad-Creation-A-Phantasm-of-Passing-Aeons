@@ -27,6 +27,7 @@ namespace MyriadCreation.Simulation.WorldState
         private readonly IRegimeQuery _regimeQuery;
         private readonly ITileInfoQuery _tileInfoQuery;
         private readonly ICharacterDetailQuery _characterDetailQuery;
+        private readonly IChronicleQuery _chronicleQuery;
 
         public WorldReadModel(GameWorld world)
         {
@@ -43,6 +44,7 @@ namespace MyriadCreation.Simulation.WorldState
             _regimeQuery = new RegimeQueryAdapter(world);
             _tileInfoQuery = new TileInfoQueryAdapter(world);
             _characterDetailQuery = new CharacterDetailQueryAdapter(world);
+            _chronicleQuery = new ChronicleQueryAdapter(world);
         }
 
         // ===== IMapStatsView =====
@@ -226,5 +228,13 @@ namespace MyriadCreation.Simulation.WorldState
 
         public CharacterDetailDto GetCharacterDetail(int characterId)
             => _characterDetailQuery.GetCharacterDetail(characterId);
+
+        // ===== IChronicleQuery =====
+
+        public int GetLatestChronicleEntryId()
+            => _chronicleQuery?.GetLatestChronicleEntryId() ?? 0;
+
+        public IReadOnlyList<ChronicleReportDto> GetPublicReportsAfter(int afterEntryId, int maxRows)
+            => _chronicleQuery?.GetPublicReportsAfter(afterEntryId, maxRows) ?? Array.Empty<ChronicleReportDto>();
     }
 }

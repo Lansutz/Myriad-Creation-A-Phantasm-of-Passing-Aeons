@@ -105,9 +105,12 @@ public class CharacterData
 
 	public GenomeInstance genome;
 
-	/// <summary>表型缓存（D3）：基因组在角色生命周期内不变，避免每日重复推导；基因组变化时清空。</summary>
+	/// <summary>表型缓存：基因组不变，但压力会改变环境互作；仅在压力环境键变化时重算。</summary>
 	[NonSerialized]
 	private PhenotypeResult _phenotypeCache;
+
+	[NonSerialized]
+	private float _phenotypeCacheStress01 = -1f;
 
 	public PhenotypeAppearance appearance;
 
@@ -312,26 +315,47 @@ public class CharacterData
 		SyncIdentityFromLegacy();
 	}
 
-	/// <summary>取缓存表型；基因组不变时只算一次（D3 机制查询与每日健康结算共用）。</summary>
+	/// <summary>取缓存表型；营养尚无真实个体摄入量时不臆造，压力使用人物既有生理状态。</summary>
 	public PhenotypeResult GetCachedPhenotype()
 	{
-		if (_phenotypeCache == null) _phenotypeCache = PhenotypeMechanics.PhenotypeOf(this);
+		float stress01 = Mathf.Clamp01(stress / 100f);
+		if (_phenotypeCache == null || Mathf.Abs(_phenotypeCacheStress01 - stress01) > 1e-5f)
+		{
+			PhenotypeEnvironment environment = PhenotypeEnvironment.Neutral;
+			environment.stress01 = stress01;
+			_phenotypeCache = PhenotypeMechanics.PhenotypeOf(this, environment);
+			_phenotypeCacheStress01 = stress01;
+		}
 		return _phenotypeCache;
 	}
 
 	public void SetPhenotypeCache(PhenotypeResult phenotype)
 	{
 		_phenotypeCache = phenotype;
+		_phenotypeCacheStress01 = PhenotypeEnvironment.Neutral.stress01;
 	}
 
 	public GenomeInstance GetGenome(RaceData race = null)
 	{
 		if (genome != null)
 		{
-			_phenotypeCache = null;
 			return GenomeMigration.Upgrade(genome);
 		}
-		genome = ((dna != null) ? dna.GetGenome(race, isMale) : GeneticsEngine.CreateFounder(GeneticsCatalog.ResolveGenome(race?.GetGenomeId()), isMale ? GeneticSex.Male : GeneticSex.Female, new System.Random(characterId * 397 + age)));
+		if (dna != null)
+		{
+			genome = dna.GetGenome(race, isMale);
+		}
+		else
+		{
+			GenomeDef template = GeneticsCatalog.ResolveGenome(race?.GetGenomeId());
+			GenomeDef populationGenome = GeneticsCatalog.CloneWithAlleleFrequencies(
+				template, race?.populationAlleleFrequencies, race?.locusFrequencies);
+			genome = GeneticsEngine.CreateFounder(populationGenome,
+				isMale ? GeneticSex.Male : GeneticSex.Female,
+				new System.Random(characterId * 397 + age));
+		}
+		_phenotypeCache = null;
+		_phenotypeCacheStress01 = -1f;
 		return genome;
 	}
 
@@ -346,17 +370,28 @@ public class CharacterData
 
 	public float CalculateOverallAbility()
 	{
-		return (prowess + social + military + management + conspiracy + scholarship) / 6f;
+		GetEffectiveStats(out float effectiveProwess, out float effectiveSocial,
+			out float effectiveMilitary, out float effectiveManagement,
+			out float effectiveConspiracy, out float effectiveScholarship, out _);
+		return (effectiveProwess + effectiveSocial + effectiveMilitary +
+			effectiveManagement + effectiveConspiracy + effectiveScholarship) / 6f;
 	}
 
 	public float CalculateRuleAbility()
 	{
-		return management * 0.4f + social * 0.3f + conspiracy * 0.2f + scholarship * 0.1f;
+		GetEffectiveStats(out _, out float effectiveSocial, out _,
+			out float effectiveManagement, out float effectiveConspiracy,
+			out float effectiveScholarship, out _);
+		return effectiveManagement * 0.4f + effectiveSocial * 0.3f +
+			effectiveConspiracy * 0.2f + effectiveScholarship * 0.1f;
 	}
 
 	public float CalculateCommandAbility()
 	{
-		return military * 0.6f + prowess * 0.2f + conspiracy * 0.1f + scholarship * 0.1f;
+		GetEffectiveStats(out float effectiveProwess, out _, out float effectiveMilitary,
+			out _, out float effectiveConspiracy, out float effectiveScholarship, out _);
+		return effectiveMilitary * 0.6f + effectiveProwess * 0.2f +
+			effectiveConspiracy * 0.1f + effectiveScholarship * 0.1f;
 	}
 
 	public void GetEffectiveStats(out float prowess, out float social, out float military, out float management, out float conspiracy, out float scholarship, out float charm)

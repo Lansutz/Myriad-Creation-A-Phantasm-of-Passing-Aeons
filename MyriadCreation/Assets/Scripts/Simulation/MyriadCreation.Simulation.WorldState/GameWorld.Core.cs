@@ -16,6 +16,7 @@ using MyriadCreation.Simulation.Diplomacy;
 using MyriadCreation.Simulation.Economy;
 using MyriadCreation.Simulation.Events;
 using MyriadCreation.Simulation.Generation;
+using MyriadCreation.Simulation.Genetics;
 using MyriadCreation.Simulation.Innovation;
 using MyriadCreation.Simulation.Laws;
 using MyriadCreation.Content.Modding;
@@ -183,8 +184,6 @@ public partial class GameWorld : MonoBehaviour
 
 	private PlanetTerrainGenerator _planetTerrainGenerator;
 
-	private AtmosphericCirculation _atmosphericCirculation;
-
 	private HydraulicErosion _hydraulicErosion;
 
 	public MapGenerationConfig GenConfig = new MapGenerationConfig();
@@ -260,7 +259,7 @@ public partial class GameWorld : MonoBehaviour
 
 	private float _tickTimer;
 
-	private Queue<GameEvent> _eventQueue = new Queue<GameEvent>();
+	private readonly GameEventQueue _eventQueue = new GameEventQueue();
 
 	private List<IGameEventListener> _eventListeners = new List<IGameEventListener>();
 
@@ -425,8 +424,54 @@ public partial class GameWorld : MonoBehaviour
 	/// <summary>待处理事件数（诊断用）；长跑中应保持有界，不应逐日累积。</summary>
 	public int PendingEventCount => _eventQueue.Count;
 
+	private int _nextEventId = 1;
+
+	/// <summary>读档后从保留的编年史恢复事件 ID 下界，避免 evt:N 与历史记录重复。</summary>
+	public void RestoreEventIdCounterFromChronicle()
+	{
+		if (_chronicle == null) return;
+		List<ChronicleEntry> entries = _chronicle.GetEntries();
+		for (int i = 0; i < entries.Count; i++)
+		{
+			string eventId = entries[i]?.eventId;
+			if (string.IsNullOrEmpty(eventId) || !eventId.StartsWith("evt:", StringComparison.Ordinal)) continue;
+			if (int.TryParse(eventId.Substring(4), out int numericId) && numericId >= _nextEventId)
+				_nextEventId = numericId + 1;
+		}
+	}
+
 	public void EnqueueEvent(GameEvent evt)
 	{
+		// 结构体默认 0 不能被误当成真实地块/政权。按事件语义规范化上下文，
+		// 地块事件的政权参与者只从实际归属取得，全局事件不伪造地点。
+		switch (evt.eventType)
+		{
+			case GameEventType.SeasonChange:
+				evt.tileIndex = -1;
+				evt.realmId = -1;
+				break;
+			case GameEventType.WarDeclaration:
+			case GameEventType.PeaceTreaty:
+			case GameEventType.EconomicCrisis:
+				evt.tileIndex = -1;
+				break;
+			case GameEventType.Famine:
+			case GameEventType.Rebellion:
+			case GameEventType.Plague:
+			case GameEventType.NaturalDisaster:
+				if (tiles != null && evt.tileIndex >= 0 && evt.tileIndex < tiles.Length)
+					evt.realmId = tiles[evt.tileIndex].ownerRealmId;
+				else
+				{
+					evt.tileIndex = -1;
+					evt.realmId = -1;
+				}
+				break;
+		}
+		// 并行生产者只提供事实载荷；事件 ID 和权威时间统一在主线程分配。
+		evt.eventId = $"evt:{_nextEventId++}";
+		evt.occurredDay = calendar.AbsoluteDay(currentYear, currentDay);
+		evt.occurredYear = currentYear;
 		_eventQueue.Enqueue(evt);
 	}
 
@@ -446,12 +491,13 @@ public partial class GameWorld : MonoBehaviour
 
 	private void ProcessEvents()
 	{
-		int processed = 0;
-		while (_eventQueue.Count > 0)
+		_chronicle.CurrentTick = calendar.AbsoluteDay(currentYear, currentDay);
+		_chronicle.CurrentYear = currentYear;
+		// 监听器列表也取快照：回调可注册/注销，不使本次枚举失效；新监听器从下一事件批开始生效。
+		IGameEventListener[] listeners = _eventListeners.ToArray();
+		LastProcessedEventCount = _eventQueue.ProcessBatch(evt =>
 		{
-			processed++;
-			GameEvent evt = _eventQueue.Dequeue();
-			foreach (IGameEventListener eventListener in _eventListeners)
+			foreach (IGameEventListener eventListener in listeners)
 			{
 				eventListener.OnGameEvent(evt);
 			}
@@ -482,8 +528,86 @@ public partial class GameWorld : MonoBehaviour
 				HandleEconomicCrisis(evt);
 				break;
 			}
+			WriteEventToChronicle(evt);
+		});
+	}
+
+	private void WriteEventToChronicle(GameEvent evt)
+	{
+		if (_chronicle == null) return;
+		string type = evt.eventType.ToString().ToLowerInvariant();
+		string factDescription = !string.IsNullOrEmpty(evt.description)
+			? evt.description
+			: FormatEventDescription(evt);
+		bool isMajor = evt.eventType == GameEventType.WarDeclaration
+			|| evt.eventType == GameEventType.PeaceTreaty
+			|| evt.eventType == GameEventType.NaturalDisaster
+			|| evt.eventType == GameEventType.Plague
+			|| (evt.severity >= 50f && evt.eventType != GameEventType.SeasonChange);
+		bool isPublic = isMajor || evt.isPublic || !string.IsNullOrEmpty(evt.publicDescription);
+		string publicDescription = !string.IsNullOrEmpty(evt.publicDescription)
+			? evt.publicDescription
+			: isMajor ? FormatEventDescription(evt) : null;
+
+		ChronicleEntry entry = evt.realmId >= 0
+			? _chronicle.Add(type, factDescription, isMajor, evt.realmId)
+			: _chronicle.Add(type, factDescription, isMajor);
+		if (entry == null) return;
+		entry.eventId = evt.eventId ?? $"chronicle:{entry.entryId}";
+		entry.year = evt.occurredYear > 0 ? evt.occurredYear : _chronicle.CurrentYear;
+		entry.startDay = evt.occurredDay >= 0 ? evt.occurredDay : _chronicle.CurrentTick;
+		entry.endDay = entry.startDay;
+		entry.recordedDay = _chronicle.CurrentTick;
+		entry.locationTileIndex = evt.tileIndex;
+		if (evt.tileIndex >= 0 && TryGetSiteAtTile(evt.tileIndex, out HabitationSite site) && site != null)
+			entry.settlementAnchorId = site.anchorId;
+		entry.isPublic = isPublic;
+		entry.publicDescription = isPublic ? publicDescription : null;
+		if (evt.realmId >= 0 && entry.structuredParticipants.Count > 0)
+		{
+			entry.structuredParticipants[entry.structuredParticipants.Count - 1].role = "primary";
 		}
-		LastProcessedEventCount = processed;
+		if (entry.sources.Count > 0)
+		{
+			// Chronicle.Add 已建立直接模拟观察来源，这里只补可选的来源记录引用。
+			entry.sources[0].sourceId = evt.sourceId > 0 ? evt.sourceId : -1;
+		}
+		if (!string.IsNullOrEmpty(evt.causeEventId))
+		{
+			List<ChronicleEntry> entries = _chronicle.GetEntries();
+			for (int i = entries.Count - 1; i >= 0; i--)
+			{
+				ChronicleEntry cause = entries[i];
+				if (cause == null || cause.entryId == entry.entryId || cause.eventId != evt.causeEventId) continue;
+				entry.causeEntryIds.Add(cause.entryId);
+				break;
+			}
+		}
+	}
+
+	private string FormatEventDescription(GameEvent evt)
+	{
+		switch (evt.eventType)
+		{
+			case GameEventType.Famine:
+				return evt.tileIndex >= 0 ? $"饥荒爆发 @ 地块{evt.tileIndex}（严重度{evt.severity:F0}）" : "饥荒爆发";
+			case GameEventType.Rebellion:
+				return evt.tileIndex >= 0 ? $"叛乱 @ 地块{evt.tileIndex}（严重度{evt.severity:F0}）" : "叛乱爆发";
+			case GameEventType.SeasonChange:
+				return "季节变换";
+			case GameEventType.WarDeclaration:
+				return evt.realmId >= 0 ? $"战争爆发：政权{evt.realmId}，严重度{evt.severity:F0}" : "战争爆发";
+			case GameEventType.PeaceTreaty:
+				return evt.realmId >= 0 ? $"和平条约：政权{evt.realmId}" : "和平条约";
+			case GameEventType.Plague:
+				return evt.tileIndex >= 0 ? $"瘟疫爆发 @ 地块{evt.tileIndex}" : "瘟疫爆发";
+			case GameEventType.NaturalDisaster:
+				return evt.tileIndex >= 0 ? $"自然灾害 @ 地块{evt.tileIndex}" : "自然灾害";
+			case GameEventType.EconomicCrisis:
+				return evt.realmId >= 0 ? $"经济危机：政权{evt.realmId}，国库-30%" : "经济危机";
+			default:
+				return $"事件：{evt.eventType}";
+		}
 	}
 
 	private void HandleFamine(GameEvent evt)
@@ -571,6 +695,9 @@ public partial class GameWorld : MonoBehaviour
 
 	public void InitializeWorld()
 	{
+		// InitializeWorld 只用于新局／重生成；读档走 CreateEmpty + ApplyToWorld，不会清掉刚恢复的规则。
+		WorldRules = WorldRuleSettings.CreateDefault();
+		Organizations = new List<OrganizationData>();
 		if (SetupOptions?.calendar != null)
 		{
 			calendar = SetupOptions.calendar.Clone();
@@ -583,6 +710,7 @@ public partial class GameWorld : MonoBehaviour
 		// 动态物产是全局静态表：新局不清理会把上一局的合金/合成物带进新世界（审计 A-P1-6）。
 		DynamicGoodsRegistry.Clear();
 		MyriadCreation.Simulation.Units.TreasuryLedger.ClearHistory();
+		MyriadCreation.Simulation.State.TaxReceiptLedger.Clear();
 		if (Pipeline == null)
 		{
 			GenerationPipeline generationPipeline = (Pipeline = new GenerationPipeline(this));
@@ -648,8 +776,15 @@ public partial class GameWorld : MonoBehaviour
 		_campManager = new CampManager(this);
 		_climateSimulator = new PlanetClimateSimulator(config, tiles, mapWidth, mapHeight, _seaLandGenerator);
 		_climateSimulator.Calendar = calendar;
+		_climateSimulator.ConfigureCirculation = gcm => GenConfig.ApplyToGCM(gcm);
+		_climateSimulator.ResolveGlobalTemperatureOffset = () => GenConfig != null ? GenConfig.GlobalTemperatureOffset : 0f;
 		_worldMapSimulation = new WorldMapSimulationSystem(_seaLandGenerator, _climateSimulator);
 		_worldMapSimulation.BeforeFullRecalculate = EnsureSeaLandGeneratorSeed;
+		_worldMapSimulation.ClimateRecalculated = () =>
+		{
+			RecalculatePassability();
+			_economyManager?.InvalidateCropYieldCache();
+		};
 		_currencySystem = new CurrencySystem();
 		_taxSystem = new TaxSystem();
 		_economyManager = new EconomyManager(tiles, tradeCenters, goodsDefs, _currencySystem, _taxSystem, realms, mapWidth, settlements);
@@ -665,7 +800,9 @@ public partial class GameWorld : MonoBehaviour
 		_thoughtManager = new ThoughtManager();
 		_disasterSystem = new DisasterSystem(tiles, mapWidth, mapHeight);
 		_diseaseSystem = new DiseaseSystem(tiles, _characterManager, mapWidth, mapHeight);
-		_buildingSystem = new BuildingSystem(tiles, SimulationEvents);
+		_buildingSystem = new BuildingSystem(tiles, SimulationEvents, this);
+		_economyManager.BuildingDefs = _buildingSystem.GetAllBuildingDefs();
+		_economyManager.Buildings = _buildingSystem;
 		_innovationTree = new InnovationTree();
 		_economyManager.Innovations = _innovationTree;
 		if (_buildingSystem != null)
@@ -760,6 +897,8 @@ public partial class GameWorld : MonoBehaviour
 		AddGoodsDef(141, "陶器", GameEnums.GoodsCategory.Ceramic, 4f, 0.2f, hasShelfLife: false, 0f);
 		AddGoodsDef(142, "石灰", GameEnums.GoodsCategory.Stone, 2f, 0.2f, hasShelfLife: false, 0f);
 		AddGoodsDef(143, "玻璃", GameEnums.GoodsCategory.Glass, 10f, 0.1f, hasShelfLife: false, 0f);
+		AddGoodsDef(AgricultureProductionFactors.ChemicalFertilizerGoodsId, "化学肥料", GameEnums.GoodsCategory.Stone, 6f, 0.2f, hasShelfLife: false, 0f);
+		AddGoodsDef(AgricultureProductionFactors.PhosphateRockGoodsId, "磷矿", GameEnums.GoodsCategory.MetalOre, 2.5f, 0.35f, hasShelfLife: false, 0f);
 		AddGoodsDef(14, "木炭", GameEnums.GoodsCategory.Wood, 1.5f, 0.2f, hasShelfLife: false, 0f);
 		AddGoodsDef(20, "马", GameEnums.GoodsCategory.Livestock, 20f, 1f, hasShelfLife: false, 0f);
 		AddGoodsDef(21, "牛", GameEnums.GoodsCategory.Livestock, 15f, 1f, hasShelfLife: false, 0f);
@@ -787,6 +926,7 @@ public partial class GameWorld : MonoBehaviour
 		AddGoodsDef(61, "银", GameEnums.GoodsCategory.Metal, 15f, 0.05f, hasShelfLife: false, 0f);
 		AddGoodsDef(70, "武器", GameEnums.GoodsCategory.Equipment, 10f, 0.1f, hasShelfLife: false, 0f, 50, 0.3f);
 		AddGoodsDef(71, "盔甲", GameEnums.GoodsCategory.Equipment, 15f, 0.2f, hasShelfLife: false, 0f, 50, 0.5f);
+		AddGoodsDef(72, "铁农具", GameEnums.GoodsCategory.Equipment, 8f, 0.15f, hasShelfLife: false, 0f, 52, 0.4f);
 		AddGoodsDef(80, "丝绸", GameEnums.GoodsCategory.Luxury, 50f, 0.02f, hasShelfLife: false, 0f);
 		AddGoodsDef(81, "香料", GameEnums.GoodsCategory.Luxury, 30f, 0.01f, hasShelfLife: false, 0f);
 		AddGoodsDef(90, "奴隶", GameEnums.GoodsCategory.Slave, 30f, 0f, hasShelfLife: false, 0f);
@@ -800,6 +940,8 @@ public partial class GameWorld : MonoBehaviour
 		MarkNaturalResource(130, ResourceType.WildAnimal, 0.12f, -1);
 		MarkNaturalResource(131, ResourceType.WildAnimal, 0.08f, -1);
 		MarkNaturalResource(140, ResourceType.Special, 0.35f, -1, 0.9f, 0.1f);
+		MarkNaturalResource(AgricultureProductionFactors.PhosphateRockGoodsId, ResourceType.Mineral, 0.12f,
+			AgricultureProductionFactors.ChemicalFertilizerInnovationId, 0.4f, 0.6f);
 		MarkPerishable(0, 0.2f);
 		MarkPerishable(1, 0.1f);
 		MarkPerishable(2, 0.15f);
@@ -993,12 +1135,14 @@ public partial class GameWorld : MonoBehaviour
 			{
 				regionId = i,
 				centerName = $"地区{i}贸易中心",
-				centerTileIndex = i * 16
+				centerTileIndex = i * 16,
+				useFacilityStorage = true
 			};
 			if (foodGoodsId >= 0) tradeCenter.inventory[foodGoodsId] = 1000f;
 			if (currencyGoodsId >= 0) tradeCenter.inventory[currencyGoodsId] = 1000f;
 			tradeCenters[i] = tradeCenter;
 		}
+		_economyManager?.UpdateStorageCapacities();
 	}
 
 	private void InitializeDefaultRaces()
@@ -1007,6 +1151,14 @@ public partial class GameWorld : MonoBehaviour
 		{
 			raceId = 0,
 			raceName = "人族",
+			genomeId = "genome_human",
+			speciesId = "species_human",
+			inheritSpeciesPhysiology = true,
+			intelligenceBaseline = 50f,
+			martialBaseline = 50f,
+			lifespanBaseYears = 75f,
+			lifespanRangeYears = 15f,
+			resistanceBaseline = 50f,
 			baseLifespan = 1f,
 			growthRate = 1f,
 			reproductionRate = 1f,
@@ -1086,6 +1238,7 @@ public partial class GameWorld : MonoBehaviour
 		int num = 0;
 		foreach (RaceData item in ContentResolvers.Races.All)
 		{
+			SpeciesPhysiology.ApplyToRace(item);
 			races[item.raceId] = item;
 			num++;
 		}

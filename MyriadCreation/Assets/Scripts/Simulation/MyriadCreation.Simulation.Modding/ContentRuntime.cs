@@ -90,7 +90,7 @@ namespace MyriadCreation.Simulation.ContentHost
             if (wrapper == null || wrapper.races == null) return;
             foreach (RaceData race in wrapper.races)
             {
-                if (race != null && race.raceId > 0)
+                if (race != null && race.raceId >= 0)
                 {
                     target.Set(race.raceId, race);
                 }
@@ -132,8 +132,9 @@ namespace MyriadCreation.Simulation.ContentHost
             var providerCatalog = new ContentProviderCatalog();
             providerCatalog.Add(new DelegateContentProvider<int, ContentRegistry.CultureContentPack>("Culture", LoadCultureRoot),
                 new DictionaryContentStore<int, ContentRegistry.CultureContentPack>(cultures));
+            // raceId=0 是内置人族的合法内容键；拒绝默认键会让 Base/Race 的人族定义静默丢失。
             providerCatalog.Add(new DelegateContentProvider<int, RaceData>("Race", LoadRaceRoot),
-                new DictionaryContentStore<int, RaceData>(races));
+                new DictionaryContentStore<int, RaceData>(races, allowDefaultKey: true));
             // Biome 合法使用 biomeId=0（「冲积平原」），必须显式允许默认键，
             // 否则第一个条目就抛 "Content id cannot be the default key"，整张群系表加载失败。
             providerCatalog.Add(new DelegateContentProvider<int, BiomeDef>("Biome", LoadBiomeRoot),

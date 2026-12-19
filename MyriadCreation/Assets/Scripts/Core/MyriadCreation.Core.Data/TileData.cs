@@ -89,8 +89,11 @@ public struct TileData
 
 	public float fertility;
 
-	/// <summary>Miami 模型净初级生产力 0–1（借鉴 Earth Simulator）；0 = 旧档未计算/极端不毛。</summary>
+	/// <summary>Miami 模型净初级生产力 0–1（借鉴 Earth Simulator）；是否已计算由 <see cref="nppInitialized"/> 区分。</summary>
 	public float npp;
+
+	/// <summary>气候模型是否已写入 NPP；旧档缺省 false，保留旧档中性回退，真实计算的零值不再混作未初始化。</summary>
+	public bool nppInitialized;
 
 	/// <summary>植被覆盖 0–1（生态演替状态）。0 = 旧档/未初始化，按 <see cref="npp"/> 惰性补齐。</summary>
 	public float vegetation;

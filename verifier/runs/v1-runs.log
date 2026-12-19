@@ -1,0 +1,474 @@
+
+[2026-12-06T10:26:05+08:00] command=python3 verifier/v1/verify_a2.py
+exit_code=1
+A2_VERIFY_FAIL
+ - 缺少 Simulation/MyriadCreation.Simulation.Persistence
+ - 旧 SaveWorld 目录仍存在
+ - 旧 SaveWorld.meta 仍存在
+ - 迁移后的目录缺少 .meta
+ - 缺少迁移文件 ArmyPersistence.cs
+ - 缺少迁移 meta ArmyPersistence.cs
+ - 缺少迁移文件 ArmySaveData.cs
+ - 缺少迁移 meta ArmySaveData.cs
+ - 缺少迁移文件 CharacterSaveData.cs
+ - 缺少迁移 meta CharacterSaveData.cs
+ - 缺少迁移文件 ChroniclePersistence.cs
+ - 缺少迁移 meta ChroniclePersistence.cs
+ - 缺少迁移文件 ExpeditionSaveData.cs
+ - 缺少迁移 meta ExpeditionSaveData.cs
+ - 缺少迁移文件 NavySaveData.cs
+ - 缺少迁移 meta NavySaveData.cs
+ - 缺少迁移文件 RelationPersistencePolicy.cs
+ - 缺少迁移 meta RelationPersistencePolicy.cs
+ - 缺少迁移文件 SaveData.cs
+ - 缺少迁移 meta SaveData.cs
+ - 缺少迁移文件 SaveEntityBridge.cs
+ - 缺少迁移 meta SaveEntityBridge.cs
+ - 缺少迁移文件 SaveSlotService.cs
+ - 缺少迁移 meta SaveSlotService.cs
+ - 缺少迁移文件 SaveStorageLayout.cs
+ - 缺少迁移 meta SaveStorageLayout.cs
+ - 缺少迁移文件 SaveSystem.cs
+ - 缺少迁移 meta SaveSystem.cs
+ - 缺少迁移文件 SettlementPersistence.cs
+ - 缺少迁移 meta SettlementPersistence.cs
+ - 缺少迁移文件 TitlePersistence.cs
+ - 缺少迁移 meta TitlePersistence.cs
+ - 缺少迁移文件 WorldEntitySaveData.cs
+ - 缺少迁移 meta WorldEntitySaveData.cs
+ - Save.World 程序集仍被定义
+ - 仍存在 Save.World 引用 /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Editor/MyriadCreation.Editor.asmdef
+ - 仍存在 Save.World 引用 /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/App/MyriadCreation.App.asmdef
+ - 仍存在 Save.World 引用 /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Tests/EditMode/MyriadCreation.Tests.asmdef
+ - 仍存在 Save.World 引用 /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Tests/PlayMode/MyriadCreation.Tests.PlayMode.asmdef
+
+[2026-12-06T10:26:54+08:00] command=python3 verifier/v1/verify_a2.py
+exit_code=0
+A2_VERIFY_OK files=15 asmdefs=19 guids=1532
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+[2026-12-06T10:27:31+08:00] command=dotnet restore verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts --nologo --verbosity quiet && for MODE in UNITY_EDITOR UNITY_STANDALONE UNITY_STANDALONE_OSX UNITY_WEBGL; do dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=$MODE -p:AssemblyName=SavePolicyCoreCheck_$MODE && dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_$MODE.dll; done
+exit_code=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.01
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.73
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.50
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.61
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+
+[2026-12-06T10:28:48+08:00] command=python3 verifier/v1/verify_a2.py && python3 - <<"PY"
+from pathlib import Path
+checks={"DECISIONS.md":["## D172","P11.7 代码欠账由此关闭","A2_VERIFY_OK files=15 asmdefs=19 guids=1532"],"PROJECT.md":["P11.7 存档适配层并入 Simulation","656/656/655/655"],"docs/plan-v3/SYSTEM_MASTER_PLAN.md":["D172 已将 Save.World","P11.7 代码欠账关闭"],"verifier/v1/DEBT_INVENTORY.md":["本轮已关闭","外部验证与发布欠账"]}
+for rel,tokens in checks.items():
+ text=Path(rel).read_text(encoding="utf-8-sig")
+ for token in tokens: assert token in text,(rel,token)
+print("DEBT_ITERATION_DOC_OK files=4")
+PY
+exit_code=0
+A2_VERIFY_OK files=15 asmdefs=19 guids=1532
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+DEBT_ITERATION_DOC_OK files=4
+2026-12-06T02:33:49Z COMMAND=GAME_SRC=MyriadCreation/Assets/Scripts dotnet build verifier/v1/CampStorage/CampStorageCoreCheck.csproj -v:q && dotnet verifier/v1/CampStorage/bin/Debug/net8.0/CampStorageCoreCheck.dll
+2026-12-06T02:33:55Z EXIT=0 RESULT=PASS CHECK=camp-storage-core
+2026-12-06T02:35:46Z COMMAND=WORLD_SRC=MyriadCreation/Assets/Scripts/World dotnet build verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj -v:q && dotnet verifier/v1/SettlementWealth/bin/Debug/net8.0/SettlementWealthCoreCheck.dll
+2026-12-06T02:35:53Z EXIT=0 RESULT=PASS CHECK=settlement-wealth-core
+2026-12-06T02:36:40Z COMMAND=python3 verifier/v1/verify_a2.py
+2026-12-06T02:36:40Z EXIT=0 RESULT=PASS CHECK=a2-after-p6-closure OUTPUT=A2_VERIFY_OK,A2_DIRECTION_OK
+2026-12-06T02:39:18Z COMMAND=WORLD_SRC=MyriadCreation/Assets/Scripts/World ECONOMY_SRC=MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs dotnet build verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -v:q && dotnet verifier/v1/MarketEmergence/bin/Debug/net8.0/MarketEmergenceCoreCheck.dll
+2026-12-06T02:39:26Z EXIT=0 RESULT=PASS CHECK=market-emergence-core
+2026-12-06T02:40:36Z COMMAND=dotnet verifier/v1/CampStorage/bin/Debug/net8.0/CampStorageCoreCheck.dll
+2026-12-06T02:40:36Z EXIT=0 RESULT=PASS CHECK=camp-storage-final
+2026-12-06T02:40:36Z COMMAND=dotnet verifier/v1/SettlementWealth/bin/Debug/net8.0/SettlementWealthCoreCheck.dll
+2026-12-06T02:40:36Z EXIT=0 RESULT=PASS CHECK=settlement-wealth-final
+2026-12-06T02:40:36Z COMMAND=dotnet build verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -v:q && dotnet verifier/v1/MarketEmergence/bin/Debug/net8.0/MarketEmergenceCoreCheck.dll
+2026-12-06T02:40:39Z EXIT=0 RESULT=PASS CHECK=market-emergence-final
+2026-12-06T02:40:39Z COMMAND=python3 verifier/v1/verify_a2.py
+2026-12-06T02:40:48Z EXIT=0 RESULT=PASS CHECK=a2-final
+2026-12-06T02:46:37Z COMMAND=EVENT_SRC=MyriadCreation/Assets/Scripts/Simulation GAMEWORLD_SRC=MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs dotnet build verifier/v1/EventQueue/EventQueueCoreCheck.csproj -v:q && dotnet verifier/v1/EventQueue/bin/Debug/net8.0/EventQueueCoreCheck.dll
+2026-12-06T02:46:45Z EXIT=0 RESULT=PASS CHECK=event-queue-core
+2026-12-06T02:47:56Z COMMAND=dotnet build verifier/v1/EventQueue/EventQueueCoreCheck.csproj -v:q && dotnet verifier/v1/EventQueue/bin/Debug/net8.0/EventQueueCoreCheck.dll
+2026-12-06T02:47:59Z EXIT=0 RESULT=PASS CHECK=event-queue-final
+2026-12-06T02:47:59Z COMMAND=python3 verifier/v1/verify_a2.py
+2026-12-06T02:48:40Z EXIT=0 RESULT=PASS CHECK=a2-after-event-queue
+
+[2026-12-06T03:29:59Z] COMMAND: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=4427
+EXIT_CODE: 0
+
+[2026-12-06T03:31:38Z] COMMAND: dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+
+[2026-12-06T03:31:38Z] COMMAND: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+
+[2026-12-06T03:31:38Z] COMMAND: dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj -c Release
+
+[2026-12-06T03:31:38Z] COMMAND: dotnet run --project verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj -c Release
+
+[2026-12-06T03:31:38Z] COMMAND: for MODE in UNITY_EDITOR UNITY_STANDALONE UNITY_STANDALONE_OSX UNITY_WEBGL; do dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release -p:DefineConstants=$MODE -p:AssemblyName=SavePolicyCoreCheck_$MODE || exit; done
+CSC : error CS2001: Source file '/App/MyriadCreation.App/AutoSaveScheduler.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Simulation/MyriadCreation.Simulation.Persistence/SaveStorageLayout.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Save/SaveSlotRules.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Settings/AutoSaveIntervalPolicy.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+EXIT_CODE: 0
+EXIT_CODE: 1
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+EXIT_CODE: 134
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+EXIT_CODE: 0
+Unhandled exception. System.InvalidOperationException: ASSERT 30101: GameWorld source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 13
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 65
+EXIT_CODE: 134
+
+[2026-12-06T03:32:23Z] COMMAND: for MODE in UNITY_EDITOR UNITY_STANDALONE UNITY_STANDALONE_OSX UNITY_WEBGL; do dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=$MODE -p:AssemblyName=SavePolicyCoreCheck_$MODE || exit; done
+
+[2026-12-06T03:32:23Z] COMMAND: ECONOMY_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+
+[2026-12-06T03:32:23Z] COMMAND: GAMEWORLD_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj -c Release
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=6 wiring=1
+EXIT_CODE: 0
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+EXIT_CODE: 0
+Unhandled exception: System.ComponentModel.Win32Exception (2): An error occurred trying to start process '/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/bin/Release/net8.0/SavePolicyCoreCheck' with working directory '/mnt/agents/output/.work/myriad-latest'. No such file or directory
+   at System.Diagnostics.Process.ForkAndExecProcess(ProcessStartInfo startInfo, String resolvedFilename, String[] argv, String[] envp, String cwd, Boolean setCredentials, UInt32 userId, UInt32 groupId, UInt32[] groups, Int32& stdinFd, Int32& stdoutFd, Int32& stderrFd, Boolean usesTerminal, Boolean throwOnNoExec)
+   at System.Diagnostics.Process.StartCore(ProcessStartInfo startInfo)
+   at Microsoft.DotNet.Cli.Utils.Command.Execute(Action`1 processStarted)
+   at Microsoft.DotNet.Tools.Run.RunCommand.Execute()
+   at System.CommandLine.Invocation.InvocationPipeline.Invoke(ParseResult parseResult)
+   at Microsoft.DotNet.Cli.Program.ProcessArgs(String[] args, TimeSpan startupTime, ITelemetry telemetryClient)
+EXIT_CODE: 1
+
+[2026-12-06T03:32:33Z] COMMAND: dotnet restore verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts --nologo --verbosity quiet && for MODE in UNITY_EDITOR UNITY_STANDALONE UNITY_STANDALONE_OSX UNITY_WEBGL; do dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=$MODE -p:AssemblyName=SavePolicyCoreCheck_$MODE && dotnet verifier/v1/SavePolicy/bin/Release/net8.0/SavePolicyCoreCheck_$MODE.dll || exit; done
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.73
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.10
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.97
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.92
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+EXIT_CODE: 0
+
+[2026-12-06T03:56:13Z] COMMAND: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+EXIT_CODE: 0
+
+[2026-12-06T04:12:25Z] COMMAND: python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1541
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+EXIT_CODE: 0
+
+[2026-12-06T13:44:01Z] command: python3 verifier/v1/verify_a2.py (post natural settlement files)
+
+[2026-12-06T13:44:01Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release (post natural settlement chain)
+
+[2026-12-06T13:44:01Z] command: ECONOMY_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release (post RecordExchange)
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs(100,42): error CS1061: 'SettlementData' does not contain a definition for 'tradePower' and no accessible extension method 'tradePower' accepting a first argument of type 'SettlementData' could be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs(100,85): error CS1061: 'SettlementData' does not contain a definition for 'tradePower' and no accessible extension method 'tradePower' accepting a first argument of type 'SettlementData' could be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs(101,35): error CS1061: 'SettlementData' does not contain a definition for 'tradePower' and no accessible extension method 'tradePower' accepting a first argument of type 'SettlementData' could be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs(102,14): error CS1061: 'SettlementData' does not contain a definition for 'tradePower' and no accessible extension method 'tradePower' accepting a first argument of type 'SettlementData' could be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T13:44:06Z] exit_code: 1 check: market-emergence-post-record-exchange
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+[2026-12-06T13:44:08Z] exit_code: 0 check: camp-storage-post-natural-chain
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+[2026-12-06T13:44:39Z] exit_code: 0 check: a2-post-natural-settlement-files
+
+[2026-12-06T13:44:51Z] command: dotnet restore verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts --nologo --verbosity quiet (post natural chain)
+
+[2026-12-06T13:44:51Z] command: ECONOMY_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release (tradePower fixture compatibility)
+[2026-12-06T13:44:53Z] exit_code: 0 check: save-policy-restore-post-natural-chain
+
+[2026-12-06T13:44:53Z] command: dotnet build SavePolicy UNITY_EDITOR
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+[2026-12-06T13:44:56Z] exit_code: 0 check: market-emergence-tradepower-fixture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.37
+[2026-12-06T13:44:57Z] exit_code: 0 check: save-policy-build-UNITY_EDITOR-post-natural-chain
+
+[2026-12-06T13:44:58Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_EDITOR.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T13:44:58Z] exit_code: 0 check: save-policy-run-UNITY_EDITOR-post-natural-chain
+
+[2026-12-06T13:44:58Z] command: dotnet build SavePolicy UNITY_STANDALONE
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.60
+[2026-12-06T13:45:02Z] exit_code: 0 check: save-policy-build-UNITY_STANDALONE-post-natural-chain
+
+[2026-12-06T13:45:02Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T13:45:02Z] exit_code: 0 check: save-policy-run-UNITY_STANDALONE-post-natural-chain
+
+[2026-12-06T13:45:02Z] command: dotnet build SavePolicy UNITY_STANDALONE_OSX
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.51
+[2026-12-06T13:45:06Z] exit_code: 0 check: save-policy-build-UNITY_STANDALONE_OSX-post-natural-chain
+
+[2026-12-06T13:45:07Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE_OSX.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T13:45:07Z] exit_code: 0 check: save-policy-run-UNITY_STANDALONE_OSX-post-natural-chain
+
+[2026-12-06T13:45:07Z] command: dotnet build SavePolicy UNITY_WEBGL
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.18
+[2026-12-06T13:45:10Z] exit_code: 0 check: save-policy-build-UNITY_WEBGL-post-natural-chain
+
+[2026-12-06T13:45:11Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_WEBGL.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T13:45:11Z] exit_code: 0 check: save-policy-run-UNITY_WEBGL-post-natural-chain
+
+[2026-12-06T14:07:33Z] command: python3 verifier/v1/verify_a2.py (post reviewer gate and specialization fixes)
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+[2026-12-06T14:08:13Z] exit_code: 0 check: a2-post-reviewer-fixes
+
+[2026-12-10T20:06:09+08:00] command=SavePolicy four-mode restore/build/run
+
+restore_exit=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.15
+build_UNITY_EDITOR_exit=0
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+run_UNITY_EDITOR_exit=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.90
+build_UNITY_STANDALONE_exit=0
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+run_UNITY_STANDALONE_exit=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.70
+build_UNITY_STANDALONE_OSX_exit=0
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+run_UNITY_STANDALONE_OSX_exit=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.30
+build_UNITY_WEBGL_exit=0
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+run_UNITY_WEBGL_exit=0
+
+exit_code=0
+timestamp=2026-12-10T20:26:53+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+exit_code=1
+CSC : error CS2001: Source file '/App/MyriadCreation.App/AutoSaveScheduler.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Simulation/MyriadCreation.Simulation.Persistence/SaveStorageLayout.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Save/SaveSlotRules.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Settings/AutoSaveIntervalPolicy.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+timestamp=2026-12-10T20:27:08+08:00
+command=PROJECT_ROOT=<absolute> SAVE_SRC=<absolute>/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+exit_code=0
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+timestamp=2026-12-10T20:27:49+08:00
+command=python3 verifier/v1/verify_a2.py
+exit_code=0
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+timestamp=2026-12-10T20:43:16+08:00
+command=python3 verifier/v1/verify_a2.py
+exit_code=0
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+[2026-12-10T12:55:25Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-10T12:55:34Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-10T12:55:44Z] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-10T12:59:04Z] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-10T13:05:48Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(38,39): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v1/CampStorage/CampStorageCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(100,58): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v1/CampStorage/CampStorageCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T13:05:53Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-10T13:08:17Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-10T13:09:20Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-12T13:36:13Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T13:36:19Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-12T13:36:23Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-12T14:02:47Z] command=dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T14:02:56Z] command=dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+[2026-12-12T14:14:51Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T14:14:57Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-12T14:18:16Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T14:18:24Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-12T14:27:57Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T14:28:04Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-12T14:30:33Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T14:30:39Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+
+[2026-12-13T11:37:32Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-13T11:37:39Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-13T11:45:42Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-13T11:45:49Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0

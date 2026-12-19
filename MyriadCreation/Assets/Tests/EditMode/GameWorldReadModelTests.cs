@@ -128,7 +128,7 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
-        public void HostWorld_ImplementsAllNineContracts()
+        public void HostWorld_ImplementsAllContracts()
         {
             Assert.IsInstanceOf<IWorldReadModel>(_world);
             Assert.IsInstanceOf<IMapStatsView>(_host);
@@ -140,6 +140,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsInstanceOf<ISettlementPeopleQuery>(_host);
             Assert.IsInstanceOf<ICultureQuery>(_host);
             Assert.IsInstanceOf<IInnovationQuery>(_host);
+            Assert.IsInstanceOf<IChronicleQuery>(_host);
         }
 
         [Test]
@@ -255,6 +256,8 @@ namespace MyriadCreation.Tests.EditMode
                 InnovationSnapshotDto innovation = model.GetInnovationSnapshot(RealmA);
                 int stateReligion = model.GetStateReligionId(RealmA);
                 int culture = model.GetPrimaryCultureId(RealmA);
+                int latestChronicle = model.GetLatestChronicleEntryId();
+                IReadOnlyList<ChronicleReportDto> reports = model.GetPublicReportsAfter(0, 10);
                 Assert.GreaterOrEqual(width, 0);
                 Assert.GreaterOrEqual(tiles, 0);
                 Assert.GreaterOrEqual(realms, 0);
@@ -267,6 +270,9 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.AreEqual(0, model.GetResearchedCount(RealmA));
                 Assert.AreEqual(-1, stateReligion);
                 Assert.AreEqual(-1, culture);
+                Assert.AreEqual(0, latestChronicle);
+                Assert.IsNotNull(reports);
+                Assert.AreEqual(0, reports.Count);
             });
 
             UnityEngine.Object.DestroyImmediate(go);
@@ -288,11 +294,16 @@ namespace MyriadCreation.Tests.EditMode
                 int structures = model.GetSettlementStructures(CapitalAnchor, "missing").Count;
                 SettlementStructureOccupantsDto occupants = model.GetSettlementStructureOccupants(CapitalAnchor, "missing", 25);
                 CharacterRowDto ruler = model.GetRuler(RealmA);
+                int latestChronicle = model.GetLatestChronicleEntryId();
+                IReadOnlyList<ChronicleReportDto> reports = model.GetPublicReportsAfter(0, 10);
                 Assert.GreaterOrEqual(width, 0);
                 Assert.GreaterOrEqual(realmCount, 0);
                 Assert.IsNull(realm);
                 Assert.IsNull(settlement);
                 Assert.IsNull(ruler);
+                Assert.AreEqual(0, latestChronicle);
+                Assert.IsNotNull(reports);
+                Assert.AreEqual(0, reports.Count);
             });
         }
     }

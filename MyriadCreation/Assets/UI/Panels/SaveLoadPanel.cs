@@ -9,9 +9,7 @@ using MyriadCreation.App.Contracts;
 using MyriadCreation.UI.Common;
 namespace MyriadCreation.UI.Panels
 {
- /// 存档选择面板——列出 MapSaves 目录下的所有 .json 存档，
- /// 选择后通过回调通知调用方加载指定存档。
- /// 代码动态生成，不依赖场景预制体。
+    /// <summary>统一列出 SaveSlots 的 .sav/.bak 档，支持手动命名保存、回调加载与垂直滚动；不依赖预制体。</summary>
     public class SaveLoadPanel : MonoBehaviour
     {
         [SerializeField] private Color panelBg = new Color(0.08f, 0.09f, 0.12f, 0.98f);
@@ -30,15 +28,21 @@ namespace MyriadCreation.UI.Panels
         private Transform _listContent;
         private Action<string> _onSelectSave;
         private Action _onClose;
+        private Func<string, bool> _onSaveManual;
+        private TMP_InputField _saveNameInput;
+        private TextMeshProUGUI _saveStatusText;
+        private string _pendingOverwriteName;
         // 删除二次确认状态：同一条目点两次才真正删除；换条目/刷新/开关面板都会复位。
         private string _pendingDeleteName;
         private readonly Dictionary<string, TextMeshProUGUI> _deleteLabels = new Dictionary<string, TextMeshProUGUI>();
 
  /// <summary>构建存档选择面板</summary>
-        public void Build(Transform parent, Action<string> onSelectSave, Action onClose)
+        public void Build(Transform parent, Action<string> onSelectSave, Action onClose,
+            Func<string, bool> onSaveManual = null)
         {
             _onSelectSave = onSelectSave;
             _onClose = onClose;
+            _onSaveManual = onSaveManual;
 
  // 半透明遮罩
             var overlayObj = new GameObject("SaveLoadOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -55,11 +59,12 @@ namespace MyriadCreation.UI.Panels
             var prt = panelObj.GetComponent<RectTransform>();
             prt.anchorMin = new Vector2(0.5f, 0.5f); prt.anchorMax = new Vector2(0.5f, 0.5f);
             prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = new Vector2(560, 520);
+            prt.sizeDelta = new Vector2(560, _onSaveManual != null ? 620 : 520);
             panelObj.transform.SetParent(overlayObj.transform, false);
 
  // 标题
-            var titleObj = CreateText("Title", "加载世界", 28, titleColor, FontStyles.Bold);
+            var titleObj = CreateText("Title", _onSaveManual != null ? "保存 / 加载世界" : "加载世界",
+                28, titleColor, FontStyles.Bold);
             var trt = titleObj.GetComponent<RectTransform>();
             trt.anchorMin = new Vector2(0f, 1f); trt.anchorMax = new Vector2(1f, 1f);
             trt.pivot = new Vector2(0.5f, 1f); trt.anchoredPosition = new Vector2(0, -20);
@@ -81,7 +86,8 @@ namespace MyriadCreation.UI.Panels
             var vrt = viewportObj.GetComponent<RectTransform>();
             vrt.anchorMin = new Vector2(0f, 0f); vrt.anchorMax = new Vector2(1f, 1f);
             vrt.pivot = new Vector2(0.5f, 0.5f);
-            vrt.offsetMin = new Vector2(30, 80); vrt.offsetMax = new Vector2(-30, -80);
+            vrt.offsetMin = new Vector2(30, _onSaveManual != null ? 172 : 80);
+            vrt.offsetMax = new Vector2(-30, -80);
             viewportObj.transform.SetParent(panelObj.transform, false);
 
  // 列表内容
@@ -94,12 +100,139 @@ namespace MyriadCreation.UI.Panels
             crt.sizeDelta = new Vector2(0, 0);
             contentObj.transform.SetParent(viewportObj.transform, false);
 
+            // 真正的滚动绑定：大量手动档可滚动访问，而不是只被 Mask 裁切。
+            var scrollRect = viewportObj.AddComponent<ScrollRect>();
+            scrollRect.viewport = vrt;
+            scrollRect.content = crt;
+            scrollRect.horizontal = false;
+            scrollRect.vertical = true;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            scrollRect.scrollSensitivity = 32f;
+
+            if (_onSaveManual != null) BuildManualSaveControls(panelObj.transform);
+
  // 关闭按钮
             var closeBtn = CreateButton("关闭", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0, 20), new Vector2(160, 44), () => { _onClose?.Invoke(); Hide(); });
             closeBtn.transform.SetParent(panelObj.transform, false);
 
             RefreshList();
+        }
+
+        private void BuildManualSaveControls(Transform panel)
+        {
+            var label = CreateText("ManualSaveLabel", "新存档名", 16, itemText, FontStyles.Normal);
+            var lrt = label.GetComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.zero; lrt.pivot = Vector2.zero;
+            lrt.anchoredPosition = new Vector2(30, 126); lrt.sizeDelta = new Vector2(120, 32);
+            label.transform.SetParent(panel, false);
+
+            var inputObj = new GameObject("ManualSaveName", typeof(RectTransform), typeof(CanvasRenderer),
+                typeof(Image), typeof(TMP_InputField));
+            var irt = inputObj.GetComponent<RectTransform>();
+            irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.zero; irt.pivot = Vector2.zero;
+            irt.anchoredPosition = new Vector2(145, 124); irt.sizeDelta = new Vector2(240, 36);
+            inputObj.GetComponent<Image>().color = new Color(0.10f, 0.11f, 0.14f, 1f);
+            inputObj.transform.SetParent(panel, false);
+
+            var text = CreateText("Text", "", 16, itemText, FontStyles.Normal).GetComponent<TextMeshProUGUI>();
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.transform.SetParent(inputObj.transform, false);
+            var trt = text.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(10, 2); trt.offsetMax = new Vector2(-10, -2);
+
+            var placeholder = CreateText("Placeholder", "输入手动存档名", 15, subText, FontStyles.Normal)
+                .GetComponent<TextMeshProUGUI>();
+            placeholder.alignment = TextAlignmentOptions.MidlineLeft;
+            placeholder.transform.SetParent(inputObj.transform, false);
+            var prt = placeholder.GetComponent<RectTransform>();
+            prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
+            prt.offsetMin = new Vector2(10, 2); prt.offsetMax = new Vector2(-10, -2);
+
+            _saveNameInput = inputObj.GetComponent<TMP_InputField>();
+            _saveNameInput.textComponent = text;
+            _saveNameInput.placeholder = placeholder;
+            _saveNameInput.characterLimit = 64;
+            _saveNameInput.lineType = TMP_InputField.LineType.SingleLine;
+            _saveNameInput.onValueChanged.AddListener(_ => _pendingOverwriteName = null);
+            _saveNameInput.text = SuggestManualSaveName();
+
+            var saveButton = CreateButton("保存新档", new Vector2(1, 0), new Vector2(1, 0),
+                new Vector2(-105, 144), new Vector2(150, 40), OnManualSaveClicked);
+            saveButton.transform.SetParent(panel, false);
+
+            _saveStatusText = CreateText("ManualSaveStatus", "手动档数量仅受磁盘空间限制；自动存档位由系统保留。",
+                13, subText, FontStyles.Normal).GetComponent<TextMeshProUGUI>();
+            _saveStatusText.alignment = TextAlignmentOptions.MidlineLeft;
+            var srt = _saveStatusText.GetComponent<RectTransform>();
+            srt.anchorMin = Vector2.zero; srt.anchorMax = Vector2.one; srt.pivot = new Vector2(0.5f, 0);
+            srt.anchoredPosition = new Vector2(0, 88); srt.sizeDelta = new Vector2(-60, 30);
+            _saveStatusText.transform.SetParent(panel, false);
+        }
+
+        private static string SuggestManualSaveName()
+        {
+            return "manual_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        }
+
+        private void OnManualSaveClicked()
+        {
+            UiSfx.PlayClick();
+            if (_saveNameInput == null || _onSaveManual == null) return;
+            string saveName = (_saveNameInput.text ?? string.Empty).Trim();
+            var slots = AppServices.SaveSlots;
+            if (slots == null)
+            {
+                SetSaveStatus("存档服务尚未就绪。", dangerColor);
+                return;
+            }
+            if (slots.IsAutoSave(saveName))
+            {
+                SetSaveStatus("autosave 是系统保留的自动存档位，请使用其他名称。", dangerColor);
+                return;
+            }
+            if (!slots.IsValidManualSaveName(saveName))
+            {
+                SetSaveStatus("存档名不能为空，也不能包含路径分隔符、.. 或非法字符。", dangerColor);
+                return;
+            }
+
+            bool overwriteExists = false;
+            string[] existingNames = slots.ListSaves();
+            for (int i = 0; existingNames != null && i < existingNames.Length; i++)
+            {
+                if (string.Equals(existingNames[i], saveName, StringComparison.OrdinalIgnoreCase))
+                {
+                    overwriteExists = true;
+                    break;
+                }
+            }
+            if (overwriteExists && !string.Equals(_pendingOverwriteName, saveName, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingOverwriteName = saveName;
+                SetSaveStatus("同名手动档已存在；再次点击“保存新档”确认覆盖，写盘失败时旧档不变。", dangerColor);
+                return;
+            }
+
+            _pendingOverwriteName = null;
+            bool saved = _onSaveManual(saveName);
+            if (!saved)
+            {
+                SetSaveStatus("写盘失败，旧存档保持不变；请检查游戏目录是否可写及磁盘空间。", dangerColor);
+                return;
+            }
+
+            SetSaveStatus("已保存：" + saveName, itemText);
+            RefreshList();
+            _saveNameInput.text = SuggestManualSaveName();
+        }
+
+        private void SetSaveStatus(string message, Color color)
+        {
+            if (_saveStatusText == null) return;
+            _saveStatusText.text = message;
+            _saveStatusText.color = color;
         }
 
         /// <summary>刷新存档列表（以 SaveSystem 的存档目录/命名为唯一事实来源）。</summary>
@@ -110,12 +243,13 @@ namespace MyriadCreation.UI.Panels
             _deleteLabels.Clear();
 
  // 清空旧列表
+            var contentRect = _listContent.GetComponent<RectTransform>();
+            contentRect.anchoredPosition = Vector2.zero; // 刷新后回到顶部，固定自动档立即可见。
             for (int i = _listContent.childCount - 1; i >= 0; i--)
                 Destroy(_listContent.GetChild(i).gameObject);
 
-            // 旧实现扫 Application.persistentDataPath/MapSaves/*.json（已废弃的 MapSaveSystem 格式），
-            // 当前存档系统写的是 persistentDataPath/Saves/*.sav → 列表永远显示"暂无存档"，
-            // "加载世界"按钮因此看起来点了没反应。统一改用 SaveSystem 公开 API。
+            // 目录、旧档迁移、保留栏位与命名规则统一由 SaveSlots 服务提供；
+            // UI 不自行扫描另一套路径，也不再引用已废弃的 MapSaves/*.json 格式。
             string saveDir = AppServices.SaveSlots != null ? AppServices.SaveSlots.GetSaveDirectory() : "";
             string[] names = AppServices.SaveSlots != null ? AppServices.SaveSlots.ListSaves() : new string[0];
             if (names == null || names.Length == 0)
@@ -124,8 +258,17 @@ namespace MyriadCreation.UI.Panels
                 return;
             }
 
- // 按最近写入时间倒序（含只有 .bak 的待恢复档）
-            Array.Sort(names, (a, b) => GetSaveTimestamp(saveDir, b).CompareTo(GetSaveTimestamp(saveDir, a)));
+            // 自动档固定置顶，其余按最近写入时间倒序；时间只读取一次，避免排序比较器反复做文件 IO。
+            var timestamps = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+            for (int i = 0; i < names.Length; i++) timestamps[names[i]] = GetSaveTimestamp(saveDir, names[i]);
+            Array.Sort(names, (a, b) =>
+            {
+                bool aAuto = IsAutoSave(a);
+                bool bAuto = IsAutoSave(b);
+                if (aAuto != bAuto) return aAuto ? -1 : 1;
+                int byTime = timestamps[b].CompareTo(timestamps[a]);
+                return byTime != 0 ? byTime : string.CompareOrdinal(a, b);
+            });
 
             float itemHeight = 72f;
             float spacing = 8f;
@@ -135,12 +278,17 @@ namespace MyriadCreation.UI.Panels
             for (int i = 0; i < names.Length; i++)
             {
                 string fileName = names[i];
-                DateTime modTime = GetSaveTimestamp(saveDir, fileName);
+                DateTime modTime = timestamps[fileName];
                 long size = GetSaveFileSize(saveDir, fileName);
 
                 var item = CreateSaveItem(fileName, modTime, size, i, itemHeight, spacing);
                 item.transform.SetParent(_listContent, false);
             }
+        }
+
+        private static bool IsAutoSave(string saveName)
+        {
+            return AppServices.SaveSlots != null && AppServices.SaveSlots.IsAutoSave(saveName);
         }
 
         /// <summary>存档文件时间：优先 .sav，其次 .bak（待恢复档）。</summary>
@@ -201,7 +349,8 @@ namespace MyriadCreation.UI.Panels
             });
 
  // 存档名
-            var nameObj = CreateText("Name", fileName, 20, itemText, FontStyles.Bold);
+            string displayName = IsAutoSave(fileName) ? "自动存档" : fileName;
+            var nameObj = CreateText("Name", displayName, 20, itemText, FontStyles.Bold);
             var nrt = nameObj.GetComponent<RectTransform>();
             nrt.anchorMin = new Vector2(0f, 1f); nrt.anchorMax = new Vector2(1f, 1f);
             nrt.pivot = new Vector2(0f, 1f); nrt.anchoredPosition = new Vector2(16, -10);
@@ -224,6 +373,8 @@ namespace MyriadCreation.UI.Panels
 
  // 删除按钮（红色小字；点一次进入确认态，再点一次才真正删除）
             var deleteObj = new GameObject("Delete", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            // 固定自动存档位只由后续自动保存覆盖，不提供手动删除入口。
+            deleteObj.SetActive(!IsAutoSave(fileName));
             deleteObj.GetComponent<Image>().color = new Color(0.30f, 0.12f, 0.12f, 0.85f);
             var drt = deleteObj.GetComponent<RectTransform>();
             drt.anchorMin = new Vector2(1f, 0.5f); drt.anchorMax = new Vector2(1f, 0.5f);
@@ -330,12 +481,14 @@ namespace MyriadCreation.UI.Panels
         public void Show()
         {
             ResetPendingDelete();
+            _pendingOverwriteName = null;
             if (_root != null) _root.SetActive(true);
         }
 
         public void Hide()
         {
             ResetPendingDelete();
+            _pendingOverwriteName = null;
             if (_root != null) _root.SetActive(false);
         }
         public bool IsVisible => _root != null && _root.activeSelf;

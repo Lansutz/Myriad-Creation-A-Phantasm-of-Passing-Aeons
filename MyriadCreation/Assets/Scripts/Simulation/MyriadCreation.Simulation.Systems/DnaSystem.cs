@@ -182,6 +182,14 @@ public static class DnaSystem
 		return null;
 	}
 
+	/// <summary>群体频率只作用于创始人采样；返回定义保留原位点/等位索引，个体真源仍是 GenomeInstance。</summary>
+	public static GenomeDef ResolvePopulationGenome(RaceData race)
+	{
+		GenomeDef template = GeneticsCatalog.ResolveGenome(race?.GetGenomeId());
+		return GeneticsCatalog.CloneWithAlleleFrequencies(template,
+			race?.populationAlleleFrequencies, race?.locusFrequencies);
+	}
+
 	public static GenomeInstance GenerateGenome(RaceData race, bool isMale, Random rng = null)
 	{
 		return GenerateGenome(race, isMale ? GeneticSex.Male : GeneticSex.Female, rng);
@@ -189,7 +197,7 @@ public static class DnaSystem
 
 	public static GenomeInstance GenerateGenome(RaceData race, GeneticSex sex, Random rng = null)
 	{
-		return GeneticsEngine.CreateFounder(GeneticsCatalog.ResolveGenome(race?.GetGenomeId()), sex, rng ?? new Random());
+		return GeneticsEngine.CreateFounder(ResolvePopulationGenome(race), sex, rng ?? new Random());
 	}
 
 	public static GenomeInstance InheritGenome(GenomeInstance father, GenomeInstance mother, RaceData race, bool childIsMale, float inbreeding, bool allowMutation = true, Random rng = null)
@@ -199,7 +207,7 @@ public static class DnaSystem
 
 	public static GenomeInstance InheritGenome(GenomeInstance father, GenomeInstance mother, RaceData race, GeneticSex childSex, float inbreeding, bool allowMutation = true, Random rng = null)
 	{
-		GenomeInstance genomeInstance = GeneticsEngine.Reproduce(GeneticsCatalog.ResolveGenome(race?.GetGenomeId()), father, mother, childSex, rng ?? new Random(), allowMutation);
+		GenomeInstance genomeInstance = GeneticsEngine.Reproduce(ResolvePopulationGenome(race), father, mother, childSex, rng ?? new Random(), allowMutation);
 		genomeInstance.inbreedingCoefficient = Mathf.Clamp01(inbreeding);
 		return genomeInstance;
 	}
@@ -260,11 +268,14 @@ public static class DnaSystem
 		return dnaData;
 	}
 
-	/// <summary>
-	/// 由 GenomeInstance 直接推导表型（P2.5 E）：不再依赖 DnaData 的位点对。
-	/// 分数映射沿用“显性≈正、杂合≈中等、隐性≈负”的方向，但不再每次随机抽幅度。
-	/// </summary>
+	/// <summary>由 GenomeInstance 直接推导表型；中性环境下仍按全部数量位点计算连续性状。</summary>
 	public static DnaExpression ComputeExpression(GenomeInstance genome, RaceData race)
+	{
+		return ComputeExpression(genome, race, PhenotypeEnvironment.Neutral);
+	}
+
+	/// <summary>连续数量性状：先求各等位组合的表型，再按该内容定义的理论范围归一化，不再随机抽三档偏移。</summary>
+	public static DnaExpression ComputeExpression(GenomeInstance genome, RaceData race, PhenotypeEnvironment environment)
 	{
 		DnaExpression expr = default;
 		if (genome == null)
@@ -272,26 +283,30 @@ public static class DnaSystem
 			return expr;
 		}
 		GenomeDef def = GeneticsCatalog.ResolveGenome(race?.GetGenomeId());
-		PhenotypeResult phenotype = GeneticsEngine.ComputePhenotype(def, genome);
-		expr.longevityOffsetYears = OffsetFromScore(phenotype.GetTrait("lifespan"), race?.lifespanRangeYears ?? 15f);
-		expr.intelligenceOffset = OffsetFromScore(phenotype.GetTrait("intelligence"), 15f);
-		expr.martialOffset = OffsetFromScore(phenotype.GetTrait("martial"), 15f);
-		expr.resistanceOffset = OffsetFromScore(phenotype.GetTrait("resistance"), 15f);
+		PhenotypeResult phenotype = GeneticsEngine.ComputePhenotype(def, genome, environment);
+		expr.longevityOffsetYears = OffsetFromScore(GeneticsEngine.NormalizeTrait(def, phenotype, "lifespan"), race?.lifespanRangeYears ?? 15f);
+		expr.intelligenceOffset = OffsetFromScore(GeneticsEngine.NormalizeTrait(def, phenotype, "intelligence"), 15f);
+		expr.martialOffset = OffsetFromScore(GeneticsEngine.NormalizeTrait(def, phenotype, "martial"), 15f);
+		expr.resistanceOffset = OffsetFromScore(GeneticsEngine.NormalizeTrait(def, phenotype, "resistance"), 15f);
+		expr.appearanceTag = ComputeAppearance(genome, def);
 
-		int seed = 0;
-		for (int i = 0; i < genome.paternalAlleles.Length; i++) seed = seed * 31 + genome.paternalAlleles[i];
-		for (int i = 0; i < genome.maternalAlleles.Length; i++) seed = seed * 31 + genome.maternalAlleles[i];
-		seed = Math.Abs(seed);
+		int hash = 17;
+		unchecked
+		{
+			for (int i = 0; i < genome.paternalAlleles.Length; i++) hash = hash * 31 + genome.paternalAlleles[i];
+			for (int i = 0; i < genome.maternalAlleles.Length; i++) hash = hash * 31 + genome.maternalAlleles[i];
+		}
+		uint stableHash = (uint)hash;
 		float talentScore = phenotype.GetTrait("talent");
 		IReadOnlyList<TalentDefectDef> talents = GetTalentDefs();
 		IReadOnlyList<TalentDefectDef> defects = GetDefectDefs();
 		if (talentScore >= 1.5f && talents.Count > 0)
 		{
-			expr.talentId = talents[seed % talents.Count].id;
+			expr.talentId = talents[(int)(stableHash % (uint)talents.Count)].id;
 		}
 		else if (talentScore <= 0.5f && defects.Count > 0)
 		{
-			expr.defectId = defects[seed % defects.Count].id;
+			expr.defectId = defects[(int)(stableHash % (uint)defects.Count)].id;
 		}
 		else
 		{
@@ -300,7 +315,7 @@ public static class DnaSystem
 		return expr;
 	}
 
-	/// <summary>外观位点是否纯合（魅力的旧加成来源），由基因组直接判断。</summary>
+	/// <summary>外观位点是否纯合；仅作遗传状态查询，不映射为魅力加减。</summary>
 	public static bool IsAppearanceHomozygous(GenomeInstance genome, RaceData race)
 	{
 		if (genome == null)
@@ -312,41 +327,34 @@ public static class DnaSystem
 		return index >= 0 && genome.PaternalAt(index) == genome.MaternalAt(index);
 	}
 
-	private static float OffsetFromScore(float score, float range)
+	private static float OffsetFromScore(float normalizedScore, float range)
 	{
-		if (score >= 1.5f) return range * 0.9f;
-		if (score >= 0.5f) return range * 0.45f;
-		return -range * 0.75f;
+		return Mathf.Clamp(normalizedScore, -1f, 1f) * range;
 	}
 
+	/// <summary>旧调用方兼容入口：先一次性适配为 GenomeInstance，再走同一确定性表型主链。</summary>
 	public static DnaExpression ComputeExpression(DnaData dna, RaceData race)
 	{
-		DnaExpression expr = default;
-		if (dna == null)
-		{
-			return expr;
-		}
-		expr.longevityOffsetYears = ComputeOffset(dna, DnaLocus.Longevity, race?.lifespanRangeYears ?? 15f);
-		expr.intelligenceOffset = ComputeOffset(dna, DnaLocus.Intelligence, 15f);
-		expr.martialOffset = ComputeOffset(dna, DnaLocus.Martial, 15f);
-		expr.resistanceOffset = ComputeOffset(dna, DnaLocus.Resistance, 15f);
+		if (dna == null) return default;
+		GenomeInstance genome = LegacyDnaAdapter.ToGenomeInstance(dna, ResolvePopulationGenome(race));
+		DnaExpression expr = ComputeExpression(genome, race);
 		expr.appearanceTag = ComputeAppearance(dna);
-		ApplyTalentDefect(dna, ref expr);
 		return expr;
 	}
 
-	private static float ComputeOffset(DnaData dna, DnaLocus locus, float range)
+	private static string ComputeAppearance(GenomeInstance genome, GenomeDef def)
 	{
-		LocusPair locus2 = dna.GetLocus(locus);
-		if (locus2.IsHomozygousDominant)
-		{
-			return range * UnityEngine.Random.Range(0.8f, 1f);
-		}
-		if (locus2.IsHeterozygous)
-		{
-			return range * UnityEngine.Random.Range(0.3f, 0.6f);
-		}
-		return (0f - range) * UnityEngine.Random.Range(0.5f, 1f);
+		int locusIndex = def?.loci?.FindIndex(l => l.locusId == "appearance") ?? -1;
+		if (genome == null || locusIndex < 0) return "";
+		int paternal = genome.PaternalAt(locusIndex);
+		int maternal = genome.MaternalAt(locusIndex);
+		if (paternal < 0 && maternal < 0) return "";
+		GenomeLocusDef locus = def.loci[locusIndex];
+		string[] tags = paternal == maternal && GeneticsCatalog.IsDominantAllele(locus, paternal)
+			? _appearanceAA
+			: paternal != maternal ? _appearanceAa : _appearanceaa;
+		uint stableHash = unchecked((uint)((paternal * 31 + maternal) * 31 + genome.mutationCount));
+		return tags[(int)(stableHash % (uint)tags.Length)];
 	}
 
 	private static string ComputeAppearance(DnaData dna)
@@ -361,33 +369,8 @@ public static class DnaSystem
 		{
 			array = (locus.IsHeterozygous ? _appearanceAa : _appearanceaa);
 		}
-		return array[UnityEngine.Random.Range(0, array.Length)];
-	}
-
-	private static void ApplyTalentDefect(DnaData dna, ref DnaExpression expr)
-	{
-		LocusPair locus = dna.GetLocus(DnaLocus.TalentDefect);
-		IReadOnlyList<TalentDefectDef> talentDefs = GetTalentDefs();
-		IReadOnlyList<TalentDefectDef> defectDefs = GetDefectDefs();
-		if (locus.IsHomozygousDominant)
-		{
-			if (UnityEngine.Random.value < 0.25f && talentDefs.Count > 0)
-			{
-				expr.talentId = talentDefs[UnityEngine.Random.Range(0, talentDefs.Count)].id;
-			}
-		}
-		else if (locus.IsHeterozygous)
-		{
-			expr.carriesDefect = true;
-		}
-		else if (defectDefs.Count > 0 && UnityEngine.Random.value < 0.9f)
-		{
-			expr.defectId = defectDefs[UnityEngine.Random.Range(0, defectDefs.Count)].id;
-		}
-		else if (talentDefs.Count > 0)
-		{
-			expr.talentId = talentDefs[UnityEngine.Random.Range(0, talentDefs.Count)].id;
-		}
+		uint stableHash = unchecked((uint)(((int)locus.paternal * 31 + (int)locus.maternal) * 31 + dna.mutationCount));
+		return array[(int)(stableHash % (uint)array.Length)];
 	}
 
 	public static float CalculateInbreeding(CharacterData a, CharacterData b, Dictionary<int, CharacterData> characters)

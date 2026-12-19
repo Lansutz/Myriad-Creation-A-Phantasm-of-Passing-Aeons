@@ -151,6 +151,7 @@ public static class GeneticsCatalog
 				Locus("metabolism_temp", 1, 75f, "tempToleranceC", 5f, 0f, 1E-06f)
 			}
 		};
+		AddHumanPolygenicArchitecture(genomeDef);
 		GenomeLocusDef genomeLocusDef = genomeDef.loci.Find((GenomeLocusDef l) => l.locusId == "appearance");
 		if (genomeLocusDef != null)
 		{
@@ -174,6 +175,82 @@ public static class GeneticsCatalog
 			});
 		}
 		return genomeDef;
+	}
+
+	/// <summary>
+	/// 以可解释的生理通路组织复合数量位点；它们是计算简化，不声称对应某个现实命名基因。
+	/// 所有位点追加在旧 16 位点之后，三等等位让创始人具有更丰富的组合与隐性携带状态。
+	/// </summary>
+	private static void AddHumanPolygenicArchitecture(GenomeDef genome)
+	{
+		AddPolygenicPathways(genome, "lifespan", new[]
+		{
+			"dna_repair", "proteostasis", "mitochondrial_stability", "cardiovascular_reserve",
+			"metabolic_homeostasis", "cellular_senescence", "tissue_regeneration", "oxidative_stress_response"
+		});
+		AddPolygenicPathways(genome, "intelligence", new[]
+		{
+			"neural_plasticity", "memory_consolidation", "synaptic_signaling", "sensory_integration",
+			"working_memory", "attention_regulation", "myelination", "associative_learning"
+		});
+		AddPolygenicPathways(genome, "martial", new[]
+		{
+			"muscle_fiber_composition", "bone_density", "tendon_stiffness", "motor_coordination",
+			"oxygen_delivery", "glycolytic_capacity", "neuromuscular_recruitment", "balance_reflex"
+		});
+		AddPolygenicPathways(genome, "resistance", new[]
+		{
+			"immune_recognition", "inflammation_regulation", "epithelial_barrier", "mucosal_defense",
+			"fever_response", "antibody_diversity", "tissue_detoxification", "wound_healing"
+		});
+	}
+
+	private static void AddPolygenicPathways(GenomeDef genome, string traitId, string[] pathways)
+	{
+		for (int i = 0; i < pathways.Length; i++)
+		{
+			string locusId = traitId + "_" + pathways[i];
+			bool environmentallyPlastic = i % 3 == 0;
+			genome.loci.Add(new GenomeLocusDef
+			{
+				locusId = locusId,
+				chromosome = i % Math.Max(1, genome.chromosomeCount),
+				mapPositionCm = 80f + i * 4f,
+				mutationRatePerGeneration = 0.001f,
+				alleles = new List<AlleleDef>
+				{
+					PolygenicAllele(locusId, "decrease", -0.35f, 0.25f, environmentallyPlastic),
+					PolygenicAllele(locusId, "reference", 0f, 0.5f, environmentallyPlastic),
+					PolygenicAllele(locusId, "increase", 0.35f, 0.25f, environmentallyPlastic)
+				}
+			});
+		}
+	}
+
+	private static AlleleDef PolygenicAllele(string locusId, string suffix, float effect, float frequency, bool environmentallyPlastic)
+	{
+		return new AlleleDef
+		{
+			alleleId = locusId + "_" + suffix,
+			symbol = suffix,
+			defaultFrequency = frequency,
+			effects = new List<AlleleTraitEffect>
+			{
+				new AlleleTraitEffect
+				{
+					traitId = TraitForPolygenicLocus(locusId),
+					additiveEffect = effect,
+					dominanceDeviation = suffix == "increase" ? effect * 0.15f : 0f,
+					environmentalSensitivity = environmentallyPlastic ? effect * 0.2f : 0f
+				}
+			}
+		};
+	}
+
+	private static string TraitForPolygenicLocus(string locusId)
+	{
+		int separator = locusId.IndexOf('_');
+		return separator > 0 ? locusId.Substring(0, separator) : locusId;
 	}
 
 	public static SpeciesDef CreateHumanSpecies()
@@ -282,6 +359,7 @@ public static class GeneticsCatalog
 		return false;
 	}
 
+	[Obsolete("改用 CloneWithAlleleFrequencies；此入口仅为旧双等位调用方保留。")]
 	public static GenomeDef CloneWithDominantFrequencies(GenomeDef template, IReadOnlyList<float> dominantFrequencies)
 	{
 		if (template == null)
@@ -297,6 +375,8 @@ public static class GeneticsCatalog
 			genomeId = template.genomeId,
 			speciesId = template.speciesId,
 			chromosomeCount = template.chromosomeCount,
+			sexSystem = template.sexSystem,
+			appearance = template.appearance,
 			loci = new List<GenomeLocusDef>(template.loci.Count)
 		};
 		for (int i = 0; i < template.loci.Count; i++)
@@ -352,6 +432,141 @@ public static class GeneticsCatalog
 			genomeDef.loci.Add(genomeLocusDef2);
 		}
 		return genomeDef;
+	}
+
+	/// <summary>
+	/// 复制基因组并应用群体多等位频率。等位顺序与既有位点顺序保持不变，旧存档索引因此稳定。
+	/// 旧 LocusFrequency 仅作为兼容回退；新格式可表达三个以上等位基因、固定和丢失。
+	/// </summary>
+	public static GenomeDef CloneWithAlleleFrequencies(GenomeDef template,
+		IReadOnlyList<LocusAlleleFrequencies> populationFrequencies,
+		IReadOnlyList<LocusFrequency> legacyFrequencies = null)
+	{
+		if (template == null) return CreateHumanGenome();
+		bool hasPopulation = populationFrequencies != null && populationFrequencies.Count > 0;
+		bool hasLegacy = legacyFrequencies != null && legacyFrequencies.Count > 0;
+		if (!hasPopulation && !hasLegacy) return template;
+
+		GenomeDef clone = new GenomeDef
+		{
+			genomeId = template.genomeId,
+			speciesId = template.speciesId,
+			chromosomeCount = template.chromosomeCount,
+			sexSystem = template.sexSystem,
+			appearance = template.appearance,
+			loci = new List<GenomeLocusDef>(template.loci.Count)
+		};
+		foreach (GenomeLocusDef source in template.loci)
+		{
+			GenomeLocusDef locus = new GenomeLocusDef
+			{
+				locusId = source.locusId,
+				chromosome = source.chromosome,
+				mapPositionCm = source.mapPositionCm,
+				inheritance = source.inheritance,
+				mutationRatePerGeneration = source.mutationRatePerGeneration,
+				alleles = new List<AlleleDef>(source.alleles.Count)
+			};
+			foreach (AlleleDef sourceAllele in source.alleles)
+			{
+				AlleleDef allele = new AlleleDef
+				{
+					alleleId = sourceAllele.alleleId,
+					symbol = sourceAllele.symbol,
+					isLossOfFunction = sourceAllele.isLossOfFunction,
+					isLethalWhenHomozygous = sourceAllele.isLethalWhenHomozygous,
+					defaultFrequency = sourceAllele.defaultFrequency,
+					effects = new List<AlleleTraitEffect>(sourceAllele.effects.Count)
+				};
+				foreach (AlleleTraitEffect sourceEffect in sourceAllele.effects)
+				{
+					allele.effects.Add(new AlleleTraitEffect
+					{
+						traitId = sourceEffect.traitId,
+						additiveEffect = sourceEffect.additiveEffect,
+						dominanceDeviation = sourceEffect.dominanceDeviation,
+						environmentalSensitivity = sourceEffect.environmentalSensitivity,
+						appearanceChannel = sourceEffect.appearanceChannel,
+						appearanceAmount = sourceEffect.appearanceAmount,
+						discreteTraitId = sourceEffect.discreteTraitId,
+						discreteValue = sourceEffect.discreteValue
+					});
+				}
+				locus.alleles.Add(allele);
+			}
+			ApplyLegacyFrequency(locus, legacyFrequencies);
+			ApplyPopulationFrequency(locus, populationFrequencies);
+			clone.loci.Add(locus);
+		}
+		return clone;
+	}
+
+	private static void ApplyPopulationFrequency(GenomeLocusDef locus,
+		IReadOnlyList<LocusAlleleFrequencies> frequencies)
+	{
+		if (frequencies == null) return;
+		LocusAlleleFrequencies profile = null;
+		foreach (LocusAlleleFrequencies candidate in frequencies)
+		{
+			if (candidate != null && candidate.locusId == locus.locusId) { profile = candidate; break; }
+		}
+		if (profile?.alleles == null || profile.alleles.Count == 0) return;
+		float[] previous = new float[locus.alleles.Count];
+		for (int i = 0; i < locus.alleles.Count; i++) previous[i] = locus.alleles[i].defaultFrequency;
+		foreach (AlleleDef allele in locus.alleles) allele.defaultFrequency = 0f;
+		foreach (AlleleFrequency frequency in profile.alleles)
+		{
+			if (frequency == null) continue;
+			AlleleDef allele = locus.alleles.Find(a => a.alleleId == frequency.alleleId);
+			if (allele != null) allele.defaultFrequency = Clamp01(frequency.frequency);
+		}
+		float sum = 0f;
+		foreach (AlleleDef allele in locus.alleles) sum += allele.defaultFrequency;
+		if (sum <= 1e-6f)
+		{
+			// 条目存在但没有任何有效等位频率属于无效内容；保留模板/旧格式，不做均匀随机臆造。
+			for (int i = 0; i < locus.alleles.Count; i++) locus.alleles[i].defaultFrequency = previous[i];
+			return;
+		}
+		NormalizeFrequencies(locus);
+	}
+
+	private static void ApplyLegacyFrequency(GenomeLocusDef locus, IReadOnlyList<LocusFrequency> frequencies)
+	{
+		if (frequencies == null || locus.alleles.Count != 2) return;
+		foreach (LocusFrequency frequency in frequencies)
+		{
+			if (frequency == null || LegacyLocusId(frequency.locus) != locus.locusId) continue;
+			// 新多等位格式已经覆盖此位点时，不回写旧格式。
+			int dominant = FindDominantAlleleIndex(locus);
+			if (dominant < 0) return;
+			float value = Clamp01(frequency.dominantFrequency);
+			locus.alleles[dominant].defaultFrequency = value;
+			locus.alleles[1 - dominant].defaultFrequency = 1f - value;
+			return;
+		}
+	}
+
+	private static string LegacyLocusId(DnaLocus locus)
+	{
+		switch (locus)
+		{
+			case DnaLocus.Longevity: return "longevity";
+			case DnaLocus.Intelligence: return "intelligence";
+			case DnaLocus.Martial: return "martial";
+			case DnaLocus.Resistance: return "resistance";
+			case DnaLocus.Appearance: return "appearance";
+			case DnaLocus.TalentDefect: return "talent_defect";
+			default: return "";
+		}
+	}
+
+	private static void NormalizeFrequencies(GenomeLocusDef locus)
+	{
+		float sum = 0f;
+		foreach (AlleleDef allele in locus.alleles) sum += Math.Max(0f, allele.defaultFrequency);
+		if (sum <= 0f) return;
+		foreach (AlleleDef allele in locus.alleles) allele.defaultFrequency = Math.Max(0f, allele.defaultFrequency) / sum;
 	}
 
 	private static GenomeLocusDef DiscreteLocus(string id, int chromosome, float cM, string discreteTraitId, string plusValue, string minusValue, float mutationRate)

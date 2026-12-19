@@ -1,0 +1,450 @@
+# v28 执行轨迹（只追加）
+
+[2026-12-18T22:41:52+08:00] command=create verifier/v28/ACCEPTANCE.md before product edits
+result=acceptance_created; scope=bidirectional_pack_animal_conservation; no runtime validation claimed
+exit_code=0
+
+[2026-12-18T22:45:56+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v28/PackAnimalTransferCoreCheck.csproj -c Debug
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+exit_code=0
+
+[2026-12-18T22:46:56+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v28/PackAnimalTransferCoreCheck.csproj -c Release
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+exit_code=0
+
+[2026-12-18T22:47:21+08:00] command=for each verifier/**/*.csproj except v28: env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 30101: GameWorld source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 13
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 65
+exit_code=134
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+exit_code=134
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+
+[2026-12-18T22:53:36+08:00] command=inspect timed-out full historical regression
+result=tool_timeout_after_300s; project_headers=31; completed_exit_codes=30; passes=28; environment_path_failures=2; interrupted=1; not_started=2
+exit_code=not_returned
+
+[2026-12-18T22:53:36+08:00] command=resume five affected historical projects with GAMEWORLD_SRC=GameWorld.Core.cs and ECONOMY_SRC=EconomyManager.cs
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=4 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+D200_HISTORICAL_REGRESSIONS_RESUME count=5 failures=0
+exit_code=0
+
+[2026-12-18T22:54:30+08:00] command=for all 32 historical csproj: dotnet run --no-build -c Debug with exact GAMEWORLD_SRC and ECONOMY_SRC files
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=3 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+D200_HISTORICAL_REGRESSIONS count=33 failures=0
+exit_code=1
+
+[2026-12-18T22:59:15+08:00] command=rerun all 33 actual historical csproj with --no-build; require count=33 failures=0
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=3 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+D200_HISTORICAL_REGRESSIONS count=33 failures=0
+exit_code=0
+
+[2026-12-18T23:02:15+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1551
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-18T23:05:59+08:00] command=python3 inline D200 final documentation, source, test and verifier consistency check
+D200_DOC_AND_VERIFIER_OK files=21 historical_regressions=33 assertions=609 wiring=84 guids=1551 checks=65
+exit_code=0

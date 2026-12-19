@@ -98,8 +98,14 @@ public class RaceData
 	[Range(0f, 100f)]
 	public float resistanceBaseline = 50f;
 
-	[Header("DNA 基因频率（各基因座显性等位基因 A 的频率；列表未覆盖的基因座取默认 0.5）")]
+	[Header("DNA 基因频率（旧双等位格式；新内容优先使用 populationAlleleFrequencies）")]
 	public List<LocusFrequency> locusFrequencies = new List<LocusFrequency>();
+
+	[Tooltip("按 locusId/alleleId 保存的多等位群体频率；只决定创始人抽样，不覆盖已有个体。")]
+	public List<LocusAlleleFrequencies> populationAlleleFrequencies = new List<LocusAlleleFrequencies>();
+
+	[Tooltip("启用后从 speciesId 的寿命、繁殖率和体型取得生理基线；旧档默认 false，保留原数值。")]
+	public bool inheritSpeciesPhysiology;
 
 	[Header("环境适配")]
 	public List<GameEnums.BiomeType> preferredBiomes = new List<GameEnums.BiomeType>();

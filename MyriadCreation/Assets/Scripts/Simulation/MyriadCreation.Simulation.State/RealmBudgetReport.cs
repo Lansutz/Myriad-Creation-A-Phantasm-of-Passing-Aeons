@@ -33,7 +33,17 @@ public class RealmBudgetReport
 	public List<RealmBudgetLine> lines = new List<RealmBudgetLine>();
 }
 
-/// <summary>一条国库流水（运行时，不落盘；窗口报告用）。</summary>
+/// <summary>国库流水的显式存档投影；realmId 来自运行时按政权分组的键。</summary>
+[Serializable]
+public class TreasuryTransactionSaveData
+{
+	public int realmId;
+	public int absoluteDay;
+	public float amount;
+	public string reason = "";
+}
+
+/// <summary>一条国库流水；窗口报告只读，显式 DTO 负责主存档往返，不参与二次结算。</summary>
 public readonly struct TreasuryTransaction
 {
 	public readonly int absoluteDay;

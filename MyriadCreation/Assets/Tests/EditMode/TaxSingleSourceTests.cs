@@ -30,6 +30,7 @@ namespace MyriadCreation.Tests.EditMode
             }
             _objects.Clear();
             TreasuryLedger.ClearHistory();
+            TaxReceiptLedger.Clear();
         }
 
         private GameWorld NewWorld()
@@ -220,6 +221,46 @@ namespace MyriadCreation.Tests.EditMode
             TaxCollectionResult minted = Collect(world, realm);
             Assert.Greater(minted.moneyCollected, 0f, "有铸币与市场需求的非食用货物才能卖出换钱");
             Assert.Greater(realm.treasury, 0f);
+        }
+
+        [Test]
+        public void FacilityVault_PartialIntake_ConservesLocalShippedAndTransportLoss()
+        {
+            var world = NewWorld();
+            RealmData realm = FirstRealm(world);
+            Assert.IsNotNull(realm);
+            SeedOfficial(world, realm);
+            TradeCenter center = CapitalCenter(world, realm);
+            Assert.IsNotNull(center);
+            ZeroRates(realm.taxSystem);
+            realm.taxSystem.miningTax = 0.1f;
+            realm.taxSystem.reserveDays = 0;
+            realm.taxSystem.transportLossPerTile = 0.1f;
+            realm.currencySystem.currentStage = GameEnums.CurrencyStage.Barter;
+            CharacterData ruler = world.Characters.GetCharacter(realm.GetSupremeRulerId());
+            Assert.IsNotNull(ruler, "前置：首都运输距离需要真实统治者位置");
+            ruler.currentTile = center.centerTileIndex + 1;
+            center.inventory.Clear();
+            center.inventory[40] = 1000f;
+            TreasuryVault vault = TreasuryLedger.NationalVault(realm);
+            vault.Clear();
+            vault.useFacilityStorage = true;
+            vault.storageCapacity = 5f;
+
+            TaxCollectionResult result = Collect(world, realm);
+
+            Assert.AreEqual(5f, result.goodsCollected, 0.001f, "只记录国家金库实际入库量");
+            float local = center.inventory[40];
+            float delivered = vault.Get(40);
+            float shipped = 1000f - local;
+            float loss = shipped - delivered;
+            Assert.AreEqual(5f, delivered, 0.001f);
+            Assert.Greater(shipped, delivered, "本场景应发生真实运输损耗");
+            Assert.AreEqual(1000f, local + delivered + loss, 0.001f,
+                "地方余量＋国家实收＋运输损耗必须守恒");
+            TaxCollectionResult rejected = Collect(world, realm);
+            Assert.AreEqual(0f, rejected.goodsCollected, 0.001f, "金库已满不得伪造税收");
+            Assert.AreEqual(local, center.inventory[40], 0.001f, "国家库拒收部分必须留在地方");
         }
     }
 }

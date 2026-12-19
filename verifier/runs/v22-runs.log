@@ -1,0 +1,304 @@
+[2026-12-13T12:12:23Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,51): error CS1513: } expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,51): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,55): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,55): error CS1513: } expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,73): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(685,74): error CS1597: Semicolon after method or accessor block is not valid [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(687,25): error CS1519: Invalid token '(' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(687,26): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(687,26): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(687,26): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(687,26): error CS1519: Invalid token '0' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,16): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,41): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,41): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,42): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,42): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,42): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,42): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,42): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,60): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,74): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,76): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,76): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(688,76): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,47): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,49): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,49): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,49): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,60): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,73): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,85): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,86): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(689,86): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,31): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,31): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,32): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,32): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,32): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,32): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,32): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,36): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(691,36): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(692,35): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(692,35): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(692,41): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(692,41): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(692,41): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,18): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,18): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,41): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,43): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,43): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,43): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,91): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,91): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(693,91): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,18): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,18): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,36): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,36): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,37): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,37): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,37): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,37): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,37): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,39): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(694,39): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(696,28): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(696,28): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(696,36): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(696,61): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(696,61): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(697,72): error CS1003: Syntax error, '>' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(697,72): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,20): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,20): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,31): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,33): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,33): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(698,33): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,40): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,40): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,41): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,41): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,41): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,41): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,41): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,59): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,73): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,75): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,75): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(699,75): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,47): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,49): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,49): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,49): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,57): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,70): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,82): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,83): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(700,83): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(701,83): error CS1519: Invalid token ')' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(703,31): error CS1519: Invalid token '(' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(703,70): error CS1519: Invalid token ';' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(704,39): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(704,39): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(704,45): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(704,45): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(704,45): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,31): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,54): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,55): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,55): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(705,55): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,30): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,48): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,48): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,49): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,49): error CS8124: Tuple must contain at least two elements. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,49): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,49): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,49): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,51): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(707,51): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(710,52): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(710,54): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(712,31): error CS1519: Invalid token '=' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(713,32): error CS1519: Invalid token '=' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(714,63): error CS1519: Invalid token '=' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,40): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,40): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,77): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,77): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,77): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(720,77): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,43): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,45): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,45): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,45): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,55): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,68): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,80): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,81): error CS1002: ; expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(721,81): error CS1519: Invalid token ',' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(722,75): error CS1519: Invalid token ')' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,31): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,31): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,34): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,65): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,65): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,68): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,87): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,87): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,92): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,92): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(723,92): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,16): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,16): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,71): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,72): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,72): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(725,72): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,33): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,56): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,58): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,58): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(727,58): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,14): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,34): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,58): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,60): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,60): error CS1001: Identifier expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(728,60): error CS1003: Syntax error, ',' expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(732,31): error CS1519: Invalid token '(' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(732,58): error CS1031: Type expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(732,58): error CS1026: ) expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,29): error CS1519: Invalid token '{' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,42): error CS1519: Invalid token '=' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,60): error CS1519: Invalid token '=' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,96): error CS1519: Invalid token '}' in class, record, struct, or interface member declaration [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,97): error CS1022: Type or namespace definition, or end-of-file expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(733,98): error CS8803: Top-level statements must precede namespace and type declarations. [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(738,5): error CS1022: Type or namespace definition, or end-of-file expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(740,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(799,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(806,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(814,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(823,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(834,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(837,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(957,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(966,5): error CS0106: The modifier 'private' is not valid for this item [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs(972,1): error CS1022: Type or namespace definition, or end-of-file expected [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+
+exit_code=1
+
+[2026-12-13T12:13:06Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj -c Release
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 113: orphan horse collar cannot bypass heavy plow; expected=1.35, actual=1.25
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs:line 22
+   at Program.Near(Single expected, Single actual, String message, Single tolerance) in /mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs:line 27
+   at Program.DraftAnimalAndMountedCourierConservation() in /mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs:line 598
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/Program.cs:line 43
+
+exit_code=1
+
+[2026-12-13T12:13:22Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj -c Release
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+
+exit_code=0
+
+[2026-12-13T12:13:36Z] command=python3 inline D194 historical regression runner
+verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj | exit_code=1 | THREE_FIELD_INNOVATION_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 153: unreachable farms neither wear shared tools nor deliver regional food
+THREE_FIELD_INNOVATION_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 153: unreachable farms neither wear shared tools nor deliver regional food
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 20
+   at Program.RunWiringChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 710
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 42
+verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj | exit_code=1 | AGRICULTURE_TRANSPORT_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 140: unreachable farms neither wear shared tools nor deliver regional food
+AGRICULTURE_TRANSPORT_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 140: unreachable farms neither wear shared tools nor deliver regional food
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/Program.cs:line 20
+   at Program.RunWiringChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/Program.cs:line 632
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/Program.cs:line 41
+verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj | exit_code=0 | TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj | exit_code=0 | AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj | exit_code=0 | CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj | exit_code=0 | AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj | exit_code=0 | AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj | exit_code=0 | AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj | exit_code=0 | PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj | exit_code=0 | PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj | exit_code=0 | LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj | exit_code=0 | CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj | exit_code=0 | NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj | exit_code=0 | COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj | exit_code=0 | ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj | exit_code=0 | STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj | exit_code=0 | STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+verifier/v1/CampStorage/CampStorageCoreCheck.csproj | exit_code=0 | CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj | exit_code=0 | FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj | exit_code=0 | SAVE_POLICY_CORE_CHECK_OK assertions=655
+D194_HISTORICAL_REGRESSIONS_FAILED count=20 failures=2
+exit_code=1
+
+[2026-12-13T12:16:14Z] command=python3 inline D194 historical regression rerun after signature compatibility maintenance
+verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj | exit_code=0 | THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj | exit_code=0 | AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj | exit_code=0 | TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj | exit_code=0 | AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj | exit_code=0 | CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj | exit_code=0 | AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj | exit_code=0 | AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj | exit_code=0 | AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj | exit_code=0 | PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj | exit_code=0 | PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj | exit_code=0 | LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj | exit_code=0 | CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj | exit_code=0 | NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj | exit_code=0 | COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj | exit_code=0 | ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj | exit_code=0 | STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj | exit_code=0 | STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+verifier/v1/CampStorage/CampStorageCoreCheck.csproj | exit_code=0 | CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj | exit_code=0 | FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj | exit_code=0 | SAVE_POLICY_CORE_CHECK_OK assertions=655
+D194_HISTORICAL_REGRESSIONS_OK count=20 failures=0
+exit_code=0
+
+[2026-12-13T12:18:24Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj -c Release
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+
+exit_code=0
+
+[2026-12-13T12:18:29Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1549
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-13T12:20:05Z] command=python3 inline D194 final documentation and verifier consistency check
+Traceback (most recent call last):
+  File "<stdin>", line 35, in <module>
+  File "<stdin>", line 7, in require
+AssertionError: REVIEW missing 两项源码接线检查失败
+
+exit_code=1
+
+[2026-12-13T12:20:11Z] command=python3 inline D194 final documentation and verifier consistency check rerun
+D194_DOC_AND_VERIFIER_OK files=7 historical_regressions=20 assertions=231 wiring=35 guids=1549 checks=56
+
+exit_code=0
+[2026-12-13T12:22:11Z] command=git diff --check and changed-text whitespace audit
+initial_result=FAILED new blank line at EOF in historical run logs
+repair=RUN_LOG_EOF_NORMALIZED files=19
+final_result=WORKTREE_TEXT_CHECK_OK files=35; git diff --check passed
+exit_code=0

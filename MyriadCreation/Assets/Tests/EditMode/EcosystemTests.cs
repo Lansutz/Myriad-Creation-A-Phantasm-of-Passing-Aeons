@@ -107,6 +107,24 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void GatherPlants_RespectsVegetationStorageAndDoesNotResetDepletedGrowth()
+        {
+            TileData tile = Land(1f, vegetation: 0.001f, wildlife: 0.2f, people: 100);
+
+            float gathered = EcosystemSystem.GatherPlantsForPeople(ref tile, 100f, 10f);
+
+            Assert.AreEqual(1f, gathered, 0.0001f, "剩余植被只能支撑与其密度同源的食物产出");
+            Assert.AreEqual(0f, tile.vegetation, 0.0001f);
+            Assert.AreEqual(0f, EcosystemSystem.GatherPlantsForPeople(ref tile, 100f, 1f),
+                0.0001f, "采集不能把已耗尽植被按 NPP 当场重置");
+
+            TileData limited = Land(1f, vegetation: 1f, wildlife: 0.2f, people: 100);
+            float before = limited.vegetation;
+            Assert.AreEqual(0f, EcosystemSystem.GatherPlantsForPeople(ref limited, 100f, 1f, 0f), 0.0001f);
+            Assert.AreEqual(before, limited.vegetation, 0.0001f, "没有接收容量时不采集也不扣植被");
+        }
+
+        [Test]
         public void EcosystemFields_SurviveJsonRoundTrip()
         {
             TileData tile = Land(0.6f, vegetation: 0.45f, wildlife: 0.2f);

@@ -96,6 +96,19 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void DebasementDecree_RequiresCoinageInnovation()
+        {
+            var decree = FindDecree("decree_debase_coinage");
+            Assert.AreEqual(0.1f, decree.coinPurityReduction, 0.0001f);
+            bool ok = LawAndDecreeSystem.CanEnactDecree(decree, new RealmLawState(), new RealmDecreeState(),
+                1000f, 100f, 60f, 1, new List<int>(), out string reason);
+            Assert.IsFalse(ok);
+            StringAssert.Contains("701", reason);
+            Assert.IsTrue(LawAndDecreeSystem.CanEnactDecree(decree, new RealmLawState(), new RealmDecreeState(),
+                1000f, 100f, 60f, 1, new List<int> { 701 }, out reason), reason);
+        }
+
+        [Test]
         public void Effects_SumOnlyActiveLaws()
         {
             var state = new RealmLawState();

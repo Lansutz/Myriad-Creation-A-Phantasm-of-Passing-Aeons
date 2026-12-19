@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CampStorageCoreCheck</AssemblyName>
+    <GAME_SRC Condition="'$(GAME_SRC)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../MyriadCreation/Assets/Scripts'))</GAME_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Actors/CampData.cs" Link="CampData.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs" Link="AgricultureYield.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/EcosystemSystem.cs" Link="EcosystemSystem.cs" />
+  </ItemGroup>
+</Project>

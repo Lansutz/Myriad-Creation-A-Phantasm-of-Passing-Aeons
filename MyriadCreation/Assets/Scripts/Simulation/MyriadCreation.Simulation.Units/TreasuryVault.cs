@@ -11,6 +11,12 @@ public class TreasuryVault
 
 	public bool legacyCurrencyMigrated;
 
+	/// <summary>旧国库缺省 false，保持旧无限容量；首次出现真实金库后由 EconomyManager 切换。</summary>
+	public bool useFacilityStorage;
+
+	/// <summary>真实金库容量；只在 useFacilityStorage=true 时限制新增入库，不裁剪既有库存。</summary>
+	public float storageCapacity;
+
 	public float Get(int goodsId)
 	{
 		// 0 号是粮食（合法物产），"无效"用 -1
@@ -38,17 +44,32 @@ public class TreasuryVault
 		return Get(goodsId) + 0.0001f >= amount;
 	}
 
+	/// <summary>兼容旧调用；正数可能部分入库，调用方需要守恒时应直接使用 AddReturningAccepted。</summary>
 	public void Add(int goodsId, float amount)
 	{
-		// 0 号是粮食（合法物产），"无效"用 -1
-		if (goodsId < 0 || Mathf.Approximately(amount, 0f))
+		if (amount > 0f)
 		{
+			AddReturningAccepted(goodsId, amount);
 			return;
 		}
-		if (goods == null)
-		{
-			goods = new List<TreasuryGoodsStack>();
-		}
+		AddUnchecked(goodsId, amount);
+	}
+
+	/// <summary>返回实际入库量；容量调低不会删除既有超装库存，只会拒绝之后的新增。</summary>
+	public float AddReturningAccepted(int goodsId, float amount)
+	{
+		if (goodsId < 0 || amount <= 0f) return 0f;
+		float room = useFacilityStorage ? Mathf.Max(0f, storageCapacity - Total()) : amount;
+		float accepted = Mathf.Min(amount, room);
+		if (accepted > 0f) AddUnchecked(goodsId, accepted);
+		return accepted;
+	}
+
+	private void AddUnchecked(int goodsId, float amount)
+	{
+		// 0 号是粮食（合法物产），"无效"用 -1
+		if (goodsId < 0 || Mathf.Approximately(amount, 0f)) return;
+		if (goods == null) goods = new List<TreasuryGoodsStack>();
 		for (int i = 0; i < goods.Count; i++)
 		{
 			TreasuryGoodsStack value = goods[i];
@@ -59,10 +80,7 @@ public class TreasuryVault
 				return;
 			}
 		}
-		if (amount > 0f)
-		{
-			goods.Add(new TreasuryGoodsStack(goodsId, amount));
-		}
+		if (amount > 0f) goods.Add(new TreasuryGoodsStack(goodsId, amount));
 	}
 
 	public bool TrySpend(int goodsId, float amount)

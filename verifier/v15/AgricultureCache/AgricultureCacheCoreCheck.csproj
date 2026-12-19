@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>AgricultureCacheCoreCheck</AssemblyName>
+    <PROJECT_ROOT Condition="'$(PROJECT_ROOT)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../..'))</PROJECT_ROOT>
+    <GAME_SRC Condition="'$(GAME_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts</GAME_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(MSBuildProjectDirectory)/../../v27/HistoricalLivestockProductionStub.cs" Link="HistoricalLivestockProductionStub.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Data/WorldRuleSettings.cs" Link="WorldRuleSettings.cs" />
+    <Compile Include="$(GAME_SRC)/Core/MyriadCreation.Core.Dto/IntFloatEntry.cs" Link="IntFloatEntry.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/BuildingCategory.cs" Link="BuildingCategory.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/StorageKind.cs" Link="StorageKind.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/BuildingDef.cs" Link="BuildingDef.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/BuildingCatalog.cs" Link="BuildingCatalog.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementBlockKind.cs" Link="SettlementBlockKind.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementBlockSubtype.cs" Link="SettlementBlockSubtype.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/FacilityType.cs" Link="FacilityType.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/FacilityData.cs" Link="FacilityData.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/FacilityForm.cs" Link="FacilityForm.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/ConstructionState.cs" Link="ConstructionState.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/FacilityDamageState.cs" Link="FacilityDamageState.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementStructureCapacity.cs" Link="SettlementStructureCapacity.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementEconomySnapshot.cs" Link="SettlementEconomySnapshot.cs" />
+    <Compile Include="$(GAME_SRC)/World/MyriadCreation.World.Settlement/SettlementEconomy.cs" Link="SettlementEconomy.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/ActiveBuilding.cs" Link="ActiveBuilding.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/RealmTreasury.cs" Link="RealmTreasury.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs" Link="TradeCenter.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/TradeCenterDTO.cs" Link="TradeCenterDTO.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/TradeRoute.cs" Link="TradeRoute.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/Caravan.cs" Link="Caravan.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/TreasuryGoodsStack.cs" Link="TreasuryGoodsStack.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/TreasuryVault.cs" Link="TreasuryVault.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs" Link="TreasuryLedger.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/PackAnimalKind.cs" Link="PackAnimalKind.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/PackAnimalGoods.cs" Link="PackAnimalGoods.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/UnitFundingSource.cs" Link="UnitFundingSource.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/UnitProvisioningCost.cs" Link="UnitProvisioningCost.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/UnitFunding.cs" Link="UnitFunding.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/RealmBudgetReport.cs" Link="RealmBudgetReport.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/TaxReceiptLedger.cs" Link="TaxReceiptLedger.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/TaxSystem.cs" Link="TaxSystem.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/CurrencySystem.cs" Link="CurrencySystem.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs" Link="BuildingSystem.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs" Link="AgricultureYield.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/AgricultureProductionFactors.cs" Link="AgricultureProductionFactors.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/AgricultureTransportAccessibility.cs" Link="AgricultureTransportAccessibility.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs" Link="EconomyManager.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/TaxCollectionRuntime/TaxCollectionSystem.cs" Link="TaxCollectionSystem.cs" />
+  </ItemGroup>
+</Project>

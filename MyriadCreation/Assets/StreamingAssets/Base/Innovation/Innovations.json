@@ -200,6 +200,18 @@
     "technique:waterMilling",
     "building:watermill"
    ],
+   "unlockRefs": [
+    {
+     "kind": 11,
+     "id": 100,
+     "key": "watermill_wheat"
+    },
+    {
+     "kind": 11,
+     "id": 101,
+     "key": "watermill_rice"
+    }
+   ],
    "termEn": "water-powered milling",
    "kind": 2,
    "category": "能源/加工",
@@ -340,6 +352,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_bronze_arrowhead"
+    },
+    {
+     "kind": 11,
+     "id": 0,
+     "key": "smelt_silver"
     }
    ]
   },
@@ -3265,6 +3282,13 @@
    ],
    "unlocks": [
     "capability:plow_agriculture"
+   ],
+   "unlockRefs": [
+    {
+     "kind": 11,
+     "id": 72,
+     "key": "forge_farm_tools"
+    }
    ],
    "prerequisiteRationale": [
     {
@@ -8077,6 +8101,13 @@
    "unlocks": [
     "capability:chemical_fertilizer"
    ],
+   "unlockRefs": [
+    {
+     "kind": 11,
+     "id": 144,
+     "key": "process_chemical_fertilizer"
+    }
+   ],
    "prerequisiteRationale": [
     {
      "prerequisiteId": 102,
@@ -10641,7 +10672,14 @@
     "kind": 0,
     "innovationId": 802,
     "children": []
-   }
+   },
+   "unlockRefs": [
+    {
+     "kind": 11,
+     "id": 0,
+     "key": "refine_gold"
+    }
+   ]
   },
   {
    "innovationId": 2087,
@@ -13578,7 +13616,14 @@
     "kind": 0,
     "innovationId": 919,
     "children": []
-   }
+   },
+   "unlockRefs": [
+    {
+     "kind": 0,
+     "id": 107,
+     "key": ""
+    }
+   ]
   },
   {
    "innovationId": 2216,

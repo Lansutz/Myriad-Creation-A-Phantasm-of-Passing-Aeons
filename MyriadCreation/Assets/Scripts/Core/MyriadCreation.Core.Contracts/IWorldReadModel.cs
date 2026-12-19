@@ -7,7 +7,7 @@ namespace MyriadCreation.Core.Contracts
     /// </summary>
     public interface IWorldReadModel : IMapStatsView, IRealmQuery, ISettlementQuery, ICharacterQuery,
         IFaithQuery, ISocietyQuery, ISettlementPeopleQuery, ICultureQuery, IInnovationQuery,
-        IFactionQuery, IRegimeQuery, ITileInfoQuery, ICharacterDetailQuery
+        IFactionQuery, IRegimeQuery, ITileInfoQuery, ICharacterDetailQuery, IChronicleQuery
     {
     }
 }

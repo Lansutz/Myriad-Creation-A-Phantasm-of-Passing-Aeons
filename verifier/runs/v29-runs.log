@@ -1,0 +1,244 @@
+# v29 执行轨迹（只追加）
+
+[2026-12-19T19:57:21+08:00] command=inspect local Git metadata and list remote branches through read-only GitHub API
+result=.git missing; git 2.39.5 available; remote branch architecture-2-0-refactor=4eaf651d6216595545285fb4924d64b2c58c4a34; gh not installed
+exit_code=0
+
+[2026-12-19T19:57:21+08:00] command=create verifier/v29/ACCEPTANCE.md before Git recovery
+result=acceptance_created; no commit, push or worktree overwrite authorized
+exit_code=0
+
+[2026-12-19T19:58:33+08:00] command=hash all existing worktree files except .git, verifier/v29 and build outputs before recovery
+result=pre_recovery_manifest files=3470 manifest_sha256=800c691cf57d5f17c50779a5ccf652ea1d639ac86acbf014b9bf947a096f024c
+exit_code=0
+
+[2026-12-19T20:03:28+08:00] command=GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/Lansutz/Myriad-Creation-A-Phantasm-of-Passing-Aeons.git refs/heads/architecture-2-0-refactor
+fatal: unable to access 'https://github.com/Lansutz/Myriad-Creation-A-Phantasm-of-Passing-Aeons.git/': GnuTLS recv error (-110): The TLS connection was non-properly terminated.
+exit_code=128
+
+[2026-12-19T20:05:12+08:00] command=retry once after transient TLS failure: GIT_TERMINAL_PROMPT=0 git ls-remote origin URL refs/heads/architecture-2-0-refactor
+4eaf651d6216595545285fb4924d64b2c58c4a34	refs/heads/architecture-2-0-refactor
+exit_code=0
+
+[2026-12-19T20:05:38+08:00] command=git init -b architecture-2-0-refactor; git remote add origin; git fetch target branch; git reset --mixed origin/architecture-2-0-refactor; set upstream (no worktree checkout)
+Initialized empty Git repository in /mnt/agents/output/.work/myriad-latest/.git/
+fatal: unable to access 'https://github.com/Lansutz/Myriad-Creation-A-Phantasm-of-Passing-Aeons.git/': GnuTLS recv error (-110): The TLS connection was non-properly terminated.
+exit_code=128
+
+[2026-12-19T20:07:22+08:00] command=retry fetch once after TLS failure, then mixed reset and upstream only
+From https://github.com/Lansutz/Myriad-Creation-A-Phantasm-of-Passing-Aeons
+ * [new branch]      architecture-2-0-refactor -> origin/architecture-2-0-refactor
+Unstaged changes after reset:
+M	.gitignore
+M	DECISIONS.md
+M	MyriadCreation/Assets/Editor/MyriadCreation.Editor.asmdef
+M	MyriadCreation/Assets/Scripts/App/MyriadCreation.App.Contracts/IGameSession.cs
+M	MyriadCreation/Assets/Scripts/App/MyriadCreation.App.asmdef
+M	MyriadCreation/Assets/Scripts/App/MyriadCreation.App/Bootstrap.cs
+M	MyriadCreation/Assets/Scripts/App/MyriadCreation.App/GameManager.cs
+M	MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingCatalog.cs
+M	MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingDef.cs
+M	MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/GoodsRecipe.cs
+M	MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/RecipeCatalog.cs
+M	MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Constants/GameConstants.cs
+M	MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/IWorldReadModel.cs
+M	MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/UiQueryContracts.cs
+M	MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/PopulationLedger.cs
+M	MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/TileData.cs
+M	MyriadCreation/Assets/Scripts/Save/HabitationSiteSaveData.cs
+M	MyriadCreation/Assets/Scripts/Save/ISaveSlotService.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/ArmyPersistence.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/ArmyPersistence.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/ArmySaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/ArmySaveData.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/CharacterSaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/CharacterSaveData.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/ChroniclePersistence.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/ChroniclePersistence.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/ExpeditionSaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/ExpeditionSaveData.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/MyriadCreation.Save.World.asmdef
+D	MyriadCreation/Assets/Scripts/SaveWorld/MyriadCreation.Save.World.asmdef.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/NavySaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/NavySaveData.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/RelationPersistencePolicy.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/RelationPersistencePolicy.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveData.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveEntityBridge.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveEntityBridge.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveSlotService.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveSlotService.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveSystem.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/SaveSystem.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/SettlementPersistence.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/SettlementPersistence.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/TitlePersistence.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/TitlePersistence.cs.meta
+D	MyriadCreation/Assets/Scripts/SaveWorld/WorldEntitySaveData.cs
+D	MyriadCreation/Assets/Scripts/SaveWorld/WorldEntitySaveData.cs.meta
+M	MyriadCreation/Assets/Scripts/Settings/SettingsModel.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampData.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampManager.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampType.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Events/GameEvent.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GeneticsCatalog.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GeneticsEngine.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GenomeMigration.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/PhenotypeEnvironment.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/PhenotypeMechanics.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Laws/DecreeDef.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Modding/ContentRuntime.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/ActiveBuilding.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Caravan.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/CharacterData.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Chronicle.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/ChronicleEntry.cs
+D	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationProgressConfig.cs
+D	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationProgressConfig.cs.meta
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationTree.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RaceDTO.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RaceData.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RealmBudgetReport.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TaxReceiptLedger.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenterDTO.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CharacterManager.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/ConstructionPlanSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CurrencySystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/DnaSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomySchedule.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EcosystemSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/InnovationResearchSchedule.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/DefaultLawCatalog.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/LawContentLoader.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/LawContracts.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/ResearchPlanExecutor.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementEvolutionSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementSimulationSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TaxCollectionRuntime/TaxCollectionSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalGoods.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportUnit.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryVault.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitFunding.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioningCost.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Generation.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Persistence.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.ReadModel.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Simulation.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/SettlementQueryAdapter.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/WorldMapSimulationSystem.cs
+M	MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/WorldReadModel.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Anchor/AnchorGenerator.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Climate/PlanetClimateSimulator.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Generation/WorldSetupOptions.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityData.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityKeys.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityType.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/HabitationSiteSaveMapping.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementBlockKind.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementData.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementEconomy.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementTypologySystem.cs
+M	MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Terrain/PlanetTerrainGenerator.cs
+M	MyriadCreation/Assets/StreamingAssets/Base/Biome/BiomeResources.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Building/Buildings.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Crafting/Recipes.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Goods/Goods.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Innovation/Innovations.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Laws/Laws.json
+M	MyriadCreation/Assets/StreamingAssets/Base/Race/RaceDefs.json
+M	MyriadCreation/Assets/Tests/EditMode/AgricultureYieldTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/AppSessionContractTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/BudgetReportTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/BuildingContentTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/CampMobilityTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/ConstructionPlanAITests.cs
+M	MyriadCreation/Assets/Tests/EditMode/EconomyConservationTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/EcosystemTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/GameWorldReadModelTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/GoodsContentTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/InnovationResearchBatchingTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/InnovationSystemTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/InnovationUnlockRefTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/LawAndDecreeTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/LawCatalogCloneParityTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/LawCatalogReference.cs
+M	MyriadCreation/Assets/Tests/EditMode/LawContentJsonTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/MyriadCreation.Tests.asmdef
+M	MyriadCreation/Assets/Tests/EditMode/NaturalEmergenceTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/ProvisioningLedgerTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/RecipeGateTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/RecipeTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SaveSystemAtomicWriteTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SaveSystemRoundTripTests.cs
+Mhint: It took 237.22 seconds to refresh the index after reset.  You can use
+hint: '--no-refresh' to avoid this.
+	MyriadCreation/Assets/Tests/EditMode/SettingsModelTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SettlementEconomyTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SettlementLifecycleTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SettlementMarketTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/SystemContractsTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/TaxSingleSourceTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/TransportUnitTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/UiQueryContractsTests.cs
+M	MyriadCreation/Assets/Tests/EditMode/WorldGenerationSmokeTests.cs
+M	MyriadCreation/Assets/Tests/PlayMode/MyriadCreation.Tests.PlayMode.asmdef
+M	MyriadCreation/Assets/Tests/PlayMode/SaveLoadPanelPlayModeTests.cs
+M	MyriadCreation/Assets/Tests/PlayMode/SettingsPanelPlayModeTests.cs
+M	MyriadCreation/Assets/UI/Common/UIManager.cs
+M	MyriadCreation/Assets/UI/Panels/MainMenuUI.cs
+M	MyriadCreation/Assets/UI/Panels/SaveLoadPanel.cs
+M	MyriadCreation/Assets/UI/Panels/SettingsPanel.cs
+M	MyriadCreation/Assets/UI/Panels/SettlementDetailPanel.cs
+M	PROJECT.md
+M	docs/plan-v3/DESIGN_CHARTER.md
+M	docs/plan-v3/P6_SETTLEMENT_LIFECYCLE_PLAN.md
+M	docs/plan-v3/P7_TIME_SCALE_WORLD_DETAIL_PLAN.md
+M	docs/plan-v3/P8_TIME_INNOVATION_DNA_PLAN.md
+M	docs/plan-v3/SYSTEM_MASTER_PLAN.md
+branch 'architecture-2-0-refactor' set up to track 'origin/architecture-2-0-refactor'.
+exit_code=0
+
+[2026-12-19T20:12:25+08:00] command=verify HEAD/upstream/status, git write-tree/cat-file, and compare all 3470 pre/post worktree hashes
+
+[2026-12-19T20:18:20+08:00] command=inspect timed-out final verification
+result=tool_timeout_after_300s; git_status_completed; post_manifest_incomplete=2784/3470; no final acceptance claimed
+exit_code=not_returned
+
+[2026-12-19T20:18:22+08:00] command=resume hashing only files absent from incomplete post manifest, then diff full manifests and verify metadata
+result=remaining_files=686
+exit_code=1
+
+[2026-12-19T20:21:17+08:00] command=exclude only the append-only v29 run log from hash comparison and finish metadata/write verification
+HEAD=4eaf651d6216595545285fb4924d64b2c58c4a34
+branch=architecture-2-0-refactor
+upstream=origin/architecture-2-0-refactor
+origin=https://github.com/Lansutz/Myriad-Creation-A-Phantasm-of-Passing-Aeons.git
+write_tree=911e096f05c7348f09a49eed2ab2e3557c8a8ec9
+tree_type=tree
+cached_changes=0
+result=status_entries=243 modified=143 deleted=33 untracked=67 other=0 unchanged_worktree_files=3469 expected_append_only_log=verifier/runs/v29-runs.log filtered_manifest_sha256=b30d2cdb94a2a77d75ef50ff4c165753b70e12c208a0a63533dc41c57ddb42a3
+exit_code=0
+
+[2026-12-19T20:23:01+08:00] command=final Git recovery consistency: metadata, zero staged changes, critical D200 hashes, verifier index and prior evidence
+./DECISIONS.md: OK
+./MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalGoods.cs: OK
+./MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportUnit.cs: OK
+./MyriadCreation/Assets/Tests/EditMode/TransportUnitTests.cs: OK
+./PROJECT.md: OK
+./docs/plan-v3/P7_TIME_SCALE_WORLD_DETAIL_PLAN.md: OK
+./docs/plan-v3/SYSTEM_MASTER_PLAN.md: OK
+./verifier/v28/REVIEW.md: OK
+GIT_METADATA_RECOVERY_OK branch=architecture-2-0-refactor HEAD=4eaf651d6216595545285fb4924d64b2c58c4a34 upstream=origin/architecture-2-0-refactor unchanged_files=3469 critical_hashes=8 staged=0 status_entries=243 local_write_tree=911e096f05c7348f09a49eed2ab2e3557c8a8ec9
+exit_code=0

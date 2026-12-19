@@ -1,0 +1,97 @@
+
+[2026-12-06T03:31:13Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+
+[2026-12-06T03:31:13Z] COMMAND: dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+EXIT_CODE: 0
+FORAGER_GENERATION_CORE_CHECK_OK assertions=40 wiring=5
+EXIT_CODE: 0
+
+[2026-12-06T03:33:56Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+EXIT_CODE: 0
+
+[2026-12-06T03:54:12Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 48: GameWorld converts candidates through the existing camp and settlement tables
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v3/GenerationBaseline/Program.cs:line 18
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v3/GenerationBaseline/Program.cs:line 121
+EXIT_CODE: 134
+
+[2026-12-06T03:54:27Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+
+[2026-12-06T03:54:27Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+EXIT_CODE: 0
+FORAGER_GENERATION_CORE_CHECK_OK assertions=59 wiring=9
+EXIT_CODE: 0
+
+[2026-12-06T03:56:27Z] COMMAND: python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1541
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+EXIT_CODE: 0
+
+[2026-12-06T03:59:35Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+EXIT_CODE: 0
+
+[2026-12-06T04:03:23Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+EXIT_CODE: 0
+
+[2026-12-06T13:44:01Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release (post natural settlement chain)
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+[2026-12-06T13:44:09Z] exit_code: 0 check: generation-baseline-post-natural-chain
+
+[2026-12-10T12:55:29Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-10T13:05:51Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(38,39): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(100,58): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T13:08:21Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T13:36:16Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T14:02:51Z] command=dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+[2026-12-12T14:14:54Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T14:18:20Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T14:28:00Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T14:30:36Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+
+[2026-12-13T11:37:35Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-13T11:45:45Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0

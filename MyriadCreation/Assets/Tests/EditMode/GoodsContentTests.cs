@@ -29,7 +29,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(File.Exists(path), "找不到 Goods.json: " + path);
             Wrapper wrapper = JsonUtility.FromJson<Wrapper>(File.ReadAllText(path));
             Assert.IsNotNull(wrapper);
-            Assert.AreEqual(57, wrapper.goods.Count);
+            Assert.AreEqual(60, wrapper.goods.Count);
 
             var ids = new HashSet<int>();
             foreach (GoodsContentDef def in wrapper.goods)

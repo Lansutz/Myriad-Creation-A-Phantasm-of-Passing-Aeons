@@ -8,6 +8,19 @@ using Random = System.Random;
 
 namespace MyriadCreation.World.Anchor
 {
+/// <summary>生成期人口块的精确位置，仅供世界生成候选转移／裁减使用，不进入存档。</summary>
+public struct GeneratedPopulationSeed
+{
+	public int tileIndex;
+	public int blockIndex;
+
+	public GeneratedPopulationSeed(int tileIndex, int blockIndex)
+	{
+		this.tileIndex = tileIndex;
+		this.blockIndex = blockIndex;
+	}
+}
+
 public class AnchorGenerator
 {
 	private readonly TileData[] _tiles;
@@ -39,10 +52,17 @@ public class AnchorGenerator
 		_rng = new Random(seed + 999);
 	}
 
-	public (Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) Generate()
+	public (Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) Generate(bool foragerBaseline = false)
+	{
+		return Generate(foragerBaseline, out _);
+	}
+
+	public (Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) Generate(
+		bool foragerBaseline, out Dictionary<int, GeneratedPopulationSeed> generatedPopulation)
 	{
 		Dictionary<int, AnchorData> dictionary = new Dictionary<int, AnchorData>();
 		Dictionary<int, SettlementData> dictionary2 = new Dictionary<int, SettlementData>();
+		generatedPopulation = new Dictionary<int, GeneratedPopulationSeed>();
 		int nextId = 0;
 		foreach (KeyValuePair<int, Province> province in _provinces)
 		{
@@ -61,13 +81,14 @@ public class AnchorGenerator
 			(AnchorData, SettlementData) tuple = CreatePair(ref nextId, key, num, SiteMode.SedentarySettlement);
 			AnchorData item = tuple.Item1;
 			SettlementData item2 = tuple.Item2;
-			item2.hasMarket = true;
-			item2.development = 20f + (float)_rng.NextDouble() * 30f;
+			item2.hasMarket = !foragerBaseline;
+			float centerPopulation = SeedFromScore(SiteScore(num), foragerBaseline ? 80f : 500f);
+			item2.development = DeriveInitialDevelopment(centerPopulation, SiteScore(num), foragerBaseline);
 			// 初始人口按选址的土地潜力给：干旱海岸不能凭空塞进两千人，否则开局就过载、几十年后饿死。
-			SeedPopulation(item2, SeedFromScore(SiteScore(num), 500f));
+			SeedPopulation(item2, centerPopulation, generatedPopulation);
 			dictionary[item.anchorId] = item;
 			dictionary2[item2.anchorId] = item2;
-			if (HasCoastalTile(value))
+			if (!foragerBaseline && HasCoastalTile(value))
 			{
 				int num2 = FindCoastalTile(value);
 				if (num2 >= 0 && _rng.NextDouble() < 0.6000000238418579)
@@ -79,13 +100,14 @@ public class AnchorGenerator
 					item4.isCoastal = true;
 					item4.hasMarket = true;
 					item4.tradePower = 30f + (float)_rng.NextDouble() * 50f;
-					item4.development = 15f + (float)_rng.NextDouble() * 25f;
-					SeedPopulation(item4, SeedFromScore(SiteScore(num2), 350f));
+					float portPopulation = SeedFromScore(SiteScore(num2), 350f);
+					item4.development = DeriveInitialDevelopment(portPopulation, SiteScore(num2), false);
+					SeedPopulation(item4, portPopulation, generatedPopulation);
 					dictionary[item3.anchorId] = item3;
 					dictionary2[item4.anchorId] = item4;
 				}
 			}
-			if (IsBorderProvince(value) && _rng.NextDouble() < 0.25)
+			if (!foragerBaseline && IsBorderProvince(value) && _rng.NextDouble() < 0.25)
 			{
 				int num3 = FindBorderTile(value);
 				if (num3 >= 0)
@@ -108,8 +130,30 @@ public class AnchorGenerator
 				(AnchorData, SettlementData) tuple4 = CreatePair(ref nextId, key, num5, SiteMode.SedentarySettlement);
 				AnchorData item7 = tuple4.Item1;
 				SettlementData item8 = tuple4.Item2;
-				item8.development = 2f + (float)_rng.NextDouble() * 10f;
-				SeedPopulation(item8, SeedFromScore(SiteScore(num5), 250f));
+				float extraPopulation = SeedFromScore(SiteScore(num5), foragerBaseline ? 60f : 250f);
+				item8.development = DeriveInitialDevelopment(extraPopulation, SiteScore(num5), foragerBaseline);
+				if (!foragerBaseline && TryGetIndependentEstateKind(key, i, out ProductionEstateKind estateKind))
+				{
+					string estateName = item8.settlementName;
+					if (estateName.EndsWith("村", StringComparison.Ordinal))
+						estateName = estateName.Substring(0, estateName.Length - 1);
+					estateName += estateKind == ProductionEstateKind.Farm ? "农场" : "庄园";
+					if (ProductionEstateFactory.TryCreateIndependent(estateKind, item8.anchorId,
+						estateName, null, out SettlementData estate, out _))
+					{
+						// 复用原村落的真实锚点与生成期状态，只替换为同一 SettlementData 体系中的生产聚落形态。
+						estate.anchor = item7;
+						estate.isCoastal = item8.isCoastal;
+						estate.development = item8.development;
+						estate.constructionProgress = item8.constructionProgress;
+						estate.constructionTier = item8.constructionTier;
+						estate.settlementStability = item8.settlementStability;
+						EconomicCompositionSystem.InitializeComposition(estate, _tiles[num5]);
+						estate.SetLegacyCategoryFromSiteMode();
+						item8 = estate;
+					}
+				}
+				SeedPopulation(item8, extraPopulation, generatedPopulation);
 				dictionary[item7.anchorId] = item7;
 				dictionary2[item8.anchorId] = item8;
 			}
@@ -178,6 +222,16 @@ public class AnchorGenerator
 	}
 
 
+	/// <summary>初始开发由实际人口与土地准备程度推导，不再按聚落槽位随机填入常量。</summary>
+	private static float DeriveInitialDevelopment(float population, float siteScore, bool foragerBaseline)
+	{
+		float landPreparation = 0.25f + 0.75f * Mathf.Clamp01(siteScore);
+		float laborDevelopment = Mathf.Max(0f, population) * landPreparation;
+		return foragerBaseline
+			? Mathf.Clamp(laborDevelopment / 240f, 0f, 1f)
+			: Mathf.Clamp(laborDevelopment / 30f, 1f, 50f);
+	}
+
 	/// <summary>
 	/// 初始人口按选址得分的平方给：好地开村就有几百人，贫瘠地只有几十人。
 	/// 线性给人口会让干旱海岸也拿到几百人的初始规模，开局就过载、几十年后被饥荒打回原形。
@@ -188,8 +242,52 @@ public class AnchorGenerator
 		return 40f + maxPopulation * s * s;
 	}
 
+	/// <summary>按生成记录精确移除候选人口；记录之后追加的块和生成前既有块均保持原样。</summary>
+	public static bool TryRemoveGeneratedPopulation(TileData[] tiles, SettlementData candidate,
+		IDictionary<int, GeneratedPopulationSeed> generatedPopulation, out float population)
+	{
+		population = 0f;
+		if (tiles == null || candidate == null || generatedPopulation == null
+			|| !generatedPopulation.TryGetValue(candidate.anchorId, out GeneratedPopulationSeed seed)) return false;
+		if (seed.tileIndex < 0 || seed.tileIndex >= tiles.Length || candidate.anchor?.tileIndex != seed.tileIndex) return false;
+		TileData tile = tiles[seed.tileIndex];
+		if (tile.populationBlocks == null || seed.blockIndex < 0
+			|| seed.blockIndex >= tile.populationBlocks.Count) return false;
+		population = Mathf.Max(0f, tile.populationBlocks[seed.blockIndex].count);
+		tile.populationBlocks.RemoveAt(seed.blockIndex);
+		tiles[seed.tileIndex] = tile;
+
+		// 同一地块可能有多个生成候选。RemoveAt 会压缩后续索引，必须同步修正尚未消费的记录，
+		// 否则先删低索引块会让另一个候选的记录越界或指向错误人口。
+		List<int> shiftedAnchorIds = null;
+		foreach (KeyValuePair<int, GeneratedPopulationSeed> pair in generatedPopulation)
+		{
+			if (pair.Key != candidate.anchorId && pair.Value.tileIndex == seed.tileIndex
+				&& pair.Value.blockIndex > seed.blockIndex)
+			{
+				shiftedAnchorIds ??= new List<int>();
+				shiftedAnchorIds.Add(pair.Key);
+			}
+		}
+		if (shiftedAnchorIds != null)
+		{
+			for (int i = 0; i < shiftedAnchorIds.Count; i++)
+			{
+				int anchorId = shiftedAnchorIds[i];
+				GeneratedPopulationSeed shifted = generatedPopulation[anchorId];
+				shifted.blockIndex--;
+				generatedPopulation[anchorId] = shifted;
+			}
+		}
+
+		// 生成记录一次性有效；重复转移同一候选不得误删后续人口块。
+		generatedPopulation.Remove(candidate.anchorId);
+		return true;
+	}
+
 	/// <summary>生成期把聚落初始人口写进地块人口块（D40：地块块是唯一权威）。</summary>
-	private void SeedPopulation(SettlementData settlement, float amount)
+	private void SeedPopulation(SettlementData settlement, float amount,
+		Dictionary<int, GeneratedPopulationSeed> generatedPopulation)
 	{
 		if (settlement == null || amount <= 0f)
 		{
@@ -205,6 +303,7 @@ public class AnchorGenerator
 		// 否则人口 500+ 的城市仍按未开发土地产粮，会因产出低于口粮而被饥荒拖死。
 		tile.development = Mathf.Max(tile.development, Mathf.Clamp01(settlement.development / 50f));
 		tile.populationBlocks ??= new List<PopulationBlock>();
+		int blockIndex = tile.populationBlocks.Count;
 		tile.populationBlocks.Add(new PopulationBlock
 		{
 			count = amount,
@@ -214,7 +313,26 @@ public class AnchorGenerator
 			socialClass = GameEnums.SocialClass.Peasant,
 			satisfaction = 60f
 		});
+		generatedPopulation[settlement.anchorId] = new GeneratedPopulationSeed(tileIndex, blockIndex);
 		_tiles[tileIndex] = tile;
+	}
+
+	/// <summary>额外村落中确定性地保留农场、庄园与普通村落的混合，不增加额外锚点或随机消耗。</summary>
+	private static bool TryGetIndependentEstateKind(int provinceId, int siteIndex, out ProductionEstateKind kind)
+	{
+		int pattern = (provinceId * 2 + siteIndex) & 3;
+		if (pattern == 0)
+		{
+			kind = ProductionEstateKind.Farm;
+			return true;
+		}
+		if (pattern == 1)
+		{
+			kind = ProductionEstateKind.Manor;
+			return true;
+		}
+		kind = ProductionEstateKind.Farm;
+		return false;
 	}
 
 	private (AnchorData, SettlementData) CreatePair(ref int nextId, int provinceId, int tileIndex, SiteMode mode, SettlementForm type = SettlementForm.Village)

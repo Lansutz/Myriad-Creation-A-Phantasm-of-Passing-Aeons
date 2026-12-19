@@ -1,0 +1,137 @@
+
+[2026-12-16T14:18:07Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v25/ChemicalFertilizerCoreCheck.csproj -c Debug
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs(152,8): error CS0019: Operator '==' cannot be applied to operands of type 'RecipeIngredient' and '<null>' [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+
+exit_code=1
+
+[2026-12-16T14:18:47Z] command=rerun after value-type RecipeIngredient product fix: dotnet run --project verifier/v25/ChemicalFertilizerCoreCheck.csproj -c Debug
+CHEMICAL_FERTILIZER_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 316: unreachable farms neither wear shared tools nor deliver regional food
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v25/Program.cs:line 23
+   at Program.RunWiringChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v25/Program.cs:line 1376
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v25/Program.cs:line 49
+
+exit_code=1
+
+[2026-12-16T14:20:22Z] command=rerun with real RecipeCatalog and SettlementProduction: dotnet run --project verifier/v25/ChemicalFertilizerCoreCheck.csproj -c Debug
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+
+exit_code=0
+
+[2026-12-16T14:20:41Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v25/ChemicalFertilizerCoreCheck.csproj -c Release
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+
+exit_code=0
+
+2026-12-16T22:21:04+08:00
+command: run 23 historical verifier projects after D197 chemical fertilizer
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+D197_HISTORICAL_REGRESSIONS count=23 failures=0
+
+[2026-12-16T14:25:11Z] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1549
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-16T14:27:51Z] command=final env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v25/ChemicalFertilizerCoreCheck.csproj -c Release
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+
+exit_code=0
+
+[2026-12-16T14:28:49Z] command=python3 inline D197 final documentation, content, source and verifier consistency check
+D197_DOC_AND_VERIFIER_OK files=21 historical_regressions=23 assertions=352 wiring=58 guids=1549 checks=161
+exit_code=0

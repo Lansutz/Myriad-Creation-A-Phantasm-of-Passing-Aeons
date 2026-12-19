@@ -19,8 +19,8 @@ namespace MyriadCreation.Tests.EditMode
     /// 覆盖：正常存读往返、覆盖旧档、成功/失败路径不残留 .tmp、非法 saveName 拒绝（写/读/删都不写穿目录）、
     /// “写盘失败时旧档字节保持不变”、.sav 缺失或损坏时从 .bak 恢复（含 ListSaves 可见性、损坏 .bak 的
     /// 回退尝试与保留）、SaveGame 前清理崩溃遗留的 .tmp/.restore.tmp（陈旧只读 .tmp 用例对实现敏感）。
-    /// 所有产物都落在 Application.persistentDataPath/Saves（即 SaveSystem.GetSaveDirectory()），
-    /// 不读写工程外临时文件。
+    /// 所有存档产物都落在 SaveSystem.GetSaveDirectory()（编辑器为 Unity 工程根目录/Saves），
+    /// 目录穿越哨兵只使用该目录的父目录，不依赖旧 persistentDataPath 布局。
     /// </summary>
     public class SaveSystemAtomicWriteTests
     {
@@ -36,7 +36,7 @@ namespace MyriadCreation.Tests.EditMode
 
         /// <summary>Saves 目录之外的哨兵文件：验证非法名 DeleteSave 不会穿越删到目录外。</summary>
         private static string GuardFilePath =>
-            Path.Combine(Application.persistentDataPath, "__atomic_write_guard.sav");
+            Path.Combine(Path.GetDirectoryName(SaveSystem.GetSaveDirectory()), "__atomic_write_guard.sav");
 
         private static void TryDeleteGuardFile()
         {
@@ -186,7 +186,7 @@ namespace MyriadCreation.Tests.EditMode
                 ? Directory.GetFiles(saveDir, "*", SearchOption.AllDirectories).Length
                 : 0;
             Assert.AreEqual(filesBefore, filesAfter, "非法存档名不应创建任何文件");
-            Assert.IsFalse(File.Exists(Path.Combine(Application.persistentDataPath, "evil.sav")),
+            Assert.IsFalse(File.Exists(Path.Combine(Path.GetDirectoryName(saveDir), "evil.sav")),
                 "路径穿越（../evil）不应写出 Saves 目录");
             Assert.IsFalse(File.Exists(SaveFilePath("evil")), "非法存档名不应在 Saves 目录里留下文件");
         }
@@ -384,6 +384,21 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(File.Exists(backupPath), "恢复失败必须保留 .bak");
             Assert.AreEqual("corrupt-main", File.ReadAllText(savePath),
                 "恢复失败不得删除/改写损坏的主档");
+        }
+
+        [Test]
+        public void DeleteSave_OnlyBackupExists_ReturnsTrueAndRemovesBackup()
+        {
+            string saveDir = SaveSystem.GetSaveDirectory();
+            Directory.CreateDirectory(saveDir);
+            SaveSystem.DeleteSave(SaveName);
+            string backupPath = BackupFilePath(SaveName);
+            File.WriteAllText(backupPath, "orphan-backup");
+
+            CollectionAssert.Contains(SaveSystem.ListSaves(), SaveName);
+            Assert.IsTrue(SaveSystem.DeleteSave(SaveName), "仅剩可恢复 .bak 时删除仍应报告真实删除成功");
+            Assert.IsFalse(File.Exists(backupPath));
+            Assert.IsFalse(SaveSystem.DeleteSave(SaveName), "主档与备份均不存在时不得误报删除成功");
         }
 
         /// <summary>

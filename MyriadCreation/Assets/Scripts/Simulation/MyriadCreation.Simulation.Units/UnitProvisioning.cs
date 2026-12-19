@@ -115,9 +115,19 @@ public static class UnitProvisioning
 		{
 			unit.AddCargo(currencyGoodsId, cost.money, unitWeight2);
 		}
-		for (int i = 0; i < cost.horses; i++)
+		// 动物数量只能来自实际支付结果；请求了动物但 funding 未支付时不得凭空装备。
+		int horsesPaid = funding != null ? funding.horsesPaid : 0;
+		for (int i = 0; i < horsesPaid; i++)
 		{
 			unit.animals.Add(PackAnimalKind.Horse);
+		}
+		int packAnimalsPaid = funding != null ? funding.packAnimalsPaid : 0;
+		int packAnimalGoodsId = funding != null
+			? funding.packAnimalGoodsId : UnitProvisioningCost.InvalidGoodsId;
+		if (packAnimalsPaid > 0
+			&& PackAnimalGoods.TryGetKind(packAnimalGoodsId, out PackAnimalKind packAnimalKind))
+		{
+			for (int i = 0; i < packAnimalsPaid; i++) unit.animals.Add(packAnimalKind);
 		}
 		for (int j = 0; j < cost.carts; j++)
 		{

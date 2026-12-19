@@ -1,0 +1,126 @@
+
+[2026-12-10T20:01:20+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.428
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(186,62): error CS0246: The type or namespace name 'UnitFundingSource' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(186,148): error CS0246: The type or namespace name 'UnitProvisioningCost' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(186,201): error CS0246: The type or namespace name 'UnitFunding' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(275,57): error CS0246: The type or namespace name 'UnitFunding' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(275,78): error CS0246: The type or namespace name 'UnitProvisioningCost' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(314,52): error CS0246: The type or namespace name 'UnitFunding' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(314,73): error CS0246: The type or namespace name 'UnitProvisioningCost' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(334,54): error CS0246: The type or namespace name 'UnitFunding' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(334,75): error CS0246: The type or namespace name 'UnitProvisioningCost' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T20:02:00+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(92,8): error CS0246: The type or namespace name 'Object' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(92,33): error CS0246: The type or namespace name 'Object' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T20:04:36+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-10T20:05:34+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-10T20:06:09+08:00] command=python3 verifier/v1/verify_a2.py
+
+[2026-12-10T20:06:09+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-10T20:11:51+08:00] command=python3 inline D184_DOC_AND_VERIFIER_CHECK
+D184_DOC_AND_VERIFIER_OK files=13
+exit_code=0
+timestamp=2026-12-10T20:26:43+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+exit_code=0
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+
+[2026-12-10T13:09:07Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-12T13:35:25Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-12T14:02:25Z] command=dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:11Z] command=dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+[2026-12-12T14:14:31Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/Stubs.cs(348,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/Stubs.cs(348,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:17:29Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-12T14:27:37Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:29:56Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+
+[2026-12-13T11:36:43Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-13T11:44:53Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0

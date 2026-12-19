@@ -19,6 +19,21 @@ public class TradeCenter
 
 	public float inventoryCapacity = 10000f;
 
+	/// <summary>真实世界使用分类实体仓储；旧档缺省 false，继续沿用旧总容量公式直到出现真实仓储。</summary>
+	public bool useFacilityStorage;
+
+	/// <summary>无粮仓时的临时口粮堆场容量。</summary>
+	public float foodStorageCapacity = 1000f;
+
+	/// <summary>盐没有临时专用仓，需真实盐仓／盐库提供容量。</summary>
+	public float saltStorageCapacity;
+
+	/// <summary>普通货物的临时堆场容量；初始货币储备不会因此堵死全部建材入库。</summary>
+	public float goodsStorageCapacity = 2000f;
+
+	[NonSerialized]
+	private HashSet<int> _edibleGoods = new HashSet<int> { 0, 1, 2, 10 };
+
 	public List<TradeRoute> tradeRoutes = new List<TradeRoute>();
 
 	[NonSerialized]
@@ -51,18 +66,53 @@ public class TradeCenter
 	/// </summary>
 	public float AddGoodsReturningAccepted(int goodsId, float amount)
 	{
-		if (goodsId < 0 || amount <= 0f)
-		{
-			return 0f;
-		}
-		float capacityLeft = Mathf.Max(0f, inventoryCapacity - GetTotalInventory());
-		float accepted = Mathf.Min(amount, capacityLeft);
-		if (accepted <= 0f)
-		{
-			return 0f;
-		}
-		inventory[goodsId] = inventory.GetValueOrDefault(goodsId, 0f) + accepted;
+		if (goodsId < 0 || amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return 0f;
+		float stock = inventory.GetValueOrDefault(goodsId, 0f);
+		float accepted = Mathf.Min(amount, GetCapacityLeftForGoods(goodsId));
+		float resultingStock = stock + accepted;
+		if (accepted <= 0f || float.IsNaN(accepted) || float.IsInfinity(accepted)
+			|| stock < 0f || float.IsNaN(stock) || float.IsInfinity(stock)
+			|| float.IsNaN(resultingStock) || float.IsInfinity(resultingStock)) return 0f;
+		inventory[goodsId] = resultingStock;
 		return accepted;
+	}
+
+	public void ConfigureEdibleGoods(IEnumerable<int> goodsIds)
+	{
+		_edibleGoods = new HashSet<int>();
+		if (goodsIds == null) return;
+		foreach (int goodsId in goodsIds)
+			if (goodsId >= 0) _edibleGoods.Add(goodsId);
+	}
+
+	private bool IsEdible(int goodsId) => _edibleGoods != null && _edibleGoods.Contains(goodsId);
+
+	public float GetCapacityLeftForGoods(int goodsId)
+	{
+		if (!useFacilityStorage) return Mathf.Max(0f, inventoryCapacity - GetTotalInventory());
+		if (goodsId == 3) return Mathf.Max(0f, saltStorageCapacity - GetSaltStock());
+		if (IsEdible(goodsId)) return Mathf.Max(0f, foodStorageCapacity - GetEdibleStock());
+		return Mathf.Max(0f, goodsStorageCapacity - GetGeneralGoodsStock());
+	}
+
+	public float GetEdibleStock()
+	{
+		float total = 0f;
+		if (inventory == null || _edibleGoods == null) return total;
+		foreach (int goodsId in _edibleGoods)
+			total += Mathf.Max(0f, inventory.GetValueOrDefault(goodsId, 0f));
+		return total;
+	}
+
+	public float GetSaltStock() => inventory == null ? 0f : Mathf.Max(0f, inventory.GetValueOrDefault(3, 0f));
+
+	public float GetGeneralGoodsStock()
+	{
+		float total = 0f;
+		if (inventory == null) return total;
+		foreach (KeyValuePair<int, float> pair in inventory)
+			if (pair.Value > 0f && pair.Key != 3 && !IsEdible(pair.Key)) total += pair.Value;
+		return total;
 	}
 
 	/// <summary>
@@ -80,11 +130,10 @@ public class TradeCenter
 
 	public bool RemoveGoods(int goodsId, float amount)
 	{
+		if (goodsId < 0 || amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return false;
 		float valueOrDefault = inventory.GetValueOrDefault(goodsId, 0f);
-		if (valueOrDefault < amount)
-		{
-			return false;
-		}
+		if (valueOrDefault < amount || valueOrDefault < 0f
+			|| float.IsNaN(valueOrDefault) || float.IsInfinity(valueOrDefault)) return false;
 		inventory[goodsId] = valueOrDefault - amount;
 		return true;
 	}
@@ -124,15 +173,7 @@ public class TradeCenter
 
 	private float GetRegionPopulation(TileData[] tiles, int tileIndex)
 	{
-		float num = 0f;
-		if (tiles[tileIndex].populationBlocks != null)
-		{
-			foreach (PopulationBlock populationBlock in tiles[tileIndex].populationBlocks)
-			{
-				num += populationBlock.count;
-			}
-		}
-		return num;
+		return PopulationLedger.TotalAt(tiles, tileIndex);
 	}
 
 	private void AddToDict(Dictionary<int, float> dict, int key, float value)

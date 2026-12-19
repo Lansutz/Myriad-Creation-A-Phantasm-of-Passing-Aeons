@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>MarketEmergenceCoreCheck</AssemblyName>
+    <WORLD_SRC Condition="'$(WORLD_SRC)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../../MyriadCreation/Assets/Scripts/World'))</WORLD_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/SettlementMarket.cs" Link="SettlementMarket.cs" />
+  </ItemGroup>
+</Project>

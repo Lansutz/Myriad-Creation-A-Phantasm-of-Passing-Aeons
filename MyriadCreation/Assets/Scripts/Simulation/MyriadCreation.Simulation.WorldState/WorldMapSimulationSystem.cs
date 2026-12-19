@@ -23,6 +23,9 @@ public sealed class WorldMapSimulationSystem
 	/// </summary>
 	public Action BeforeFullRecalculate { get; set; }
 
+	/// <summary>全量或增量气候已实际写完；供经济系统使依赖肥力／NPP 的缓存失效。</summary>
+	public Action ClimateRecalculated { get; set; }
+
 	public bool IsDirty
 	{
 		get
@@ -103,6 +106,7 @@ public sealed class WorldMapSimulationSystem
 		_terrainDirtyTiles.Clear();
 		_climateDirtyTiles.Clear();
 		_configDirty = false;
+		ClimateRecalculated?.Invoke();
 	}
 
 	public void RecalculateDirty()
@@ -125,6 +129,7 @@ public sealed class WorldMapSimulationSystem
 		{
 			_climateSimulator.RecalculateDirty(_climateDirtyTiles);
 			_climateDirtyTiles.Clear();
+			ClimateRecalculated?.Invoke();
 		}
 	}
 }

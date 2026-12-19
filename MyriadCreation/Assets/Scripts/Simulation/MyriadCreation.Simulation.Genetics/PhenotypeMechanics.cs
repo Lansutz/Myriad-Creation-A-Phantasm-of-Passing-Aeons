@@ -19,12 +19,13 @@ public static class PhenotypeMechanics
 
 	public const float MaxDailyTemperaturePenalty = 0.5f;
 
-	/// <summary>角色当前表型；缺基因组/旧档回退默认，不抛错。</summary>
-	public static PhenotypeResult PhenotypeOf(CharacterData character)
+	/// <summary>角色当前表型；缺基因组/旧档回退默认，不抛错。环境只来自调用方的真实状态。</summary>
+	public static PhenotypeResult PhenotypeOf(CharacterData character,
+		PhenotypeEnvironment environment = default(PhenotypeEnvironment))
 	{
 		if (character?.genome == null) return new PhenotypeResult();
 		GenomeDef def = GeneticsCatalog.ResolveGenome(character.genome.genomeId);
-		return GeneticsEngine.ComputePhenotype(def, character.genome);
+		return GeneticsEngine.ComputePhenotype(def, character.genome, environment);
 	}
 
 	/// <summary>个人战力差值：体型、角、天然护甲都来自身体构造，不是通用 buff。</summary>

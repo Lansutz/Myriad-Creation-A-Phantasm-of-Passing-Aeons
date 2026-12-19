@@ -331,6 +331,11 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
                     }
                     string id = structure.structureId;
                     string label = structure.displayName + " · " + structure.kindLabel;
+                    if (!string.IsNullOrEmpty(structure.organizationName))
+                    {
+                        label += " · " + structure.organizationName
+                            + (structure.organizationIsActive ? "（活跃）" : "（非活跃）");
+                    }
                     if (structure.supportsOccupants)
                     {
                         label += " · " + structure.occupantCount + " 人";
@@ -382,10 +387,15 @@ public partial class SettlementDetailPanel : MonoBehaviour, ISettlementDetailUi,
             _navigationLevel = NavigationLevel.Structure;
             _currentStructureId = structureId;
             ClearList();
-            SetTexts(occupants.displayName, SettlementName(settlement) + " / 建筑内人物",
-                occupants.supportsOccupants
-                    ? $"建筑内共 {occupants.totalCount} 人\n当前显示 {occupants.characters.Count} 人 · 显示上限 {limit} 人"
-                    : "该设施没有块级人物容纳关系，不显示虚构人物。");
+            string structureDetails = occupants.supportsOccupants
+                ? $"建筑内共 {occupants.totalCount} 人\n当前显示 {occupants.characters.Count} 人 · 显示上限 {limit} 人"
+                : "该设施没有块级人物容纳关系，不显示虚构人物。";
+            if (!string.IsNullOrEmpty(occupants.organizationName))
+            {
+                structureDetails = $"组织：{occupants.organizationName} · "
+                    + (occupants.organizationIsActive ? "活跃" : "非活跃") + "\n" + structureDetails;
+            }
+            SetTexts(occupants.displayName, SettlementName(settlement) + " / 建筑内人物", structureDetails);
             if (occupants.supportsOccupants && occupants.characters.Count == 0)
             {
                 AddListMessage("当前没有人物位于此处");

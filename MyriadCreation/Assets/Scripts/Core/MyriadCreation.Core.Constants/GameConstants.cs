@@ -12,7 +12,8 @@ public static class GameConstants
 
 	// v18：FaithSaveData 增 religionId / denominationId / lineageFaithId，并保存宗派运行态。
 	// religion 与 denomination 对无统一组织的 faith 均可为 -1。
-	public const int SaveVersion = 18;
+	// v19：保存当前世界局内规则、组织空间承载关系，以及设施的宿主建筑／区划 ID。
+	public const int SaveVersion = 19;
 
 	public static string FullTitle => "Myriad Creation: A Phantasm of Passing Aeons\n纷繁的世界：一场流逝的幻景";
 }

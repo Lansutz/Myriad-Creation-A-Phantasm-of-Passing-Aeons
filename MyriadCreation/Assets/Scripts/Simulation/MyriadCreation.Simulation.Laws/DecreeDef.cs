@@ -20,6 +20,9 @@ public class DecreeDef
 
 	public float costAuthority;
 
+	/// <summary>成功颁布时一次性降低铸币纯度；不是每日持续效果。</summary>
+	public float coinPurityReduction;
+
 	public int durationDays = 180;
 
 	public int cooldownDays = 360;

@@ -1,0 +1,583 @@
+# v31 执行轨迹（只追加）
+
+[2026-12-19T20:28:50+08:00] command=create verifier/v31/ACCEPTANCE.md before product edits
+result=acceptance_created; scope=single_species_pack_animal_payment_conservation; no runtime validation claimed
+exit_code=0
+
+[2026-12-19T20:41:57+08:00] command=dotnet run --project PackAnimalProvisioningCoreCheck.csproj -c Debug
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.428
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitFundingSource.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioningCost.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitFunding.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalKind.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalGoods.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalProfile.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/CartKind.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/CartProfile.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/CargoEntry.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/MemberSlot.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportCatalog.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportUnit.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportUnitType.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TerrainConditions.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitActivity.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitSubcategory.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitRole.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitTypeRules.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RealmBudgetReport.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TaxReceiptLedger.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TaxSystem.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CurrencySystem.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LivestockProduction.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureProductionFactors.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureTransportAccessibility.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BarrierSystem.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TradeRoutePathfinding.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TaxCollectionRuntime/TaxCollectionSystem.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core/ContentPaths.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/WorldRuleSettings.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Enums/SiteMode.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Dto/IntFloatEntry.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/CraftProcess.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/RecipeIngredient.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/RecipeOutputKind.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/GoodsRecipe.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/RecipeArtifact.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/RecipeCatalog.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingCategory.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/StorageKind.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingDef.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingCatalog.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementBlockKind.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementBlockSubtype.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityType.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityData.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityForm.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/ConstructionState.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityDamageState.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementStructureCapacity.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementEconomySnapshot.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementEconomy.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Hydrology/RiverNavigability.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/ActiveBuilding.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RealmTreasury.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenterDTO.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeRoute.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Caravan.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryGoodsStack.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryVault.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+CSC : error CS2001: Source file '/mnt/agents/output/.work/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v31/PackAnimalProvisioningCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-19T20:42:30+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v31/PackAnimalProvisioningCoreCheck.csproj -c Debug
+PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+exit_code=0
+
+[2026-12-19T20:42:52+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v31/PackAnimalProvisioningCoreCheck.csproj -c Release
+PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+exit_code=0
+
+[2026-12-19T20:44:38+08:00] command=for each of 33 historical csproj: env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug --no-restore
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=4 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(128,7): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(130,63): error CS0165: Use of unassigned local variable 'packAnimalKind' [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(128,7): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(130,63): error CS0165: Use of unassigned local variable 'packAnimalKind' [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(128,7): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(130,63): error CS0165: Use of unassigned local variable 'packAnimalKind' [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(128,7): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(130,63): error CS0165: Use of unassigned local variable 'packAnimalKind' [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(128,7): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs(130,63): error CS0165: Use of unassigned local variable 'packAnimalKind' [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs(211,32): error CS0103: The name 'PackAnimalGoods' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+D201_HISTORICAL_REGRESSIONS count=33 failures=14
+exit_code=1
+
+[2026-12-19T20:51:51+08:00] command=after adding real PackAnimalKind/PackAnimalGoods references to 14 legacy verifier projects, rerun all 33 historical csproj with env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug --no-restore
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=3 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+D201_HISTORICAL_REGRESSIONS count=33 failures=0
+exit_code=0
+
+[2026-12-19T20:56:24+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1551
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-19T21:02:07+08:00] command=python3 inline D201 final documentation and verifier consistency checks
+Traceback (most recent call last):
+  File "<stdin>", line 33, in <module>
+  File "<stdin>", line 10, in check
+AssertionError: final counts missing in docs/plan-v3/SYSTEM_MASTER_PLAN.md
+exit_code=1
+
+[2026-12-19T21:02:43+08:00] command=python3 inline D201 final consistency checks, requiring final counts only in decision/progress/review indexes rather than the master plan or pre-implementation acceptance standard
+Traceback (most recent call last):
+  File "<stdin>", line 40, in <module>
+  File "<stdin>", line 10, in check
+AssertionError: final history project count
+exit_code=1
+
+[2026-12-19T21:08:14+08:00] command=python3 subprocess rerun of all 33 historical csproj with complete per-project headers and exit codes
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=3 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+=== verifier/v27/LivestockProductionCoreCheck.csproj ===
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+D201_HISTORICAL_REGRESSIONS count=33 failures=0
+exit_code=0
+
+[2026-12-19T21:09:00+08:00] command=python3 inline D201 final consistency checks against the complete verified 33-project log
+D201_DOC_AND_VERIFIER_OK files=21 historical_regressions=33 assertions=679 wiring=91 guids=1551 checks=74
+exit_code=0
+
+[2026-12-19T21:09:47+08:00] command=git diff --check
+exit_code=0
+
+[2026-12-19T21:20:26+08:00] command=verify D201 restored before requested commit: env PROJECT_ROOT SAVE_SRC dotnet run --project verifier/v31/PackAnimalProvisioningCoreCheck.csproj -c Debug
+PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+exit_code=0

@@ -4,14 +4,18 @@ namespace MyriadCreation.World.Settlement
 {
 public static class SettlementEconomy
 {
-	public static SettlementEconomySnapshot Read(SettlementData settlement)
+	/// <summary>
+	/// 读取聚落本地经济。storageCapacity 由模拟层按建筑定义提供，World 不反向依赖 Content；
+	/// 未提供时仅保留旧式块树世界的兼容读数。
+	/// </summary>
+	public static SettlementEconomySnapshot Read(SettlementData settlement,
+		Func<SettlementBlock, float> storageCapacity = null)
 	{
 		if (settlement == null)
 		{
 			return default;
 		}
 		SettlementBlock block = settlement.GetBlock(SettlementBlockKind.Market);
-		SettlementBlock block2 = settlement.GetBlock(SettlementBlockKind.Warehouse);
 		SettlementBlock block3 = settlement.GetBlock(SettlementBlockKind.Workshop);
 		SettlementBlock block4 = settlement.GetBlock(SettlementBlockKind.RoadNetwork);
 		SettlementBlock block5 = settlement.GetBlock(SettlementBlockKind.Port);
@@ -20,11 +24,7 @@ public static class SettlementEconomy
 		{
 			marketSize = (float)block.level * 120f + (float)CountAttachments(block, SettlementBlockSubtype.Stall) * 30f + (float)CountAttachments(block, SettlementBlockSubtype.Exchange) * 80f + (float)CountAttachments(block, SettlementBlockSubtype.Caravanserai) * 40f + settlement.population * 0.05f + settlement.development * 2f + settlement.tradePower * 0.5f;
 		}
-		float warehouseCapacity = 0f;
-		if (block2 != null)
-		{
-			warehouseCapacity = 800f * (float)Math.Max(1, block2.level) + (float)CountAttachments(block2, SettlementBlockSubtype.Granary) * 400f + (float)CountAttachments(block2, SettlementBlockSubtype.Depot) * 600f + (float)CountAttachments(block2, SettlementBlockSubtype.Cellar) * 200f;
-		}
+		float warehouseCapacity = GetWarehouseCapacity(settlement, storageCapacity);
 		int productionSlots = 0;
 		if (block3 != null)
 		{
@@ -48,9 +48,49 @@ public static class SettlementEconomy
 		return Read(settlement).marketSize;
 	}
 
-	public static float GetWarehouseCapacity(SettlementData settlement)
+	public static float GetWarehouseCapacity(SettlementData settlement,
+		Func<SettlementBlock, float> storageCapacity = null)
 	{
-		return Read(settlement).warehouseCapacity;
+		if (settlement == null) return 0f;
+		if (storageCapacity == null) return GetLegacyWarehouseCapacity(settlement);
+
+		// 本地市场是所有非国库实货的汇总库存，区域 TradeCenter 则另按货类分库；
+		// 两者库存不同，但容量都必须来自同一批真实宿主，不能各自维护建筑公式。
+		bool hasDefinedStorage = false;
+		float total = 0f;
+		foreach (SettlementBlock host in settlement.GetBlocks(SettlementBlockKind.Warehouse))
+		{
+			if (host == null) continue;
+			bool validFacility = false;
+			if (settlement.facilities != null)
+			{
+				foreach (FacilityData facility in settlement.facilities)
+				{
+					if (facility == null || facility.facilityType != FacilityType.Warehouse
+						|| !string.Equals(facility.hostBlockId, host.blockId, StringComparison.Ordinal)) continue;
+					hasDefinedStorage = true;
+					if (facility.constructionState == ConstructionState.Complete
+						&& facility.damageState != FacilityDamageState.Disabled
+						&& facility.damageState != FacilityDamageState.Destroyed)
+						validFacility = true;
+				}
+			}
+			// 有建筑定义 id 的节点即使设施已失效，也留在新模型中，避免回退公式让容量复活。
+			hasDefinedStorage |= host.buildingDefId >= 0;
+			if (!validFacility || !host.enabled) continue;
+			total += Math.Max(0f, storageCapacity(host));
+		}
+		return hasDefinedStorage ? total : GetLegacyWarehouseCapacity(settlement);
+	}
+
+	private static float GetLegacyWarehouseCapacity(SettlementData settlement)
+	{
+		SettlementBlock host = settlement.GetBlock(SettlementBlockKind.Warehouse);
+		if (host == null) return 0f;
+		return 800f * Math.Max(1, host.level)
+			+ CountAttachments(host, SettlementBlockSubtype.Granary) * 400f
+			+ CountAttachments(host, SettlementBlockSubtype.Depot) * 600f
+			+ CountAttachments(host, SettlementBlockSubtype.Cellar) * 200f;
 	}
 
 	public static int GetProductionSlots(SettlementData settlement)

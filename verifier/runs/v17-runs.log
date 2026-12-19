@@ -1,0 +1,160 @@
+
+[2026-12-12T13:33:56Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.428
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(8,33): error CS0234: The type or namespace name 'LawHost' does not exist in the namespace 'MyriadCreation.Simulation' (are you missing an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T13:34:15Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+[2026-12-12T13:34:43Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-12T13:34:50Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj -c Release
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+[2026-12-12T13:34:55Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj -c Release
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+[2026-12-12T13:35:01Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T13:35:05Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-12T13:35:25Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-12T13:35:36Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-12T13:35:40Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+[2026-12-12T13:35:44Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-12T13:36:00Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T13:36:04Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-12T13:36:08Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-12T13:36:13Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-12T13:36:16Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-12T13:36:19Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-12T13:36:23Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-12T13:37:24Z] command=python3 inline D189 documentation and verifier consistency checks
+D189_DOC_AND_VERIFIER_OK files=6 historical_regressions=16
+exit_code=0
+
+[2026-12-12T13:51:08Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+[2026-12-12T13:51:20Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-12T14:02:43Z] command=dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:41Z] command=dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+[2026-12-12T14:14:14Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/Stubs.cs(329,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/Stubs.cs(329,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:16:45Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+[2026-12-12T14:27:17Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:29:09Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+
+[2026-12-13T11:35:49Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+[2026-12-13T11:44:00Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj -c Release
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0

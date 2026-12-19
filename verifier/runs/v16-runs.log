@@ -1,0 +1,158 @@
+
+[2026-12-10T13:04:38Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 11: disabled farm host and mismatched manor host cannot restore facility bonuses; expected=1.7, actual=1.9000001
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs:line 19
+   at Program.Near(Single expected, Single actual, String message, Single tolerance) in /mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs:line 24
+   at Program.AgricultureAssetCountingAndDelivery() in /mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs:line 154
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs:line 33
+exit_code=1
+
+[2026-12-10T13:04:58Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-10T13:05:20Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj -c Release
+exit_code=0
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+
+[2026-12-10T13:05:28Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj -c Release
+exit_code=0
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+
+[2026-12-10T13:05:33Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+exit_code=0
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+
+[2026-12-10T13:05:36Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+exit_code=1
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1039,49): error CS0117: 'AgricultureYield' does not contain a definition for 'FarmBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1040,54): error CS0117: 'AgricultureYield' does not contain a definition for 'IrrigationBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1043,27): error CS0117: 'AgricultureYield' does not contain a definition for 'AssetMultiplier' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1065,82): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1074,46): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+[2026-12-10T13:05:41Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj -c Release
+exit_code=0
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+
+[2026-12-10T13:05:44Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+exit_code=1
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1039,49): error CS0117: 'AgricultureYield' does not contain a definition for 'FarmBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1040,54): error CS0117: 'AgricultureYield' does not contain a definition for 'IrrigationBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1043,27): error CS0117: 'AgricultureYield' does not contain a definition for 'AssetMultiplier' [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1065,82): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1074,46): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+[2026-12-10T13:05:48Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+exit_code=0
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+
+[2026-12-10T13:05:50Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+exit_code=1
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(38,39): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v1/CampStorage/CampStorageCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(100,58): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v1/CampStorage/CampStorageCoreCheck.csproj]
+
+[2026-12-10T13:05:53Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+exit_code=1
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(38,39): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs(100,58): error CS0117: 'Mathf' does not contain a definition for 'Clamp' [/mnt/agents/output/.work/myriad-latest/verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj]
+
+[2026-12-10T13:05:57Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -c Release
+exit_code=0
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+
+[2026-12-10T13:07:47Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-10T13:08:07Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj -c Release
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+[2026-12-10T13:08:17Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+[2026-12-10T13:08:21Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj -c Release
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+[2026-12-10T13:08:29Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-10T13:08:34Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+[2026-12-10T13:08:40Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-10T13:09:07Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj -c Release
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+[2026-12-10T13:09:17Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-10T13:09:20Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-10T13:10:33Z] command=python3 inline D188 documentation and verifier consistency checks
+D188_DOC_AND_VERIFIER_OK files=6 historical_regressions=14
+exit_code=0
+
+[2026-12-12T13:34:43Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-12T14:02:00Z] command=dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+[2026-12-12T14:14:16Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Stubs.cs(343,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Stubs.cs(343,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:16:51Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-12T14:27:20Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs(184,39): error CS0117: 'TileData' does not contain a definition for 'passable' [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:29:13Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/Program.cs(184,39): error CS0117: 'TileData' does not contain a definition for 'passable' [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+
+[2026-12-13T11:36:03Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-13T11:44:17Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj -c Release
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0

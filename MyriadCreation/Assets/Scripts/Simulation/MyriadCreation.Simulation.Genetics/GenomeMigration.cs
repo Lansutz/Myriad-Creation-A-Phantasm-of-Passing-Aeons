@@ -9,7 +9,7 @@ namespace MyriadCreation.Simulation.Genetics
 /// </summary>
 public static class GenomeMigration
 {
-	public const int CurrentVersion = 2;
+	public const int CurrentVersion = 3;
 
 	/// <summary>就地补齐并返回同一实例；空实例/未知基因组只打版本号，不臆造数据。</summary>
 	public static GenomeInstance Upgrade(GenomeInstance instance)

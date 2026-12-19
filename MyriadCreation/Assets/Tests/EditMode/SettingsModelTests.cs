@@ -43,6 +43,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(SettingsModel.DefaultSfxVolume, model.SfxVolume, 0.0001f);
             Assert.AreEqual(MapSizePreset.Large, model.DefaultMapSize, "默认新游戏地图尺寸 Large");
             Assert.AreEqual(25, model.SettlementStructureDisplayLimit, "建筑人物列表默认最多显示 25 人");
+            Assert.AreEqual(10, model.AutoSaveIntervalMinutes, "自动存档默认每 10 个现实分钟一次");
             Assert.IsFalse(SettingsModel.HasSaved(), "未 Save 前不应有保存标记");
         }
 
@@ -63,6 +64,7 @@ namespace MyriadCreation.Tests.EditMode
             model.Language = "xx-unsupported";
             model.DefaultMapSize = (MapSizePreset)99;
             model.SettlementStructureDisplayLimit = 24;
+            model.AutoSaveIntervalMinutes = 7;
 
             model.Clamp(3);
 
@@ -79,6 +81,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual("zh-Hans", model.Language, "非法语言应回退中文");
             Assert.AreEqual(MapSizePreset.Large, model.DefaultMapSize, "非法地图尺寸应回退 Large");
             Assert.AreEqual(25, model.SettlementStructureDisplayLimit, "非法显示上限应回退默认 25");
+            Assert.AreEqual(10, model.AutoSaveIntervalMinutes, "非法自动存档间隔应回退默认 10 分钟");
         }
 
         [Test]
@@ -98,6 +101,7 @@ namespace MyriadCreation.Tests.EditMode
             model.MasterVolume = 0.5f;
             model.Language = "en";
             model.DefaultMapSize = MapSizePreset.Huge;
+            model.AutoSaveIntervalMinutes = 20;
 
             model.Clamp(qualityCount);
 
@@ -110,6 +114,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(1.2f, model.UiScale, 0.0001f);
             Assert.AreEqual("en", model.Language);
             Assert.AreEqual(MapSizePreset.Huge, model.DefaultMapSize);
+            Assert.AreEqual(20, model.AutoSaveIntervalMinutes);
 
             // 没有画质档（如无图形设备）时回到"保持当前"
             SettingsModel noQuality = SettingsModel.CreateDefault();
@@ -169,6 +174,7 @@ namespace MyriadCreation.Tests.EditMode
             model.SfxVolume = 0.45f;
             model.DefaultMapSize = MapSizePreset.Huge;
             model.SettlementStructureDisplayLimit = 30;
+            model.AutoSaveIntervalMinutes = 20;
             model.Save();
 
             Assert.IsTrue(SettingsModel.HasSaved(), "Save 后应有保存标记");
@@ -191,6 +197,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.45f, PlayerPrefs.GetFloat(SettingsModel.KeySfxVolume), 0.0001f);
             Assert.AreEqual((int)MapSizePreset.Huge, PlayerPrefs.GetInt(SettingsModel.KeyDefaultMapSize));
             Assert.AreEqual(30, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit));
+            Assert.AreEqual(20, PlayerPrefs.GetInt(SettingsModel.KeyAutoSaveIntervalMinutes));
 
             SettingsModel loaded = SettingsModel.Load();
             Assert.AreEqual(1920, loaded.ResolutionWidth);
@@ -207,6 +214,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.45f, loaded.SfxVolume, 0.0001f);
             Assert.AreEqual(MapSizePreset.Huge, loaded.DefaultMapSize);
             Assert.AreEqual(30, loaded.SettlementStructureDisplayLimit);
+            Assert.AreEqual(20, loaded.AutoSaveIntervalMinutes);
         }
 
         [Test]
@@ -394,6 +402,53 @@ namespace MyriadCreation.Tests.EditMode
             SettingsModel.DeleteSaved();
             Assert.IsFalse(PlayerPrefs.HasKey(SettingsModel.KeyFontChoice), "DeleteSaved 应清理字体键");
             Assert.AreEqual(0, SettingsModel.Load().FontChoice, "无保存值时字体默认 0");
+        }
+
+        [Test]
+        public void AutoSaveInterval_OptionsRoundTripAndReset()
+        {
+            int[] expected = { 3, 5, 10, 20, 30 };
+            CollectionAssert.AreEqual(expected, AutoSaveIntervalPolicy.AllowedMinutes);
+            Assert.AreEqual(10, SettingsModel.LoadAutoSaveIntervalMinutes());
+            Assert.IsTrue(System.Array.IndexOf(SettingsModel.AllKeys,
+                SettingsModel.KeyAutoSaveIntervalMinutes) >= 0, "AllKeys 必须包含自动存档间隔键");
+
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.AreEqual(i, SettingsModel.IndexOfAutoSaveInterval(expected[i]));
+                SettingsModel model = SettingsModel.CreateDefault();
+                model.AutoSaveIntervalMinutes = expected[i];
+                model.Save();
+                Assert.AreEqual(expected[i], SettingsModel.Load().AutoSaveIntervalMinutes);
+                Assert.AreEqual(expected[i], SettingsModel.LoadAutoSaveIntervalMinutes());
+            }
+
+            PlayerPrefs.SetInt(SettingsModel.KeyAutoSaveIntervalMinutes, 7);
+            Assert.AreEqual(10, SettingsModel.LoadAutoSaveIntervalMinutes());
+            Assert.AreEqual(2, SettingsModel.IndexOfAutoSaveInterval(7));
+            SettingsModel reset = SettingsModel.ResetToDefaults();
+            Assert.AreEqual(10, reset.AutoSaveIntervalMinutes);
+            Assert.IsFalse(PlayerPrefs.HasKey(SettingsModel.KeyAutoSaveIntervalMinutes));
+        }
+
+        [Test]
+        public void AllKeys_ContainsEveryPersistentKeyConstantExactlyOnce()
+        {
+            var fields = typeof(SettingsModel).GetFields(
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            var expected = new System.Collections.Generic.List<string>();
+            foreach (var field in fields)
+            {
+                if (!field.IsLiteral || field.FieldType != typeof(string) ||
+                    !field.Name.StartsWith("Key") || field.Name == "KeyPrefix") continue;
+                expected.Add((string)field.GetRawConstantValue());
+            }
+
+            Assert.AreEqual(expected.Count, SettingsModel.AllKeys.Length,
+                "每个持久化 Key 常量都必须且只能加入 AllKeys 一次");
+            foreach (string key in expected)
+                CollectionAssert.Contains(SettingsModel.AllKeys, key, "AllKeys 漏掉了 " + key);
+            CollectionAssert.AllItemsAreUnique(SettingsModel.AllKeys);
         }
 
         [Test]

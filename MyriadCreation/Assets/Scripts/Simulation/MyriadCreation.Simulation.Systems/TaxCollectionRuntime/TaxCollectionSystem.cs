@@ -96,10 +96,18 @@ public static class TaxCollectionSystem
 				float take = Mathf.Min(amount, taxable * Mathf.Clamp(rate, 0f, 0.9f));
 				if (take <= 0.0001f) continue;
 
-				center.RemoveGoods(goodsId, take);
-				float delivered = take * kept;
-				if (delivered <= 0f) continue;
-				TreasuryLedger.NationalVault(realm).Add(goodsId, delivered);
+				float requestedDelivery = take * kept;
+				if (requestedDelivery <= 0f) continue;
+				TreasuryVault vault = TreasuryLedger.NationalVault(realm);
+				float delivered = vault.AddReturningAccepted(goodsId, requestedDelivery);
+				if (delivered <= 0.0001f) continue;
+				// 地方只扣除实际发运量：国家库拒收的部分留在地方，发运量与实收量之差才是运输损耗。
+				float shipped = Mathf.Min(take, delivered / Mathf.Max(0.000001f, kept));
+				if (!center.RemoveGoods(goodsId, shipped))
+				{
+					vault.TrySpend(goodsId, delivered);
+					continue;
+				}
 				TaxReceiptLedger.Record(realm.realmId, absoluteDay, regionId, goodsId, delivered);
 				result.goodsCollected += delivered;
 				result.receipts++;
@@ -113,7 +121,7 @@ public static class TaxCollectionSystem
 					float price = center.GetGoodsPrice(goodsId, goodsDefs);
 					float demand = center.localDemand != null ? center.localDemand.GetValueOrDefault(goodsId, 0f) : 0f;
 					float sellable = Mathf.Min(delivered, demand);
-					if (sellable > 0.0001f && TreasuryLedger.NationalVault(realm).TrySpend(goodsId, sellable))
+					if (sellable > 0.0001f && vault.TrySpend(goodsId, sellable))
 					{
 						float money = sellable * price;
 						RealmTreasury.Add(realm, money);

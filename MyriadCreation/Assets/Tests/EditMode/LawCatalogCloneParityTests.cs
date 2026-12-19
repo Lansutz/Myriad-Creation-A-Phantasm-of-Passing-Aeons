@@ -137,6 +137,7 @@ namespace MyriadCreation.Tests.EditMode
                 description = "probe",
                 costTreasury = 150f,
                 costAuthority = 8f,
+                coinPurityReduction = 0.125f,
                 durationDays = 120,
                 cooldownDays = 300,
                 excludesDecreeIds = new List<string> { "decree_tax_relief" },
@@ -156,6 +157,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(decree.decreeId, actual.decreeId, "decreeId");
             Assert.AreEqual(decree.costTreasury, actual.costTreasury, "costTreasury");
             Assert.AreEqual(decree.costAuthority, actual.costAuthority, "costAuthority");
+            Assert.AreEqual(decree.coinPurityReduction, actual.coinPurityReduction, "coinPurityReduction");
             Assert.AreEqual(decree.durationDays, actual.durationDays, "durationDays");
             Assert.AreEqual(decree.cooldownDays, actual.cooldownDays, "cooldownDays");
             CollectionAssert.AreEqual(decree.excludesDecreeIds, actual.excludesDecreeIds, "excludesDecreeIds（曾漏拷）");

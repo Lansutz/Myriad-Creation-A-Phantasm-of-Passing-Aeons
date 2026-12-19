@@ -109,7 +109,7 @@ public class CampManager
 			ownerRealmId = ownerRealmId,
 			ownerActorId = ownerActorId,
 			establishedDay = _world.currentDay,
-			campName = (string.IsNullOrEmpty(name) ? (GetDefaultCampName(type) + "#" + _nextCampId) : name)
+			campName = (string.IsNullOrEmpty(name) ? (GetDefaultCampName(type) + "#" + campData.campId) : name)
 		};
 		GameWorld world = _world;
 		if (world.anchors == null)
@@ -163,6 +163,11 @@ public class CampManager
 		}
 		camp.isAbandoned = false;
 		camp.InitializeModeData(camp.siteMode);
+		// anchor 不参与序列化；直接恢复营地时也要从世界锚点表重建运行时引用。
+		if (_world.anchors != null && _world.anchors.TryGetValue(camp.anchorId, out AnchorData restoredAnchor))
+		{
+			camp.anchor = restoredAnchor;
+		}
 		_camps.Add(camp);
 		_campById.Add(camp.campId, camp);
 		_nextCampId = Math.Max(_nextCampId, camp.campId + 1);
@@ -397,6 +402,7 @@ public class CampManager
 			CampType.Bandit => "土匪寨", 
 			CampType.Nomad => "游牧营地", 
 			CampType.Refugee => "难民营", 
+			CampType.Forager => "采集营地",
 			_ => "营地", 
 		};
 	}

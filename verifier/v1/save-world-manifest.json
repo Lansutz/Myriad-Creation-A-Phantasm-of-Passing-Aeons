@@ -1,0 +1,65 @@
+{
+  "files": [
+    {
+      "file": "ArmyPersistence.cs",
+      "guid": "d336424b03ca16346abd51a293d1fa15"
+    },
+    {
+      "file": "ArmySaveData.cs",
+      "guid": "f3d5a468fe7eddc4994da948a46bf1da"
+    },
+    {
+      "file": "CharacterSaveData.cs",
+      "guid": "7c1d2a4e9b6f4f0a8e3d5c7b9a1f2e60"
+    },
+    {
+      "file": "ChroniclePersistence.cs",
+      "guid": "d0d6833d232d5694f997c76c95f60c9e"
+    },
+    {
+      "file": "ExpeditionSaveData.cs",
+      "guid": "a7fe08f1cdf64fef9d48064b5d405080"
+    },
+    {
+      "file": "NavySaveData.cs",
+      "guid": "40bdacb17cc46a04cb835f1f3ca60982"
+    },
+    {
+      "file": "RelationPersistencePolicy.cs",
+      "guid": "3dd8865ac36702746bd8dc775bcbdbd7"
+    },
+    {
+      "file": "SaveData.cs",
+      "guid": "c6fe0f24603862d41ab23e21e426b425"
+    },
+    {
+      "file": "SaveEntityBridge.cs",
+      "guid": "9a4c7e1b3d5f4a2c8b6e0d9f1c3a5b72"
+    },
+    {
+      "file": "SaveSlotService.cs",
+      "guid": "4e7a1c93d6b24f05a8d2e0c71b5f6938"
+    },
+    {
+      "file": "SaveStorageLayout.cs",
+      "guid": "52f31099e99540eb87a9318e405fedbc"
+    },
+    {
+      "file": "SaveSystem.cs",
+      "guid": "7f1e44b6b71439e42a4daade959e3c88"
+    },
+    {
+      "file": "SettlementPersistence.cs",
+      "guid": "f0cbf7ed8dbf362499c0511bc2ebe498"
+    },
+    {
+      "file": "TitlePersistence.cs",
+      "guid": "eada664aef1d0ee488312279919fd666"
+    },
+    {
+      "file": "WorldEntitySaveData.cs",
+      "guid": "3f8b6d2c5a4e4b719c0d8e6f2a4b7c91"
+    }
+  ],
+  "folderGuid": "08a3be9964594b24ea7a218b4a672092"
+}

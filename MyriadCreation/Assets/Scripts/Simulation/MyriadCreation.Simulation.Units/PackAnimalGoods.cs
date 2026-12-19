@@ -37,5 +37,40 @@ public static class PackAnimalGoods
 			return false;
 		}
 	}
+
+	/// <summary>单位动物卸回区域实货时使用的稳定反向映射；Exotic 没有可伪造的货号。</summary>
+	public static bool TryGetGoodsId(PackAnimalKind kind, out int goodsId)
+	{
+		switch (kind)
+		{
+		case PackAnimalKind.Horse:
+			goodsId = 20;
+			return true;
+		case PackAnimalKind.Ox:
+			goodsId = 21;
+			return true;
+		case PackAnimalKind.Camel:
+			goodsId = 23;
+			return true;
+		case PackAnimalKind.Donkey:
+			goodsId = 24;
+			return true;
+		case PackAnimalKind.Mule:
+			goodsId = 25;
+			return true;
+		case PackAnimalKind.Yak:
+			goodsId = 26;
+			return true;
+		case PackAnimalKind.Reindeer:
+			goodsId = 27;
+			return true;
+		case PackAnimalKind.Llama:
+			goodsId = 28;
+			return true;
+		default:
+			goodsId = -1;
+			return false;
+		}
+	}
 }
 }

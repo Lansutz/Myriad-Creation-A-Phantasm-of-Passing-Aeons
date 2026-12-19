@@ -78,12 +78,20 @@ namespace MyriadCreation.Content.Modding
         {
             if (recipe?.inputs == null || recipe.inputs.Count == 0 || inventory == null)
                 return false;
+            // 同种原料可能分成多个模组条目；必须按合计需求校验，不能分别看到同一笔库存后重复放行。
+            var required = new Dictionary<int, float>();
             foreach (RecipeIngredient input in recipe.inputs)
             {
-                if (!inventory.TryGetValue(input.goodsId, out var value))
-                    return false;
-                if (value + 0.0001f < input.amount)
-                    return false;
+                if (input.goodsId < 0 || input.amount <= 0f
+                    || float.IsNaN(input.amount) || float.IsInfinity(input.amount)) return false;
+                required[input.goodsId] = required.GetValueOrDefault(input.goodsId, 0f) + input.amount;
+                if (float.IsNaN(required[input.goodsId]) || float.IsInfinity(required[input.goodsId])) return false;
+            }
+            foreach (KeyValuePair<int, float> input in required)
+            {
+                if (!inventory.TryGetValue(input.Key, out float value)
+                    || float.IsNaN(value) || float.IsInfinity(value) || value < 0f
+                    || value + 0.0001f < input.Value) return false;
             }
             return true;
         }

@@ -72,6 +72,8 @@ namespace MyriadCreation.World.Settlement
                     damage_state = FacilityKeys.ToDamageStateKey(facility.damageState),
                     material = facility.material,
                     repair_progress = facility.repairProgress,
+                    host_block_id = facility.hostBlockId ?? string.Empty,
+                    district_block_id = facility.districtBlockId ?? string.Empty,
                     facility_form = new FacilityFormSaveData
                     {
                         wall_shape = facility.facilityForm?.wallShape
@@ -125,6 +127,8 @@ namespace MyriadCreation.World.Settlement
                     damageState = damageState,
                     material = savedFacility.material ?? string.Empty,
                     repairProgress = savedFacility.repair_progress,
+                    hostBlockId = savedFacility.host_block_id ?? string.Empty,
+                    districtBlockId = savedFacility.district_block_id ?? string.Empty,
                     facilityForm = new FacilityForm
                     {
                         wallShape = savedFacility.facility_form?.wall_shape ?? string.Empty

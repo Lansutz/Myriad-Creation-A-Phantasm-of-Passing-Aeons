@@ -87,37 +87,6 @@ public static class TreasuryLedger
 		return num;
 	}
 
-	public static void ReconcileNationalCurrency(RealmData realm, int currencyGoodsId)
-	{
-		if (realm == null || currencyGoodsId < 0)
-		{
-			return;
-		}
-		TreasuryVault treasuryVault = NationalVault(realm);
-		float num = treasuryVault.CurrencyAmount(currencyGoodsId);
-		float treasury = realm.treasury;
-		if (treasury < 0f)
-		{
-			return;
-		}
-		if (!treasuryVault.legacyCurrencyMigrated)
-		{
-			if (treasury > 0f)
-			{
-				treasuryVault.Add(currencyGoodsId, treasury);
-			}
-			treasuryVault.legacyCurrencyMigrated = true;
-		}
-		else
-		{
-			float num2 = treasury - num;
-			if (Mathf.Abs(num2) > 0.001f)
-			{
-				treasuryVault.Add(currencyGoodsId, num2);
-			}
-		}
-	}
-
 	public static TradeCenter GetRegionalVault(GameWorld world, int regionId)
 	{
 		if ((Object)(object)world == (Object)null || world.tradeCenters == null || regionId < 0)
@@ -138,7 +107,7 @@ public static class TreasuryLedger
 	/// <summary>记录一条真实国库流水；只用于只读收支报告，不参与结算。</summary>
 	public static void Record(int realmId, int absoluteDay, float amount, string reason)
 	{
-		if (realmId < 0 || Mathf.Abs(amount) < 0.0001f)
+		if (realmId < 0 || float.IsNaN(amount) || float.IsInfinity(amount) || Mathf.Abs(amount) < 0.0001f)
 		{
 			return;
 		}
@@ -170,6 +139,45 @@ public static class TreasuryLedger
 		return result;
 	}
 
+	/// <summary>按 realmId 稳定次序捕获只读流水；不改变国库余额，也不在捕获时新增交易。</summary>
+	public static List<TreasuryTransactionSaveData> CaptureHistory()
+	{
+		List<TreasuryTransactionSaveData> result = new List<TreasuryTransactionSaveData>();
+		List<int> realmIds = new List<int>(_history.Keys);
+		realmIds.Sort();
+		for (int i = 0; i < realmIds.Count; i++)
+		{
+			int realmId = realmIds[i];
+			List<TreasuryTransaction> list = _history[realmId];
+			for (int j = 0; j < list.Count; j++)
+			{
+				TreasuryTransaction transaction = list[j];
+				result.Add(new TreasuryTransactionSaveData
+				{
+					realmId = realmId,
+					absoluteDay = transaction.absoluteDay,
+					amount = transaction.amount,
+					reason = transaction.reason ?? ""
+				});
+			}
+		}
+		return result;
+	}
+
+	/// <summary>旧档 null 恢复空表；恢复只重建报告凭据，绝不再次修改 treasury 或实物库存。</summary>
+	public static void RestoreHistory(List<TreasuryTransactionSaveData> saved)
+	{
+		ClearHistory();
+		if (saved == null) return;
+		for (int i = 0; i < saved.Count; i++)
+		{
+			TreasuryTransactionSaveData transaction = saved[i];
+			if (transaction == null || transaction.realmId < 0
+				|| float.IsNaN(transaction.amount) || float.IsInfinity(transaction.amount)) continue;
+			Record(transaction.realmId, transaction.absoluteDay, transaction.amount, transaction.reason ?? "");
+		}
+	}
+
 	public static void ClearHistory()
 	{
 		_history.Clear();
@@ -185,7 +193,30 @@ public static class TreasuryLedger
 			foodGoodsId = cost.foodGoodsId,
 			currencyGoodsId = cost.currencyGoodsId
 		};
-		if (cost.money <= 0f && cost.food <= 0f)
+		if (cost.horses < 0)
+		{
+			reason = "马匹数量非法";
+			return false;
+		}
+		if (cost.packAnimals < 0)
+		{
+			reason = "驮畜数量非法";
+			return false;
+		}
+		if (cost.horses > 0 && cost.packAnimals > 0)
+		{
+			reason = "旧马匹批次与通用驮畜批次不能同时请求";
+			return false;
+		}
+		if (cost.packAnimals > 0 && !PackAnimalGoods.TryGetKind(cost.packAnimalGoodsId, out _))
+		{
+			reason = "驮畜物产未注册为可装备驮畜";
+			return false;
+		}
+		funding.horseGoodsId = cost.horses > 0 ? UnitProvisioningCost.HorseGoodsId : UnitProvisioningCost.InvalidGoodsId;
+		funding.packAnimalGoodsId = cost.packAnimals > 0
+			? cost.packAnimalGoodsId : UnitProvisioningCost.InvalidGoodsId;
+		if (cost.money <= 0f && cost.food <= 0f && cost.horses <= 0 && cost.packAnimals <= 0)
 		{
 			return true;
 		}
@@ -230,6 +261,8 @@ public static class TreasuryLedger
 					funding.source = UnitFundingSource.CityTreasury;
 					funding.moneyPaid = cost.money;
 					funding.foodPaid = cost.food;
+					funding.horsesPaid = cost.horses;
+					funding.packAnimalsPaid = cost.packAnimals;
 					reason = "";
 					return true;
 				}
@@ -244,6 +277,8 @@ public static class TreasuryLedger
 				SpendRegional(regionalVault, funding, cost);
 				funding.moneyPaid = cost.money;
 				funding.foodPaid = cost.food;
+				funding.horsesPaid = cost.horses;
+				funding.packAnimalsPaid = cost.packAnimals;
 				return true;
 			}
 			if (TryPayNational(realm, funding, cost, out reason))
@@ -300,6 +335,18 @@ public static class TreasuryLedger
 				return false;
 			}
 		}
+		if (cost.horses > 0)
+		{
+			if (!tc.inventory.TryGetValue(UnitProvisioningCost.HorseGoodsId, out float horses)
+				|| float.IsNaN(horses) || float.IsInfinity(horses) || horses + 0.0001f < cost.horses)
+				return false;
+		}
+		if (cost.packAnimals > 0)
+		{
+			if (!tc.inventory.TryGetValue(cost.packAnimalGoodsId, out float packAnimals)
+				|| float.IsNaN(packAnimals) || float.IsInfinity(packAnimals)
+				|| packAnimals + 0.0001f < cost.packAnimals) return false;
+		}
 		return true;
 	}
 
@@ -321,6 +368,18 @@ public static class TreasuryLedger
 				tc.inventory.Remove(funding.foodGoodsId);
 			}
 		}
+		if (cost.horses > 0)
+		{
+			tc.inventory[UnitProvisioningCost.HorseGoodsId] -= cost.horses;
+			if (tc.inventory[UnitProvisioningCost.HorseGoodsId] <= 0.0001f)
+				tc.inventory.Remove(UnitProvisioningCost.HorseGoodsId);
+		}
+		if (cost.packAnimals > 0)
+		{
+			tc.inventory[cost.packAnimalGoodsId] -= cost.packAnimals;
+			if (tc.inventory[cost.packAnimalGoodsId] <= 0.0001f)
+				tc.inventory.Remove(cost.packAnimalGoodsId);
+		}
 	}
 
 	private static bool TryPayNational(RealmData realm, UnitFunding funding, UnitProvisioningCost cost, out string reason)
@@ -329,28 +388,35 @@ public static class TreasuryLedger
 		TreasuryVault treasuryVault = NationalVault(realm);
 		// D43：货币唯一真源是 realm.treasury。vault 里的货币物产是储备，不是第二本可支付余额；
 		// 粮草仍从 vault 扣（它本来就是货物账）。
-		bool moneyPaid = false;
-		if (cost.money > 0f)
+		if (cost.money > 0f && realm.treasury + 0.0001f < cost.money)
 		{
-			if (realm.treasury + 0.0001f < cost.money)
-			{
-				reason = "国库不足";
-				return false;
-			}
-			RealmTreasury.Spend(realm, cost.money);
-			moneyPaid = true;
+			reason = "国库不足";
+			return false;
 		}
-		if (cost.food > 0f && funding.foodGoodsId >= 0 && !treasuryVault.TrySpend(funding.foodGoodsId, cost.food))
+		// 所有实物先核验再支出，缺马不能留下已经扣除的货币或口粮。
+		if (cost.food > 0f && (funding.foodGoodsId < 0 || !treasuryVault.Has(funding.foodGoodsId, cost.food)))
 		{
-			if (moneyPaid)
-			{
-				RealmTreasury.Add(realm, cost.money);
-			}
 			reason = "国库粮草货物不足";
 			return false;
 		}
+		if (cost.horses > 0 && !treasuryVault.Has(UnitProvisioningCost.HorseGoodsId, cost.horses))
+		{
+			reason = "国库马匹货物不足";
+			return false;
+		}
+		if (cost.packAnimals > 0 && !treasuryVault.Has(cost.packAnimalGoodsId, cost.packAnimals))
+		{
+			reason = "国库驮畜货物不足";
+			return false;
+		}
+		if (cost.money > 0f) RealmTreasury.Spend(realm, cost.money);
+		if (cost.food > 0f) treasuryVault.TrySpend(funding.foodGoodsId, cost.food);
+		if (cost.horses > 0) treasuryVault.TrySpend(UnitProvisioningCost.HorseGoodsId, cost.horses);
+		if (cost.packAnimals > 0) treasuryVault.TrySpend(cost.packAnimalGoodsId, cost.packAnimals);
 		funding.moneyPaid = cost.money;
 		funding.foodPaid = ((cost.food > 0f && funding.foodGoodsId >= 0) ? cost.food : 0f);
+		funding.horsesPaid = cost.horses;
+		funding.packAnimalsPaid = cost.packAnimals;
 		return true;
 	}
 }

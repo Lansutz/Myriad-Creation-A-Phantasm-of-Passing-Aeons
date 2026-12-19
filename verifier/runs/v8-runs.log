@@ -1,0 +1,205 @@
+
+[2026-12-06T05:13:05Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 172: seasonal air humidity at 0/1; expected=0.020652873, actual=0.017727464
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 21
+   at Program.Near(Single expected, Single actual, String message, Single tolerance) in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 26
+   at Program.RunBehaviorChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 86
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 34
+[2026-12-06T05:13:27Z] exit_code: 2 (verifier assertion failed; shell PIPESTATUS unsupported under sh)
+
+[2026-12-06T05:13:27Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 871: higher relative elevation lowers annual temperature
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 21
+   at Program.RunBehaviorChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 101
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 34
+[2026-12-06T05:13:32Z] exit_code: 1
+
+[2026-12-06T05:13:42Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 871: higher relative elevation lowers annual temperature; before=21.870058, after=21.870058
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 21
+   at Program.RunBehaviorChecks() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 101
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v8/AnnualClimate/Program.cs:line 34
+[2026-12-06T05:13:46Z] exit_code: 1
+
+[2026-12-06T12:39:36Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.428
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1048 wiring=12
+[2026-12-06T12:39:44Z] exit_code: 0
+
+[2026-12-06T12:40:04Z] command: python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1545
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+[2026-12-06T12:40:38Z] exit_code: 0 check: a2
+
+[2026-12-06T12:40:38Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj -c Release
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+[2026-12-06T12:40:42Z] exit_code: 0 check: generation-baseline
+
+[2026-12-06T12:40:42Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj -c Release
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+[2026-12-06T12:40:45Z] exit_code: 0 check: generation-review
+
+[2026-12-06T12:40:45Z] command: dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj -c Release
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+[2026-12-06T12:40:48Z] exit_code: 0 check: camp-storage
+
+[2026-12-06T12:40:48Z] command: env EVENT_SRC=MyriadCreation/Assets/Scripts/Simulation GAMEWORLD_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj -c Release
+CSC : error CS2001: Source file '/mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Events/GameEvent.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/EventQueueCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T12:40:50Z] exit_code: 1 check: event-queue
+
+[2026-12-06T12:40:55Z] command: env EVENT_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation GAMEWORLD_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj -c Release
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=5 wiring=1
+[2026-12-06T12:40:58Z] exit_code: 0 check: event-queue-absolute-path
+
+[2026-12-06T12:40:59Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+[2026-12-06T12:41:03Z] exit_code: 0 check: storage-v6
+
+[2026-12-06T12:41:03Z] command: env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj -c Release
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+[2026-12-06T12:41:07Z] exit_code: 0 check: storage-v7
+
+[2026-12-06T12:41:07Z] command: dotnet restore verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts --nologo --verbosity quiet
+[2026-12-06T12:41:08Z] exit_code: 0 check: save-policy-restore
+
+[2026-12-06T12:41:08Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_EDITOR -p:AssemblyName=SavePolicyCoreCheck_UNITY_EDITOR
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.65
+[2026-12-06T12:41:13Z] exit_code: 0 check: save-policy-UNITY_EDITOR-build
+
+[2026-12-06T12:41:14Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_EDITOR.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T12:41:14Z] exit_code: 0 check: save-policy-UNITY_EDITOR-run
+
+[2026-12-06T12:41:14Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_STANDALONE -p:AssemblyName=SavePolicyCoreCheck_UNITY_STANDALONE
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.52
+[2026-12-06T12:41:18Z] exit_code: 0 check: save-policy-UNITY_STANDALONE-build
+
+[2026-12-06T12:41:18Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+[2026-12-06T12:41:18Z] exit_code: 0 check: save-policy-UNITY_STANDALONE-run
+
+[2026-12-06T12:41:18Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_STANDALONE_OSX -p:AssemblyName=SavePolicyCoreCheck_UNITY_STANDALONE_OSX
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.69
+[2026-12-06T12:41:23Z] exit_code: 0 check: save-policy-UNITY_STANDALONE_OSX-build
+
+[2026-12-06T12:41:23Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_STANDALONE_OSX.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T12:41:23Z] exit_code: 0 check: save-policy-UNITY_STANDALONE_OSX-run
+
+[2026-12-06T12:41:23Z] command: dotnet build verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj --no-restore --nologo --verbosity quiet -p:SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts -p:DefineConstants=UNITY_WEBGL -p:AssemblyName=SavePolicyCoreCheck_UNITY_WEBGL
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.47
+[2026-12-06T12:41:27Z] exit_code: 0 check: save-policy-UNITY_WEBGL-build
+
+[2026-12-06T12:41:27Z] command: dotnet verifier/v1/SavePolicy/bin/Debug/net8.0/SavePolicyCoreCheck_UNITY_WEBGL.dll
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+[2026-12-06T12:41:28Z] exit_code: 0 check: save-policy-UNITY_WEBGL-run
+
+[2026-12-06T12:42:21Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1048 wiring=12
+[2026-12-06T12:42:24Z] exit_code: 0
+
+[2026-12-06T12:43:14Z] command: python3 inline D180 documentation and verifier consistency checks
+D180_DOC_AND_VERIFIER_OK files=7
+[2026-12-06T12:43:15Z] exit_code: 0 check: d180-docs
+
+[2026-12-06T12:52:23Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release (generation-entry review fixes)
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+[2026-12-06T12:52:34Z] exit_code: 0 check: annual-climate-generation-entry-review
+
+[2026-12-06T13:44:01Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release (post natural settlement chain)
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+[2026-12-06T13:44:09Z] exit_code: 0 check: annual-climate-post-natural-chain
+
+[2026-12-10T12:54:44Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-10T12:59:00Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-10T13:05:44Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T13:36:00Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T14:02:36Z] command=dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+[2026-12-12T14:14:43Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T14:18:01Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T14:27:50Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-12T14:30:21Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+
+[2026-12-13T11:37:16Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-13T11:45:28Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj -c Release
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0

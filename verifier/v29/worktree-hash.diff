@@ -1,0 +1,11 @@
+--- verifier/v29/pre-recovery-sha256.txt	2026-12-19 20:03:13.000000000 +0800
++++ verifier/v29/post-recovery-sha256.txt	2026-12-19 20:20:34.033697794 +0800
+@@ -3291,7 +3291,7 @@
+ a06ddc74520014a2cd41503be08dc5485da7e38acf4c2d48abed1afe05f5b01b  ./verifier/runs/v26-runs.log
+ 03668fdd328b83398a23ce0d7d996bf472be55b58a37f89ef6508536ea1e8b59  ./verifier/runs/v27-runs.log
+ 287f9939a140b939822a52daa87f20aad5a6db1f676d6a478be660b68c670681  ./verifier/runs/v28-runs.log
+-384659140a3b227bf00b3f50388696c09932edc0946a9f65f7c63e6f4a7037c2  ./verifier/runs/v29-runs.log
++e78ed8c456c160163e77e40702c280ab432c723f67ed150be9d02d66f50c79d3  ./verifier/runs/v29-runs.log
+ af3af833fb751eece5104922044c72ffc518f74c60ab83b4d9f5905de5c9857e  ./verifier/runs/v3-runs.log
+ a7cc5cbb3b0df8c14c0d0b515c506a860ae58038afbda17f62cde3f8daf0f98b  ./verifier/runs/v4-runs.log
+ 9e10f4bc9983a30e6511da7da39550576e6e87cd2a8c3297f193355c4a9fa628  ./verifier/runs/v5-runs.log

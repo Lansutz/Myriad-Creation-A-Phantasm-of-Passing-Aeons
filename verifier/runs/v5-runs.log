@@ -1,0 +1,14 @@
+[2026-12-06T04:11:19Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/InnovationResearchSchedule.cs(56,6): error CS0246: The type or namespace name 'InnovationDef' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationTree.cs(175,11): error CS0103: The name 'CapabilityChannels' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+EXIT_CODE: 1
+
+[2026-12-06T04:11:31Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj -c Release
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+EXIT_CODE: 0
+timestamp=2026-12-10T20:26:54+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj -c Release
+exit_code=0
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6

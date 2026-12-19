@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.Units;
 
 namespace MyriadCreation.Tests.EditMode
@@ -189,6 +190,108 @@ namespace MyriadCreation.Tests.EditMode
             Assert.Greater(unit.TotalCapacity(), 40f, "转成役畜后载重增加");
 
             Assert.IsFalse(unit.TryConvertCargoToAnimal(53, 1), "铜不是役畜");
+        }
+
+        [Test]
+        public void AnimalGoods_ReverseMappingIsExactAndRejectsExotic()
+        {
+            PackAnimalKind[] kinds =
+            {
+                PackAnimalKind.Horse, PackAnimalKind.Ox, PackAnimalKind.Camel,
+                PackAnimalKind.Donkey, PackAnimalKind.Mule, PackAnimalKind.Yak,
+                PackAnimalKind.Reindeer, PackAnimalKind.Llama
+            };
+            int[] goodsIds = { 20, 21, 23, 24, 25, 26, 27, 28 };
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                Assert.IsTrue(PackAnimalGoods.TryGetGoodsId(kinds[i], out int goodsId));
+                Assert.AreEqual(goodsIds[i], goodsId);
+                Assert.IsTrue(PackAnimalGoods.TryGetKind(goodsId, out PackAnimalKind kind));
+                Assert.AreEqual(kinds[i], kind);
+            }
+            Assert.IsFalse(PackAnimalGoods.TryGetGoodsId(PackAnimalKind.Exotic, out int exotic));
+            Assert.AreEqual(-1, exotic);
+            Assert.IsFalse(PackAnimalGoods.TryGetGoodsId((PackAnimalKind)999, out _));
+            Assert.IsFalse(PackAnimalGoods.TryGetKind(22, out _), "羊不是既有驮畜映射");
+        }
+
+        [Test]
+        public void RegionalUnloading_RoundTripConservesStockAndAnimalOrder()
+        {
+            TradeCenter center = new TradeCenter { regionId = 0, inventoryCapacity = 100f };
+            center.inventory[21] = 4f;
+            var unit = Unit();
+            unit.animals.Add(PackAnimalKind.Horse);
+            Assert.IsTrue(unit.TryLoadAnimalFromRegion(center, 21, 2));
+            unit.animals.Add(PackAnimalKind.Camel);
+            Assert.AreEqual(2f, center.inventory[21]);
+            Assert.IsTrue(unit.TryUnloadAnimalToRegion(center, PackAnimalKind.Ox, 1));
+            Assert.AreEqual(3f, center.inventory[21]);
+            CollectionAssert.AreEqual(new[]
+            {
+                PackAnimalKind.Horse, PackAnimalKind.Ox, PackAnimalKind.Camel
+            }, unit.animals);
+            Assert.AreEqual(0f, unit.GetCargoAmount(21), "卸载不写第二份 cargo");
+            Assert.IsTrue(unit.TryLoadAnimalFromRegion(center, 21, 3));
+            Assert.AreEqual(0f, center.inventory[21]);
+            Assert.AreEqual(6, unit.animals.Count, "装卸往返只转移既有动物");
+        }
+
+        [Test]
+        public void RegionalUnloading_CapacityAndInvalidInputAreAtomic()
+        {
+            var unit = Unit();
+            unit.animals.Add(PackAnimalKind.Ox);
+            unit.animals.Add(PackAnimalKind.Horse);
+            unit.animals.Add(PackAnimalKind.Ox);
+            PackAnimalKind[] before = unit.animals.ToArray();
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(null, PackAnimalKind.Ox, 1));
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(new TradeCenter(), PackAnimalKind.Ox, 0));
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(new TradeCenter(), PackAnimalKind.Ox, 3));
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(new TradeCenter(), PackAnimalKind.Exotic, 1));
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(new TradeCenter(), (PackAnimalKind)999, 1));
+
+            TradeCenter full = new TradeCenter { regionId = 0, inventoryCapacity = 5f };
+            full.inventory[30] = 5f;
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(full, PackAnimalKind.Ox, 1));
+            Assert.IsFalse(full.inventory.ContainsKey(21), "容量失败不能留下部分入库或零量键");
+            CollectionAssert.AreEqual(before, unit.animals);
+
+            TradeCenter classified = new TradeCenter
+            {
+                regionId = 1, useFacilityStorage = true, goodsStorageCapacity = 5f,
+                foodStorageCapacity = 100f
+            };
+            classified.inventory[30] = 4f;
+            Assert.IsFalse(unit.TryUnloadAnimalToRegion(classified, PackAnimalKind.Ox, 2),
+                "分类普通货物容量也约束整批卸载");
+            Assert.IsFalse(classified.inventory.ContainsKey(21));
+            Assert.IsTrue(unit.TryUnloadAnimalToRegion(classified, PackAnimalKind.Ox, 1));
+            Assert.AreEqual(1f, classified.inventory[21]);
+
+            var invalidUnit = Unit();
+            invalidUnit.animals.Add(PackAnimalKind.Ox);
+            TradeCenter invalidStock = new TradeCenter { regionId = 2, inventoryCapacity = 100f };
+            invalidStock.inventory[21] = float.NaN;
+            Assert.IsFalse(invalidUnit.TryUnloadAnimalToRegion(invalidStock, PackAnimalKind.Ox, 1));
+            Assert.IsTrue(float.IsNaN(invalidStock.inventory[21]));
+            Assert.AreEqual(1, invalidUnit.animals.Count);
+            invalidStock.inventory[21] = float.PositiveInfinity;
+            Assert.IsFalse(invalidUnit.TryUnloadAnimalToRegion(invalidStock, PackAnimalKind.Ox, 1));
+            invalidStock.inventory[21] = -1f;
+            Assert.IsFalse(invalidUnit.TryUnloadAnimalToRegion(invalidStock, PackAnimalKind.Ox, 1));
+            Assert.AreEqual(-1f, invalidStock.inventory[21]);
+        }
+
+        [Test]
+        public void RegionalLoading_NullAnimalListDoesNotRemoveRegionalStock()
+        {
+            TradeCenter center = new TradeCenter { regionId = 0 };
+            center.inventory[21] = 2f;
+            var unit = Unit();
+            unit.animals = null;
+            Assert.IsFalse(unit.TryLoadAnimalFromRegion(center, 21, 1));
+            Assert.AreEqual(2f, center.inventory[21]);
         }
 
         [Test]

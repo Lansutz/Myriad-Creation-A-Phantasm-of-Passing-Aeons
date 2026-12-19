@@ -28,9 +28,17 @@ namespace MyriadCreation.App.Contracts
         void StartNewGameAsync(Action onComplete);
 
         void SaveGame(string saveName);
+        /// <summary>保存并返回真实写盘结果；只有成功时才发出已保存通知。</summary>
+        bool TrySaveGame(string saveName);
         void LoadGame(string saveName);
         void SetGameSpeed(float speed);
         void ChangeState(GameState state);
         void ReturnToMainMenu();
+
+        /// <summary>读取当前世界的局内规则副本；无世界时返回 null，不暴露可直接改写的内部对象。</summary>
+        WorldRuleSettings GetWorldRuleSettings();
+
+        /// <summary>规范化并应用当前世界规则；只影响当前世界，不写 PlayerPrefs。</summary>
+        bool TryUpdateWorldRuleSettings(WorldRuleSettings settings);
     }
 }

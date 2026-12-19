@@ -28,10 +28,13 @@ public static class SettlementEvolutionSystem
 	/// <summary>城市必须能养活脱产者：地区仓储至少覆盖人口 180 天口粮。</summary>
 	public const int CITY_SURPLUS_DAYS = 180;
 
-	private const float PERSON_FOOD_PER_DAY = 0.01f;
+	internal const float PersonFoodPerDay = 0.01f;
 
 	/// <summary>城市形态所需的非农人口占比；低于此值仍是农业聚落。</summary>
 	public const float NonFarmShareForCity = 0.12f;
+
+	/// <summary>自然聚落非农分工的每人每日最大转移比例；批量日步按 deltaDays 缩放。</summary>
+	public const float LocalSpecializationPerPersonDay = 0.0005f;
 
 	/// <summary>贸易流量达到该值即视为商业中心地（与市场/港口并列的城市职能判据）。</summary>
 	public const float CityTradePowerThreshold = 60f;
@@ -59,12 +62,7 @@ public static class SettlementEvolutionSystem
 
 		// 城市是“中心地”，不是“人口多的农业村”：需要行政/商业/宗教/港口职能，
 		// 或已经形成足够大的贸易流量；纯农业聚落即使人口增长也保持村镇形态。
-		bool centralPlace = settlement.isCapital
-			|| settlement.tradePower >= CityTradePowerThreshold
-			|| settlement.isPort
-			|| (settlement.primaryFunction & (SettlementFunction.Commercial | SettlementFunction.Administrative
-				| SettlementFunction.Religious | SettlementFunction.Cultural | SettlementFunction.Industrial)) != 0;
-		if (!centralPlace) return false;
+		if (!SettlementLocalSpecialization.HasCentralPlaceRole(settlement)) return false;
 
 		// 城市不是“人多的大村”：必须有稳定的非农分工。农民以外的商人/教士/工匠/奴隶
 		// 占比不足时，剩余劳力仍绑在土地上，不产生城市形态。
@@ -84,7 +82,7 @@ public static class SettlementEvolutionSystem
 		// 营建到位才谈得上城墙/街区/公共建筑；未完工的村镇不升级形态。
 		if (!SettlementTypologySystem.IsConstructionReady(settlement)) return false;
 
-		float required = population * PERSON_FOOD_PER_DAY * CITY_SURPLUS_DAYS;
+		float required = population * PersonFoodPerDay * CITY_SURPLUS_DAYS;
 		if (StateFormationSystem.EdibleStock(world, tile.regionId) < required) return false;
 
 		settlement.settlementForm = SettlementForm.City;
@@ -98,6 +96,7 @@ public static class SettlementEvolutionSystem
 			true);
 		return true;
 	}
+
 
 	/// <summary>城市在缺水后维持多久才判衰退：3 年，给季节河/短期干旱留恢复窗口。</summary>
 	public const int EnvironmentalCollapseDays = 3 * 365;
@@ -279,6 +278,10 @@ public static class SettlementEvolutionSystem
 			settlementData.fortifiedOutpostData.purpose = camp.fortifiedOutpostData.purpose;
 		}
 		settlementData.SetLegacyCategoryFromSiteMode();
+		// 营地转成聚落后也走既有地理类型派生，避免港口／商业等真实中心地职能永远为空。
+		SettlementTypologySystem.DeriveInitialType(settlementData, world.tiles[camp.tileIndex], world.mapWidth, world.mapHeight);
+		// 地理派生不决定营地城防事实；未设防营地不能在转换时免费获得木栅。
+		settlementData.fortificationLevel = flag ? FortificationLevels.Palisade : FortificationLevels.None;
 		if (siteMode == SiteMode.SedentarySettlement && !HabitationSiteTransitionSystem.TryTransition(settlementData, SiteMode.SedentarySettlement, out var failure2))
 		{
 			Debug.LogError((object)$"[SettlementEvolution] 无法将栖居点#{settlementData.siteId}从据点转为定居点：{failure2}");

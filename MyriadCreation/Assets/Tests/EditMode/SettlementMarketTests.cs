@@ -40,6 +40,24 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void StockMutations_RejectNonFiniteAndNegativeAmounts_WithoutChangingInventory()
+        {
+            var market = new SettlementMarket(10f);
+            Assert.IsTrue(market.AddStock(53, 5f));
+            Assert.IsFalse(market.AddStock(53, float.NaN));
+            Assert.IsFalse(market.AddStock(53, float.PositiveInfinity));
+            Assert.IsFalse(market.AddStock(53, -1f));
+            Assert.IsFalse(market.TryTake(53, float.NaN));
+            Assert.IsFalse(market.TryTake(53, -1f));
+            Assert.AreEqual(5f, market.GetStock(53), 0.001f);
+
+            market.inventory[55] = float.NaN;
+            Assert.IsFalse(market.TryTake(55, 1f));
+            Assert.IsFalse(market.AddStock(53, 1f), "已被非法值污染的总库存不得继续写入");
+            Assert.IsTrue(float.IsNaN(market.inventory[55]));
+        }
+
+        [Test]
         public void Price_RisesWithScarcity_FallsWithAbundance()
         {
             var scarce = new SettlementMarket(100f);

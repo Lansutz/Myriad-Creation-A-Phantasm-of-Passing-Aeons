@@ -1,0 +1,257 @@
+
+[2026-12-16T14:48:51Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Debug
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs(82,21): error CS0103: The name 'SettlementMarketEmergence' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs(83,21): error CS0103: The name 'SettlementMarketEmergence' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+
+exit_code=1
+
+[2026-12-16T14:49:22Z] command=rerun after verifier stub namespace correction: dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Debug
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(8,33): error CS0234: The type or namespace name 'LawHost' does not exist in the namespace 'MyriadCreation.Simulation' (are you missing an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+
+exit_code=1
+
+[2026-12-16T14:50:42Z] command=rerun with SettlementMarketEmergence aligned to real World.Settlement namespace: dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Debug
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+
+exit_code=0
+
+[2026-12-16T14:55:24Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Debug (water-mill behavior and content assertions)
+/mnt/agents/output/.work/myriad-latest/verifier/v26/Program.cs(1101,16): error CS0165: Use of unassigned local variable 'waterRice' [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+
+exit_code=1
+
+[2026-12-16T14:55:46Z] command=rerun after splitting out-variable assertions: dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Debug
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+
+exit_code=0
+
+2026-12-16T22:56:38+08:00
+command: run 24 historical verifier projects after D198 water milling
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: WIRING 20: post-transfer craft failure restores both inventory sides
+   at Program.Wire(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v14/ProductionTransaction/Program.cs:line 32
+   at Program.Wiring() in /mnt/agents/output/.work/myriad-latest/verifier/v14/ProductionTransaction/Program.cs:line 421
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v14/ProductionTransaction/Program.cs:line 456
+exit_code=134
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+D198_HISTORICAL_REGRESSIONS count=24 failures=1
+
+2026-12-16T23:01:31+08:00
+command: rerun all 24 historical verifier projects after v14 wiring recognizes selected-recipe core
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+exit_code=0
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+D198_HISTORICAL_REGRESSIONS count=24 failures=0
+
+[2026-12-16T15:04:56Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Release
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+
+exit_code=0
+
+[2026-12-16T15:05:13Z] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1549
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-16T15:09:12Z] command=final env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v26/WaterMillingCoreCheck.csproj -c Release
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+
+exit_code=0
+
+[2026-12-16T15:10:04Z] command=python3 inline D198 final documentation, content, source and verifier consistency check
+D198_DOC_AND_VERIFIER_OK files=23 historical_regressions=24 assertions=415 wiring=67 guids=1549 checks=56
+exit_code=0

@@ -71,3 +71,12 @@
 - **未做**：完整市场货币流通、迁徙路线寻路、营地仓储上限、财富消费端。
 
 - **长跑回归**：P6 改动后重跑 `NaturalEmergenceTests.NaturalLongRun_FormsRealmOfficesAndTaxReceipts`（1 seed × 100 年，48×24，MaxRealms=8）通过，189.0s；营地补给/迁移/财富改动未破坏 P5 自然建国链。
+
+---
+
+## 4. 后续收口（2026-12-06，D173）
+
+- **营地仓储上限已完成**：`CampData.StorageCapacity` 由人口、统一口粮单位和储备天数推导；旧档超装保留并消费回落。农业/狩猎/捕鱼只接收入库空闲量，野生动物与鱼群仅按实际入库量扣减。
+- **财富消费端已完成**：聚落等级提升复用既有建设完成与人口/防御条件，新增营建财富支出；不足时保持建设完成，贸易留成补足后升级，未引入完整货币或市场系统。
+- **验证**：新增 6 例 EditMode 测试源码；独立真实源码行为检查 `CAMP_STORAGE_CORE_CHECK_OK assertions=2215`、`SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18`。仍待真实 Unity 编译与 Test Runner 复验，不把这些结果写成 Unity 全绿。
+- **仍属非目标**：完整市场价格/货币流通、逐人迁移与迁徙路线寻路；不得以“清欠账”为由绕过本节 §2 另建平行系统。

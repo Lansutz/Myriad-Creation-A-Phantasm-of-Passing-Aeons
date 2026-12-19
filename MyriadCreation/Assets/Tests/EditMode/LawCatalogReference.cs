@@ -220,6 +220,28 @@ namespace MyriadCreation.Tests.EditMode
                         unrestPerYear = 5f,
                         stabilityPerYear = -3f
                     }
+                },
+                new DecreeDef
+                {
+                    decreeId = "decree_debase_coinage",
+                    name = "铸币减色",
+                    description = "降低新铸硬币的金属纯度，以同样金属支付更多面值，但损害货币信用。",
+                    costTreasury = 0f,
+                    costAuthority = 15f,
+                    coinPurityReduction = 0.1f,
+                    durationDays = 180,
+                    cooldownDays = 720,
+                    requirements = new LawRequirement
+                    {
+                        minCentralization = 0.3f,
+                        requiredInnovationIds = new List<int> { 701 }
+                    },
+                    effects = new LawEffect
+                    {
+                        taxMultiplier = 1f,
+                        unrestPerYear = 3f,
+                        stabilityPerYear = -2f
+                    }
                 }
             };
         }

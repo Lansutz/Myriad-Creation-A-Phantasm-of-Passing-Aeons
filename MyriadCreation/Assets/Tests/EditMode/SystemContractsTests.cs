@@ -207,6 +207,27 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsFalse(_world.LawCommand.BeginEnactLaw(999, "tax_light", -1, _world.currentDay, out reason), "不存在的政权应失败");
         }
 
+        [Test]
+        public void LawContracts_DebasementDecree_AppliesOnceAndRejectsExhaustedPurity()
+        {
+            _realm.currencySystem.UnlockCoinage();
+            float authority = _realm.lawState.authority;
+            Assert.IsTrue(_world.LawCommand.EnactDecree(1, "decree_debase_coinage", _world.currentDay, out string reason), reason);
+            Assert.AreEqual(0.9f, _realm.currencySystem.coinPurity, 0.0001f);
+            Assert.AreEqual(0.05f, _realm.currencySystem.inflationRate, 0.0001f);
+            Assert.AreEqual(authority - 15f, _realm.lawState.authority, 0.0001f);
+            Assert.AreEqual(1, _realm.decreeState.active.Count);
+
+            _realm.currencySystem.coinPurity = 0.1f;
+            _realm.decreeState.active.Clear();
+            _realm.decreeState.cooldowns.Clear();
+            authority = _realm.lawState.authority;
+            Assert.IsFalse(_world.LawCommand.EnactDecree(1, "decree_debase_coinage", _world.currentDay + 1, out reason));
+            Assert.AreEqual(authority, _realm.lawState.authority, 0.0001f, "无可贬损纯度时不得扣法令成本");
+            Assert.AreEqual(0.1f, _realm.currencySystem.coinPurity, 0.0001f);
+            Assert.AreEqual(0.05f, _realm.currencySystem.inflationRate, 0.0001f, "失败法令不得再次结算通胀");
+        }
+
         // ===================== 4. Faith 适配器委托一致 =====================
 
         [Test]

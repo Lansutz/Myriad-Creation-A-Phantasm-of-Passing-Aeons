@@ -50,6 +50,32 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void CanCraft_DuplicateIngredientsUseCombinedRequirement_AndRejectInvalidAmounts()
+        {
+            var duplicate = new GoodsRecipe
+            {
+                outputGoodsId = 900,
+                outputAmount = 1f,
+                inputs = new List<RecipeIngredient>
+                {
+                    new RecipeIngredient { goodsId = 53, amount = 0.8f },
+                    new RecipeIngredient { goodsId = 53, amount = 0.8f }
+                }
+            };
+            Assert.IsFalse(RecipeCatalog.CanCraft(duplicate,
+                new Dictionary<int, float> { [53] = 1f }), "两个 0.8 条目不能重复消费同一笔 1 单位库存");
+            Assert.IsTrue(RecipeCatalog.CanCraft(duplicate,
+                new Dictionary<int, float> { [53] = 1.6f }));
+
+            duplicate.inputs[1].amount = float.NaN;
+            Assert.IsFalse(RecipeCatalog.CanCraft(duplicate,
+                new Dictionary<int, float> { [53] = 100f }), "NaN 原料不得绕过校验");
+            duplicate.inputs[1].amount = 0.8f;
+            Assert.IsFalse(RecipeCatalog.CanCraft(duplicate,
+                new Dictionary<int, float> { [53] = float.PositiveInfinity }), "非法库存不得进入生产");
+        }
+
+        [Test]
         public void Recipes_DoNotReferenceThemselves()
         {
             foreach (var output in new[] { 56 })

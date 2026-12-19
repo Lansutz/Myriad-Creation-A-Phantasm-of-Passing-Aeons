@@ -31,6 +31,7 @@ namespace MyriadCreation.App.Settings
         public const string KeyDefaultMapSize = KeyPrefix + "DefaultMapSize";
         public const string KeyFontChoice = KeyPrefix + "FontChoice";
         public const string KeySettlementStructureDisplayLimit = KeyPrefix + "SettlementStructureDisplayLimit";
+        public const string KeyAutoSaveIntervalMinutes = KeyPrefix + "AutoSaveIntervalMinutes";
 
         /// <summary>全部持久化键（重置/清理用；新增设置项必须同步加入此表）。</summary>
         public static readonly string[] AllKeys =
@@ -38,7 +39,7 @@ namespace MyriadCreation.App.Settings
             KeyInitialized, KeyResolutionWidth, KeyResolutionHeight, KeyResolutionRefreshRate, KeyDisplayMode,
             KeyVSync, KeyQualityLevel, KeyTargetFrameRate, KeyUiScale, KeyLanguage,
             KeyMasterVolume, KeyMusicVolume, KeySfxVolume, KeyDefaultMapSize, KeyFontChoice,
-            KeySettlementStructureDisplayLimit
+            KeySettlementStructureDisplayLimit, KeyAutoSaveIntervalMinutes
         };
 
         /// <summary>建筑内人物只限制 UI 构造/显示行数；默认 25，设置页可切换 10/20/25/30。</summary>
@@ -139,6 +140,8 @@ namespace MyriadCreation.App.Settings
         /// <summary>界面字体选择：0=系统黑体(simhei)/1=思源黑体/2=思源宋体。</summary>
         public int FontChoice { get; set; } = 0;
         public int SettlementStructureDisplayLimit { get; set; } = DefaultSettlementStructureDisplayLimit;
+        /// <summary>自动存档间隔（现实分钟），仅允许 3/5/10/20/30。</summary>
+        public int AutoSaveIntervalMinutes { get; set; } = AutoSaveIntervalPolicy.DefaultMinutes;
 
         public static SettingsModel CreateDefault()
         {
@@ -158,7 +161,8 @@ namespace MyriadCreation.App.Settings
                 SfxVolume = DefaultSfxVolume,
                 DefaultMapSize = MapSizePreset.Large,
                 FontChoice = 0,
-                SettlementStructureDisplayLimit = DefaultSettlementStructureDisplayLimit
+                SettlementStructureDisplayLimit = DefaultSettlementStructureDisplayLimit,
+                AutoSaveIntervalMinutes = AutoSaveIntervalPolicy.DefaultMinutes
             };
         }
 
@@ -195,6 +199,7 @@ namespace MyriadCreation.App.Settings
             }
             model.DefaultMapSize = LoadDefaultMapSize(MapSizePreset.Large);
             model.SettlementStructureDisplayLimit = LoadSettlementStructureDisplayLimit();
+            model.AutoSaveIntervalMinutes = LoadAutoSaveIntervalMinutes();
             model.Clamp(GetQualityLevelCount());
             return model;
         }
@@ -228,7 +233,9 @@ namespace MyriadCreation.App.Settings
                 DefaultMapSize = (MapSizePreset)PlayerPrefs.GetInt(KeyDefaultMapSize, (int)MapSizePreset.Large),
                 FontChoice = PlayerPrefs.GetInt(KeyFontChoice, 0),
                 SettlementStructureDisplayLimit = PlayerPrefs.GetInt(
-                    KeySettlementStructureDisplayLimit, DefaultSettlementStructureDisplayLimit)
+                    KeySettlementStructureDisplayLimit, DefaultSettlementStructureDisplayLimit),
+                AutoSaveIntervalMinutes = PlayerPrefs.GetInt(
+                    KeyAutoSaveIntervalMinutes, AutoSaveIntervalPolicy.DefaultMinutes)
             };
             model.Clamp(GetQualityLevelCount());
             return model;
@@ -257,6 +264,7 @@ namespace MyriadCreation.App.Settings
             PlayerPrefs.SetInt(KeyDefaultMapSize, (int)DefaultMapSize);
             PlayerPrefs.SetInt(KeyFontChoice, FontChoice);
             PlayerPrefs.SetInt(KeySettlementStructureDisplayLimit, SettlementStructureDisplayLimit);
+            PlayerPrefs.SetInt(KeyAutoSaveIntervalMinutes, AutoSaveIntervalMinutes);
             PlayerPrefs.SetInt(KeyInitialized, 1);
             PlayerPrefs.Save();
         }
@@ -318,6 +326,7 @@ namespace MyriadCreation.App.Settings
                 FontChoice = 0;
             }
             SettlementStructureDisplayLimit = ClampSettlementStructureDisplayLimit(SettlementStructureDisplayLimit);
+            AutoSaveIntervalMinutes = AutoSaveIntervalPolicy.Clamp(AutoSaveIntervalMinutes);
             if (qualityLevelCount <= 0)
             {
                 QualityLevel = KeepCurrentQualityLevel;
@@ -415,6 +424,17 @@ namespace MyriadCreation.App.Settings
         {
             return ClampSettlementStructureDisplayLimit(PlayerPrefs.GetInt(
                 KeySettlementStructureDisplayLimit, DefaultSettlementStructureDisplayLimit));
+        }
+
+        public static int LoadAutoSaveIntervalMinutes()
+        {
+            return AutoSaveIntervalPolicy.Clamp(PlayerPrefs.GetInt(
+                KeyAutoSaveIntervalMinutes, AutoSaveIntervalPolicy.DefaultMinutes));
+        }
+
+        public static int IndexOfAutoSaveInterval(int minutes)
+        {
+            return AutoSaveIntervalPolicy.IndexOf(minutes);
         }
 
         public static int IndexOfDisplayMode(FullScreenMode mode)

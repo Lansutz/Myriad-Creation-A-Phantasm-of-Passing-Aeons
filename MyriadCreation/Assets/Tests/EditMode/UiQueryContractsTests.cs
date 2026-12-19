@@ -445,6 +445,52 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void SettlementInteriorQuery_OrganizationUsesHostedBlockWithoutDuplicateFacility()
+        {
+            SettlementData capital = _world.settlements[CapitalAnchor];
+            SettlementBlock district = capital.AddBlock(SettlementBlockKind.District);
+            district.districtType = CityDistrictType.Artisanal;
+            Assert.IsTrue(_world.TryCreateOrganization(CapitalAnchor, OrganizationType.Guild,
+                "查询行会", district.blockId, out OrganizationData guild, out _));
+            // 区划内没有宿主的旧式设施仍应单独可见。
+            capital.facilities.Add(new FacilityData
+            {
+                facilityId = "legacy-district-facility",
+                facilityType = FacilityType.Other,
+                constructionState = ConstructionState.Complete,
+                districtBlockId = district.blockId
+            });
+
+            IReadOnlyList<SettlementStructureRowDto> rows =
+                _settlementQuery.GetSettlementStructures(CapitalAnchor, district.blockId);
+            Assert.AreEqual(2, rows.Count, "行会宿主建筑一行 + 无宿主旧设施一行，不重复列行会设施");
+            SettlementStructureRowDto guildRow = null;
+            foreach (SettlementStructureRowDto row in rows)
+                if (row.structureId == guild.hostBlockId) guildRow = row;
+            Assert.IsNotNull(guildRow);
+            Assert.AreEqual("查询行会", guildRow.organizationName);
+            Assert.IsTrue(guildRow.organizationIsActive);
+            Assert.IsFalse(guildRow.isFacility);
+            bool hasLegacyFacility = false;
+            foreach (SettlementStructureRowDto row in rows)
+                if (row.structureId == "facility:legacy-district-facility") hasLegacyFacility = true;
+            Assert.IsTrue(hasLegacyFacility);
+            Assert.AreEqual(0, _settlementQuery.GetSettlementStructures(CapitalAnchor,
+                SettlementDistrictRowDto.CommonDistrictId).Count,
+                "区划独立设施不得再漏进公共区");
+
+            SettlementStructureOccupantsDto detail = _settlementQuery.GetSettlementStructureOccupants(
+                CapitalAnchor, guild.hostBlockId, 25);
+            Assert.AreEqual("查询行会", detail.organizationName);
+            Assert.IsTrue(detail.organizationIsActive);
+            capital.facilities.Find(f => f.facilityId == guild.hostFacilityId).damageState =
+                FacilityDamageState.Destroyed;
+            _world.ReconcileOrganizations();
+            detail = _settlementQuery.GetSettlementStructureOccupants(CapitalAnchor, guild.hostBlockId, 25);
+            Assert.IsFalse(detail.organizationIsActive, "UI DTO 必须反映真实承载物毁损状态");
+        }
+
+        [Test]
         public void SettlementInteriorQuery_LegacyDistrictWithoutBlockIsReadOnlyAndEmptySafe()
         {
             SettlementData other = _world.settlements[OtherAnchor];

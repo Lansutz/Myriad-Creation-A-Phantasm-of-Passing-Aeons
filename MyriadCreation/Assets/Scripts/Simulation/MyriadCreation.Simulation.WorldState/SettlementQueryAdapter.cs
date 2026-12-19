@@ -178,6 +178,7 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 				continue;
 			}
 			occupantCounts.TryGetValue(block.blockId, out int count);
+			OrganizationData organization = FindOrganizationForBlock(settlement, block.blockId);
 			rows.Add(new SettlementStructureRowDto
 			{
 				structureId = block.blockId,
@@ -188,11 +189,13 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 				enabled = block.enabled,
 				supportsOccupants = block.containmentKind != ContainmentKind.None || count > 0,
 				occupantCount = count,
-				containmentCapacity = block.containmentCapacity
+				containmentCapacity = block.containmentCapacity,
+				organizationName = organization?.displayName ?? "",
+				organizationIsActive = organization?.isActive == true
 			});
 		}
 
-		if (common && settlement.facilities != null)
+		if (settlement.facilities != null)
 		{
 			foreach (FacilityData facility in settlement.facilities)
 			{
@@ -200,6 +203,13 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 				{
 					continue;
 				}
+				// 有宿主建筑的设施由建筑行代表，避免公共区出现两份同一实体。
+				if (!string.IsNullOrEmpty(facility.hostBlockId)
+					&& settlement.FindBlock(facility.hostBlockId) != null) continue;
+				// 独立旧式设施按其 districtBlockId 归入区划；无区划的进入公共区。
+				if (common ? !string.IsNullOrEmpty(facility.districtBlockId)
+					: !string.Equals(facility.districtBlockId, districtId, StringComparison.Ordinal)) continue;
+				OrganizationData organization = FindOrganizationForFacility(settlement, facility.facilityId);
 				rows.Add(new SettlementStructureRowDto
 				{
 					structureId = FacilityPrefix + facility.facilityId,
@@ -211,7 +221,9 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 					enabled = facility.constructionState != ConstructionState.Ruined
 						&& facility.damageState != FacilityDamageState.Destroyed,
 					supportsOccupants = false,
-					containmentCapacity = 0
+					containmentCapacity = 0,
+					organizationName = organization?.displayName ?? "",
+					organizationIsActive = organization?.isActive == true
 				});
 			}
 		}
@@ -229,11 +241,15 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 		if (structureId.StartsWith(FacilityPrefix, StringComparison.Ordinal))
 		{
 			FacilityData facility = FindFacility(settlement, structureId.Substring(FacilityPrefix.Length));
+			OrganizationData organization = facility == null
+				? null : FindOrganizationForFacility(settlement, facility.facilityId);
 			return facility == null ? null : new SettlementStructureOccupantsDto
 			{
 				structureId = structureId,
 				displayName = FacilityTypeLabel(facility.facilityType),
-				supportsOccupants = false
+				supportsOccupants = false,
+				organizationName = organization?.displayName ?? "",
+				organizationIsActive = organization?.isActive == true
 			};
 		}
 
@@ -242,11 +258,14 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 		{
 			return null;
 		}
+		OrganizationData organization = FindOrganizationForBlock(settlement, block.blockId);
 		var result = new SettlementStructureOccupantsDto
 		{
 			structureId = structureId,
 			displayName = BlockDisplayName(block),
-			supportsOccupants = block.containmentKind != ContainmentKind.None
+			supportsOccupants = block.containmentKind != ContainmentKind.None,
+			organizationName = organization?.displayName ?? "",
+			organizationIsActive = organization?.isActive == true
 		};
 		CharacterManager manager = _world.GetCharacterManager();
 		if (manager == null)
@@ -475,6 +494,30 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 		return null;
 	}
 
+	private OrganizationData FindOrganizationForBlock(SettlementData settlement, string blockId)
+	{
+		if (_world?.Organizations == null || settlement == null || string.IsNullOrEmpty(blockId)) return null;
+		foreach (OrganizationData organization in _world.Organizations)
+		{
+			if (organization != null
+				&& string.Equals(organization.settlementSiteId, settlement.siteId, StringComparison.Ordinal)
+				&& string.Equals(organization.hostBlockId, blockId, StringComparison.Ordinal)) return organization;
+		}
+		return null;
+	}
+
+	private OrganizationData FindOrganizationForFacility(SettlementData settlement, string facilityId)
+	{
+		if (_world?.Organizations == null || settlement == null || string.IsNullOrEmpty(facilityId)) return null;
+		foreach (OrganizationData organization in _world.Organizations)
+		{
+			if (organization != null
+				&& string.Equals(organization.settlementSiteId, settlement.siteId, StringComparison.Ordinal)
+				&& string.Equals(organization.hostFacilityId, facilityId, StringComparison.Ordinal)) return organization;
+		}
+		return null;
+	}
+
 	private static FacilityData FindFacility(SettlementData settlement, string facilityId)
 	{
 		if (settlement.facilities == null)
@@ -522,6 +565,9 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 			case SettlementBlockKind.Palace: return "府邸";
 			case SettlementBlockKind.Administration: return "行政建筑";
 			case SettlementBlockKind.Building: return "建筑";
+			case SettlementBlockKind.GuildHall: return "行会馆";
+			case SettlementBlockKind.Farm: return "农场";
+			case SettlementBlockKind.Manor: return "庄园";
 			default: return "其他设施";
 		}
 	}
@@ -553,6 +599,11 @@ public sealed class SettlementQueryAdapter : ISettlementQuery
 			case FacilityType.Trench: return "壕沟";
 			case FacilityType.Palisade: return "栅栏";
 			case FacilityType.Earthwork: return "土工设施";
+			case FacilityType.AssociationHall: return "组织会所";
+			case FacilityType.GuildHall: return "行会馆";
+			case FacilityType.Farm: return "农场";
+			case FacilityType.Manor: return "庄园";
+			case FacilityType.Warehouse: return "仓储设施";
 			default: return "其他设施";
 		}
 	}

@@ -1,0 +1,243 @@
+ M .gitignore
+ M DECISIONS.md
+ M MyriadCreation/Assets/Editor/MyriadCreation.Editor.asmdef
+ M MyriadCreation/Assets/Scripts/App/MyriadCreation.App.Contracts/IGameSession.cs
+ M MyriadCreation/Assets/Scripts/App/MyriadCreation.App.asmdef
+ M MyriadCreation/Assets/Scripts/App/MyriadCreation.App/Bootstrap.cs
+ M MyriadCreation/Assets/Scripts/App/MyriadCreation.App/GameManager.cs
+ M MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingCatalog.cs
+ M MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/BuildingDef.cs
+ M MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/GoodsRecipe.cs
+ M MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/RecipeCatalog.cs
+ M MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Constants/GameConstants.cs
+ M MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/IWorldReadModel.cs
+ M MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/UiQueryContracts.cs
+ M MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/PopulationLedger.cs
+ M MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/TileData.cs
+ M MyriadCreation/Assets/Scripts/Save/HabitationSiteSaveData.cs
+ M MyriadCreation/Assets/Scripts/Save/ISaveSlotService.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/ArmyPersistence.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/ArmyPersistence.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/ArmySaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/ArmySaveData.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/CharacterSaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/CharacterSaveData.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/ChroniclePersistence.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/ChroniclePersistence.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/ExpeditionSaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/ExpeditionSaveData.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/MyriadCreation.Save.World.asmdef
+ D MyriadCreation/Assets/Scripts/SaveWorld/MyriadCreation.Save.World.asmdef.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/NavySaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/NavySaveData.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/RelationPersistencePolicy.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/RelationPersistencePolicy.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveData.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveEntityBridge.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveEntityBridge.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveSlotService.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveSlotService.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveSystem.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/SaveSystem.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/SettlementPersistence.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/SettlementPersistence.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/TitlePersistence.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/TitlePersistence.cs.meta
+ D MyriadCreation/Assets/Scripts/SaveWorld/WorldEntitySaveData.cs
+ D MyriadCreation/Assets/Scripts/SaveWorld/WorldEntitySaveData.cs.meta
+ M MyriadCreation/Assets/Scripts/Settings/SettingsModel.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampData.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampManager.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Actors/CampType.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Events/GameEvent.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GeneticsCatalog.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GeneticsEngine.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/GenomeMigration.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/PhenotypeEnvironment.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/PhenotypeMechanics.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Laws/DecreeDef.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Modding/ContentRuntime.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/ActiveBuilding.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Caravan.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/CharacterData.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Chronicle.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/ChronicleEntry.cs
+ D MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationProgressConfig.cs
+ D MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationProgressConfig.cs.meta
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/InnovationTree.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RaceDTO.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RaceData.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/RealmBudgetReport.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TaxReceiptLedger.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenter.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeCenterDTO.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CharacterManager.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/ConstructionPlanSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CurrencySystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/DnaSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomySchedule.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EcosystemSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/InnovationResearchSchedule.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/DefaultLawCatalog.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/LawContentLoader.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LawRuntime/LawContracts.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/ResearchPlanExecutor.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementEvolutionSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementSimulationSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TaxCollectionRuntime/TaxCollectionSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/PackAnimalGoods.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TransportUnit.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryVault.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitFunding.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioningCost.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Generation.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Persistence.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.ReadModel.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Simulation.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/SettlementQueryAdapter.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/WorldMapSimulationSystem.cs
+ M MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/WorldReadModel.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Anchor/AnchorGenerator.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Climate/PlanetClimateSimulator.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Generation/WorldSetupOptions.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityData.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityKeys.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/FacilityType.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/HabitationSiteSaveMapping.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementBlockKind.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementData.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementEconomy.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementTypologySystem.cs
+ M MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Terrain/PlanetTerrainGenerator.cs
+ M MyriadCreation/Assets/StreamingAssets/Base/Biome/BiomeResources.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Building/Buildings.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Crafting/Recipes.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Goods/Goods.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Innovation/Innovations.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Laws/Laws.json
+ M MyriadCreation/Assets/StreamingAssets/Base/Race/RaceDefs.json
+ M MyriadCreation/Assets/Tests/EditMode/AgricultureYieldTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/AppSessionContractTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/BudgetReportTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/BuildingContentTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/CampMobilityTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/ConstructionPlanAITests.cs
+ M MyriadCreation/Assets/Tests/EditMode/EconomyConservationTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/EcosystemTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/GameWorldReadModelTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/GoodsContentTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/InnovationResearchBatchingTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/InnovationSystemTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/InnovationUnlockRefTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/LawAndDecreeTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/LawCatalogCloneParityTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/LawCatalogReference.cs
+ M MyriadCreation/Assets/Tests/EditMode/LawContentJsonTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/MyriadCreation.Tests.asmdef
+ M MyriadCreation/Assets/Tests/EditMode/NaturalEmergenceTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/ProvisioningLedgerTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/RecipeGateTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/RecipeTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SaveSystemAtomicWriteTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SaveSystemRoundTripTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SettingsModelTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SettlementEconomyTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SettlementLifecycleTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SettlementMarketTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/SystemContractsTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/TaxSingleSourceTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/TransportUnitTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/UiQueryContractsTests.cs
+ M MyriadCreation/Assets/Tests/EditMode/WorldGenerationSmokeTests.cs
+ M MyriadCreation/Assets/Tests/PlayMode/MyriadCreation.Tests.PlayMode.asmdef
+ M MyriadCreation/Assets/Tests/PlayMode/SaveLoadPanelPlayModeTests.cs
+ M MyriadCreation/Assets/Tests/PlayMode/SettingsPanelPlayModeTests.cs
+ M MyriadCreation/Assets/UI/Common/UIManager.cs
+ M MyriadCreation/Assets/UI/Panels/MainMenuUI.cs
+ M MyriadCreation/Assets/UI/Panels/SaveLoadPanel.cs
+ M MyriadCreation/Assets/UI/Panels/SettingsPanel.cs
+ M MyriadCreation/Assets/UI/Panels/SettlementDetailPanel.cs
+ M PROJECT.md
+ M docs/plan-v3/DESIGN_CHARTER.md
+ M docs/plan-v3/P6_SETTLEMENT_LIFECYCLE_PLAN.md
+ M docs/plan-v3/P7_TIME_SCALE_WORLD_DETAIL_PLAN.md
+ M docs/plan-v3/P8_TIME_INNOVATION_DNA_PLAN.md
+ M docs/plan-v3/SYSTEM_MASTER_PLAN.md
+?? MyriadCreation/Assets/Scripts/App/MyriadCreation.App/AutoSaveScheduler.cs
+?? MyriadCreation/Assets/Scripts/App/MyriadCreation.App/AutoSaveScheduler.cs.meta
+?? MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Genetics/LocusAlleleFrequencies.cs
+?? MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Genetics/LocusAlleleFrequencies.cs.meta
+?? MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/StorageKind.cs
+?? MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/StorageKind.cs.meta
+?? MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/ChronicleContracts.cs
+?? MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Contracts/ChronicleContracts.cs.meta
+?? MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/WorldRuleSettings.cs
+?? MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Data/WorldRuleSettings.cs.meta
+?? MyriadCreation/Assets/Scripts/Save/SaveSlotRules.cs
+?? MyriadCreation/Assets/Scripts/Save/SaveSlotRules.cs.meta
+?? MyriadCreation/Assets/Scripts/Settings/AutoSaveIntervalPolicy.cs
+?? MyriadCreation/Assets/Scripts/Settings/AutoSaveIntervalPolicy.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/SpeciesPhysiology.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Genetics/SpeciesPhysiology.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Persistence.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Persistence/
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureProductionFactors.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureProductionFactors.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureTransportAccessibility.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureTransportAccessibility.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LivestockProduction.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/LivestockProduction.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementLocalSpecialization.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementLocalSpecialization.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TradeRoutePathfinding.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TradeRoutePathfinding.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/ChronicleQueryAdapter.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/ChronicleQueryAdapter.cs.meta
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.SettlementEntities.cs
+?? MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.SettlementEntities.cs.meta
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Climate/AnnualClimateModel.cs
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Climate/AnnualClimateModel.cs.meta
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/OrganizationCarrierSystem.cs
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/OrganizationCarrierSystem.cs.meta
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/OrganizationData.cs
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/OrganizationData.cs.meta
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/ProductionEstateFactory.cs
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/ProductionEstateFactory.cs.meta
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementStructureCapacity.cs
+?? MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementStructureCapacity.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/AnnualClimateConsistencyTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/AnnualClimateConsistencyTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/ChronicleStructuredTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/ChronicleStructuredTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/CurrencyStageTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/CurrencyStageTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/LivestockProductionTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/LivestockProductionTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/NaturalSettlementChainTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/NaturalSettlementChainTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/PolygenicRaceIntegrationTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/PolygenicRaceIntegrationTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/ResearchPlanExecutorTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/ResearchPlanExecutorTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/SaveStorageLayoutTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/SaveStorageLayoutTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/StorageVerticalSliceTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/StorageVerticalSliceTests.cs.meta
+?? MyriadCreation/Assets/Tests/EditMode/WorldRuleAndCarrierTests.cs
+?? MyriadCreation/Assets/Tests/EditMode/WorldRuleAndCarrierTests.cs.meta
+?? MyriadCreation/Assets/Tests/PlayMode/WorldSettingsPanelPlayModeTests.cs
+?? MyriadCreation/Assets/Tests/PlayMode/WorldSettingsPanelPlayModeTests.cs.meta
+?? MyriadCreation/Assets/UI/Panels/WorldSettingsPanel.cs
+?? MyriadCreation/Assets/UI/Panels/WorldSettingsPanel.cs.meta
+?? verifier/

@@ -14,7 +14,7 @@ using MyriadCreation.World.Settlement;
 namespace MyriadCreation.Tests.EditMode
 {
     /// <summary>
-    /// P5：默认世界只有地理/聚落/人口，不预置政权；政权由聚落人口、开发与仓储剩余自然形成。
+    /// P5：默认世界只有地理/采集营地/人口，不预置政权；政权由后续聚落人口、开发与仓储剩余自然形成。
     /// </summary>
     public class NaturalEmergenceTests
     {
@@ -31,7 +31,7 @@ namespace MyriadCreation.Tests.EditMode
             TaxReceiptLedger.Clear();
         }
 
-        private GameWorld NewWorld(int seed = 131, int width = 48, int height = 24)
+        private GameWorld NewWorld(int seed = 131, int width = 48, int height = 24, bool settledBaseline = false)
         {
             var go = new GameObject("NaturalWorld");
             _objects.Add(go);
@@ -40,6 +40,9 @@ namespace MyriadCreation.Tests.EditMode
             world.mapWidth = width;
             world.mapHeight = height;
             world.SetupOptions = WorldSetupOptions.CreateDefault();
+            // 直接考建国规则的单元测试使用无政权的成熟聚落夹具；不能用 CreateStandard 预置政权。
+            // 默认与自然长跑仍保留真实采集营地起点。
+            if (settledBaseline) world.SetupOptions.startWithForagerCamps = false;
             world.InitializeWorld();
             world.GenerateTerrain(seed);
             return world;
@@ -78,13 +81,14 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
-        public void DefaultWorld_HasSettlementsButNoPolitiesCharactersOrOffices()
+        public void DefaultWorld_HasForagerCampsButNoSettlementsPolitiesCharactersOrOffices()
         {
             var world = NewWorld();
 
             Assert.AreEqual(0, world.realms.Count, "默认世界不得预置政权");
             Assert.AreEqual(0, world.Characters.GetTotalCharacterCount(), "默认世界不得预置君主/宫廷");
-            Assert.Greater(world.settlements.Count, 0, "默认世界应有聚落（人群），只是没有国家");
+            Assert.AreEqual(0, world.settlements.Count, "默认自然基线不得预置成熟聚落");
+            Assert.Greater(world.Camps.Count, 0, "默认世界应有真实采集营地，只是没有国家");
             foreach (RealmData realm in world.realms.Values)
             {
                 Assert.IsTrue(realm.officeHolders == null || realm.officeHolders.Count == 0);
@@ -94,7 +98,7 @@ namespace MyriadCreation.Tests.EditMode
         [Test]
         public void EligibleSettlement_FormsRealmWithFoundingHousehold()
         {
-            var world = NewWorld();
+            var world = NewWorld(settledBaseline: true);
             SettlementData settlement = FirstVillage(world);
             Assert.IsNotNull(settlement, "前置：应生成聚落");
             MakeEligible(world, settlement);
@@ -118,7 +122,7 @@ namespace MyriadCreation.Tests.EditMode
         [Test]
         public void NoFoodSurplus_DoesNotFormRealm()
         {
-            var world = NewWorld();
+            var world = NewWorld(settledBaseline: true);
             SettlementData settlement = FirstVillage(world);
             Assert.IsNotNull(settlement);
             MakeEligible(world, settlement);
@@ -133,7 +137,7 @@ namespace MyriadCreation.Tests.EditMode
         [Test]
         public void ZeroAgeCity_CanFormRealm()
         {
-            var world = NewWorld();
+            var world = NewWorld(settledBaseline: true);
             SettlementData settlement = FirstVillage(world);
             Assert.IsNotNull(settlement);
             MakeEligible(world, settlement, ageDays: 0);
@@ -173,13 +177,13 @@ namespace MyriadCreation.Tests.EditMode
         [Test]
         public void StateFormation_IsDeterministicForSameSeed()
         {
-            var first = NewWorld(4242, 64, 32);
+            var first = NewWorld(4242, 64, 32, settledBaseline: true);
             SettlementData firstVillage = FirstVillage(first);
             Assert.IsNotNull(firstVillage);
             MakeEligible(first, firstVillage);
             Assert.IsTrue(StateFormationSystem.MonthlyTick(first));
 
-            var second = NewWorld(4242, 64, 32);
+            var second = NewWorld(4242, 64, 32, settledBaseline: true);
             SettlementData secondVillage = FirstVillage(second);
             Assert.IsNotNull(secondVillage);
             MakeEligible(second, secondVillage);
@@ -204,7 +208,7 @@ namespace MyriadCreation.Tests.EditMode
         [Explicit("诊断用，默认套件不跑")]
         public void Diagnose_FixedCity()
         {
-            var world = NewWorld(4242, 48, 24);
+            var world = NewWorld(4242, 48, 24, settledBaseline: true);
             SettlementData tracked = null;
             float bestCap = -1f;
             foreach (SettlementData s in world.settlements.Values)

@@ -1,0 +1,21 @@
+# v30 执行轨迹（只追加）
+
+[2026-12-19T20:25:32+08:00] command=record prior environment probe: command -v unity-editor/Unity/unity/UnityHub/unityhub; bounded find /opt /usr/local /root; inspect common install roots and ProjectVersion.txt
+result=project_version=6000.6.3f1 (45d8eee7de74); unity_executables_found=0; common_install_roots_found=0
+exit_code=0
+
+[2026-12-19T20:25:32+08:00] command=record prior environment probe: bounded find /mnt/agents /app /usr/share; dpkg package names; environment variable names only; license directory existence only
+result=additional_unity_executables_found=0; unity_packages_found=0; unity_or_license_environment_variable_names_found=0; license_directories_found=0; no credentials read
+exit_code=0
+
+[2026-12-19T20:25:32+08:00] command=create verifier/v30/ACCEPTANCE.md after initial environment discovery
+result=acceptance_created; scope=environment_availability_only; no engine, compile, test or release success claimed
+exit_code=0
+
+[2026-12-19T20:26:23+08:00] command=reproducible Unity environment audit: executable, package, variable-name and license-directory counts; require honest unavailable result
+UNITY_ENVIRONMENT_AUDIT_OK required_version=6000.6.3f1 unity_executables=0 unity_packages=0 unity_or_license_env_names=0 license_directories=0 compile_run=0 editmode_run=0 playmode_run=0 webgl_run=0 reason=engine_not_installed
+exit_code=0
+
+[2026-12-19T20:27:04+08:00] command=verify v30 acceptance, review, index and audit boundaries
+V30_ENVIRONMENT_AUDIT_CONSISTENCY_OK engine_found=0 compile_claimed=0 editmode_claimed=0 playmode_claimed=0 webgl_claimed=0 index=v30
+exit_code=0

@@ -22,6 +22,7 @@ public class EconomyManager
 
 	// 农业单产缓存：气候/肥力变化缓慢，按 30 天滚动刷新，避免每 tick 对全表重算。
 	private float[] _cropYieldCache;
+	private float[] _cropTransportCache;
 	private int _cropYieldCursor;
 	private bool _cropYieldPrimed;
 
@@ -49,6 +50,25 @@ public class EconomyManager
 
 	private int _storageUpdateDay = -1;
 
+	private const float TemporaryFoodCapacity = 1000f;
+	private const float TemporaryGoodsCapacity = 2000f;
+
+	/// <summary>真实建筑定义查询；由 GameWorld 的 BuildingSystem 注入，不在 FacilityData 复制第二份容量。</summary>
+	public IReadOnlyDictionary<int, BuildingDef> BuildingDefs { get; set; }
+
+	/// <summary>真实完工建筑查询；农业不得用类别最高 tier 猜测具体农田或灌溉建筑。</summary>
+	public BuildingSystem Buildings { get; set; }
+
+	private sealed class StorageCapacityAccumulator
+	{
+		public float food;
+		public float salt;
+		public float goods;
+		public float treasury;
+		public bool hasRegionalFacility;
+		public bool hasTreasuryFacility;
+	}
+
 	private const int FoodGoodsId = 0;
 
 	private const int SaltGoodsId = 3;
@@ -61,6 +81,12 @@ public class EconomyManager
 
 	/// <summary>同时存在的商队上限；达到上限后不再发车（滞留商队占满后贸易不应继续无界发车）。</summary>
 	private const int MaxActiveCaravans = 20;
+
+	/// <summary>铸币只补足基础支付需求，不把全部金属储备自动抽空。</summary>
+	private const float CoinageTreasuryTarget = 100f;
+
+	/// <summary>每个经济日步最多投入的金属单位数；批量天数与商队一样仍按 tick 近似。</summary>
+	private const float MaxCoinageMetalPerStep = 10f;
 
 	/// <summary>商队到达后连续多少天仍有货入不了库就退役并处置货物，避免容量不释放导致贸易永久停摆。</summary>
 	private const int CaravanStuckRetireDays = 5;
@@ -123,31 +149,210 @@ public class EconomyManager
 
 	public void UpdateStorageCapacities()
 	{
-		if (_tiles == null || _tradeCenters == null)
+		if (_tiles == null || _tradeCenters == null) return;
+		Dictionary<int, StorageCapacityAccumulator> regions = new Dictionary<int, StorageCapacityAccumulator>();
+		Dictionary<int, StorageCapacityAccumulator> realms = new Dictionary<int, StorageCapacityAccumulator>();
+		CollectFacilityStorage(regions, realms);
+		foreach (KeyValuePair<int, TradeCenter> pair in _tradeCenters)
 		{
-			return;
-		}
-		foreach (KeyValuePair<int, TradeCenter> tradeCenter in _tradeCenters)
-		{
-			TradeCenter value = tradeCenter.Value;
-			int num = 10000;
-			int num2 = 0;
+			TradeCenter center = pair.Value;
+			if (center == null) continue;
+			center.ConfigureEdibleGoods(_edibleGoods);
+			regions.TryGetValue(center.regionId, out StorageCapacityAccumulator storage);
+			if (center.useFacilityStorage || storage?.hasRegionalFacility == true)
+			{
+				center.useFacilityStorage = true;
+				center.foodStorageCapacity = TemporaryFoodCapacity + (storage?.food ?? 0f);
+				center.saltStorageCapacity = storage?.salt ?? 0f;
+				center.goodsStorageCapacity = TemporaryGoodsCapacity + (storage?.goods ?? 0f);
+				center.inventoryCapacity = center.foodStorageCapacity + center.saltStorageCapacity + center.goodsStorageCapacity;
+				continue;
+			}
+			// 旧世界没有实体仓储时保留旧公式；出现第一座实体仓储后切换到分类容量，且不裁剪超装库存。
+			int agricultureTier = 0;
 			for (int i = 0; i < _tiles.Length; i++)
 			{
-				if (_tiles[i].regionId == value.regionId && _tiles[i].buildingLevels != null && _tiles[i].buildingLevels[0] > num2)
+				if (_tiles[i].regionId == center.regionId && _tiles[i].buildingLevels != null
+					&& _tiles[i].buildingLevels.Length > 0)
+					agricultureTier = Mathf.Max(agricultureTier, _tiles[i].buildingLevels[0]);
+			}
+			center.inventoryCapacity = 10000f * (1f + agricultureTier * 0.1f);
+		}
+		UpdateSettlementMarketCapacities();
+		if (_realms == null) return;
+		foreach (KeyValuePair<int, RealmData> pair in _realms)
+		{
+			if (pair.Value == null) continue;
+			TreasuryVault vault = TreasuryLedger.NationalVault(pair.Value);
+			if (vault == null) continue;
+			// storageCapacity 只约束实物储备入库；抽象货币支付余额唯一真源仍是 realm.treasury。
+			realms.TryGetValue(pair.Key, out StorageCapacityAccumulator storage);
+			if (storage?.hasTreasuryFacility == true)
+			{
+				vault.useFacilityStorage = true;
+				vault.storageCapacity = storage.treasury;
+			}
+			else if (vault.useFacilityStorage)
+			{
+				// 已切换的新模型在最后一座金库失效后容量归零，不回退成无限国库。
+				vault.storageCapacity = 0f;
+			}
+		}
+	}
+
+	private void CollectFacilityStorage(Dictionary<int, StorageCapacityAccumulator> regions,
+		Dictionary<int, StorageCapacityAccumulator> realms)
+	{
+		if (_settlements == null || BuildingDefs == null) return;
+		foreach (SettlementData settlement in _settlements.Values)
+		{
+			if (settlement == null || settlement.IsRuined || settlement.facilities == null) continue;
+			int tileIndex = settlement.tileIndex;
+			if (tileIndex < 0 || tileIndex >= _tiles.Length) continue;
+			int regionId = _tiles[tileIndex].regionId;
+			int realmId = _tiles[tileIndex].ownerRealmId;
+			for (int i = 0; i < settlement.facilities.Count; i++)
+			{
+				FacilityData facility = settlement.facilities[i];
+				if (facility == null || facility.facilityType != FacilityType.Warehouse
+					|| facility.constructionState != ConstructionState.Complete
+					|| facility.damageState == FacilityDamageState.Disabled
+					|| facility.damageState == FacilityDamageState.Destroyed) continue;
+				SettlementBlock host = settlement.FindBlock(facility.hostBlockId);
+				if (host == null || host.kind != SettlementBlockKind.Warehouse || !host.enabled
+					|| !BuildingDefs.TryGetValue(host.buildingDefId, out BuildingDef def)
+					|| def.storageKind == StorageKind.None || def.capacityPerTier <= 0f) continue;
+				float capacity = def.capacityPerTier * Mathf.Max(1, host.level);
+				if (def.storageKind == StorageKind.Treasury)
 				{
-					num2 = _tiles[i].buildingLevels[0];
+					if (realmId < 0) continue;
+					StorageCapacityAccumulator realmStorage = GetStorageAccumulator(realms, realmId);
+					realmStorage.treasury += capacity;
+					realmStorage.hasTreasuryFacility = true;
+					continue;
+				}
+				StorageCapacityAccumulator regionStorage = GetStorageAccumulator(regions, regionId);
+				switch (def.storageKind)
+				{
+					case StorageKind.Food: regionStorage.food += capacity; break;
+					case StorageKind.Salt: regionStorage.salt += capacity; break;
+					case StorageKind.Goods: regionStorage.goods += capacity; break;
+					default: continue;
+				}
+				regionStorage.hasRegionalFacility = true;
+			}
+		}
+	}
+
+	private void UpdateSettlementMarketCapacities()
+	{
+		if (_settlements == null || BuildingDefs == null) return;
+		foreach (SettlementData settlement in _settlements.Values)
+		{
+			if (settlement?.market == null) continue;
+			// 只重算容量，不裁剪已有库存；本地实货库存不纳入国库金库。
+			settlement.market.capacity = SettlementEconomy.GetWarehouseCapacity(
+				settlement, ResolveSettlementStorageCapacity);
+		}
+	}
+
+	/// <summary>按真实建筑定义提供聚落本地仓储容量；不增加 World 对 Simulation／Content 的依赖。</summary>
+	public float ResolveSettlementStorageCapacity(SettlementBlock host)
+	{
+		if (host == null || BuildingDefs == null
+			|| !BuildingDefs.TryGetValue(host.buildingDefId, out BuildingDef def)
+			|| def.storageKind == StorageKind.None || def.storageKind == StorageKind.Treasury
+			|| def.capacityPerTier <= 0f) return 0f;
+		return def.capacityPerTier * Mathf.Max(1, host.level);
+	}
+
+	private static StorageCapacityAccumulator GetStorageAccumulator(
+		Dictionary<int, StorageCapacityAccumulator> storages, int id)
+	{
+		if (!storages.TryGetValue(id, out StorageCapacityAccumulator storage))
+		{
+			storage = new StorageCapacityAccumulator();
+			storages[id] = storage;
+		}
+		return storage;
+	}
+
+	/// <summary>国库不足时先以真实金银准备金发行纸币；锁定金属不可再被铸币或军需重复支出。</summary>
+	public int ProcessPaperMoney(int absoluteDay = 0)
+	{
+		if (_realms == null || _goodsDefs == null
+			|| !_goodsDefs.TryGetValue(CurrencySystem.GoldGoodsId, out GoodsDef goldDef)
+			|| !_goodsDefs.TryGetValue(CurrencySystem.SilverGoodsId, out GoodsDef silverDef)) return 0;
+		int issueOperations = 0;
+		foreach (KeyValuePair<int, RealmData> pair in _realms)
+		{
+			RealmData realm = pair.Value;
+			CurrencySystem currency = realm?.currencySystem;
+			if (currency == null || currency.currentStage != GameEnums.CurrencyStage.PaperMoney) continue;
+			float shortage = CoinageTreasuryTarget - RealmTreasury.Get(realm);
+			if (shortage <= 0.0001f) continue;
+			if (!currency.TryIssuePaperMoney(realm, shortage, goldDef, silverDef,
+				out float faceValue, out _)) continue;
+			issueOperations++;
+			TreasuryLedger.Record(realm.realmId, absoluteDay, faceValue, "paper_issue");
+		}
+		return issueOperations;
+	}
+
+	/// <summary>
+	/// 按实际支付需求把国家实物金库中的金属铸成货币。革新事件负责解锁阶段；
+	/// 这里负责真实发行：vault 扣金属、treasury 增面值、流通量记账，三者必须同事务成功。
+	/// </summary>
+	public int ProcessCoinage(int absoluteDay = 0)
+	{
+		if (_realms == null || _goodsDefs == null) return 0;
+		int mintOperations = 0;
+		foreach (KeyValuePair<int, RealmData> pair in _realms)
+		{
+			RealmData realm = pair.Value;
+			CurrencySystem currency = realm?.currencySystem;
+			if (currency == null || currency.currentStage < GameEnums.CurrencyStage.MintedCoin) continue;
+			float shortage = CoinageTreasuryTarget - RealmTreasury.Get(realm);
+			if (shortage <= 0.0001f) continue;
+			TreasuryVault vault = TreasuryLedger.NationalVault(realm);
+			List<int> metalIds = new List<int>();
+			foreach (KeyValuePair<int, GoodsDef> goods in _goodsDefs)
+			{
+				if (goods.Value.category == GameEnums.GoodsCategory.Metal
+					&& goods.Value.baseValue > 0f && vault.Get(goods.Key) > 0.0001f)
+				{
+					metalIds.Add(goods.Key);
 				}
 			}
-			value.inventoryCapacity = (float)num * (1f + (float)num2 * 0.1f);
+			// 同一实物预算优先补足支付需求：单位金属面值高者优先，goodsId 作为稳定次序。
+			metalIds.Sort((a, b) =>
+			{
+				int byFaceValue = _goodsDefs[b].baseValue.CompareTo(_goodsDefs[a].baseValue);
+				return byFaceValue != 0 ? byFaceValue : a.CompareTo(b);
+			});
+			float metalBudget = MaxCoinageMetalPerStep;
+			foreach (int goodsId in metalIds)
+			{
+				shortage = CoinageTreasuryTarget - RealmTreasury.Get(realm);
+				if (shortage <= 0.0001f || metalBudget <= 0.0001f) break;
+				GoodsDef def = _goodsDefs[goodsId];
+				float purity = Mathf.Max(0.1f, currency.coinPurity);
+				float requiredMetal = shortage * purity / def.baseValue;
+				float amount = Mathf.Min(requiredMetal, Mathf.Min(metalBudget, vault.Get(goodsId)));
+				if (!currency.TryMintCoin(realm, goodsId, amount, def, out float faceValue, out _)) continue;
+				metalBudget -= amount;
+				mintOperations++;
+				TreasuryLedger.Record(realm.realmId, absoluteDay, faceValue, "coinage");
+			}
 		}
+		return mintOperations;
 	}
 
 	/// <summary>
 	/// 经济日步。days 为该 tick 实际跨越的天数：长周期批处理时按天数缩放产粮/消费/损耗，
-	/// 使一次调用等价于连续推进 days 天（贸易发车与商队移动仍按 tick 走，属已知近似）。
+	/// 使一次调用等价于连续推进 days 天（贸易发车、商队移动与铸币仍按 tick 走，属已知近似）。
 	/// </summary>
-	public void DailyTick(int days = 1)
+	public void DailyTick(int days = 1, int absoluteDay = 0)
 	{
 		float span = Mathf.Max(1, days);
 		if (_storageUpdateDay < 0 || _storageUpdateDay >= 30)
@@ -160,12 +365,18 @@ public class EconomyManager
 			_storageUpdateDay++;
 		}
 		ProduceResources(span);
+		ProcessPaperMoney(absoluteDay);
+		ProcessCoinage(absoluteDay);
 		UpdateAllSupplyDemand();
 		EnsureTradeRoutes();
 		CalculateAllRouteEfficiency();
 		InitiateTrades();
 		MoveCaravans();
+		// 到货货物随后只走区域库存损耗；仍在途的货物按同一实际天数单独衰减，避免同一 tick 双重腐烂。
+		ProcessCaravanShelfLife(span);
 		ProcessConsumption(span);
+		// 人口先取口粮，牧场再使用同区剩余小麦；牲畜不享有隐蔽的口粮优先级。
+		ProcessLivestock(span);
 		_currency.DailyTick();
 		ProcessShelfLife(span);
 	}
@@ -185,6 +396,35 @@ public class EconomyManager
 			if (tradeCenter == null || tradeCenter.inventory == null) continue;
 			int regionStart = pair.Key * 16;
 			int regionEnd = regionStart + 16;
+			float toolStock = tradeCenter.inventory.GetValueOrDefault(
+				AgricultureProductionFactors.FarmToolsGoodsId, 0f);
+			float draftAnimalStock = AgricultureProductionFactors.DraftAnimalStock(tradeCenter.inventory);
+			float fertilizerStock = tradeCenter.inventory.GetValueOrDefault(
+				AgricultureProductionFactors.ChemicalFertilizerGoodsId, 0f);
+			float regionalFarmers = 0f;
+			float regionalFertilizerFarmers = 0f;
+			if (days > 0f && (toolStock > 0f || draftAnimalStock > 0f || fertilizerStock > 0f))
+			{
+				for (int i = regionStart; i < regionEnd && i < _tiles.Length; i++)
+				{
+					float cachedYield = _cropYieldCache != null && i < _cropYieldCache.Length
+						? _cropYieldCache[i] : 0f;
+					float transport = _cropTransportCache != null && i < _cropTransportCache.Length
+						? _cropTransportCache[i] : 0f;
+					if (cachedYield > 0f && transport > 0f)
+					{
+						float farmers = AgricultureYield.AgriculturalLabor(_tiles[i]);
+						regionalFarmers += farmers;
+						if (HasChemicalFertilizerInnovation(_tiles[i])) regionalFertilizerFarmers += farmers;
+					}
+				}
+			}
+			float toolCoverage = AgricultureProductionFactors.ToolCoverage(regionalFarmers, toolStock);
+			float draftAnimalCoverage = AgricultureProductionFactors.DraftAnimalCoverage(regionalFarmers, draftAnimalStock);
+			float fertilizerCoverage = AgricultureProductionFactors.FertilizerCoverage(
+				regionalFertilizerFarmers, fertilizerStock, days);
+			float fertilizerUsed = 0f;
+			float toolMultiplier = AgricultureProductionFactors.ToolMultiplier(toolCoverage);
 			for (int i = regionStart; i < regionEnd && i < _tiles.Length; i++)
 			{
 				ref TileData tile = ref _tiles[i];
@@ -196,7 +436,7 @@ public class EconomyManager
 						if (!resource.discovered || !resource.developed || resource.IsDepleted) continue;
 						// 仓储优先保口粮：矿料/木材/盐等非食用货最多占 60% 容量，
 						// 否则持续产出的矿石会把仓库塞满，粮食再也入不了库、只能靠损耗慢慢归零（P7 诊断）。
-						if (!IsEdibleGood(resource.goodsId)
+						if (!tradeCenter.useFacilityStorage && !IsEdibleGood(resource.goodsId)
 							&& NonFoodStock(tradeCenter) >= tradeCenter.inventoryCapacity * NonFoodCapacityShare)
 						{
 							continue;
@@ -210,12 +450,28 @@ public class EconomyManager
 					}
 				}
 				float cropYield = _cropYieldCache != null && i < _cropYieldCache.Length ? _cropYieldCache[i] : 0f;
-				if (cropYield > 0f)
+				float transport = _cropTransportCache != null && i < _cropTransportCache.Length
+					? _cropTransportCache[i] : 0f;
+				if (cropYield > 0f && transport > 0f)
 				{
-					float accepted = AddEdibleReturningAccepted(tradeCenter, AgricultureYield.FoodGoodsId, cropYield * days);
+					float productionFactor = toolMultiplier * GetAgricultureInnovationMultiplier(
+						tile, toolCoverage, draftAnimalCoverage) * transport;
+					bool fertilized = fertilizerCoverage > 0f && HasChemicalFertilizerInnovation(tile);
+					float fertilizerMultiplier = fertilized
+						? AgricultureProductionFactors.FertilizerMultiplier(fertilizerCoverage) : 1f;
+					float attemptedCropYield = cropYield * productionFactor * fertilizerMultiplier * days;
+					float accepted = AddEdibleReturningAccepted(
+						tradeCenter, AgricultureYield.FoodGoodsId, attemptedCropYield);
 					if (accepted > 0f)
 					{
 						produced++;
+						if (fertilized && attemptedCropYield > 0f)
+						{
+							float dose = AgricultureProductionFactors.FertilizerConsumption(
+								AgricultureYield.AgriculturalLabor(tile), days, fertilizerCoverage,
+								accepted / attemptedCropYield);
+							fertilizerUsed = Mathf.Min(fertilizerStock, fertilizerUsed + dose);
+						}
 						Innovations?.AddPractice(tile.ownerRealmId, InnovationField.Agriculture, accepted * 0.02f);
 					}
 				}
@@ -232,8 +488,65 @@ public class EconomyManager
 					if (accepted > 0f) produced++;
 				}
 			}
+			float toolWear = AgricultureProductionFactors.ToolWear(regionalFarmers, toolStock, days);
+			if (toolWear > 0f)
+				tradeCenter.RemoveGoods(AgricultureProductionFactors.FarmToolsGoodsId, toolWear);
+			if (fertilizerUsed > 0f)
+				tradeCenter.RemoveGoods(AgricultureProductionFactors.ChemicalFertilizerGoodsId, fertilizerUsed);
 		}
 		return produced;
+	}
+
+	private bool HasChemicalFertilizerInnovation(TileData tile)
+	{
+		return Innovations != null && tile.ownerRealmId >= 0
+			&& Innovations.HasInnovation(tile.ownerRealmId,
+				AgricultureProductionFactors.ChemicalFertilizerInnovationId);
+	}
+
+	/// <summary>人口消费之后结算合格牧场的牛羊；返回实际入库的新生总数。</summary>
+	public float ProcessLivestock(float days = 1f)
+	{
+		if (_tradeCenters == null || days <= 0f || float.IsNaN(days) || float.IsInfinity(days)) return 0f;
+		float bornTotal = 0f;
+		foreach (KeyValuePair<int, TradeCenter> pair in _tradeCenters)
+		{
+			TradeCenter center = pair.Value;
+			if (center?.inventory == null) continue;
+			float cattleCapacity = LivestockProduction.ManagedCapacity(_tiles, Buildings, Innovations,
+				pair.Key, LivestockProduction.CattleGoodsId);
+			float sheepCapacity = LivestockProduction.ManagedCapacity(_tiles, Buildings, Innovations,
+				pair.Key, LivestockProduction.SheepGoodsId);
+			bornTotal += LivestockProduction.ProcessRegion(center, cattleCapacity, sheepCapacity,
+				days, out _, out _);
+		}
+		return bornTotal;
+	}
+
+	/// <summary>当前政权的合格牧场承载牛羊屠宰；库存事务本身仍由 LivestockProduction 原子执行。</summary>
+	public bool TrySlaughterLivestock(int regionId, int realmId, int livestockGoodsId,
+		int count, out float meatProduced)
+	{
+		meatProduced = 0f;
+		if (_tradeCenters == null || !_tradeCenters.TryGetValue(regionId, out TradeCenter center)
+			|| realmId < 0 || LivestockProduction.ManagedCapacity(_tiles, Buildings, Innovations,
+				regionId, livestockGoodsId, realmId) <= 0f) return false;
+		return LivestockProduction.TrySlaughter(center, _goodsDefs, livestockGoodsId,
+			count, out meatProduced);
+	}
+
+	private float GetAgricultureInnovationMultiplier(
+		TileData tile, float toolCoverage, float draftAnimalCoverage)
+	{
+		if (Innovations == null || tile.ownerRealmId < 0) return 1f;
+		return AgricultureProductionFactors.InnovationMultiplier(
+			Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.CropRotationInnovationId),
+			Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.PlowAgricultureInnovationId),
+			Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.HeavyPlowInnovationId),
+			toolCoverage,
+			Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.ThreeFieldInnovationId),
+			Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.HorseCollarInnovationId),
+			draftAnimalCoverage);
 	}
 
 	/// <summary>
@@ -243,6 +556,7 @@ public class EconomyManager
 	public int EnsureTradeRoutes()
 	{
 		if (_tiles == null || _tradeCenters == null || _tradeCenters.Count == 0) return 0;
+		RepairTradeRoutePaths();
 		int created = 0;
 		int checks = 0;
 		int centerCount = _tradeCenters.Count;
@@ -256,12 +570,17 @@ public class EconomyManager
 				continue;
 
 			TradeCenter target = null;
+			List<int> path = null;
+			MyriadCreation.World.Hydrology.TransportMode transportMode = MyriadCreation.World.Hydrology.TransportMode.Land;
 			foreach (int delta in deltas)
 			{
 				int targetId = regionId + delta;
 				if (targetId < 0 || targetId == regionId || !_tradeCenters.TryGetValue(targetId, out TradeCenter candidate) || candidate == null)
 					continue;
 				if (!HasTradeGradient(origin, candidate)) continue;
+				// 不可达的近邻不能抢占路线，也不能只凭两个中心点跨越中间地形。
+				if (!TradeRoutePathfinding.TryFindPath(_tiles, _mapWidth,
+					origin.centerTileIndex, candidate.centerTileIndex, out path, out transportMode)) continue;
 				target = candidate;
 				break;
 			}
@@ -271,15 +590,65 @@ public class EconomyManager
 			{
 				fromRegionId = origin.regionId,
 				toRegionId = target.regionId,
-				nodeTileIndices = new List<int> { origin.centerTileIndex, target.centerTileIndex },
+				nodeTileIndices = path,
 				baseEfficiency = 1f,
-				transportMode = MyriadCreation.World.Hydrology.RiverNavigability.ClassifyRoute(
-					_tiles, _mapWidth, Mathf.Max(1, _tiles.Length / Mathf.Max(1, _mapWidth)),
-					origin.centerTileIndex, target.centerTileIndex)
+				transportMode = transportMode
 			});
 			created++;
 		}
 		return created;
+	}
+
+	/// <summary>修复旧二节点及地形变化后失效的路线；不更换路线身份或在途货物。</summary>
+	private void RepairTradeRoutePaths()
+	{
+		foreach (KeyValuePair<int, TradeCenter> pair in _tradeCenters)
+		{
+			TradeCenter origin = pair.Value;
+			if (origin?.tradeRoutes == null) continue;
+			foreach (TradeRoute route in origin.tradeRoutes)
+			{
+				if (route == null || route.isBlocked
+					|| !_tradeCenters.TryGetValue(route.toRegionId, out TradeCenter target) || target == null) continue;
+				if (TradeRoutePathfinding.IsUsablePath(_tiles, _mapWidth, route,
+					origin.centerTileIndex, target.centerTileIndex)) continue;
+				List<int> oldNodes = route.nodeTileIndices;
+				if (TradeRoutePathfinding.TryFindPath(_tiles, _mapWidth,
+					origin.centerTileIndex, target.centerTileIndex, out List<int> path,
+					out MyriadCreation.World.Hydrology.TransportMode mode))
+				{
+					RemapCaravansOnRepairedRoute(route, oldNodes, path.Count);
+					route.nodeTileIndices = path;
+					route.transportMode = mode;
+					route.CalculateEfficiency(_tiles);
+				}
+				else
+				{
+					// 空路径使 efficiency=0 且禁止移动；后续日步仍可重试，不能按已到达结算。
+					route.nodeTileIndices = new List<int>();
+					route.currentEfficiency = 0f;
+				}
+			}
+		}
+	}
+
+	private void RemapCaravansOnRepairedRoute(TradeRoute route, List<int> oldNodes, int newCount)
+	{
+		if (newCount <= 0) return;
+		foreach (Caravan caravan in _caravans)
+		{
+			if (caravan.fromRegionId != route.fromRegionId || caravan.toRegionId != route.toRegionId) continue;
+			if (oldNodes != null && oldNodes.Count >= 2)
+			{
+				float progress = Mathf.Clamp01(caravan.currentNodeIndex / (float)(oldNodes.Count - 1));
+				caravan.currentNodeIndex = Mathf.Clamp(Mathf.RoundToInt(progress * (newCount - 1)), 0, newCount - 1);
+			}
+			else
+			{
+				caravan.currentNodeIndex = Mathf.Clamp(caravan.currentNodeIndex, 0, newCount - 1);
+			}
+			// caravanId、cargo、toSettlementId 与 moveProgress 全部保留；路线端点也未改变。
+		}
 	}
 
 	/// <summary>水运容量取船单位的载货量；陆运沿用商队基准 500。</summary>
@@ -378,7 +747,7 @@ public class EconomyManager
 					bool edibleChosen = _edibleGoods.Contains(num);
 					if (edibleChosen) num4 = Mathf.Min(num4, edibleBudget);
 					if (num4 <= 0.01f) continue;
-					float destinationCapacityLeft = value.inventoryCapacity - value.GetTotalInventory();
+					float destinationCapacityLeft = value.GetCapacityLeftForGoods(num);
 					// 发车前检查目的地可用容量：不足计划发货量的 10%（或不足 1）就跳过该路线，
 					// 避免满仓目的地被反复发车（发车→滞留退役→退货的空转），且不占用商队名额
 					if (destinationCapacityLeft < DispatchDestinationMinCapacity
@@ -395,6 +764,7 @@ public class EconomyManager
 							caravanId = _nextCaravanId++,
 							fromRegionId = tradeRoute.fromRegionId,
 							toRegionId = tradeRoute.toRegionId,
+							toSettlementId = ResolveTradeDestinationSettlementId(tradeRoute, tradeRoute.toRegionId),
 							currentNodeIndex = 0,
 							isMoving = true,
 							transportMode = tradeRoute.transportMode,
@@ -416,6 +786,7 @@ public class EconomyManager
 	private float AddEdibleReturningAccepted(TradeCenter center, int goodsId, float amount)
 	{
 		if (center == null || amount <= 0f) return 0f;
+		if (center.useFacilityStorage) return center.AddGoodsReturningAccepted(goodsId, amount);
 		float edible = TotalEdibleStock(center);
 		float room = Mathf.Max(0f, center.inventoryCapacity - edible);
 		float accepted = Mathf.Min(amount, room);
@@ -489,12 +860,18 @@ public class EconomyManager
 		_suppressedTradeCapacitySkips = 0;
 	}
 
-	/// <summary>商队移动/到货结算步骤（DailyTick 子步骤，公开以便系统集成与测试单独驱动）。</summary>
+	/// <summary>商队移动/到货结算步骤；DailyTick 在卸货后统一处理仍在途货物的实际天数保质期。</summary>
 	public void MoveCaravans()
 	{
 		for (int num = _caravans.Count - 1; num >= 0; num--)
 		{
 			Caravan caravan = _caravans[num];
+			if (SumCargo(caravan.cargo) <= CargoEpsilon)
+			{
+				_caravanStuckDays.Remove(caravan.caravanId);
+				_caravans.RemoveAt(num);
+				continue;
+			}
 			TradeCenter origin = _tradeCenters.GetValueOrDefault(caravan.fromRegionId);
 			if (origin == null)
 			{
@@ -507,6 +884,8 @@ public class EconomyManager
 				RetireCaravan(num, caravan, $"到区域 {caravan.toRegionId} 的贸易路线不存在");
 				continue;
 			}
+			if (caravan.toSettlementId < 0)
+				caravan.toSettlementId = ResolveTradeDestinationSettlementId(tradeRoute, caravan.toRegionId);
 			if (caravan.isMoving && !caravan.MoveTick(tradeRoute, _tiles))
 			{
 				continue;
@@ -530,7 +909,7 @@ public class EconomyManager
 		float valueBefore = CargoValue(caravan.cargo);
 		float accepted = DeliverCargo(destination, caravan.cargo);
 		float valueAfter = CargoValue(caravan.cargo);
-		CreditSettlementTrade(destination, valueBefore - valueAfter);
+		CreditSettlementTrade(caravan, destination, valueBefore - valueAfter);
 		float left = SumCargo(caravan.cargo);
 		if (left <= CargoEpsilon)
 		{
@@ -551,14 +930,95 @@ public class EconomyManager
 		}
 	}
 
-	/// <summary>登记一支商队到运行时商队列表（读档恢复 / 系统集成 / 测试注入用；商队本身不入档）。</summary>
+	/// <summary>登记一支商队到既有运行时列表；主 SaveSystem 通过显式 DTO 持久化该列表。</summary>
 	public void RegisterCaravan(Caravan caravan)
 	{
 		if (caravan == null || _caravans.Contains(caravan))
 		{
 			return;
 		}
+		if (caravan.toSettlementId < 0) ResolveLegacyDestinationSettlement(caravan);
 		_caravans.Add(caravan);
+		if (caravan.caravanId >= _nextCaravanId) _nextCaravanId = caravan.caravanId + 1;
+	}
+
+	public int NextCaravanId => _nextCaravanId;
+
+	/// <summary>捕获全部在途／滞留状态；不重建路线，不复制区域库存。</summary>
+	public List<CaravanSaveData> CaptureCaravans()
+	{
+		List<CaravanSaveData> result = new List<CaravanSaveData>();
+		foreach (Caravan caravan in _caravans)
+		{
+			if (caravan == null) continue;
+			CaravanSaveData save = new CaravanSaveData
+			{
+				caravanId = caravan.caravanId,
+				fromRegionId = caravan.fromRegionId,
+				toRegionId = caravan.toRegionId,
+				toSettlementId = caravan.toSettlementId,
+				currentNodeIndex = caravan.currentNodeIndex,
+				capacity = caravan.capacity,
+				speed = caravan.speed,
+				isMoving = caravan.isMoving,
+				transportMode = caravan.transportMode,
+				moveProgress = caravan.moveProgress,
+				stuckDays = _caravanStuckDays.GetValueOrDefault(caravan.caravanId, 0)
+			};
+			if (caravan.cargo != null)
+			{
+				foreach (KeyValuePair<int, float> stack in caravan.cargo)
+				{
+					if (stack.Key < 0 || stack.Value <= 0f) continue;
+					save.cargo.Add(new CaravanCargoSaveData { goodsId = stack.Key, amount = stack.Value });
+				}
+			}
+			result.Add(save);
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// 读档恢复到当前 EconomyManager。旧档 null 表示没有在途商队；无效重复 id 只占位一次，
+	/// 不丢弃其他有效商队。既有上限只约束之后的新发车，不删除恢复出来的实体。
+	/// </summary>
+	public void RestoreCaravans(List<CaravanSaveData> saved, int savedNextCaravanId = 1)
+	{
+		_caravans.Clear();
+		_caravanStuckDays.Clear();
+		_nextCaravanId = Mathf.Max(1, savedNextCaravanId);
+		if (saved == null) return;
+		HashSet<int> ids = new HashSet<int>();
+		foreach (CaravanSaveData save in saved)
+		{
+			if (save == null || !ids.Add(save.caravanId)) continue;
+			Caravan caravan = new Caravan
+			{
+				caravanId = save.caravanId,
+				fromRegionId = save.fromRegionId,
+				toRegionId = save.toRegionId,
+				toSettlementId = save.toSettlementId,
+				currentNodeIndex = Mathf.Max(0, save.currentNodeIndex),
+				capacity = Mathf.Max(0f, save.capacity),
+				speed = Mathf.Max(0f, save.speed),
+				isMoving = save.isMoving,
+				transportMode = save.transportMode,
+				moveProgress = Mathf.Max(0f, save.moveProgress)
+			};
+			if (save.cargo != null)
+			{
+				foreach (CaravanCargoSaveData stack in save.cargo)
+				{
+					if (stack == null || stack.goodsId < 0 || stack.amount <= 0f) continue;
+					// 同名货物条目合并，但不按 capacity 截断：容量约束新装货，读档不得静默销毁既有在途货物。
+					caravan.cargo[stack.goodsId] = caravan.cargo.GetValueOrDefault(stack.goodsId, 0f) + stack.amount;
+				}
+			}
+			if (caravan.toSettlementId < 0) ResolveLegacyDestinationSettlement(caravan);
+			_caravans.Add(caravan);
+			if (save.stuckDays > 0) _caravanStuckDays[caravan.caravanId] = save.stuckDays;
+			if (caravan.caravanId >= _nextCaravanId) _nextCaravanId = caravan.caravanId + 1;
+		}
 	}
 
 	/// <summary>商队货物的内容价值（baseValue 口径），用于把成交留成记到聚落财富。</summary>
@@ -573,23 +1033,73 @@ public class EconomyManager
 		return value;
 	}
 
+	/// <summary>旧商队没有目的聚落字段时，按既有真实路线补绑定；新商队在发车时已直接绑定。</summary>
+	private void ResolveLegacyDestinationSettlement(Caravan caravan)
+	{
+		if (caravan == null || caravan.toSettlementId >= 0) return;
+		TradeCenter origin = _tradeCenters?.GetValueOrDefault(caravan.fromRegionId);
+		TradeRoute route = origin?.tradeRoutes?.Find(r => r.toRegionId == caravan.toRegionId);
+		caravan.toSettlementId = ResolveTradeDestinationSettlementId(route, caravan.toRegionId);
+	}
+
+	/// <summary>按路线真实终点选择目的聚落；距离并列以 anchorId 决胜，字典插入顺序不影响结果。</summary>
+	private int ResolveTradeDestinationSettlementId(TradeRoute route, int toRegionId)
+	{
+		int endpoint = -1;
+		if (route?.nodeTileIndices != null && route.nodeTileIndices.Count > 0)
+			endpoint = route.nodeTileIndices[route.nodeTileIndices.Count - 1];
+		else
+		{
+			TradeCenter destination = _tradeCenters?.GetValueOrDefault(toRegionId);
+			if (destination != null) endpoint = destination.centerTileIndex;
+		}
+		if (_settlements == null) return -1;
+		int bestId = -1;
+		long bestDistance = long.MaxValue;
+		int width = Mathf.Max(1, _mapWidth);
+		int endpointX = endpoint >= 0 ? endpoint % width : 0;
+		int endpointY = endpoint >= 0 ? endpoint / width : 0;
+		foreach (System.Collections.Generic.KeyValuePair<int, SettlementData> pair in _settlements)
+		{
+			SettlementData settlement = pair.Value;
+			if (!IsEligibleTradeDestination(settlement, toRegionId)) continue;
+			int tileIndex = settlement.tileIndex;
+			long dx = endpoint >= 0 ? tileIndex % width - endpointX : 0;
+			long dy = endpoint >= 0 ? tileIndex / width - endpointY : 0;
+			long distance = dx * dx + dy * dy;
+			if (distance < bestDistance || (distance == bestDistance && (bestId < 0 || pair.Key < bestId)))
+			{
+				bestId = pair.Key;
+				bestDistance = distance;
+			}
+		}
+		return bestId;
+	}
+
+	private static bool IsEligibleTradeDestination(SettlementData settlement, int regionId)
+	{
+		if (settlement == null || settlement.IsRuined) return false;
+		int regionStart = Mathf.Max(0, regionId) * 16;
+		return settlement.tileIndex >= regionStart && settlement.tileIndex < regionStart + 16;
+	}
+
 	/// <summary>
-	/// 成交留成：商队实际入库的货物价值中，有一部分留在目的地聚落（仓储/卸货/交易服务）。
-	/// 不是凭空加钱，来源是真实货物的价值；没有聚落/没有成交就不加。
+	/// 成交留成只进入商队绑定的真实目的聚落；目标失效时不按字典顺序转记给同区其他聚落。
+	/// 区域库存交付与聚落成交证据分离，没有合格聚落／没有实际成交就不加财富或市场。
 	/// </summary>
-	private void CreditSettlementTrade(TradeCenter destination, float deliveredValue)
+	private void CreditSettlementTrade(Caravan caravan, TradeCenter destination, float deliveredValue)
 	{
 		const float TradeWealthShare = 0.05f;
-		if (_settlements == null || destination == null || deliveredValue <= 0f) return;
-		int regionStart = Mathf.Max(0, destination.regionId) * 16;
-		int regionEnd = regionStart + 16;
-		foreach (SettlementData settlement in _settlements.Values)
-		{
-			if (settlement == null || settlement.IsRuined) continue;
-			if (settlement.tileIndex < regionStart || settlement.tileIndex >= regionEnd) continue;
-			settlement.wealth += deliveredValue * TradeWealthShare;
-			return;
-		}
+		if (_settlements == null || caravan == null || destination == null || deliveredValue <= 0f) return;
+		if (caravan.toSettlementId < 0) ResolveLegacyDestinationSettlement(caravan);
+		if (caravan.toSettlementId < 0
+			|| !_settlements.TryGetValue(caravan.toSettlementId, out SettlementData settlement)
+			|| !IsEligibleTradeDestination(settlement, destination.regionId)) return;
+		settlement.wealth += deliveredValue * TradeWealthShare;
+		// D145：人口提供交换需求，实际入库货物提供交换事实；二者同时满足才形成固定市场。
+		// 已有市场保留原库存；新市场与周期刷新都使用真实建筑定义容量。
+		SettlementMarketEmergence.RecordExchange(settlement, deliveredValue);
+		SettlementMarketEmergence.TryForm(settlement, deliveredValue, ResolveSettlementStorageCapacity);
 	}
 
 	/// <summary>到货结算：逐项把商队货物入目的地仓储，返回实际入库总量；未入账部分原样留在 cargo（不蒸发）。</summary>
@@ -705,18 +1215,101 @@ public class EconomyManager
 	/// 农业单产按 30 天滚动刷新：首次全表算一次，之后每 tick 只重算约 1/30 的地块。
 	/// 单产随肥力/气候缓慢变化，日级精度足够；避免 30x 下每 tick 全表重算。
 	/// </summary>
+	/// <summary>统计该地块真实有效的农场／庄园设施与完工农田／灌溉建筑；不为独立聚落身份重复加成。</summary>
+	public float GetAgricultureAssetMultiplier(int tileIndex)
+	{
+		if (_tiles == null || tileIndex < 0 || tileIndex >= _tiles.Length) return 1f;
+		int farmFacilities = 0;
+		int manorFacilities = 0;
+		if (_settlements != null)
+		{
+			foreach (SettlementData settlement in _settlements.Values)
+			{
+				if (settlement == null || settlement.IsRuined || settlement.facilities == null
+					|| settlement.tileIndex != tileIndex) continue;
+				for (int i = 0; i < settlement.facilities.Count; i++)
+				{
+					FacilityData facility = settlement.facilities[i];
+					if (facility == null || facility.constructionState != ConstructionState.Complete
+						|| facility.damageState == FacilityDamageState.Disabled
+						|| facility.damageState == FacilityDamageState.Destroyed) continue;
+					SettlementBlock host = settlement.FindBlock(facility.hostBlockId);
+					if (host == null || !host.enabled) continue;
+					if (facility.facilityType == FacilityType.Farm && host.kind == SettlementBlockKind.Farm)
+						farmFacilities++;
+					else if (facility.facilityType == FacilityType.Manor && host.kind == SettlementBlockKind.Manor)
+						manorFacilities++;
+				}
+			}
+		}
+
+		int farmBuildings = 0;
+		int irrigationBuildings = 0;
+		int terracedFarmBuildings = 0;
+		TileData tile = _tiles[tileIndex];
+		bool irrigationTerrain = AgricultureProductionFactors.CanSupportIrrigation(tile);
+		bool irrigationUnlocked = Innovations == null || (tile.ownerRealmId >= 0
+			&& Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.IrrigationCanalsInnovationId));
+		bool terracingTerrain = AgricultureProductionFactors.CanSupportTerracing(tile);
+		bool terracingUnlocked = Innovations != null && tile.ownerRealmId >= 0
+			&& Innovations.HasInnovation(tile.ownerRealmId, AgricultureProductionFactors.TerracingInnovationId);
+		if (Buildings != null)
+		{
+			foreach (ActiveBuilding building in Buildings.GetBuildingsAtTile(tileIndex))
+			{
+				if (building == null || !building.isComplete) continue;
+				if (building.buildingId == AgricultureYield.FarmBuildingId)
+				{
+					farmBuildings++;
+					if (terracingTerrain && terracingUnlocked) terracedFarmBuildings++;
+				}
+				else if (building.buildingId == AgricultureYield.IrrigationBuildingId
+					&& irrigationTerrain && irrigationUnlocked) irrigationBuildings++;
+			}
+		}
+		return AgricultureYield.AssetMultiplier(
+			farmFacilities, manorFacilities, farmBuildings, irrigationBuildings, terracedFarmBuildings);
+	}
+
+	/// <summary>生产地块到所属区域真实中心的路径可达性；不读直线距离或抽象道路加成。</summary>
+	public float GetAgricultureTransportMultiplier(int tileIndex)
+	{
+		if (_tiles == null || _tradeCenters == null || tileIndex < 0 || tileIndex >= _tiles.Length) return 0f;
+		TileData tile = _tiles[tileIndex];
+		if (!tile.exists || !tile.isLand || !_tradeCenters.TryGetValue(tile.regionId, out TradeCenter center)
+			|| center == null) return 0f;
+		if (tileIndex == center.centerTileIndex) return 1f;
+		if (!TradeRoutePathfinding.TryFindPath(_tiles, _mapWidth, tileIndex, center.centerTileIndex,
+			out List<int> path, out MyriadCreation.World.Hydrology.TransportMode mode)
+			|| !TradeRoutePathfinding.TryCalculatePathCost(_tiles, _mapWidth, path, mode, out float cost)) return 0f;
+		return AgricultureTransportAccessibility.Multiplier(true, cost);
+	}
+
+	/// <summary>年度气候已改变肥力／NPP；下次生产必须完整重算，不能沿用最长 30 天的滚动旧值。</summary>
+	public void InvalidateCropYieldCache()
+	{
+		_cropYieldPrimed = false;
+		_cropYieldCursor = 0;
+	}
+
 	private void RefreshCropYieldCache()
 	{
 		if (_tiles.Length == 0) return;
-		if (_cropYieldCache == null || _cropYieldCache.Length != _tiles.Length)
+		if (_cropYieldCache == null || _cropYieldCache.Length != _tiles.Length
+			|| _cropTransportCache == null || _cropTransportCache.Length != _tiles.Length)
 		{
 			_cropYieldCache = new float[_tiles.Length];
+			_cropTransportCache = new float[_tiles.Length];
 			_cropYieldCursor = 0;
 			_cropYieldPrimed = false;
 		}
 		if (!_cropYieldPrimed)
 		{
-			for (int i = 0; i < _tiles.Length; i++) _cropYieldCache[i] = AgricultureYield.Compute(_tiles[i]);
+			for (int i = 0; i < _tiles.Length; i++)
+			{
+				_cropYieldCache[i] = AgricultureYield.Compute(_tiles[i], GetAgricultureAssetMultiplier(i));
+				_cropTransportCache[i] = GetAgricultureTransportMultiplier(i);
+			}
 			_cropYieldPrimed = true;
 			return;
 		}
@@ -725,7 +1318,8 @@ public class EconomyManager
 		{
 			int index = _cropYieldCursor;
 			_cropYieldCursor = (_cropYieldCursor + 1) % _tiles.Length;
-			_cropYieldCache[index] = AgricultureYield.Compute(_tiles[index]);
+			_cropYieldCache[index] = AgricultureYield.Compute(_tiles[index], GetAgricultureAssetMultiplier(index));
+			_cropTransportCache[index] = GetAgricultureTransportMultiplier(index);
 		}
 	}
 
@@ -827,6 +1421,50 @@ public class EconomyManager
 	{
 		_tiles[tileIndex].stability = Mathf.Max(0f, _tiles[tileIndex].stability - FamineStabilityPenalty);
 		_tiles[tileIndex].order = Mathf.Max(0f, _tiles[tileIndex].order - FamineOrderPenalty);
+	}
+
+	/// <summary>
+	/// 在途货物与区域库存共用同一保质期口径；返回本批实际损失量，便于守恒验证。
+	/// 不在卸货时补记已交付数量，腐烂货物不会形成贸易或市场证据。
+	/// </summary>
+	public float ProcessCaravanShelfLife(float days = 1f)
+	{
+		if (float.IsNaN(days) || float.IsInfinity(days)) return 0f;
+		float span = Mathf.Max(0f, days);
+		if (span <= 0f || _goodsDefs == null) return 0f;
+		float lostTotal = 0f;
+		for (int i = 0; i < _caravans.Count; i++)
+		{
+			Caravan caravan = _caravans[i];
+			if (caravan?.cargo == null) continue;
+			foreach (int goodsId in new List<int>(caravan.cargo.Keys))
+			{
+				float before = caravan.cargo[goodsId];
+				// 非法存量不是可交付财富：清理 NaN、Infinity 和负量，避免污染损失统计及后续成交价值。
+				if (float.IsNaN(before) || float.IsInfinity(before) || before < 0f)
+				{
+					caravan.cargo.Remove(goodsId);
+					continue;
+				}
+				if (before == 0f || !_goodsDefs.TryGetValue(goodsId, out GoodsDef def) || !def.hasShelfLife) continue;
+				float lossPerDay = def.shelfLifeDays > 0f
+					? 1f / def.shelfLifeDays
+					: Mathf.Max(0f, def.spoilagePerDay);
+				if (float.IsNaN(lossPerDay) || float.IsInfinity(lossPerDay)) continue;
+				float remaining = before * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Clamp01(lossPerDay)), span);
+				if (remaining < 0.01f)
+				{
+					caravan.cargo.Remove(goodsId);
+					lostTotal += before;
+				}
+				else
+				{
+					caravan.cargo[goodsId] = remaining;
+					lostTotal += before - remaining;
+				}
+			}
+		}
+		return lostTotal;
 	}
 
 	private void ProcessShelfLife(float days = 1f)

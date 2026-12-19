@@ -239,6 +239,7 @@ public class PlanetTerrainGenerator
 			reference.climateZone = ClassifyClimateZone(reference.annualTemp, reference.annualPrecipMm);
 			reference.fertility = HoldridgeBiomeClassifier.CalculateFertility(reference.annualTemp, reference.annualPrecipMm, reference.elevation01, reference.slopeDegree, reference.biome);
 			reference.npp = EcologyModel.ComputeNpp(reference.annualTemp, reference.annualPrecipMm);
+			reference.nppInitialized = true;
 			if (reference.exists && reference.isLand)
 			{
 				reference.vegetation = reference.npp;
@@ -257,12 +258,7 @@ public class PlanetTerrainGenerator
 	/// </summary>
 	public static float ComputeBaseAnnualTemperature(float latitude, float elevationForTemperature, bool isLand, bool isCoast, float globalTempOffset)
 	{
-		float baseTemp = -10f + Mathf.Cos(latitude * (MathF.PI / 180f)) * 38f;
-		// 0→1 相对高程约 0→7000m；6.5℃/km 的干绝热近似上限约 45℃。
-		float elevationTerm = Mathf.Clamp01(elevationForTemperature) * 45f;
-		// 生成期：海洋 +3；陆地海岸 0 / 内陆 -2（Phase A 与 Phase B 同一公式）
-		float waterOrCoastTerm = (isLand ? (isCoast ? 0f : (-2f)) : 3f);
-		return baseTemp - elevationTerm + waterOrCoastTerm + globalTempOffset;
+		return AnnualClimateModel.ComputeBaseTemperature(latitude, elevationForTemperature, isLand, isCoast, globalTempOffset);
 	}
 
 	/// <summary>把全表归一化高程折算成相对海平面的陆地高程（0=海岸线，1=最高点）。</summary>
@@ -341,39 +337,7 @@ public class PlanetTerrainGenerator
 
 	public static GameEnums.ClimateZone ClassifyClimateZone(float temp, float precip)
 	{
-		if (temp < -5f)
-		{
-			return GameEnums.ClimateZone.PolarFrigid;
-		}
-		if (temp < 5f)
-		{
-			return GameEnums.ClimateZone.Subarctic;
-		}
-		if (temp < 10f)
-		{
-			return GameEnums.ClimateZone.TemperateCold;
-		}
-		if (temp < 15f)
-		{
-			if (!(precip < 400f))
-			{
-				return GameEnums.ClimateZone.TemperateMild;
-			}
-			return GameEnums.ClimateZone.InlandAridTemperate;
-		}
-		if (temp < 20f)
-		{
-			if (!(precip < 400f))
-			{
-				return GameEnums.ClimateZone.TemperateWarm;
-			}
-			return GameEnums.ClimateZone.InlandAridTemperate;
-		}
-		if (temp < 24f)
-		{
-			return GameEnums.ClimateZone.Subtropical;
-		}
-		return GameEnums.ClimateZone.Tropical;
+		return AnnualClimateModel.ClassifyClimateZone(temp, precip);
 	}
 
 	private void ParallelLoop(int from, int to, Action<int> body)

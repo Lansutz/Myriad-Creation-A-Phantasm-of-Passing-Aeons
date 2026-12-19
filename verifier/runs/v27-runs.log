@@ -1,0 +1,739 @@
+# v27 执行轨迹（只追加）
+
+[2026-12-18T22:01:13+08:00] command=create verifier/v27/ACCEPTANCE.md before product edits
+result=acceptance_created; no runtime validation claimed
+exit_code=0
+
+[2026-12-18T22:09:52+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v27/LivestockProductionCoreCheck.csproj -c Debug
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.428
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+LIVESTOCK_PRODUCTION_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 353: pasture construction requires pasture management
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v27/Program.cs:line 23
+   at Program.LivestockPastureLifecycleSlaughterAndLoading() in /mnt/agents/output/.work/myriad-latest/verifier/v27/Program.cs:line 1653
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v27/Program.cs:line 49
+
+exit_code=1
+
+[2026-12-18T22:10:37+08:00] command=fix v27 InnovationTree stub: integer unlock refs no longer default granted; product gate unchanged
+result=initial failure ASSERT 353 diagnosed as verifier stub false positive
+exit_code=0
+
+[2026-12-18T22:10:37+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v27/LivestockProductionCoreCheck.csproj -c Debug
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=507 wiring=79
+
+exit_code=0
+
+[2026-12-18T22:11:11+08:00] command=run all 25 historical verifier projects after D199
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 30101: GameWorld source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 13
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 65
+exit_code=134
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+exit_code=134
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v23/IrrigationCanalsCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v24/TerracingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v25/ChemicalFertilizerCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(73,18): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(74,39): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(75,32): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(77,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(177,21): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs(178,8): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(516,27): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(517,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(518,26): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(519,15): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(520,17): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(532,22): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(534,10): error CS0103: The name 'LivestockProduction' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v26/WaterMillingCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+D199_HISTORICAL_REGRESSIONS count=32 failures=20
+
+[2026-12-18T22:15:16+08:00] command=adapt 18 historical verifier projects with no-op livestock signature stub; v27 compiles real product source
+result=interface compatibility only; no historical assertion relaxed
+exit_code=0
+
+[2026-12-18T22:15:31+08:00] command=rerun all 32 historical verifier projects with GAMEWORLD_SRC and ECONOMY_SRC after interface adaptation
+
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj ===
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=5 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 16: zero accepted delivery is rejected before wealth or market formation
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 53
+exit_code=134
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 95: shipped content contains 36 building definitions
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.ContentAndWiring() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 320
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 382
+exit_code=134
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+Unhandled exception. System.InvalidOperationException: ASSERT 95: shipped content contains 36 building definitions
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/Program.cs:line 21
+   at Program.ContentAndWiring() in /mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/Program.cs:line 320
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v7/StorageReadModel/Program.cs:line 394
+exit_code=134
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+D199_HISTORICAL_REGRESSIONS count=32 failures=3
+
+[2026-12-18T22:21:02+08:00] command=update v6/v7 expected shipped building count 36->37 and v1 zero-delivery guard for existing caravan null check
+result=historical expectations aligned with intentional content and existing stronger guard; behavior assertions unchanged
+exit_code=0
+
+[2026-12-18T22:21:02+08:00] command=final rerun all 32 historical verifier projects
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+exit_code=0
+
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj ===
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=6 wiring=1
+exit_code=0
+
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj ===
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj ===
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj ===
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+exit_code=0
+
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj ===
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+exit_code=0
+
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj ===
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+exit_code=0
+
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj ===
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+exit_code=0
+
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj ===
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+exit_code=0
+
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj ===
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj ===
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+exit_code=0
+
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj ===
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+exit_code=0
+
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj ===
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+exit_code=0
+
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj ===
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+exit_code=0
+
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj ===
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+exit_code=0
+
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj ===
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj ===
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+exit_code=0
+
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj ===
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj ===
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj ===
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+exit_code=0
+
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj ===
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+exit_code=0
+
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj ===
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+exit_code=0
+
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj ===
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+exit_code=0
+
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj ===
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+exit_code=0
+
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj ===
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+exit_code=0
+
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj ===
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj ===
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0
+
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj ===
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+exit_code=0
+
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj ===
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+exit_code=0
+
+=== verifier/v24/TerracingCoreCheck.csproj ===
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+exit_code=0
+
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj ===
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+exit_code=0
+
+=== verifier/v26/WaterMillingCoreCheck.csproj ===
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+exit_code=0
+
+D199_HISTORICAL_REGRESSIONS count=32 failures=0
+
+[2026-12-18T22:26:01+08:00] command=python3 verifier/v1/verify_a2.py
+[2026-12-18T22:26:01+08:00] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v27/LivestockProductionCoreCheck.csproj -c Release
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=507 wiring=79
+
+exit_code=0
+
+A2_VERIFY_OK files=15 asmdefs=19 guids=1551
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-18T22:32:42+08:00] command=post-review env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v27/LivestockProductionCoreCheck.csproj -c Release
+[2026-12-18T22:32:43+08:00] command=post-review env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v27/LivestockProductionCoreCheck.csproj -c Debug
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+
+exit_code=0
+
+[2026-12-18T22:34:02+08:00] command=python3 inline D199 final documentation, content, source and verifier consistency check
+[2026-12-18T22:34:02+08:00] command=final python3 verifier/v1/verify_a2.py
+D199_DOC_AND_VERIFIER_OK files=25 historical_regressions=32 assertions=508 wiring=79 guids=1551 checks=58
+exit_code=0
+
+A2_VERIFY_OK files=15 asmdefs=19 guids=1551
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+

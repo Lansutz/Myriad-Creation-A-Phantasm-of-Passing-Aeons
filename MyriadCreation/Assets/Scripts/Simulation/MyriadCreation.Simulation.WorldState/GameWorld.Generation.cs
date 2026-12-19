@@ -163,6 +163,11 @@ public partial class GameWorld : MonoBehaviour
 	{
 		SetupOptions.Normalize();
 		GenerateTerrainBase(seed);
+		// 与配置化入口一致：政权、省份和聚落必须读取经当前 GenConfig 环流／温度偏移重算后的最终气候。
+		// 地形生成器内部的默认 GCM 只提供中间值，不能作为公开 seed 入口的最终结果。
+		CalculateClimate();
+		// 最终气候可能进一步压低潜在肥力；基础生成时的提前夹取不能替代这一次收尾。
+		ClampFertilityToCurrentClimate();
 		if (SetupOptions.generatePolities)
 		{
 			InitializeDefaultRealms();
@@ -505,6 +510,7 @@ public partial class GameWorld : MonoBehaviour
 		// 聚落选址必须读“最终气候”：GCM 会重判群系与降水，若在聚落生成之后才算，
 		// 省治会被放在旧肥力的沙漠/冰盖上（P7 诊断：HotDesert 地块肥力 0.77、潜力 0.02）。
 		CalculateClimate();
+		ClampFertilityToCurrentClimate();
 		if (SetupOptions.generatePolities)
 		{
 			InitializeDefaultRealms();
@@ -525,7 +531,8 @@ public partial class GameWorld : MonoBehaviour
 	public void GenerateAll()
 	{
 		GenerateTerrainWithConfig();
-		CalculateClimate();
+		// 第一次在配置化入口内完成，供政权与聚落选址；水力侵蚀会再次改变高程，
+		// 因此 RecalculateHydrology 内还要做第二次必要的最终海陆／气候重算。
 		RecalculateHydrology();
 		Knowledge.EnsureCapacity(tiles?.Length ?? 0);
 		Knowledge.SeedOwnership(tiles, mapWidth, mapHeight);
@@ -581,7 +588,9 @@ public partial class GameWorld : MonoBehaviour
 			settlements.Clear();
 			return;
 		}
-		(Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) tuple = new AnchorGenerator(tiles, mapWidth, mapHeight, provinces, seed).Generate();
+		bool foragerBaseline = SetupOptions.startWithForagerCamps;
+		(Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) tuple = new AnchorGenerator(tiles, mapWidth, mapHeight, provinces, seed)
+			.Generate(foragerBaseline, out Dictionary<int, GeneratedPopulationSeed> generatedPopulation);
 		Dictionary<int, AnchorData> item = tuple.anchors;
 		Dictionary<int, SettlementData> item2 = tuple.settlements;
 		anchors = item;
@@ -602,6 +611,14 @@ public partial class GameWorld : MonoBehaviour
 				}
 				list.Add(key);
 			}
+			var retained = new HashSet<int>(list);
+			foreach (SettlementData dropped in item2.Values)
+			{
+				if (!retained.Contains(dropped.anchorId))
+				{
+					AnchorGenerator.TryRemoveGeneratedPopulation(tiles, dropped, generatedPopulation, out _);
+				}
+			}
 			Dictionary<int, AnchorData> dictionary = new Dictionary<int, AnchorData>();
 			Dictionary<int, SettlementData> dictionary2 = new Dictionary<int, SettlementData>();
 			foreach (int item3 in list)
@@ -611,6 +628,11 @@ public partial class GameWorld : MonoBehaviour
 			}
 			anchors = dictionary;
 			AdoptSettlements(dictionary2);
+		}
+		if (foragerBaseline)
+		{
+			ConvertCandidatesToForagerCamps(generatedPopulation);
+			return;
 		}
 		int num = 0;
 		int num2 = 0;
@@ -637,6 +659,36 @@ public partial class GameWorld : MonoBehaviour
 			}
 		}
 		Debug.Log((object)$"[GameWorld] 子地块生成：{settlements.Count}个（城{num}/港{num2}/寨{num3}/村{num4}）");
+	}
+
+	private void ConvertCandidatesToForagerCamps(
+		IDictionary<int, GeneratedPopulationSeed> generatedPopulation)
+	{
+		if (Camps == null)
+		{
+			Debug.LogError((object)"[GameWorld] 采集营地生成失败：CampManager 尚未初始化");
+			return;
+		}
+		var candidates = new List<SettlementData>(settlements.Values);
+		Camps.Clear();
+		AdoptSettlements(null);
+		anchors = new Dictionary<int, AnchorData>();
+		int converted = 0;
+		for (int i = 0; i < candidates.Count; i++)
+		{
+			SettlementData candidate = candidates[i];
+			int tileIndex = candidate.anchor?.tileIndex ?? -1;
+			if (tileIndex < 0 || tileIndex >= tiles.Length) continue;
+			if (!AnchorGenerator.TryRemoveGeneratedPopulation(tiles, candidate, generatedPopulation, out float population) || population <= 0f) continue;
+			string campName = candidate.settlementName ?? string.Empty;
+			if (campName.EndsWith("村", StringComparison.Ordinal) || campName.EndsWith("城", StringComparison.Ordinal))
+				campName = campName.Substring(0, campName.Length - 1);
+			campName += "采集营地";
+			CampData camp = Camps.EstablishCamp(CampType.Forager, tileIndex,
+				Mathf.Max(1, Mathf.RoundToInt(population)), -1, -1, campName);
+			if (camp != null) converted++;
+		}
+		Debug.Log((object)$"[GameWorld] 采集基线生成：{converted}个可演化采集营地；未预置市场/港口/堡垒/村镇");
 	}
 
 	public void GenerateInitialUnits(int seed)
@@ -702,22 +754,13 @@ public partial class GameWorld : MonoBehaviour
 
 	public void GenerateSettlements()
 	{
-		if (provinces.Count == 0)
+		if (provinces == null || provinces.Count == 0)
 		{
 			Debug.LogWarning((object)"[GameWorld] 聚落生成跳过：省份尚未生成");
 			return;
 		}
-		int actualSeed = GenConfig.GetActualSeed();
-		(Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) tuple = new AnchorGenerator(tiles, mapWidth, mapHeight, provinces, actualSeed).Generate();
-		Dictionary<int, AnchorData> item = tuple.anchors;
-		Dictionary<int, SettlementData> item2 = tuple.settlements;
-		anchors = item;
-		AdoptSettlements(item2);
-		foreach (SettlementData value in settlements.Values)
-		{
-			value.anchor = anchors[value.anchorId];
-		}
-		Debug.Log((object)$"[GameWorld] 聚落生成完成：{settlements.Count} 个聚落");
+		// 公开入口与完整地形生成共用同一路径，不能绕过采集基线、数量上限或人口清理。
+		GenerateSettlements(GenConfig.GetActualSeed());
 	}
 
 	public IEnumerator GenerateTerrainAsync(int seed, Action onComplete, Action<float, string> onProgress = null)
@@ -725,6 +768,9 @@ public partial class GameWorld : MonoBehaviour
 		SetupOptions.Normalize();
 		onProgress?.Invoke(0.05f, "生成地形…");
 		GenerateTerrainBase(seed);
+		// 异步入口与同步入口使用同一最终气候／肥力收尾，不能让下游读取地形生成器的中间气候。
+		CalculateClimate();
+		ClampFertilityToCurrentClimate();
 		if (SetupOptions.generatePolities)
 		{
 			InitializeDefaultRealms();

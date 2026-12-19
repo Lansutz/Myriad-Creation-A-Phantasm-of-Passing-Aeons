@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MyriadCreation.Core.Enums;
 using UnityEngine;
 using MyriadCreation.Content.Definitions;
+using MyriadCreation.Simulation.State;
 
 namespace MyriadCreation.Simulation.Units
 {
@@ -495,6 +496,50 @@ public class TransportUnit
 		{
 			animals.Add(kind);
 		}
+		return true;
+	}
+
+	/// <summary>直接把区域实货装为单位驮畜；不向单位 cargo 写入第二份牲畜。</summary>
+	public bool TryLoadAnimalFromRegion(TradeCenter region, int goodsId, int count)
+	{
+		if (region?.inventory == null || animals == null || count <= 0
+			|| !PackAnimalGoods.TryGetKind(goodsId, out PackAnimalKind kind)) return false;
+		float stock = region.inventory.GetValueOrDefault(goodsId, 0f);
+		if (stock < count || float.IsNaN(stock) || float.IsInfinity(stock)) return false;
+		if (!region.RemoveGoods(goodsId, count)) return false;
+		for (int i = 0; i < count; i++) animals.Add(kind);
+		return true;
+	}
+
+	/// <summary>把单位实际拥有的驮畜整批卸回同一区域实货；失败时两侧均保持原状。</summary>
+	public bool TryUnloadAnimalToRegion(TradeCenter region, PackAnimalKind kind, int count)
+	{
+		if (region?.inventory == null || animals == null || count <= 0
+			|| !PackAnimalGoods.TryGetGoodsId(kind, out int goodsId)) return false;
+		int owned = 0;
+		for (int i = 0; i < animals.Count; i++)
+			if (animals[i] == kind) owned++;
+		if (owned < count) return false;
+
+		bool hadStockKey = region.inventory.TryGetValue(goodsId, out float stockBefore);
+		if (hadStockKey && (stockBefore < 0f
+			|| float.IsNaN(stockBefore) || float.IsInfinity(stockBefore))) return false;
+		float capacityLeft = region.GetCapacityLeftForGoods(goodsId);
+		if (float.IsNaN(capacityLeft) || float.IsInfinity(capacityLeft)
+			|| capacityLeft < count) return false;
+
+		float accepted = region.AddGoodsReturningAccepted(goodsId, count);
+		if (float.IsNaN(accepted) || float.IsInfinity(accepted)
+			|| Mathf.Abs(accepted - count) > TradeCenter.AcceptedEpsilon)
+		{
+			// AddGoodsReturningAccepted 允许部分接收；本入口是整批事务，必须精确恢复原键状态。
+			if (hadStockKey) region.inventory[goodsId] = stockBefore;
+			else region.inventory.Remove(goodsId);
+			return false;
+		}
+
+		// 入库已整批成功后才扣单位动物；Remove 保持其他动物的相对顺序。
+		for (int i = 0; i < count; i++) animals.Remove(kind);
 		return true;
 	}
 

@@ -94,7 +94,7 @@ public static class DefaultLawCatalog
 
 	/// <summary>
 	/// 法令定义（唯一内容来源：StreamingAssets/Base/Laws/Laws.json，经 LawContentLoader 懒加载）。
-	/// 缺失/损坏时返回 <see cref="CreateDefaultDecrees"/> 的最小回退（1 条核心法令）。
+	/// 缺失/损坏时返回 <see cref="CreateDefaultDecrees"/> 的最小回退（2 条核心法令）。
 	/// </summary>
 	public static List<DecreeDef> CreateDecrees()
 	{
@@ -105,7 +105,7 @@ public static class DefaultLawCatalog
 		return CreateDefaultDecrees();
 	}
 
-	/// <summary>JSON 缺失/损坏时的最小回退法令：只保留一条无前置要求的核心法令，避免开局无法颁布任何法令。</summary>
+	/// <summary>JSON 缺失/损坏时的最小回退法令：保留赋税与铸币贬值两条核心法令。</summary>
 	public static List<DecreeDef> CreateDefaultDecrees()
 	{
 		return new List<DecreeDef>
@@ -128,6 +128,26 @@ public static class DefaultLawCatalog
 					taxMultiplier = 0.7f,
 					unrestPerYear = -3f,
 					stabilityPerYear = 2f
+				}
+			},
+			new DecreeDef
+			{
+				decreeId = "decree_debase_coinage",
+				name = "铸币减色",
+				description = "降低新铸硬币的金属纯度，以同样金属支付更多面值，但损害货币信用。",
+				costAuthority = 15f,
+				coinPurityReduction = 0.1f,
+				durationDays = 180,
+				cooldownDays = 720,
+				requirements = new LawRequirement
+				{
+					minCentralization = 0.3f,
+					requiredInnovationIds = new List<int> { 701 }
+				},
+				effects = new LawEffect
+				{
+					stabilityPerYear = -2f,
+					unrestPerYear = 3f
 				}
 			}
 		};
@@ -301,6 +321,7 @@ public static class DefaultLawCatalog
 			effects = CloneEffect(source.effects),
 			costTreasury = source.costTreasury,
 			costAuthority = source.costAuthority,
+			coinPurityReduction = source.coinPurityReduction,
 			durationDays = source.durationDays,
 			cooldownDays = source.cooldownDays
 		};

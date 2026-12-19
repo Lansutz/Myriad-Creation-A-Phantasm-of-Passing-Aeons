@@ -9,6 +9,7 @@ using MyriadCreation.Simulation.Units;
 using MyriadCreation.Simulation.WorldState;
 using MyriadCreation.World.Generation;
 using MyriadCreation.World.Settlement;
+using MyriadCreation.World.Anchor;
 using MyriadCreation.Core.Enums;
 
 namespace MyriadCreation.Tests.EditMode
@@ -52,6 +53,18 @@ namespace MyriadCreation.Tests.EditMode
             return world;
         }
 
+        private GameWorld NewDefaultWorld(int width, int height)
+        {
+            var go = new GameObject("NaturalBaselineWorld");
+            _objects.Add(go);
+            var world = go.AddComponent<GameWorld>();
+            world.mapWidth = width;
+            world.mapHeight = height;
+            world.SetupOptions = WorldSetupOptions.CreateDefault();
+            world.InitializeWorld();
+            return world;
+        }
+
         private static int FirstLandTile(GameWorld world)
         {
             for (int i = 0; i < world.tiles.Length; i++)
@@ -78,6 +91,150 @@ namespace MyriadCreation.Tests.EditMode
                 if (settlement.siteMode == SiteMode.FortifiedOutpost) { hasOutpost = true; break; }
             }
             Assert.IsTrue(hasOutpost, "军事隘口聚落应被定型为据点（而不是抛 ForbiddenTransition）");
+        }
+
+        [Test]
+        public void SetupPresets_SeparateNaturalForagerBaselineFromMatureSandbox()
+        {
+            WorldSetupOptions natural = WorldSetupOptions.CreateDefault();
+            WorldSetupOptions mature = WorldSetupOptions.CreateStandard();
+
+            Assert.IsTrue(natural.startWithForagerCamps);
+            Assert.IsFalse(natural.generatePolities);
+            Assert.IsTrue(natural.generateSettlements);
+            Assert.IsFalse(mature.startWithForagerCamps);
+            Assert.IsTrue(mature.generateSettlements);
+
+            WorldSetupOptions switched = WorldSetupOptions.CreateDefault();
+            switched.initialContent = InitialContentMode.Standard;
+            switched.Normalize();
+            Assert.IsFalse(switched.startWithForagerCamps,
+                "从自然 Custom 切换到成熟预设时必须清除采集基线，不能残留旧自定义标志");
+        }
+
+        [Test]
+        public void DefaultNaturalSetup_GeneratesOnlyRealForagerCampsWithoutPopulationDuplication()
+        {
+            var world = NewDefaultWorld(48, 24);
+
+            world.GenerateTerrain(19);
+
+            Assert.AreEqual(0, world.settlements.Count, "自然基线不得保留候选村镇或预置市场、港口、堡垒");
+            Assert.AreEqual(0, world.realms.Count, "自然基线不得预置政权");
+            Assert.Greater(world.Camps.Count, 0, "自然基线应通过既有 CampManager 生成真实营地");
+            foreach (CampData camp in world.Camps.AllCamps)
+            {
+                Assert.AreEqual(CampType.Forager, camp.type);
+                Assert.Greater(camp.population, 0f);
+                Assert.IsTrue(world.anchors.TryGetValue(camp.anchorId, out var anchor));
+                Assert.AreSame(anchor, camp.anchor);
+                Assert.AreEqual(camp.tileIndex, anchor.tileIndex);
+                Assert.AreEqual(camp.campId, world.tiles[camp.tileIndex].campId);
+                Assert.AreEqual(0f, PopulationLedger.Total(world.tiles[camp.tileIndex]), 0.0001f,
+                    "候选人口转入 CampData 后不得继续留在地块人口块中形成双写");
+            }
+        }
+
+        [Test]
+        public void PublicSettlementGeneration_UsesNaturalBaselineAndPopulationCleanup()
+        {
+            var world = NewDefaultWorld(48, 24);
+            world.GenerateTerrain(29);
+            world.SetupOptions.initialSettlementCount = 1;
+
+            world.GenerateSettlements();
+
+            Assert.AreEqual(0, world.settlements.Count);
+            Assert.AreEqual(1, world.Camps.Count,
+                "公开生成入口必须复用采集基线和数量上限，不能绕回成熟村镇路径");
+            foreach (CampData camp in world.Camps.AllCamps)
+            {
+                Assert.AreEqual(CampType.Forager, camp.type);
+                Assert.AreEqual(0f, PopulationLedger.Total(world.tiles[camp.tileIndex]), 0.0001f);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SettlementCountLimit_DropsCandidatePopulationWithRejectedSite(bool foragerBaseline)
+        {
+            var world = NewDefaultWorld(48, 24);
+            world.SetupOptions.initialSettlementCount = 1;
+            world.SetupOptions.startWithForagerCamps = foragerBaseline;
+
+            world.GenerateTerrain(23);
+
+            float remainingTilePopulation = 0f;
+            foreach (TileData tile in world.tiles) remainingTilePopulation += PopulationLedger.Total(tile);
+            if (foragerBaseline)
+            {
+                Assert.AreEqual(1, world.Camps.Count);
+                Assert.AreEqual(0, world.settlements.Count);
+                Assert.AreEqual(0f, remainingTilePopulation, 0.0001f,
+                    "采集人口只保留在 CampData，被拒绝候选与已转移候选都不能留下地块人口");
+            }
+            else
+            {
+                Assert.AreEqual(1, world.settlements.Count);
+                Assert.AreEqual(0, world.Camps.Count);
+                float retainedPopulation = 0f;
+                foreach (SettlementData settlement in world.settlements.Values)
+                    retainedPopulation += PopulationLedger.Total(world.tiles[settlement.tileIndex]);
+                Assert.Greater(retainedPopulation, 0f);
+                Assert.AreEqual(retainedPopulation, remainingTilePopulation, 0.0001f,
+                    "被数量上限裁掉的聚落不得留下无聚落人口");
+            }
+        }
+
+        [Test]
+        public void GeneratedPopulationRemoval_ShiftsPendingRecordsOnSharedTile()
+        {
+            var tiles = new[]
+            {
+                new TileData
+                {
+                    tileIndex = 0,
+                    exists = true,
+                    isLand = true,
+                    populationBlocks = new List<PopulationBlock>
+                    {
+                        new PopulationBlock { count = 100f },
+                        new PopulationBlock { count = 200f },
+                        new PopulationBlock { count = 300f },
+                        new PopulationBlock { count = 400f }
+                    }
+                }
+            };
+            var first = new SettlementData
+            {
+                anchorId = 10,
+                anchor = new AnchorData { tileIndex = 0 }
+            };
+            var second = new SettlementData
+            {
+                anchorId = 11,
+                anchor = new AnchorData { tileIndex = 0 }
+            };
+            var records = new Dictionary<int, GeneratedPopulationSeed>
+            {
+                [10] = new GeneratedPopulationSeed(0, 1),
+                [11] = new GeneratedPopulationSeed(0, 2)
+            };
+
+            Assert.IsTrue(AnchorGenerator.TryRemoveGeneratedPopulation(
+                tiles, first, records, out float firstPopulation));
+            Assert.AreEqual(200f, firstPopulation, 0.0001f);
+            Assert.AreEqual(1, records[11].blockIndex,
+                "RemoveAt 压缩列表后，尚未消费的同地块记录必须同步左移");
+
+            Assert.IsTrue(AnchorGenerator.TryRemoveGeneratedPopulation(
+                tiles, second, records, out float secondPopulation));
+            Assert.AreEqual(300f, secondPopulation, 0.0001f);
+            Assert.AreEqual(2, tiles[0].populationBlocks.Count);
+            Assert.AreEqual(100f, tiles[0].populationBlocks[0].count, 0.0001f);
+            Assert.AreEqual(400f, tiles[0].populationBlocks[1].count, 0.0001f);
+            Assert.IsFalse(AnchorGenerator.TryRemoveGeneratedPopulation(
+                tiles, second, records, out _), "已消费记录不能重复删除其他人口");
         }
 
         [Test]

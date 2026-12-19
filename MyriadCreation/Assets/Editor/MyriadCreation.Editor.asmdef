@@ -10,8 +10,7 @@
         "MyriadCreation.UI",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
-        "MyriadCreation.Save.Runtime",
-        "MyriadCreation.Save.World"
+        "MyriadCreation.Save.Runtime"
     ],
     "includePlatforms": [
         "Editor"

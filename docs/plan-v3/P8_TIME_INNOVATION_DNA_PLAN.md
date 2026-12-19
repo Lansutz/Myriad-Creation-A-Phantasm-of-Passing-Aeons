@@ -296,3 +296,35 @@
 - 观测测试：`NaturalLongRun_ObservesFirstCityAndRealmYears`（Explicit，48×24、seed 4242、`daysPerTick=30`、窗口 7000 年）。
 - 观测结果：`firstCity=109`、`firstRealm=109`。这是“开局即为有市场的定居村镇”的机制结果，不是年份门禁；5000–7000 年校准带对应“从采集基线到城市”，本作尚未从采集基线开局。
 - 保留的欠账：市场只有生成期置位、无运行时涌现；开局初始开发度仍是生成常量；把开局改为营地/游群基线是下一轮校准的正路。
+
+### D174 后续收口（2026-12-06）
+
+- 运行时市场涌现已接入 `EconomyManager.CreditSettlementTrade`：未毁灭聚落人口 ≥50 且实际接收入库货物价值 >0 时，调用 World 侧 `SettlementMarketEmergence.TryForm`；人口、真实成交缺一不可，不读年份或随机概率。
+- 形成市场同时建立既有 `SettlementMarket`，已有实例与库存不替换；旧档缺失市场对象会在下一次真实成交修复。新增 4 例 EditMode 测试源码，独立真实源码与接线检查 `MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1`。
+- 开局初始开发度常量与采集基线仍是独立欠账；本项不冒充从游群到城市的完整校准，也没有真实 Unity/Test Runner 结果。
+
+### D177 后续收口（2026-12-06）
+
+- 默认自然局已启用可演化 `CampType.Forager` 采集营地，成熟沙盒保持原村镇与生产聚落；候选复用原选址和人口管线，经既有 CampManager 落地，不新增平行游群体系。
+- 省中心、港口与额外聚落的初始开发度由实际人口和选址土地准备推导。自然候选不预置市场、港口、堡垒、农场或庄园，数量裁减与营地转移都会清理对应候选人口块，避免人口双写。
+- 植物采集受剩余植被与仓储约束，耗尽后不得按 NPP 当场重置；采集营地沿用狩猎、捕鱼、实体补给、永久度和聚落演化链。普通营地农业逻辑保持不变。
+- verifier v3 直接真实源码检查通过 `FORAGER_CAMP_CORE_CHECK_OK assertions=2214` 与 `FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7`；新增 Unity 测试源码仍未由 Test Runner 执行。
+- verifier v4 独立补验精确人口块与一次性移除、同地块索引修正、公开生成入口、预设清理、营地编号和恢复锚点，结果 `FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10`；v3 保持原验收范围，仅适配真实产品签名。
+- 候选人口现在按 `GeneratedPopulationSeed(tileIndex, blockIndex)` 精确移除，成功消费后删除记录；同地块低索引块移除时会同步修正尚未消费记录，避免后续候选越界或误删。公开 `GenerateSettlements()` 与完整地形生成共用同一路径。切换到非 Custom 预设会清除采集标志，默认营地名称使用实际 `campId`，公共恢复入口会重建 NonSerialized 锚点引用。
+- 本项关闭“采集起点与人口推导开发度”代码欠账，不关闭 P8.1 长周期校准。旧 firstCity=109 只代表预置村镇历史基线；新默认自然局必须重新跑长周期观测，当前不得宣称第一座城市已进入 5000–7000 年校准带。
+
+### D178 后续收口（2026-12-06）
+
+- `StartResearch` 切换到不同革新时清零旧项目研究点，同项重复开始保留进度；D156 的日结 `deltaDays` 折算保持不变。
+- `InnovationResearchSchedule` 已把当前项目的备选前置学习难度和主文化亲和应用到真实日结速率，GameWorld 注入实际文化表；`ResearchPlanExecutor` 的实际验证进度与突破概率、预估时长统一读取有效学识。
+- 零调用 `MonthlyTickProgress` 和 `InnovationProgressConfig` 已删除，旧 `InnovationProgress`／存档 DTO 只为兼容保留。现行实践池、研究点与个人计划固化主链未被替换成另一套体系。
+- verifier v5 直接执行真实源码，通过 `RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6`，覆盖 90 日跳步、换项、同项重启、学习难度、文化亲和及旧模型移除；首次编译失败与修正均记录在 `verifier/runs/v5-runs.log`。独立 reviewer 复核无新增阻断；新增 Unity 测试源码仍未由 Test Runner 执行。
+- 政权基础研究速率读取通常 0–1 的地块开发度，不读取 1–50 的聚落开发度；本轮不据此混用量纲调参，也不改基础速率常数。P8.1 长周期校准仍是独立欠账；城市是否增加革新前置已由 D182 明确为不增加，真实 Unity／WebGL 边界不变。
+
+### D182 后续收口（2026-12-06）
+
+- 自然聚落生产日步不再要求先有政权，也不再把已有固定市场当作建立本地生产库存的前提。手工磨面／舂米在真实 Recipes.json 中无革新门槛，其余革新与 `requiredBuilding` 门禁继续生效；建筑门禁读取同地块真实完工建筑，空回调不再表示建筑满足。
+- 区域 `TradeCenter.inventory` 与聚落 `SettlementMarket.inventory` 通过真实扣取／入库衔接既有配方执行器。缺料不部分扣取，区域实际接收才计交付，装不下的成品留在本地后续传，不凭空生成市场、货物或交付价值。
+- 实际交付价值驱动 `tradePower` 和固定市场形成；既有农民人口块在市场、贸易与口粮条件满足后逐步拆出自由民，90 天等批量日步按 `deltaDays` 缩放并保持总人口守恒。城市继续读取原物质门槛，不新增革新或政权前置，政权形成后的开国知识顺序不变。
+- verifier v10 实跑 `NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18`，并复跑市场、营地、生成、年度气候、铸币商队、仓储和四平台存档回归。首轮独立 reviewer 的建筑门禁与多块分工问题已修复；第二轮复审因配额耗尽未启动，不记为独立复审通过。
+- 新增 Unity 测试源码和修正后的 NaturalEmergenceTests 均尚未由 Test Runner 执行。7000 年自然局观测仍为 Explicit，未产生新的 firstCity／firstRealm 基线；D168 与真实 Unity／WebGL 边界不变。

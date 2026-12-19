@@ -368,11 +368,16 @@ public class SettlementData : HabitationSite, ISerializationCallbackReceiver
 		_ => "未知", 
 	};
 
-	public SettlementMarket GetOrCreateMarket()
+	public SettlementMarket GetOrCreateMarket(Func<SettlementBlock, float> storageCapacity = null)
 	{
 		if (market == null)
 		{
-			market = new SettlementMarket(SettlementEconomy.GetWarehouseCapacity(this));
+			market = new SettlementMarket(SettlementEconomy.GetWarehouseCapacity(this, storageCapacity));
+		}
+		else if (storageCapacity != null)
+		{
+			// 建造、升级、拆除只刷新容量；既有库存即使超装也不裁剪。
+			market.capacity = SettlementEconomy.GetWarehouseCapacity(this, storageCapacity);
 		}
 		return market;
 	}

@@ -110,6 +110,32 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void DefaultCampName_UsesAssignedCampId()
+        {
+            NewCampWorld(2, 1, 2);
+
+            CampData camp = _camps.EstablishCamp(CampType.Forager, 0, 50);
+
+            StringAssert.EndsWith("#" + camp.campId, camp.campName,
+                "默认名称编号必须与已经分配的 campId 一致，不能使用自增后的下一编号");
+        }
+
+        [Test]
+        public void RestoreCamp_ReconnectsRuntimeAnchorFromWorld()
+        {
+            NewCampWorld(2, 1, 2);
+            CampData camp = _camps.EstablishCamp(CampType.Forager, 0, 50);
+            AnchorData expected = _world.anchors[camp.anchorId];
+            camp.anchor = null;
+            var restoredManager = new CampManager(_world);
+
+            restoredManager.RestoreCamp(camp);
+
+            Assert.AreSame(expected, camp.anchor, "读档或直接恢复都必须重建 NonSerialized 锚点引用");
+            Assert.AreEqual(camp.campId, _world.tiles[camp.tileIndex].campId);
+        }
+
+        [Test]
         public void SaveDto_CapturesMobilityAndTarget()
         {
             NewCampWorld(3, 1, 3);

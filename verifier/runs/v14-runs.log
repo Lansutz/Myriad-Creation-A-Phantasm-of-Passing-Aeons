@@ -1,0 +1,55 @@
+timestamp=2026-12-10T20:41:50+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+exit_code=0
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+timestamp=2026-12-10T20:42:58+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+exit_code=0
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+
+[2026-12-10T12:55:20Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-10T13:05:28Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T13:35:01Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T14:02:17Z] command=dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+[2026-12-12T14:14:26Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T14:17:05Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T14:27:32Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-12T14:29:28Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+
+[2026-12-13T11:36:16Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-13T11:44:31Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj -c Release
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+exit_code=0

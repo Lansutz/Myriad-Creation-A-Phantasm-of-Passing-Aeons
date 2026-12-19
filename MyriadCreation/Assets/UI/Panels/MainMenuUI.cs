@@ -32,7 +32,11 @@ namespace MyriadCreation.UI.Panels
         private Canvas _canvas;
         private GameObject _root;
         private SettingsPanel _settingsPanel;
+        private WorldSettingsPanel _worldSettingsPanel;
+        private Button _worldSettingsButton;
         private SaveLoadPanel _saveLoadPanel;
+        private SaveLoadPanel _manualSavePanel;
+        private Button _saveWorldButton;
         private GameObject _createWorldPanel;
         private TMPro.TMP_InputField _polityInput, _settlementInput, _unitInput;
         private bool _naturalSpawning = true;
@@ -112,16 +116,18 @@ namespace MyriadCreation.UI.Panels
             var crt = containerObj.GetComponent<RectTransform>();
             crt.anchorMin = new Vector2(0.5f, 0.5f); crt.anchorMax = new Vector2(0.5f, 0.5f);
             crt.pivot = new Vector2(0.5f, 0.5f); crt.anchoredPosition = new Vector2(0, -40);
-            crt.sizeDelta = new Vector2(320, 380);
+            crt.sizeDelta = new Vector2(320, 500);
             containerObj.transform.SetParent(_root.transform, false);
 
- // 按钮：开始游戏（主，一键默认世界）、创建世界（自定义参数）、加载世界、设置、退出
+ // 按钮：开始游戏、创建世界、保存世界、加载世界、设置、退出
             var buttons = new (string label, bool primary, Action onClick)[]
             {
                 ("开始游戏", true, OnQuickStart),
                 ("创建世界", false, OnStartGame),
+                ("保存世界", false, OnSaveWorld),
                 ("加载世界", false, OnLoadWorld),
-                ("设置", false, OnSettings),
+                ("游戏设置", false, OnSettings),
+                ("局内设置", false, OnWorldSettings),
                 ("退出游戏", false, OnExit),
             };
 
@@ -131,6 +137,16 @@ namespace MyriadCreation.UI.Panels
             {
                 var (label, primary, onClick) = buttons[i];
                 var btn = CreateButton(label, primary, onClick);
+                if (label == "保存世界")
+                {
+                    _saveWorldButton = btn.GetComponent<Button>();
+                    _saveWorldButton.interactable = AppServices.GameSession != null && AppServices.GameSession.HasWorld;
+                }
+                else if (label == "局内设置")
+                {
+                    _worldSettingsButton = btn.GetComponent<Button>();
+                    _worldSettingsButton.interactable = AppServices.GameSession != null && AppServices.GameSession.HasWorld;
+                }
                 var brt = btn.GetComponent<RectTransform>();
                 brt.anchorMin = new Vector2(0.5f, 0.5f); brt.anchorMax = new Vector2(0.5f, 0.5f);
                 brt.pivot = new Vector2(0.5f, 0.5f);
@@ -339,6 +355,30 @@ namespace MyriadCreation.UI.Panels
             return Mathf.Clamp(value, min, max);
         }
 
+        /// <summary>保存世界：Esc 回到主菜单后为当前世界创建任意名称的手动档。</summary>
+        private void OnSaveWorld()
+        {
+            var session = AppServices.GameSession;
+            if (session == null || !session.HasWorld)
+            {
+                Debug.LogWarning("[MainMenuUI] 当前没有可保存的世界");
+                return;
+            }
+            if (_manualSavePanel == null)
+            {
+                var obj = new GameObject("ManualSavePanel", typeof(RectTransform));
+                obj.transform.SetParent(_root.transform, false);
+                _manualSavePanel = obj.AddComponent<SaveLoadPanel>();
+                _manualSavePanel.Build(_root.transform,
+                    fileName => StartCoroutine(LoadSelectedSave(fileName)),
+                    () => { _manualSavePanel.Hide(); },
+                    saveName => AppServices.GameSession != null &&
+                        AppServices.GameSession.TrySaveGame(saveName));
+            }
+            _manualSavePanel.RefreshList();
+            _manualSavePanel.Show();
+        }
+
  /// <summary>加载世界 → 打开存档选择面板，选择后进入地图编辑器并加载存档</summary>
         private void OnLoadWorld()
         {
@@ -401,6 +441,24 @@ namespace MyriadCreation.UI.Panels
             _settingsPanel.Show();
         }
 
+        /// <summary>局内设置：当前世界的容量与模拟规则，与应用层游戏设置分开。</summary>
+        private void OnWorldSettings()
+        {
+            if (AppServices.GameSession == null || !AppServices.GameSession.HasWorld)
+            {
+                Debug.LogWarning("[MainMenuUI] 当前没有可配置的世界");
+                return;
+            }
+            if (_worldSettingsPanel == null)
+            {
+                var obj = new GameObject("WorldSettingsPanel", typeof(RectTransform));
+                obj.transform.SetParent(_root.transform, false);
+                _worldSettingsPanel = obj.AddComponent<WorldSettingsPanel>();
+                _worldSettingsPanel.Build(_root.transform, () => { _worldSettingsPanel.Hide(); });
+            }
+            _worldSettingsPanel.Show();
+        }
+
         private void OnExit()
         {
 #if UNITY_EDITOR
@@ -411,7 +469,15 @@ namespace MyriadCreation.UI.Panels
         }
 
  // ===== 显示/隐藏 =====
-        public void Show() { if (_root != null) _root.SetActive(true); if (_canvas != null) _canvas.enabled = true; }
+        public void Show()
+        {
+            if (_saveWorldButton != null)
+                _saveWorldButton.interactable = AppServices.GameSession != null && AppServices.GameSession.HasWorld;
+            if (_worldSettingsButton != null)
+                _worldSettingsButton.interactable = AppServices.GameSession != null && AppServices.GameSession.HasWorld;
+            if (_root != null) _root.SetActive(true);
+            if (_canvas != null) _canvas.enabled = true;
+        }
         public void Hide() { if (_root != null) _root.SetActive(false); if (_canvas != null) _canvas.enabled = false; }
         public bool IsVisible => _root != null && _root.activeSelf;
 

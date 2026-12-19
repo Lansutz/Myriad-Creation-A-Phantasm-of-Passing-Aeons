@@ -58,7 +58,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(12, LawContentLoader.Groups.Count, "默认目录应为 12 组");
             Assert.AreEqual(50, CountLaws(LawContentLoader.Groups), "默认目录应为 50 条法律");
             Assert.AreEqual(referenceDecrees.Count, LawContentLoader.Decrees.Count, "法令数量应与测试基准一致");
-            Assert.AreEqual(2, LawContentLoader.Decrees.Count);
+            Assert.AreEqual(3, LawContentLoader.Decrees.Count);
         }
 
         // ===================== 2. 解析内容与硬编码默认逐字段等值 =====================
@@ -152,6 +152,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(expected.description, actual.description);
             Assert.AreEqual(expected.costTreasury, actual.costTreasury, 0.001f);
             Assert.AreEqual(expected.costAuthority, actual.costAuthority, 0.001f);
+            Assert.AreEqual(expected.coinPurityReduction, actual.coinPurityReduction, 0.001f);
             Assert.AreEqual(expected.durationDays, actual.durationDays);
             Assert.AreEqual(expected.cooldownDays, actual.cooldownDays);
             AssertLawRequirementEqual(expected.requirements, actual.requirements, expected.decreeId);
@@ -183,7 +184,7 @@ namespace MyriadCreation.Tests.EditMode
             List<LawGroupDef> fallbackGroups = DefaultLawCatalog.CreateGroups();
             Assert.AreEqual(2, fallbackGroups.Count, "最小回退目录应为 2 组（taxation/military）");
             Assert.AreEqual(5, CountLaws(fallbackGroups), "最小回退目录应为 5 条核心法律");
-            Assert.AreEqual(1, DefaultLawCatalog.CreateDecrees().Count, "最小回退目录应为 1 条法令");
+            Assert.AreEqual(2, DefaultLawCatalog.CreateDecrees().Count, "最小回退目录应为 2 条法令");
         }
 
         // ===================== 4. 缺失/损坏回退 =====================
@@ -204,7 +205,7 @@ namespace MyriadCreation.Tests.EditMode
             List<LawGroupDef> fallbackGroups = DefaultLawCatalog.CreateGroups();
             Assert.AreEqual(2, fallbackGroups.Count, "缺失文件回退最小 2 组（taxation/military）");
             Assert.AreEqual(5, CountLaws(fallbackGroups), "缺失文件回退 5 条核心法律");
-            Assert.AreEqual(1, DefaultLawCatalog.CreateDecrees().Count, "缺失文件回退 1 条法令");
+            Assert.AreEqual(2, DefaultLawCatalog.CreateDecrees().Count, "缺失文件回退 2 条法令");
             Dictionary<string, LawDef> fallbackLaws = DefaultLawCatalog.IndexLaws(fallbackGroups);
             string[] coreLawIds = { "tax_light", "tax_standard", "tax_heavy", "militia", "standing_army" };
             for (int i = 0; i < coreLawIds.Length; i++)

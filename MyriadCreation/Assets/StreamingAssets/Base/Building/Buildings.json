@@ -54,7 +54,9 @@
    ],
    "buildDays": 20,
    "maintenanceCost": 0.0,
-   "requiredInnovation": 2219
+   "requiredInnovation": 2219,
+   "storageKind": 1,
+   "capacityPerTier": 2500.0
   },
   {
    "buildingId": 103,
@@ -71,6 +73,115 @@
    "buildDays": 30,
    "maintenanceCost": 0.0,
    "requiredInnovation": 106
+  },
+  {
+   "buildingId": 104,
+   "buildingName": "大型粮仓",
+   "category": 0,
+   "tier": 3,
+   "buildCost": 600.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 30.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 30.0
+    }
+   ],
+   "buildDays": 30,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 2219,
+   "storageKind": 1,
+   "capacityPerTier": 2500.0,
+   "upgradeFrom": 102,
+   "upgradeMaterials": [
+    {
+     "goodsId": 30,
+     "amount": 20.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 20.0
+    }
+   ],
+   "upgradeDays": 30
+  },
+  {
+   "buildingId": 105,
+   "buildingName": "盐仓",
+   "category": 0,
+   "tier": 1,
+   "buildCost": 180.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 15.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 5.0
+    }
+   ],
+   "buildDays": 10,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 934,
+   "storageKind": 2,
+   "capacityPerTier": 1000.0,
+   "upgradeFrom": 0,
+   "upgradeMaterials": [],
+   "upgradeDays": 0
+  },
+  {
+   "buildingId": 106,
+   "buildingName": "盐库",
+   "category": 0,
+   "tier": 2,
+   "buildCost": 360.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 25.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 15.0
+    }
+   ],
+   "buildDays": 20,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 934,
+   "storageKind": 2,
+   "capacityPerTier": 1000.0,
+   "upgradeFrom": 105,
+   "upgradeMaterials": [
+    {
+     "goodsId": 30,
+     "amount": 15.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 10.0
+    }
+   ],
+   "upgradeDays": 20
+  },
+  {
+   "buildingId": 107,
+   "buildingName": "牧场",
+   "category": 0,
+   "tier": 1,
+   "buildCost": 120.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 20.0
+    }
+   ],
+   "buildDays": 15,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 2215
   },
   {
    "buildingId": 200,
@@ -397,6 +508,65 @@
    "requiredInnovation": 824
   },
   {
+   "buildingId": 505,
+   "buildingName": "货栈",
+   "category": 4,
+   "tier": 1,
+   "buildCost": 220.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 20.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 5.0
+    }
+   ],
+   "buildDays": 10,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 700,
+   "storageKind": 4,
+   "capacityPerTier": 2000.0,
+   "upgradeFrom": 0,
+   "upgradeMaterials": [],
+   "upgradeDays": 0
+  },
+  {
+   "buildingId": 506,
+   "buildingName": "货仓",
+   "category": 4,
+   "tier": 2,
+   "buildCost": 450.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 35.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 15.0
+    }
+   ],
+   "buildDays": 20,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 824,
+   "storageKind": 4,
+   "capacityPerTier": 2000.0,
+   "upgradeFrom": 505,
+   "upgradeMaterials": [
+    {
+     "goodsId": 30,
+     "amount": 20.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 10.0
+    }
+   ],
+   "upgradeDays": 20
+  },
+  {
    "buildingId": 600,
    "buildingName": "村社公所",
    "category": 5,
@@ -495,6 +665,65 @@
    "buildDays": 20,
    "maintenanceCost": 0.0,
    "requiredInnovation": 940
+  },
+  {
+   "buildingId": 606,
+   "buildingName": "金库",
+   "category": 5,
+   "tier": 1,
+   "buildCost": 350.0,
+   "materialCost": [
+    {
+     "goodsId": 30,
+     "amount": 10.0
+    },
+    {
+     "goodsId": 40,
+     "amount": 25.0
+    }
+   ],
+   "buildDays": 10,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 701,
+   "storageKind": 3,
+   "capacityPerTier": 5000.0,
+   "upgradeFrom": 0,
+   "upgradeMaterials": [],
+   "upgradeDays": 0
+  },
+  {
+   "buildingId": 607,
+   "buildingName": "国库金库",
+   "category": 5,
+   "tier": 2,
+   "buildCost": 700.0,
+   "materialCost": [
+    {
+     "goodsId": 40,
+     "amount": 50.0
+    },
+    {
+     "goodsId": 60,
+     "amount": 5.0
+    }
+   ],
+   "buildDays": 20,
+   "maintenanceCost": 0.0,
+   "requiredInnovation": 824,
+   "storageKind": 3,
+   "capacityPerTier": 5000.0,
+   "upgradeFrom": 606,
+   "upgradeMaterials": [
+    {
+     "goodsId": 40,
+     "amount": 30.0
+    },
+    {
+     "goodsId": 60,
+     "amount": 2.0
+    }
+   ],
+   "upgradeDays": 20
   }
  ]
 }

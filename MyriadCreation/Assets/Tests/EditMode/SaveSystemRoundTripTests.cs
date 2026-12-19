@@ -45,6 +45,8 @@ namespace MyriadCreation.Tests.EditMode
             RelationRegistry.Clear();
             ContractRegistry.Clear();
             TitleInstanceRegistry.Clear();
+            TreasuryLedger.ClearHistory();
+            TaxReceiptLedger.Clear();
             SaveSystem.DeleteSave(SaveName);
         }
 
@@ -129,6 +131,15 @@ namespace MyriadCreation.Tests.EditMode
                 damageState = FacilityDamageState.Damaged,
                 repairProgress = 40f
             });
+            world.WorldRules = new WorldRuleSettings
+            {
+                settlementBuildingLimit = 111,
+                settlementFacilityLimit = 112,
+                districtBuildingLimit = 113,
+                districtFacilityLimit = 114
+            };
+            Assert.IsTrue(world.TryCreateOrganization(settlement.anchorId, OrganizationType.Guild,
+                "往返行会", string.Empty, out OrganizationData guild, out _), "前置：行会应有真实承载物");
 
             var army = world.CreateArmy(realmId, -1, modifiedTile);
             army.morale = 61f;
@@ -142,6 +153,7 @@ namespace MyriadCreation.Tests.EditMode
             world.PlayerRealmId = realmId;
             var realm = world.realms[realmId];
             realm.treasury = 12345f;
+            realm.currencySystem.mintedCoinInCirculation = 456.75f;
             realm.primaryTitleKey = "title_roundtrip";
             realm.heirId = realm.monarchId >= 0 ? realm.monarchId : 4242;
             realm.realmForm = RealmForm.Nomadic;
@@ -322,6 +334,54 @@ namespace MyriadCreation.Tests.EditMode
             world.LastCityDeclineCause = "water_loss";
             world.Innovations.AddPractice(realmId, InnovationField.Agriculture, 12.5f);
             float practiceBeforeSave = world.Innovations.GetPractice(realmId, InnovationField.Agriculture);
+            world.Buildings.RestoreBuildings(new List<ActiveBuilding>
+            {
+                new ActiveBuilding
+                {
+                    buildingId = 104, tileIndex = modifiedTile, realmId = realmId,
+                    constructionDays = 30, remainingDays = 17, constructionPlanId = 977,
+                    builderCharacterId = 4242, innovationId = 123,
+                    upgradeFromBuildingId = 102, upgradeTargetBlockId = "upgrade-node",
+                    completedBlockId = "completed-node"
+                }
+            });
+
+            TradeCenter caravanOrigin = null;
+            TradeCenter caravanDestination = null;
+            foreach (TradeCenter center in world.tradeCenters.Values)
+            {
+                if (caravanOrigin == null) caravanOrigin = center;
+                else if (center.regionId != caravanOrigin.regionId) { caravanDestination = center; break; }
+            }
+            Assert.IsNotNull(caravanOrigin, "前置：应有商队起点区域库");
+            Assert.IsNotNull(caravanDestination, "前置：应有商队目的地区域库");
+            if (!caravanOrigin.tradeRoutes.Exists(r => r.toRegionId == caravanDestination.regionId))
+            {
+                caravanOrigin.tradeRoutes.Add(new TradeRoute
+                {
+                    fromRegionId = caravanOrigin.regionId,
+                    toRegionId = caravanDestination.regionId,
+                    nodeTileIndices = new List<int> { modifiedTile },
+                    currentEfficiency = 1f
+                });
+            }
+            Caravan caravan = new Caravan
+            {
+                caravanId = 777,
+                fromRegionId = caravanOrigin.regionId,
+                toRegionId = caravanDestination.regionId,
+                toSettlementId = settlement.anchorId,
+                currentNodeIndex = 2,
+                capacity = 333f,
+                speed = 1.75f,
+                isMoving = true,
+                transportMode = MyriadCreation.World.Hydrology.TransportMode.Sea,
+                moveProgress = 0.375f
+            };
+            caravan.cargo[53] = 12.5f;
+            world.GetEconomyManager().RegisterCaravan(caravan);
+            TreasuryLedger.Record(realmId, 1234, 25.5f, "tax");
+            TaxReceiptLedger.Record(realmId, 1234, caravanOrigin.regionId, 53, 3.25f);
 
             // ---- 存盘 ----
             Assert.IsTrue(SaveSystem.SaveGame(world, SaveName), "存盘应成功");
@@ -332,6 +392,15 @@ namespace MyriadCreation.Tests.EditMode
             var raw = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
             Assert.IsNotNull(raw);
             Assert.AreEqual(GameConstants.SaveVersion, raw.version, "存档版本应为当前 SaveVersion");
+            Assert.IsNotNull(raw.caravans, "在途商队段应写入主存档");
+            Assert.IsTrue(raw.caravans.Exists(c => c.caravanId == 777), "测试商队应写入主存档");
+            Assert.AreEqual(settlement.anchorId, raw.caravans.Find(c => c.caravanId == 777).toSettlementId,
+                "商队目的聚落应写入主存档");
+            Assert.GreaterOrEqual(raw.nextCaravanId, 778, "下一商队 ID 应续接");
+            Assert.IsTrue(raw.treasuryTransactions.Exists(t => t.realmId == realmId && t.absoluteDay == 1234),
+                "货币流水应写入主存档");
+            Assert.IsTrue(raw.taxReceipts.Exists(t => t.realmId == realmId && t.absoluteDay == 1234),
+                "实物税凭据应写入主存档");
 
             // ---- 读档并逐字段断言 ----
             var loaded = SaveSystem.LoadGame(SaveName);
@@ -365,8 +434,51 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(42f, loadedSettlement.market.GetStock(53), 0.01f, "市场库存");
             Assert.AreEqual(1, loadedSettlement.districts.Count, "城市区划");
             Assert.AreEqual("测试东市", loadedSettlement.districts[0].districtName);
-            Assert.AreEqual(1, loadedSettlement.facilities.Count, "设施");
+            Assert.AreEqual(2, loadedSettlement.facilities.Count, "既有设施与行会承载设施");
             Assert.AreEqual(40f, loadedSettlement.facilities[0].repairProgress, 0.01f, "设施修复进度");
+            Assert.AreEqual(111, loaded.WorldRules.settlementBuildingLimit, "局内聚落建筑上限");
+            Assert.AreEqual(112, loaded.WorldRules.settlementFacilityLimit, "局内聚落设施上限");
+            Assert.AreEqual(113, loaded.WorldRules.districtBuildingLimit, "局内区划建筑上限");
+            Assert.AreEqual(114, loaded.WorldRules.districtFacilityLimit, "局内区划设施上限");
+            ActiveBuilding loadedConstruction = loaded.Buildings.CaptureBuildings()
+                .Find(b => b.constructionPlanId == 977);
+            Assert.IsNotNull(loadedConstruction, "施工记录应经主 SaveSystem 入档并恢复");
+            Assert.AreEqual(104, loadedConstruction.buildingId);
+            Assert.AreEqual(17, loadedConstruction.remainingDays);
+            Assert.AreEqual(102, loadedConstruction.upgradeFromBuildingId);
+            Assert.AreEqual("upgrade-node", loadedConstruction.upgradeTargetBlockId);
+            Assert.AreEqual("completed-node", loadedConstruction.completedBlockId);
+            Assert.AreEqual(1, loaded.Organizations.Count, "组织应入档");
+            Assert.AreEqual(guild.organizationId, loaded.Organizations[0].organizationId, "组织稳定 ID");
+            Assert.AreEqual(guild.hostBlockId, loaded.Organizations[0].hostBlockId, "组织宿主建筑 ID");
+            Assert.AreEqual(guild.hostFacilityId, loaded.Organizations[0].hostFacilityId, "组织宿主设施 ID");
+            Assert.IsNotNull(loadedSettlement.FindBlock(loaded.Organizations[0].hostBlockId), "读档后宿主建筑可解析");
+            Assert.IsTrue(loadedSettlement.facilities.Exists(
+                f => f.facilityId == loaded.Organizations[0].hostFacilityId
+                    && f.hostBlockId == loaded.Organizations[0].hostBlockId), "读档后宿主设施可解析且保留建筑关系");
+            Assert.IsTrue(loaded.Organizations[0].isActive, "真实承载物恢复后组织应活跃");
+            CaravanSaveData loadedCaravan = loaded.GetEconomyManager().CaptureCaravans().Find(c => c.caravanId == 777);
+            Assert.IsNotNull(loadedCaravan, "在途商队应经主 SaveSystem 恢复");
+            Assert.AreEqual(caravanOrigin.regionId, loadedCaravan.fromRegionId, "商队起点");
+            Assert.AreEqual(caravanDestination.regionId, loadedCaravan.toRegionId, "商队目的地区域");
+            Assert.AreEqual(settlement.anchorId, loadedCaravan.toSettlementId, "商队目的聚落");
+            Assert.AreEqual(2, loadedCaravan.currentNodeIndex, "商队路线节点");
+            Assert.AreEqual(333f, loadedCaravan.capacity, 0.001f, "商队容量");
+            Assert.AreEqual(1.75f, loadedCaravan.speed, 0.001f, "商队速度");
+            Assert.IsTrue(loadedCaravan.isMoving, "商队移动状态");
+            Assert.AreEqual(MyriadCreation.World.Hydrology.TransportMode.Sea, loadedCaravan.transportMode, "商队运输方式");
+            Assert.AreEqual(0.375f, loadedCaravan.moveProgress, 0.001f, "商队移动进度");
+            Assert.AreEqual(1, loadedCaravan.cargo.Count, "商队货物种类");
+            Assert.AreEqual(53, loadedCaravan.cargo[0].goodsId, "商队货物 ID");
+            Assert.AreEqual(12.5f, loadedCaravan.cargo[0].amount, 0.001f, "商队在途货物不得蒸发");
+            Assert.GreaterOrEqual(loaded.GetEconomyManager().NextCaravanId, 778, "读档后新商队不得复用旧 ID");
+            TreasuryTransaction loadedTransaction = TreasuryLedger.GetHistory(realmId, 0).Find(t => t.absoluteDay == 1234);
+            Assert.AreEqual(25.5f, loadedTransaction.amount, 0.001f, "货币流水金额应恢复");
+            Assert.AreEqual("tax", loadedTransaction.reason, "货币流水原因应恢复");
+            TaxReceipt loadedReceipt = TaxReceiptLedger.GetHistory(realmId, 0).Find(t => t.absoluteDay == 1234);
+            Assert.AreEqual(caravanOrigin.regionId, loadedReceipt.regionId, "实物税来源地区应恢复");
+            Assert.AreEqual(53, loadedReceipt.goodsId, "实物税货物应恢复");
+            Assert.AreEqual(3.25f, loadedReceipt.delivered, 0.001f, "实物税实际入库量应恢复");
 
             Assert.IsTrue(loaded.armies.TryGetValue(army.armyId, out var loadedArmy), "军队应还原");
             Assert.AreEqual(61f, loadedArmy.morale, 0.01f, "军队士气");
@@ -381,6 +493,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(realmId, loaded.PlayerRealmId, "玩家政权");
             Assert.IsTrue(loaded.realms.TryGetValue(realmId, out var loadedRealm), "政权应还原");
             Assert.AreEqual(12345f, loadedRealm.treasury, 0.01f, "国库");
+            Assert.AreEqual(456.75f, loadedRealm.currencySystem.mintedCoinInCirculation, 0.001f, "铸币流通量");
             Assert.AreEqual("title_roundtrip", loadedRealm.primaryTitleKey, "主头衔");
             Assert.AreEqual(realm.heirId, loadedRealm.heirId, "继承人");
             Assert.AreEqual(RealmForm.Nomadic, loadedRealm.realmForm, "政权形态");
@@ -491,6 +604,42 @@ namespace MyriadCreation.Tests.EditMode
             Assert.Greater(researchedInnovation, 0, "前置：应能完成一项革新研究（否则说明内容/前置条件异常）");
             Assert.IsTrue(loaded.Innovations.HasInnovation(realmId, researchedInnovation),
                 "已完成的革新应还原（SaveVersion 14）");
+        }
+
+        [Test]
+        public void SaveLoad_V18WithoutWorldRulesAndOrganizations_UsesSafeDefaults()
+        {
+            GameWorld world = NewWorld();
+            world.WorldRules = new WorldRuleSettings
+            {
+                settlementBuildingLimit = 1,
+                settlementFacilityLimit = 2,
+                districtBuildingLimit = 3,
+                districtFacilityLimit = 4
+            };
+            Assert.IsTrue(SaveSystem.SaveGame(world, SaveName));
+
+            string path = Path.Combine(SaveSystem.GetSaveDirectory(), SaveName + ".sav");
+            SaveData legacy = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+            legacy.version = 18;
+            legacy.worldRules = null;
+            legacy.organizations = null;
+            File.WriteAllText(path, JsonUtility.ToJson(legacy));
+
+            GameWorld loaded = SaveSystem.LoadGame(SaveName);
+            Assert.IsNotNull(loaded);
+            _objects.Add(loaded.gameObject);
+            Assert.IsNotNull(loaded.WorldRules);
+            Assert.AreEqual(WorldRuleSettings.DefaultSettlementBuildingLimit,
+                loaded.WorldRules.settlementBuildingLimit);
+            Assert.AreEqual(WorldRuleSettings.DefaultSettlementFacilityLimit,
+                loaded.WorldRules.settlementFacilityLimit);
+            Assert.AreEqual(WorldRuleSettings.DefaultDistrictBuildingLimit,
+                loaded.WorldRules.districtBuildingLimit);
+            Assert.AreEqual(WorldRuleSettings.DefaultDistrictFacilityLimit,
+                loaded.WorldRules.districtFacilityLimit);
+            Assert.IsNotNull(loaded.Organizations);
+            Assert.AreEqual(0, loaded.Organizations.Count, "旧档不得虚构组织");
         }
     }
 }

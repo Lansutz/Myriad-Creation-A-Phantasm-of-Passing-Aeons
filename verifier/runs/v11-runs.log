@@ -1,0 +1,147 @@
+
+[2026-12-06T22:12:50+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs(36,25): error CS0246: The type or namespace name 'SettlementData' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-06T22:13:07+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 69: sub-cent fallback cargo is removed after further decay
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeDirectAndLegacyRestore() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 249
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 427
+exit_code=134
+
+[2026-12-06T22:13:33+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 69: sub-cent fallback cargo is removed after further decay; actual=4.505081, loss=86.627075
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeDirectAndLegacyRestore() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 249
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 428
+exit_code=134
+
+[2026-12-06T22:13:47+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 72: invalid cargo cannot poison reported loss
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeRejectsInvalidAmounts() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 266
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 429
+exit_code=134
+
+[2026-12-06T22:14:08+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.IndexOutOfRangeException: Index was outside the bounds of the array.
+   at MyriadCreation.Simulation.State.TradeRoute.CalculateEfficiency(TileData[] tiles) in /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/TradeRoute.cs:line 35
+   at MyriadCreation.Simulation.Systems.EconomyManager.CalculateAllRouteEfficiency() in /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs:line 513
+   at MyriadCreation.Simulation.Systems.EconomyManager.DailyTick(Int32 days, Int32 absoluteDay) in /mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs:line 345
+   at Program.ShelfLifeDailyTickSingleApplication() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 288
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 430
+exit_code=134
+
+[2026-12-06T22:14:30+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 81: real delivered food and population can form the destination market
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeDailyTickSingleApplication() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 296
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 430
+exit_code=134
+
+[2026-12-06T22:14:51+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 85: full destination leaves the caravan stranded
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeDailyTickSingleApplication() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 325
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 430
+exit_code=134
+
+[2026-12-06T22:15:17+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 85: full destination leaves the caravan stranded
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.ShelfLifeDailyTickSingleApplication() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 328
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 433
+exit_code=134
+
+[2026-12-06T22:15:39+08:00] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 96: project root supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 23
+   at Program.Wiring() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 374
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Program.cs:line 440
+exit_code=134
+
+[2026-12-06T22:15:48+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=120 wiring=14
+exit_code=0
+
+[2026-12-06T22:16:24+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1547
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-06T22:17:24+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-10T19:57:54+08:00] command=python3 inline D183_DOC_AND_VERIFIER_CHECK
+D183_DOC_AND_VERIFIER_OK files=11
+exit_code=0
+timestamp=2026-12-10T20:26:43+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+exit_code=0
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+timestamp=2026-12-10T20:42:06+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+exit_code=0
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+
+[2026-12-10T13:08:40Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-12T13:35:36Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-12T14:02:28Z] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:20Z] command=dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+[2026-12-12T14:14:33Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Stubs.cs(367,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/Stubs.cs(367,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:17:34Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-12T14:27:40Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:30:01Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+
+[2026-12-13T11:36:51Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-13T11:45:03Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj -c Release
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+exit_code=0

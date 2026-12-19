@@ -1654,6 +1654,32 @@
    "costAuthority": 20.0,
    "durationDays": 120,
    "cooldownDays": 720
+  },
+  {
+   "decreeId": "decree_debase_coinage",
+   "name": "铸币减色",
+   "description": "降低新铸硬币的金属纯度，以同样金属支付更多面值，但损害货币信用。",
+   "requirements": {
+    "minTreasury": 0.0,
+    "minLegitimacy": 0.0,
+    "minCentralization": 0.3,
+    "requiredLawIds": [],
+    "requiredInnovationIds": [
+     701
+    ]
+   },
+   "effects": {
+    "taxMultiplier": 1.0,
+    "stabilityPerYear": -2.0,
+    "legitimacyPerYear": 0.0,
+    "manpowerMultiplier": 1.0,
+    "unrestPerYear": 3.0
+   },
+   "costTreasury": 0.0,
+   "costAuthority": 15.0,
+   "coinPurityReduction": 0.1,
+   "durationDays": 180,
+   "cooldownDays": 720
   }
  ]
 }

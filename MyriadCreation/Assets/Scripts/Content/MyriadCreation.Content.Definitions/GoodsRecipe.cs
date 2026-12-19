@@ -19,11 +19,17 @@ public class GoodsRecipe
 
 	public List<RecipeIngredient> inputs = new List<RecipeIngredient>();
 
-	/// <summary>所需革新 id；0=无要求（当前配方系统尚未在运行时校验，字段先落数据）。</summary>
+	/// <summary>所需革新 id；0=无要求。</summary>
 	public int requiredInnovation;
 
 	/// <summary>所需建筑/设施 id；0=无要求。</summary>
 	public int requiredBuilding;
+
+	/// <summary>日步执行优先级；较大者先执行，同优先级保持目录顺序。</summary>
+	public int priority;
+
+	/// <summary>是否要求同地块存在真实河流；旧配方缺省为 false。</summary>
+	public bool requiresRiver;
 
 	/// <summary>工时（天）；0=未配置。</summary>
 	public float craftDays;

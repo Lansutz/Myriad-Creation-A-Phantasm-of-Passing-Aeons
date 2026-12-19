@@ -58,7 +58,14 @@ Il2CppDumper/
 *.dll
 !Assets/**/*.dll
 
+# ===== 本地运行存档（桌面版/编辑器写游戏根目录）=====
+MyriadCreation/Saves/
+
 # ===== 其他临时 =====
 *.tmp
 *.bak
 *.orig
+
+# ===== 可复核验证工程：保留源码与运行轨迹，排除本地构建产物 =====
+verifier/**/[Bb]in/
+!verifier/runs/*.log

@@ -17,6 +17,7 @@ using MyriadCreation.Simulation.WorldState;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.Systems;
 using MyriadCreation.App.Contracts;
+using MyriadCreation.App.Settings;
 using MyriadCreation.App.Editing;
 using MyriadCreation.App;
 using MyriadCreation.Rendering.Editing;
@@ -63,6 +64,7 @@ namespace MyriadCreation.UI
  // 运行时状态
         private GameState currentState = GameState.MainMenu;
         private bool isPaused = false;
+        private readonly AutoSaveScheduler _autoSaveScheduler = new AutoSaveScheduler();
 
  // 全局事件
         public event Action<GameState> OnGameStateChanged;
@@ -98,6 +100,25 @@ namespace MyriadCreation.UI
             ChangeState(GameState.MainMenu);
         }
 
+        private void Update()
+        {
+            // 空格键暂停与自动存档共用唯一的帧更新入口。
+            if (Input.GetKeyDown(KeyCode.Space) &&
+                (currentState == GameState.Playing || currentState == GameState.Paused))
+            {
+                TogglePause();
+            }
+
+            bool menuVisible = AppServices.MainMenuUi != null && AppServices.MainMenuUi.IsVisible;
+            bool canSave = currentState == GameState.Playing && world != null && !menuVisible;
+            if (_autoSaveScheduler.Advance(
+                Time.unscaledDeltaTime, SettingsService.Current.AutoSaveIntervalMinutes, canSave))
+            {
+                // 固定覆盖同一个 autosave.sav；写盘失败也由 scheduler 进入下一完整周期，避免逐帧重试。
+                TrySaveGame(SaveSystem.AutoSaveSlotName);
+            }
+        }
+
  /// <summary>切换游戏状态</summary>
         private void TryShowGameUi()
         {
@@ -113,6 +134,11 @@ namespace MyriadCreation.UI
 
             switch (newState)
             {
+                case GameState.MainMenu:
+                    // 读档失败回到主菜单时保留旧世界供玩家再次保存，但必须停止其后台 tick。
+                    isPaused = true;
+                    Time.timeScale = 0f;
+                    break;
                 case GameState.Playing:
                     isPaused = false;
                     Time.timeScale = gameSpeed;
@@ -154,6 +180,7 @@ namespace MyriadCreation.UI
 
             ChangeState(GameState.Playing);
             TryShowGameUi();
+            _autoSaveScheduler.Reset();
             OnNewGameStarted?.Invoke();
         }
 
@@ -218,6 +245,7 @@ namespace MyriadCreation.UI
             RebindSettlementIcons();
             ChangeState(GameState.Playing);
             TryShowGameUi();
+            _autoSaveScheduler.Reset();
             OnNewGameStarted?.Invoke();
             onComplete?.Invoke();
         }
@@ -272,12 +300,21 @@ namespace MyriadCreation.UI
             StartNewGameAsync(width, height, seed, wrap, onComplete, NewGameRequestMapper.ToWorldSetup(request));
         }
 
- /// <summary>保存游戏</summary>
+ /// <summary>保存游戏（旧 void 入口保留；需要真实结果时调用 TrySaveGame）。</summary>
         public void SaveGame(string saveName)
         {
-            if (world == null) return;
-            SaveSystem.SaveGame(world, saveName);
+            TrySaveGame(saveName);
+        }
+
+        /// <summary>只有真实写盘成功才复位自动存档计时并发出通知。</summary>
+        public bool TrySaveGame(string saveName)
+        {
+            if (world == null) return false;
+            bool saved = SaveSystem.SaveGame(world, saveName);
+            if (!saved) return false;
+            _autoSaveScheduler.Reset();
             OnGameSaved?.Invoke();
+            return true;
         }
 
  /// <summary>加载游戏</summary>
@@ -311,6 +348,7 @@ namespace MyriadCreation.UI
                 RebindSettlementIcons();
                 ChangeState(GameState.Playing);
                 TryShowGameUi();
+                _autoSaveScheduler.Reset();
                 OnGameLoaded?.Invoke();
                 }
             else
@@ -336,6 +374,19 @@ namespace MyriadCreation.UI
                 ChangeState(GameState.Paused);
             else if (currentState == GameState.Paused)
                 ChangeState(GameState.Playing);
+        }
+
+        /// <summary>局内设置只暴露副本，避免 UI 绕过规范化或误写其它世界。</summary>
+        public WorldRuleSettings GetWorldRuleSettings()
+        {
+            return world != null ? WorldRuleSettings.NormalizeOrDefault(world.WorldRules) : null;
+        }
+
+        public bool TryUpdateWorldRuleSettings(WorldRuleSettings settings)
+        {
+            if (world == null || settings == null) return false;
+            world.WorldRules = WorldRuleSettings.NormalizeOrDefault(settings);
+            return true;
         }
 
  /// <summary>返回主菜单</summary>
@@ -462,14 +513,5 @@ namespace MyriadCreation.UI
             return _settlementDetailPanel;
         }
 
-        private void Update()
-        {
- // 空格键暂停
-            if (Input.GetKeyDown(KeyCode.Space) &&
-                (currentState == GameState.Playing || currentState == GameState.Paused))
-            {
-                TogglePause();
-            }
-        }
     }
 }

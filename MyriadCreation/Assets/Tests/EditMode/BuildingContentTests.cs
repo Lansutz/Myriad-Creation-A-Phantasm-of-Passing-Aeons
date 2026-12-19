@@ -31,7 +31,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(File.Exists(path), "找不到 Buildings.json: " + path);
             Wrapper wrapper = JsonUtility.FromJson<Wrapper>(File.ReadAllText(path));
             Assert.IsNotNull(wrapper);
-            Assert.AreEqual(29, wrapper.buildings.Count);
+            Assert.AreEqual(37, wrapper.buildings.Count);
 
             var ids = new HashSet<int>();
             foreach (BuildingContentDef def in wrapper.buildings)
@@ -41,6 +41,15 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.IsFalse(string.IsNullOrEmpty(def.buildingName));
                 Assert.Greater(def.tier, 0);
                 Assert.Greater(def.buildDays, 0);
+                if (def.storageKind != (int)StorageKind.None)
+                {
+                    Assert.Greater(def.capacityPerTier, 0f, "实体仓储必须有正容量: " + def.buildingId);
+                }
+                if (def.upgradeFrom > 0)
+                {
+                    Assert.Greater(def.upgradeDays, 0, "升级必须定义真实工期: " + def.buildingId);
+                    Assert.IsNotNull(def.upgradeMaterials, "升级材料列表不得为空引用: " + def.buildingId);
+                }
                 foreach (BuildingMaterialCostDef cost in def.materialCost)
                 {
                     Assert.Greater(cost.goodsId, 0);
@@ -65,7 +74,15 @@ namespace MyriadCreation.Tests.EditMode
                     materialCost = new List<BuildingMaterialCostDef>
                     {
                         new BuildingMaterialCostDef { goodsId = 30, amount = 12f }
-                    }
+                    },
+                    storageKind = (int)StorageKind.Goods,
+                    capacityPerTier = 1234f,
+                    upgradeFrom = 99,
+                    upgradeMaterials = new List<BuildingMaterialCostDef>
+                    {
+                        new BuildingMaterialCostDef { goodsId = 40, amount = 7f }
+                    },
+                    upgradeDays = 17
                 }
             });
 
@@ -75,6 +92,11 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(BuildingCategory.Craft, def.category);
             Assert.AreEqual(25, def.buildDays);
             Assert.AreEqual(12f, def.materialCost[30], 0.001f);
+            Assert.AreEqual(StorageKind.Goods, def.storageKind);
+            Assert.AreEqual(1234f, def.capacityPerTier, 0.001f);
+            Assert.AreEqual(99, def.upgradeFrom);
+            Assert.AreEqual(7f, def.upgradeMaterials[40], 0.001f);
+            Assert.AreEqual(17, def.upgradeDays);
         }
 
         [Test]

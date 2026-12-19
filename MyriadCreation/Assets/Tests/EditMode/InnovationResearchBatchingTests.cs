@@ -7,6 +7,7 @@ using MyriadCreation.Simulation.ContentHost;
 using MyriadCreation.Simulation.Scheduling;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.Systems;
+using MyriadCreation.Simulation.Culture;
 
 namespace MyriadCreation.Tests.EditMode
 {
@@ -32,6 +33,67 @@ namespace MyriadCreation.Tests.EditMode
                 return def;
             }
             return null;
+        }
+
+        [Test]
+        public void DailyResearchSchedule_AppliesLearningDifficultyAndPrimaryCultureAffinity()
+        {
+            var innovations = new InnovationTree();
+            const int realmId = 7;
+            const int targetId = 987001;
+            innovations.RegisterInnovation(new InnovationDef
+            {
+                innovationId = 987002, innovationName = "前置甲", researchCost = 100f,
+                field = InnovationField.Agriculture
+            });
+            innovations.RegisterInnovation(new InnovationDef
+            {
+                innovationId = 987003, innovationName = "前置乙", researchCost = 100f,
+                field = InnovationField.Agriculture
+            });
+            innovations.RegisterInnovation(new InnovationDef
+            {
+                innovationId = targetId, innovationName = "文化学习测试", researchCost = 1000f,
+                field = InnovationField.Agriculture,
+                prerequisiteTree = InnovationPrerequisiteNode.Any(
+                    InnovationPrerequisiteNode.Leaf(987002),
+                    InnovationPrerequisiteNode.Leaf(987003))
+            });
+            Assert.IsTrue(innovations.GrantInnovation(realmId, 987002));
+            Assert.IsTrue(innovations.StartResearch(realmId, targetId));
+
+            var realms = new Dictionary<int, RealmData>
+            {
+                [realmId] = new RealmData
+                {
+                    realmId = realmId, primaryCultureId = 9,
+                    coreTiles = new HashSet<int> { 0 }
+                }
+            };
+            var cultures = new Dictionary<int, CultureData>
+            {
+                [9] = new CultureData
+                {
+                    cultureId = 9,
+                    innovationAffinities = new List<string> { InnovationField.Agriculture.ToString() }
+                }
+            };
+            var tiles = new[] { new TileData { exists = true, development = 0f } };
+            var ai = new AIManager();
+            ai.CreateController(realmId, new AIPersonality
+            {
+                researchMultiplier = 1f, fixedArchetype = true
+            });
+            var scheduler = new SimulationScheduler();
+            InnovationResearchSchedule.Register(
+                scheduler, innovations, ai, () => realms, () => tiles, () => cultures);
+
+            scheduler.TickBudgeted(90, 1, 90, 0f, null, out _, out _);
+
+            // 任一前置已满足 1/2：学习难度 0.4 + 0.6×0.5 = 0.7；文化亲和 1.25。
+            Assert.AreEqual(39.375f,
+                innovations.GetResearchProgress(realmId) * 1000f, 0.001f,
+                "90×0.5×0.7×1.25=39.375；两条既有乘子必须进入真实日结调度");
         }
 
         [Test]

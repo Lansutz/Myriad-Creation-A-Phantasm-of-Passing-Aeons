@@ -53,7 +53,7 @@
 | # | 理论立场 | 在游戏里意味着什么 | 禁止做法 | 代码锚点 | 现状偏差 |
 |---|---|---|---|---|---|
 | 1 | **唯物史观**（生产力—生产关系） | 物产与技术（生产力）→ 剩余 → 阶层分化（生产关系）→ 制度（法律/政体）。阶层不是标签，是生产条件的函数 | 用脚本定时"刷出"阶层；不接生产就直接给阶级结构 | `SocialClassAvailability.IsClassAvailable`：每个子类都挂在**具体革新 id** 上（如 Serf←952、Merchant←701/700、Scholar←600+503/504）；`ClassEmergenceEvents`：革新完成→"农奴阶层出现"编年史（`GameWorld.Simulation.cs:266`） | **生产力这一半不存在**：物资只有消耗没有生产（F 域 P0）⇒ 生产关系悬空，阶层涌现只由 AI 研究速度驱动 |
-| 2 | **布罗代尔三时段** | 长时段（地理/气候）只在生成期与低频事件变；中时段（经济周期/阶层/政体）日–月 tick；短时段（事件/人物/战争）事件驱动。三层不得互相污染 | 让季节 tick 覆写长时段；让事件改地形且不可逆 | `world.map.recalculate-dirty`（地形只在 dirty 时重算，`WorldMapSchedule.cs:22`）；`SeasonChangedEvent`/`EconomyDayTickedEvent`；`_chronicle` | **长时段被中时段覆盖**：气候/群系在每季 tick 全表重写（`GameWorld.Simulation.cs:360`，A 域 P0-3） |
+| 2 | **布罗代尔三时段** | 长时段（地理/气候）只在生成期与低频事件变；中时段（经济周期/阶层/政体）日–月 tick；短时段（事件/人物/战争）事件驱动。三层不得互相污染 | 让季节 tick 覆写长时段；让事件改地形且不可逆 | `world.map.recalculate-dirty`（地形只在 dirty 时重算，`WorldMapSchedule.cs:22`）；`SeasonChangedEvent`/`EconomyDayTickedEvent`；`_chronicle` | **D180 已关闭气候覆写偏差**：年度／季节共用唯一入口，换季只写当季湿度，年度字段、群系、肥力与 NPP 不再被季节重写；v8 真实源码验收通过，真实 Unity 复验仍待完成 |
 | 3 | **反辉格史观** | **不设"时代=进步"的硬门槛**。时代只用内容分层与 AI 偏好；同一技术可在不同时代出现，晚期不必更强 | 把 `Era` 作为解锁硬门槛；"科技树越晚越好"的线性叙事 | `InnovationEra.GetPreferenceWeight` 仅用于 AI 排序（`AIController.cs:141-156`），前置判定只看前置图 | ✅ 已符合。**据此否决** `reports/innovation-audit.md` 缺口 #10（"Era 不构成解锁门槛"）——那不是缺口，是设计 |
 | 4 | **历史政治学**（国家形成/制度变迁/权力结构） | 建国有多条路径且各有代价；制度变迁有成本与阻力（推行期、合规度、法理） | 政体随等级自动升级；法律瞬间全球生效 | `StateFormationPath`（5 路径）+ `CultureStageEvolutionHost.FormRealmFromActor`；`LawRealmHost.BeginEnactLaw`（`enactmentDays`）；`DecreePropagationSystem`（逐级下达+合规度） | **5 条建国路径永不发生**：`FormRealmFromActor` 全仓零外部调用者（Lead 亲验，见 §4） |
 | 5 | **人类学**（亲属/仪式/象征/文化相对主义） | 亲属与家族决定继承与联盟；葬俗/崇拜/象征进入文化与信仰；**不评判先进/落后** | 把某种葬俗/信仰标注为"低级"；用单一文明尺度打分 | `FamilyNode`、`CultureData`（葬俗/崇拜向量/物质风格）、`ReligionCatalog` | 家族传统 9 条 JSON 零调用；人际关系只写不读（C 域） |
@@ -196,7 +196,7 @@
   2. 新系统必须说明：全量 O(N) / 增量 O(dirty) / 事件 O(1)；
   3. 预算内跑不完时，系统降级策略明确（延后到下一 tick），而不是掉帧。
 - **已有底座**：`SimulationBudgetGovernor`（4–12ms 自适应，按帧时与积压回调，`MinBudgetMs=4/MaxBudgetMs=12/TargetFrameMs=16.7`）；`TickBudgeted` 超预算条目进 `_pending` 延后（`SimulationScheduler.cs:148-171`）；`SimulationDirtySet` 脏键；`PopulationTick` 用 `Parallel.For`。
-- **现状违反**：影响力叠加层每帧全图跑 Dijkstra（`MapRenderer.Texture.cs:309-318` → `MapWorldViewAdapter.cs:334`），而且这条**查询路径会写模拟状态**（`influenceTier`）；每季全表重写气候/群系。
+- **现状违反**：影响力叠加层每帧全图跑 Dijkstra（`MapRenderer.Texture.cs:309-318` → `MapWorldViewAdapter.cs:334`），而且这条**查询路径会写模拟状态**（`influenceTier`）。每季全表重写气候／群系的问题已由 D180 关闭：季节只更新当季湿度，年度重算仍属显式全量或 dirty 驱动，真实 Unity 性能复验另列。
 
 ---
 
@@ -293,7 +293,7 @@
 |---|---|---|---|
 | 1 | 多路径建国永不发生 | `FormRealmFromActor` 零外部调用者（Lead grep 亲验） | M0.5/M7 前置 |
 | 2 | 唯物史观少了一半：生产力不存在 | 物资 `inventory` 只有播种/到货/读档三个写入者（F 域 P0） | M3 |
-| 3 | 长时段被中时段覆盖 | 每季全表重写气候/群系（`GameWorld.Simulation.cs:360`） | M2 |
+| 3 | ~~长时段被中时段覆盖~~（D180 已关闭） | 历史证据为每季全表重写气候／群系；当前 `PlanetClimateSimulator.UpdateForSeason` 只写当季湿度，v8 以 1048 项行为断言锁定年度不变量 | 已完成代码与独立验收；真实 Unity 复验保留在 M2 外部验收欠账 |
 | 4 | 能动性缺失 | 人物能力零消费者、威望恒 0（C 域） | M8 |
 | 5 | 革新核心对玩家不可见 | 玩家入口 0、mastery 恒 0、`unlockRefs` 零消费（H 域） | M6 |
 | 6 | 人类学层空转 | 家族传统零调用、关系只写不读（C 域） | M9 |

@@ -17,6 +17,12 @@ public class TradeCenterDTO
 
 	public float inventoryCapacity;
 
+	// v19 可选扩展：旧 JSON 缺省 false，保留旧容量口径；新真实世界显式保存分类容量。
+	public bool useFacilityStorage;
+	public float foodStorageCapacity;
+	public float saltStorageCapacity;
+	public float goodsStorageCapacity;
+
 	public List<TradeRoute> tradeRoutes = new List<TradeRoute>();
 
 	public List<IntFloatEntry> localDemand = new List<IntFloatEntry>();
@@ -31,6 +37,10 @@ public class TradeCenterDTO
 			centerName = tc.centerName,
 			centerTileIndex = tc.centerTileIndex,
 			inventoryCapacity = tc.inventoryCapacity,
+			useFacilityStorage = tc.useFacilityStorage,
+			foodStorageCapacity = tc.foodStorageCapacity,
+			saltStorageCapacity = tc.saltStorageCapacity,
+			goodsStorageCapacity = tc.goodsStorageCapacity,
 			tradeRoutes = tc.tradeRoutes
 		};
 		if (tc.inventory != null)
@@ -65,6 +75,10 @@ public class TradeCenterDTO
 			centerName = centerName,
 			centerTileIndex = centerTileIndex,
 			inventoryCapacity = inventoryCapacity,
+			useFacilityStorage = useFacilityStorage,
+			foodStorageCapacity = foodStorageCapacity,
+			saltStorageCapacity = saltStorageCapacity,
+			goodsStorageCapacity = goodsStorageCapacity,
 			tradeRoutes = tradeRoutes
 		};
 		foreach (IntFloatEntry item in inventory)

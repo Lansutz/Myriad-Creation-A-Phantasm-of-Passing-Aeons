@@ -7,6 +7,12 @@ public enum FacilityType
 	Trench,
 	Palisade,
 	Earthwork,
-	Other
+	Other,
+	// 追加而不重排既有枚举，保持旧档兼容。
+	AssociationHall,
+	GuildHall,
+	Farm,
+	Manor,
+	Warehouse
 }
 }

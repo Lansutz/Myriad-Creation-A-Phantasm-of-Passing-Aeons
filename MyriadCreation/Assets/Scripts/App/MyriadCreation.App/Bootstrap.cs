@@ -187,7 +187,7 @@ namespace MyriadCreation.UI
         }
 
  /// <summary>保存游戏</summary>
-        public void SaveGame(string saveName = "autosave")
+        public void SaveGame(string saveName = "quicksave")
         {
             GameManager.Instance.SaveGame(saveName);
         }
@@ -203,14 +203,17 @@ namespace MyriadCreation.UI
  // F5快速保存
             if (Input.GetKeyDown(KeyCode.F5))
             {
-                SaveGame("quicksave");
-                Debug.Log("[Bootstrap] 快速保存完成");
+                if (GameManager.Instance.TrySaveGame("quicksave"))
+                    Debug.Log("[Bootstrap] 快速保存完成");
             }
  // F9快速加载
             if (Input.GetKeyDown(KeyCode.F9))
             {
                 LoadGame("quicksave");
-                Debug.Log("[Bootstrap] 快速加载完成");
+                if (GameManager.Instance.IsPlaying)
+                    Debug.Log("[Bootstrap] 快速加载完成");
+                else
+                    Debug.LogError("[Bootstrap] 快速加载失败，请检查 quicksave 是否存在或已损坏");
             }
         }
     }

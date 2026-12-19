@@ -1508,3 +1508,359 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **WebGL 入口**：`MyriadCreation.EditorTools.WebGLBuild.Build` 只构建 `EditorBuildSettings` 已启用场景（当前 `Main`），关闭压缩以便普通静态服务器预览；批处理必须以 `-buildTarget WebGL` 启动，脚本不在 `-executeMethod` 内切换目标，避免域重载中断构建；不是另写网页替代游戏。
 - **当前验证阻塞**：精确 Unity `6000.6.3f1` 与 WebGL 模块已真实启动，但批处理在脚本编译前因 0 个可用授权、`com.unity.editor.headless` 缺失而 `EXIT=198`，未出现 `COMPILE_OK`。本批没有 EditMode/PlayMode 结果、WebGL 产物、浏览器验证或网页预览；D168 仍是最近完整测试基线。
 - **未收口欠账**：P11.7 的 `Save.World` 折进 `Simulation` 的 A2 最终形态仍按 D167 保留，不借本轮 UI 工作宣称完成。
+
+
+## D170 多基因种族表型与结构化编年史主链（2026-12-05）
+
+- **研究依据与边界**：多基因、等位效应、显性及基因×环境互作参考 Mackay & Anholt（2024，<https://www.nature.com/articles/s41576-024-00711-3>）、Boye 等（2024，<https://www.nature.com/articles/s41588-024-01776-w>）与 Herrera-Luis 等（2024，<https://www.nature.com/articles/s41576-024-00731-z>）；遗传多样性背景参考 Waples（2025，<https://onlinelibrary.wiley.com/doi/abs/10.1111/mec.17670>）。代谢与生活史只采用“经验近似、类群间可变化”的边界，参考 White & Marshall（2023，<https://journals.physiology.org/doi/abs/10.1152/physiol.00015.2023>）和 Brown 等（2022，<https://academic.oup.com/icb/article-abstract/62/5/1479/6651562>），没有把某一代谢指数写成所有物种的固定定律。
+- **遗传单一真源**：运行时仍以 `GenomeInstance` 为唯一遗传真源。默认人类在原 16 位点后追加 32 个复合数量通路位点，共 48 位点；旧位点和等位索引不移动。新复合位点使用 decrease/reference/increase 三等等位、加性效应、部分显性偏差与环境敏感性，频率由族群内容决定创始人抽样，不覆盖既有角色基因组。
+- **连续表型到既有决策**：表型按内容定义的理论最小/最大值归一化；环境效应按等位剂量计算。物种生理需 `inheritSpeciesPhysiology=true` 才继承到种族，未知物种不回退成人类。DNA 个体偏移与种族基线进入寿命、抗性、智武基本能力，再沿既有专精、有效能力、选将、统治者选择和继承链消费；没有新建平行婚姻、生育或选将系统。
+- **旧档兼容**：`GenomeMigration.CurrentVersion=3`；6/16 位点旧数组保留前段，新位点补 reference。旧 `DnaData` 只经适配层进入同一确定性表型主链，不重抽旧角色。族群频率 DTO 深拷贝；`raceId=0` 的内容加载和默认键仓库均已接通。新角色初始化外观与外观标签，默认人族回退定义补齐基因组、物种和生理字段。
+- **计算成本简化**：复合通路位点是可解释的模拟抽象，不对应现实命名基因，不用于医学预测；`0.001` 的复合位点每代突变参数不是现实单核苷酸突变率。默认族群频率是游戏内容初值，不宣称来自现实人群实测。营养环境只接受明确输入，未用健康等字段伪造个体营养摄入；压力沿用人物既有状态。
+- **编年史语义**：字段设计借鉴 W3C PROV-O（实体/活动/代理与来源，<https://www.w3.org/TR/prov-o/>）、W3C/OGC OWL-Time（时间点/区间与精度，<https://www.w3.org/TR/owl-time/>）和 CIDOC CRM（事件、地点、参与者角色，<https://cidoc-crm.org/>），但继续复用现有 `Chronicle`，不引入第二套 Event Store 或庞大 CQRS。
+- **schemaVersion 2**：记录事件 ID、起止绝对日、记录日、时间精度、地块/聚落位置、带实体种类和角色的参与者、原因记录、来源、可信度、修订链及公开字段。旧 `participants` 的既有调用语义保持 realmId，负值不再落成虚构参与者。500 条 FIFO、下一 entryId、修订同 eventId、来源与因果存档深拷贝均有实现。
+- **事实与播报隔离**：`description` 是模拟事实，`publicDescription` 才是公开文本。查询适配器和修订过程不再回退到内部事实；只有缺少新字段的旧公开记录在迁移入口继承旧文本。UI 首绑不回放旧 500 条，之后每 0.2 秒增量读取 Core DTO，空公开文本不生成空播报但仍推进游标，低可信度加“据传”。
+- **事件主线程与历法**：事件 ID、发生年在 `GameWorld.EnqueueEvent` 主线程统一填写；绝对日直接调用 `GameCalendar.AbsoluteDay`，删除 365 天硬编码回退。来源记录引用和 causeEventId 对应的既有 entryId 写入编年史；读档后从保留的 evt:N 记录恢复下一事件 ID 下界，避免重复。全局事件不把结构体默认 0 写成地点/参与者，地块事件从真实归属取得政权；`GameEvent` 使用 Unity 稳妥支持的结构体字段写法。
+- **测试代码与独立检查**：新增 `PolygenicRaceIntegrationTests` 14 例、`ChronicleStructuredTests` 13 例，并扩展 GameWorld 只读接口安全测试。真实遗传源独立 .NET 编译及行为检查 `GENETICS_CORE_CHECK_OK assertions=177`；真实编年史/查询/持久化源独立检查 `CHRONICLE_CORE_CHECK_OK assertions=25`，其中覆盖新增入口不复用现存或已淘汰 entryId、修订参与者空种类/角色回退与去重。终审后 `git diff --check`、RaceDefs JSON、测试属性计数、关键文件大括号结构及新增 .meta GUID 唯一性检查均通过。这些不是 Unity Editor、Unity Test Runner 或整工程编译结果。
+- **验证与发布边界**：本轮仍未获得真实 Unity `[BatchCompileCheck] COMPILE_OK`，未执行 Unity EditMode/PlayMode，未生成 WebGL，未完成浏览器验收或公开发布；D168 仍是最近完整 Unity 测试基线，D169 的授权阻塞记录不被覆盖。P11.7 的 `Save.World` 折进 `Simulation` 的 A2 最终形态继续保留为长期欠账。
+
+
+## D171 固定自动档、游戏根目录与现实时间存档策略（2026-12-06）
+
+- **栏位单一事实来源**：`SaveSlotRules` 在 `Save.Contracts` 中统一文件名与保留名规则；系统自动保存固定覆盖 `autosave.sav`，`autosave` 按大小写不敏感保留，手动入口不能占用。其他手动档不设置栏位数量上限，仅受合法文件名、文件系统和磁盘空间限制；F5 继续使用普通手动档 `quicksave`，不再占用自动档。
+- **桌面存档位置**：Windows/Linux 播放器写可执行文件所在游戏根目录的 `Saves`，编辑器写 Unity 工程根目录 `Saves`，macOS 写包含 `.app` 的游戏文件夹 `Saves`。WebGL/移动等沙箱平台仍用 `persistentDataPath/Saves`；浏览器不能任意写宿主机游戏目录，不以替代网页或虚假路径掩盖这一限制。`MyriadCreation/Saves/` 已加入 `.gitignore`。macOS 若安装到只读的 `/Applications`，该目录策略仍需真实平台权限验收，本轮不静默改回用户目录、也不宣称已解决。
+- **旧档非破坏迁移**：首次文件操作前从旧 `persistentDataPath/Saves` 复制 `.sav` 与 `.sav.bak`；新目录同名文件优先，源文件不删除，`.tmp` 不迁移。迁移先写随机临时文件再 rename，单文件失败只警告并保留旧档。原子写、临档回读、`.bak` 恢复与仅剩备份时的列表可见性继续沿用既有 SaveSystem，不新建第二套存档系统。
+- **五档现实时间**：自动间隔只接受 3/5/10/20/30 分钟，默认 10；`SettingsModel` 负责 PlayerPrefs 往返、非法值回退、AllKeys 清理和重置，设置页提供对应下拉。`AutoSaveScheduler` 使用 `Time.unscaledDeltaTime`，只在 Playing、世界存在且主菜单不可见时累计；暂停/主菜单清零，档位变化重新计时，单帧超长卡顿最多触发一次，写盘失败后等待下一完整周期，避免逐帧重试。
+- **手动保存与大量栏位 UI**：游戏中 Esc → 主菜单 →“保存世界”可输入任意合法手动档名；保存/加载共用同一 SaveSlots 契约与列表。自动档固定置顶且无删除按钮，Linux 上旧 `AutoSave.sav` 与 `autosave.sav` 同时存在时列表只显示一个逻辑自动档；其他档按缓存时间戳倒序，列表接入真正的垂直 `ScrollRect`，不是只用 Mask 裁切。同名手动档第一次点击只提示，第二次才按大小写不敏感语义确认覆盖；新档仍一键保存。保存成功才刷新列表；失败明确提示旧档保持不变并检查目录写权限/磁盘空间。设置页内容坐标改为顶部原点，并使用随窗口收缩的 `ScrollRect + RectMask2D`，低分辨率也能访问应用/重置/取消按钮。
+- **结果真实性修正**：`IGameSession.TrySaveGame` 返回真实写盘结果，只有成功才复位计时并发出 `OnGameSaved`；F5/F9 不再无条件打印成功。`DeleteSave` 只有目标主档/备份确实存在且删除后均消失才返回 true。终审合并了 GameManager 新增自动存档 Update 与原有键盘暂停 Update 的重复方法，保存回调实时读取当前 GameSession，避免捕获过期会话。读档失败仍保留旧世界供玩家再次保存，但 MainMenu 状态明确 `timeScale=0`，避免旧世界在后台继续 tick；不采纳失败即销毁未保存进度的建议。
+- **测试代码**：`SaveStorageLayoutTests` 8 例（目录、同/空/缺失路径、主档与备份冲突迁移、保留名、手动名数量、五档计时等），`SaveSystemAtomicWriteTests` 11 例（含仅剩备份删除与不存在时不得误报），`SaveLoadPanelPlayModeTests` 3 例（二次删除、自动档置顶+真实滚动、手动名/同名覆盖/保存结果），`SettingsModelTests` 16 例（含反射核对全部 Key 常量进入 AllKeys 且不重复），`SettingsPanelPlayModeTests` 2 例（含真实滚动与裁切），`AppSessionContractTests` 7 例（含 MainMenu 暂停保留世界）。原子写测试的目录穿越哨兵改为新 Saves 父目录；自动档 UI 测试使用临时目录和测试服务，不覆盖真实 autosave；真实目录 UI 测试使用每次运行唯一的 GUID 档名，避免覆盖已有同名测试档。
+- **独立验证**：直接编译本轮真实 `SaveSlotRules`、`AutoSaveIntervalPolicy`、`AutoSaveScheduler`、`SaveStorageLayout` 源码，分别以 `UNITY_EDITOR`、`UNITY_STANDALONE`、`UNITY_STANDALONE_OSX`、`UNITY_WEBGL` 宏执行行为检查，结果依次为 `SAVE_POLICY_CORE_CHECK_OK assertions=656`、`656`、`655`、`655`；桌面多的一项是新旧目录必须不同。覆盖五档计时、非法 delta、手动名数量、保留名、路径分支、同/空/缺失路径、主档/备份/孤儿备份迁移、冲突不覆盖、源文件保留与临时文件清理。另对 20 个相关 C# 文件做结构与空白复检，1533 个 .meta GUID 无重复，20 个 asmdef 和 RaceDefs JSON 可解析，关键新增 GUID、测试属性计数、设置滚动绑定与同名覆盖断言通过。以上不是 Unity Editor 编译、Unity Test Runner 或整工程验证；当前工作区没有 .git 元数据，未把自定义空白检查写成 `git diff --check`。
+- **仍未闭环**：本环境没有可用 Unity Editor，本轮未获得 `COMPILE_OK`，未执行 EditMode/PlayMode，未生成 WebGL，未完成浏览器验收或公开发布；D168 仍是最近完整 Unity 测试基线，D169 授权阻塞记录不被覆盖。P11.7 的 `Save.World` 折进 `Simulation` 的 A2 最终形态仍是长期欠账，Core ← World ← Simulation 与 UI 经 Contracts 读取的方向未借本轮改动改变。
+
+
+## D172 P11.7 存档领域适配层折入 Simulation（2026-12-06）
+
+- **最终程序集形态**：原 `Assets/Scripts/SaveWorld` 的 15 个存档实现文件连同 `.cs.meta` 迁入 `Assets/Scripts/Simulation/MyriadCreation.Simulation.Persistence`，目录 `.meta` GUID 同步保留；删除 `MyriadCreation.Save.World.asmdef` 及其 meta。App、Editor、EditMode、PlayMode 删除对 `MyriadCreation.Save.World` 的引用，继续经既有 `MyriadCreation.Simulation` 引用访问同一公开 API。
+- **兼容边界**：命名空间仍为 `MyriadCreation.Infrastructure.Save`，SaveSystem、SaveData、各 Persistence 映射器与 DTO 字段均未改名或改形状；本次是程序集归属调整，不是存档格式升级，不新增兼容壳或第二套保存入口。`Save.Runtime` 仍只依赖 Core + Save.Contracts，Core 保持零项目引用，World 不反向依赖 Simulation，UI 不直接引用 Simulation。
+- **欠账核销**：D167/D169/D170/D171 保留的“Save.World 折进 Simulation”P11.7 代码欠账由此关闭；历史记录不改写。该项不冒充真实 Unity 编译、全量测试或 WebGL 验收。
+- **可复验门禁**：`verifier/v1/save-world-manifest.json` 固定迁移前 15 个文件与目录 GUID；`verify_a2.py` 检查文件落点、GUID、命名空间、19 个 asmdef、依赖方向与全 Assets GUID 唯一性，结果 `A2_VERIFY_OK files=15 asmdefs=19 guids=1532`、`A2_DIRECTION_OK`。
+- **回归**：迁移后直接重新编译真实 SaveSlotRules、AutoSaveIntervalPolicy、AutoSaveScheduler、SaveStorageLayout，编辑器/通用桌面/macOS/WebGL 宏分别通过 656/656/655/655 项断言。所有命令、退出码与输出追加在 `verifier/runs/v1-runs.log`。
+- **外部验证边界**：本项未获得新的 Unity `COMPILE_OK`，未执行 EditMode/PlayMode，未生成 WebGL 或完成浏览器验收；D168 仍是最近完整 Unity 测试基线。其余机制、数值、本地化与外部验证欠账不因 P11.7 核销而自动完成。
+
+
+## D173 P6 营地实体仓储与聚落营建财富消费（2026-12-06）
+
+- **营地容量单一真源**：继续使用 `CampData.supplies`，不新增第二套库存字段、不升级存档版本。`StorageCapacity` 由最小行囊/地窖容积 100 与“人口 × 既有口粮单位 × 180 储备日”的较大值推导；农业、狩猎和捕鱼只接收入库空闲容量。旧档若已超装，保留存量并停止新采集，随日常消费回落，不在首 tick 抹粮。
+- **生态扣减与入库一致**：`EcosystemSystem.HarvestForPeople/HarvestFishForPeople` 增加带默认值的 `maxHarvest` 参数，既有调用保持原行为。实际接受的肉/鱼才从 `wildlife/fishStock` 扣减，装不下的可捕量留在地块；没有通过“先采集再 clamp”制造资源蒸发。
+- **聚落财富消费**：复用 `SettlementTypologySystem` 既有升级主链。下一级营建支出由该级既有人口门槛的 10% 推导，Ⅰ→Ⅱ 为 50 财富；`CanLevelUp` 同时检查人口、建设、防御和财富，`PerformLevelUp` 内再次防绕过并只扣一次。财富不足时保留 `constructionProgress=100`，后续贸易留成到位即可升级，不新增货币、银行或平行市场。
+- **范围校正**：P6 §2 已明确“不做逐人迁移/迁徙路线寻路”，当前人口守恒迁移是过载地块到邻近可承载地块，故不把迁徙路线寻路冒充成可直接施工欠账，也不新增与 Expedition/Army/Navy 平行的路径系统。完整市场价格与货币流通同属 P6 非目标。
+- **测试与独立验证**：`SettlementLifecycleTests` 增加旧档超装、满仓停止采集、部分库容、鱼群守恒、财富不足不升级、财富足够扣款共 6 例，连同既有营地五年演化、迁移和贸易留成回归。直接编译真实 CampData/AgricultureYield/EcosystemSystem 得 `CAMP_STORAGE_CORE_CHECK_OK assertions=2215`；直接编译真实 SettlementTypologySystem 得 `SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18`。A2 架构方向复检通过，所有执行轨迹追加到 `verifier/runs/v1-runs.log`。
+- **外部验证边界**：以上是独立 .NET 真实产品源码检查，不是 Unity Editor 编译或 Unity Test Runner。未获得新的 `COMPILE_OK`，未执行 EditMode/PlayMode，未生成 WebGL、完成浏览器验收或公开发布；D168 仍是最近完整 Unity 测试基线。
+
+
+## D174 市场由人口与真实成交涌现（2026-12-06）
+
+- **缺口复核**：D145 所述“市场只在生成期置位”在施工前仍属实；`AnchorGenerator` 是主要 `hasMarket=true` 来源，贸易到货只增加 `wealth`，没有运行时市场形成端。
+- **形成条件**：新增 World 侧 `SettlementMarketEmergence.TryForm`，要求聚落未毁灭、人口不少于 50 且 `deliveredValue>0`。`EconomyManager.CreditSettlementTrade` 仍只按实际接收入库的货物价值结算，并在同一真实成交点调用市场形成规则；无成交、人口不足或废墟均不形成市场，不读年份、不掷随机数。
+- **复用既有市场**：形成时同时设置 `hasMarket` 并调用 `GetOrCreateMarket`，不是只翻布尔值。已有市场实例与库存原样保留；旧档 `hasMarket=true` 但 `market=null` 时，在下一次真实成交修复缺失对象。未新增第二套价格、货币或库存系统，D145 的“开局初始开发度常量／采集基线”仍是独立欠账。
+- **测试与独立验证**：`SettlementLifecycleTests` 增加人口与成交同时满足、人口不足、零成交、既有市场库存保留 4 例。直接编译真实 `SettlementMarket.cs` 并检查 EconomyManager 实际接线，结果 `MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1`；覆盖门槛、废墟、零成交、旧对象修复与库存保留。
+- **外部验证边界**：本项没有真实 Unity `COMPILE_OK` 或 Test Runner 结果，未生成 WebGL、完成浏览器验收或公开发布；D168 仍是最近完整 Unity 测试基线。
+
+
+## D175 30x 事件队列固定批次与监听器快照（2026-12-06）
+
+- **缺口复核**：D143 的 30x 事件队列只有设计风险说明，没有压力回归。原 `ProcessEvents` 以 `while (_eventQueue.Count > 0)` 追赶队列，监听器回调中持续入队会让单 tick 无法结束；回调中注册/注销监听器还会使 `foreach` 枚举失效。
+- **单一队列**：新增 `GameEventQueue` 作为 GameWorld 唯一待处理队列，不设置丢弃上限、不新建第二套 Event Store。`ProcessBatch` 固定调用开始时的积压量，当前批只处理这些事件；监听器或事件后果新入队的事件保留到下一批，事件 ID 与发生时间仍在 GameWorld 主线程入队时分配。
+- **监听器快照**：每次 `ProcessEvents` 只复制一次监听器列表。本批回调可安全注册/注销，集合变化从下一批生效，避免每个事件分配数组和修改枚举器异常。并行生产者仍先进入既有 ConcurrentQueue，再由主线程汇入同一 GameEventQueue。
+- **测试与独立验证**：`ChronicleStructuredTests` 新增 3 例：30 个高速步 × 1000 事件共 30000 条的压力测试，断言全部处理、Pending=0、编年史保留 500 条且 evt:29501–evt:30000 唯一；重入监听器后续事件下一批处理；回调注销自身安全且下一批不再接收。直接编译真实 GameEvent/GameEventQueue 并检查 GameWorld 接线，结果 `EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 wiring=1`，同时覆盖 FIFO、连续 30 批重入和空批。
+- **边界**：独立检查耗时只作诊断，不设跨机器不可靠的毫秒硬门；本项不是 Unity Editor 编译或 Test Runner 结果。真实 Unity、EditMode/PlayMode、WebGL 与浏览器验收仍未完成，D168 仍是最近完整 Unity 测试基线。
+
+
+## D176 游戏设置／局内规则分离与组织生产实体空间承载（2026-12-06）
+
+- **设置边界**：全局“游戏设置”继续使用 `SettingsModel + PlayerPrefs`，按本游戏内容分为画面与场景表现、界面与世界信息、音频、新游戏与存档；建筑人物 10/20/25/30 只限制 UI 行数，不是人口或结构容量。新增“局内设置”只经 `IGameSession` 读写当前 `GameWorld.WorldRules`，包含聚落／区划各自独立的建筑与设施上限，范围 0–4096；不读写 PlayerPrefs，不回写新游戏默认值。
+- **存档单一主链**：`SaveVersion` 升至 19。`WorldRuleSettings`、`OrganizationData` 列表以及设施的 `hostBlockId/districtBlockId` 进入既有 SaveSystem 与 HabitationSite 映射，不新建第二套世界存档。v18 及更早旧档缺少新字段时使用默认规则和空组织列表；新局初始化重置规则与组织，避免复用 GameWorld 时跨世界污染。
+- **容量真实约束**：`SettlementStructureCapacity` 分别统计聚落与区划的建筑、设施；District 节点不计为建筑，嵌套区划不重复计数。达到上限只拒绝后续新增，调低上限不删除旧实体。外部聚落的父节点不能绕过归属检查；设施宿主必须真实存在，设施区划必须与宿主建筑一致。旧档恢复仍允许保留超容量或旧式无宿主设施。
+- **组织与行会**：组织具有稳定 `organizationId/settlementSiteId/hostBlockId/hostFacilityId`。新组织与行会通过既有 `SettlementBlock + FacilityData` 创建空间承载；建筑或设施任一步失败不得遗留半个承载物或孤儿组织。承载物毁坏或聚落消失只使组织非活跃，不抹除身份；修复或真实读档恢复后由 `Reconcile` 重算活跃状态；每日模拟调度也会重算，不停留在读档时一次性修正。
+- **农场与庄园**：共享 `ProductionEstateFactory` 同时生成真实建筑和设施，可挂入既有聚落—区划链，也可创建真实独立 `SettlementData` 并注册进现有世界聚落表。`AnchorGenerator` 已在既有额外村落候选中确定性地混合农场、庄园与普通村落，复用原锚点、人口、沿海状态、开发度和经济初始化，不增加锚点、不突破 `initialSettlementCount`；世界运行时入口必须解析真实锚点，不能产生 `tileIndex=-1` 的悬浮聚落。
+- **既有下钻 UI**：主菜单增加“局内设置”，无世界时禁用。聚落查询 DTO 增加组织名称与活跃状态；有宿主建筑的设施由建筑行代表，避免重复显示，旧式无宿主设施按真实区划归组。继续沿用“聚落 → 区划 → 设施／建筑 → 人员／组织”，没有新增大厅、场景或平行人物／组织 UI。
+- **测试源码**：新增规则规范化、容量独立、调低不删除、外部父节点／孤儿宿主拒绝、组织生命周期、创建原子性、农场／庄园双形态、局内面板真实滚动与应用、会话副本、v18 缺省迁移、存档组织往返和聚落查询去重等 EditMode/PlayMode 测试源码。它们尚不是 Unity Test Runner 已执行结果。
+- **独立验证与回归**：直接编译真实产品源码的规则／承载检查通过 `WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10`，其中直接执行真实 `AnchorGenerator`，验证农场／庄园／普通村落混合、唯一地块占用、完整承载和人口种子；A2 通过 `files=15 asmdefs=19 guids=1541` 与 Core←World←Simulation、UI Contracts、Save.Runtime 收窄检查。四平台存档策略 656/656/655/655、营地 2215、财富 18、市场 16、事件队列 30104 项断言均复跑通过。失败命令与源码路径修正同样追加到 `verifier/runs/v2-runs.log`；检查工程已补固定源码路径默认值，避免相对路径依赖工作目录。
+- **外部验证边界**：本轮没有真实 Unity `COMPILE_OK`、EditMode/PlayMode、WebGL、浏览器或公开发布结果；D168 仍是最近完整 Unity 测试基线。独立 .NET 检查不得写成 Unity 通过，预览不得写成上线。
+
+
+## D177 默认自然采集基线与人口—土地开发守恒（2026-12-06）
+
+- **自然局与成熟沙盒分离**：`WorldSetupOptions.CreateDefault()` 启用 `startWithForagerCamps`，继续不预置政权、君主、军队或国教；`CreateStandard()` 保持关闭，继续使用成熟村镇及 D176 的独立农场／庄园生成。自然局的 AnchorGenerator 结果只作为选址与人口候选，不预置市场、港口、堡垒或成熟生产聚落。
+- **复用既有栖居链**：`GameWorld.ConvertCandidatesToForagerCamps` 清除临时候选聚落，通过既有 `CampManager.EstablishCamp(CampType.Forager)` 在真实陆地锚点建立采集营地，不新增游群经济、地图单位或聚落 UI 平行体系。`CampType.Forager=5` 追加在旧枚举值之后，`Custom=99` 不变；营地名称、存档字符串与既有永久度→聚落演化链继续生效。
+- **人口不双写**：AnchorGenerator 用 `GeneratedPopulationSeed(tileIndex, blockIndex)` 精确记录候选生成时追加的人口块，转入 `CampData.population` 前按记录移除；既有块和记录之后追加的块均不动。数量上限裁掉候选聚落／锚点时共用同一清理算法，记录成功消费后立即删除，重复转移不得误删后续人口；成熟与自然两种模式共用这一规则。公开 `GenerateSettlements()` 与完整地形生成调用同一私有路径，不能绕过采集基线、数量上限或人口清理。
+- **开发度推导**：省中心、港口和额外聚落的初始开发不再按槽位随机填常量，而由实际人口与选址土地准备程度推导。成熟沙盒维持 1–50 的既有量级；自然采集候选限制在 0–1，并通过既有 `development/50` 映射为极低土地准备度。军事堡垒生成不在本轮人口开发推导扩展范围内。
+- **真实植物采集**：采集营地的植物口粮来自 `EcosystemSystem.GatherPlantsForPeople`，普通营地仍读原农业劳动产出；狩猎、捕鱼和 `CampData.supplies` 实体容量继续共用。植物基础需求为 0.01/人/日，狩猎和捕鱼作为补充。产出同时受剩余植被与仓储接收量限制，只有实际入库食物才扣植被；植被耗尽后由月度生态演替恢复，采集调用不得按 NPP 当场重置。
+- **测试源码**：新增默认／成熟预设分离、真实默认世界只生成 Forager 营地、锚点与地块占用、人口不双写、同地块多候选连续移除、数量裁减清理、采集营地长期补给与既有演化链、植被容量／仓储／耗尽恢复等 Unity EditMode 测试源码。它们尚未经 Unity Test Runner 执行，不计入 D168 的通过数。
+- **verifier v3/v4**：新验收独立于 v1/v2，标准分别位于 `verifier/v3/ACCEPTANCE.md` 与 `verifier/v4/ACCEPTANCE.md`。直接编译真实 CampData/AgricultureYield/EcosystemSystem，执行 2200 日采集与月度生态恢复，结果 `FORAGER_CAMP_CORE_CHECK_OK assertions=2214`；v3 直接执行真实 AnchorGenerator 并检查自然局转换与人口清理接线，结果 `FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7`。v4 独立验证既有块／生成块／后追加块、同地块多生成记录的索引修正、一次性消费、公开入口、预设清理和营地身份，结果 `FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10`；v3 不吸收新增验收。v1/v2 历史验收分别复跑 2215、63+10 项；四平台存档 656/656/655/655、财富 18、市场 16、事件队列 30104 与 A2 均通过。验证工程路径／启动失败及修正命令全部追加到 `verifier/runs/`，不写成产品行为失败。
+- **校准与外部验证边界**：本项只建立可运行的采集起点，不证明第一座城市落在 5000–7000 年；旧 `firstCity=109` 观测属于预置村镇历史基线，必须后续用新自然局长跑重新测量。真实 Unity `COMPILE_OK`、EditMode/PlayMode、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线。
+
+
+## D178 研究换项、文化学习与有效学识一致性（2026-12-06）
+
+- **换项点数归属**：`InnovationTree.StartResearch` 在切换到不同革新时清零旧项目研究点，重复开始同一项目保留进度；研究点不再跨项目继承，也不因 UI 或命令重复提交而意外清零。D156 的 `researchRate × deltaDays` 日结批处理保持不变。
+- **学习与文化进入真实日结**：`InnovationResearchSchedule` 继续读取 AI 的政权基础研究速率，并对当前项目应用既有 `GetEffectiveResearchRate`：备选前置按已掌握比例计算学习难度，无前置时为 1；当前研究领域或 `affinityTags` 与主文化匹配时应用 1.25 倍文化亲和。GameWorld 注册时传入真实 `cultures` 表，不新增第二套研究调度。
+- **个人验证统一有效属性**：`ResearchPlanExecutor` 的实际验证进度改读 `CharacterData.GetEffectiveStats` 的有效学识，与既有突破概率和预估时长使用同一属性口径；特质修正不再只影响展示或部分判定。
+- **旧月度模型退场**：删除零调用的 `MonthlyTickProgress`、私有死方法及 `InnovationProgressConfig.cs/.meta`。`InnovationProgress` 与存档 DTO 仅为旧档兼容保留，现行主链仍是实践池、政权研究点及个人发现→政权验证→固化路径，未另造平行进度互通体系。
+- **测试源码**：新增换项清零／同项保留、90 日跳步下学习难度与主文化亲和、个人验证使用有效学识的 Unity EditMode 测试源码。文化测试构造两个备选前置掌握其一，学习难度为 0.7，基础速率 0.5、亲和 1.25、90 日期望研究点 39.375；个人测试用原始学识 50、学习修正 -40 得到有效学识 10，可区分新旧行为。上述测试尚未由真实 Unity Test Runner 执行。
+- **verifier v5**：直接编译并执行真实 `InnovationTree`、`InnovationResearchSchedule` 等源码，覆盖换项、同项重启、90 日跳步、无文化回归、学习难度、文化亲和、有效学识接线和旧月度模型移除，最终结果 `RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6`。首次运行因新增 `InnovationDef` 引用缺少 using、验证工程缺少 `CapabilityChannels.cs` 而编译失败，修正后复跑通过；失败与成功命令均追加到 `verifier/runs/v5-runs.log`，v1–v4 不吸收本版验收。
+- **量纲与范围边界**：政权基础速率读取通常 0–1 的 `TileData.development`，不是 1–50 的 `SettlementData.development`；本轮不采用混用量纲得出的速率上限或衰减建议，不改基础速率常数。城市形成仍未新增革新门槛，需先核验内容与开国知识循环依赖；本项也不证明新自然局长周期城市校准。
+- **独立复核**：研究 reviewer 对目标产品文件、新增 Unity 测试源码和 v5 轨迹复核后无新增阻断，确认文化空值安全、`deltaDays` 只乘一次、真实文化表注册、有效学识调用和旧月度模型无残留；该结论不扩展到真实 Unity 集成运行。
+- **外部验证边界**：真实 Unity `COMPILE_OK`、EditMode/PlayMode、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线；独立 .NET 真实源码检查不得写成 Unity 通过。
+
+
+## D179 实体仓储、分类容量与税收守恒主链（2026-12-06）
+
+- **真实开工与承载**：建筑内容表由 29 条扩为 36 条，新增粮仓升级、盐仓／盐库、货栈／货仓与金库／国库金库；仓储类别、每级容量、升级前置、材料与工期由 Buildings.json 进入 BuildingCatalog。真实世界开工同时核验政权国库和地块所属区域库材料，失败不创建施工记录；新仓储完工必须生成真实 Warehouse SettlementBlock 与 FacilityData，设施失败回滚节点。升级锁定并复用同一 blockId／facilityId，施工期间旧实体与旧容量继续存在，旧前置记录不能凭同节点 id 误拆新建筑。
+- **施工持久化与失败语义**：ActiveBuilding 增加升级目标与完工节点身份，既有 SaveSystem 捕获／恢复 activeBuildings，存档版本保持 19，新字段按可选兼容处理。计划推进遇到记录缺失或真实实体完工失败返回明确失败，不再只扣工期却假报建筑完成。主 SaveSystem JSON 往返、缺材料 AI 不立项等 Unity 测试源码已补齐，但尚未由 Unity Test Runner 执行。
+- **区域分类库存**：真实区域库按食物、盐、普通货物分别限制新增入库，容量由有效 Warehouse 设施、宿主 block、BuildingDef.storageKind／capacityPerTier 与等级派生；临时基线为食物 1000、普通货物 2000、盐 0。旧 TradeCenterDTO 缺省继续使用旧总容量，出现真实设施后切换分类模型；降容量和设施失效不删除既有超装库存。仓储不再套用肥力、市场发展或行政秩序等通用建筑效果。
+- **聚落与区域读数同源**：SettlementMarket 是本地非国库实货总库存，TradeCenter 是另一区域分类库存，二者不直接互换库存或容量。SettlementEconomy 通过 World 层 `Func<SettlementBlock,float>` 接收 Simulation 按建筑定义给出的容量，不增加 World→Content／Simulation 依赖。多座食物／盐／普通货物宿主合计，国库、未完工、禁用、失效与毁损不计，区域临时基线不重复计入本地实体容量；真实宿主全部失效后不得回退旧公式复活容量，旧式无定义块树仍保留兼容读数。
+- **国库实物与税收守恒**：TreasuryVault 部分接收入库，地方只扣除实际发运量，国家库拒收部分留地方，发运与实收之差为运输损耗，只按实际入库量记录税收。`realm.treasury` 仍是抽象货币支付余额唯一真源，vault 只存实物储备；删除零调用且会错误镜像两种资产的 ReconcileNationalCurrency。最后金库失效后实物容量按设计归零，不回退无限容量，也不删除既有实物。
+- **拆除对账**：拆除后按剩余真实完成建筑重算 TileData.buildingLevels；仓储升级前置历史记录和已移除实体不能留下虚假等级。升级保留 blockId 的拆除必须同时匹配当前 buildingDefId。
+- **独立验证**：v6 最终通过 `STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9`；新增标准未覆盖旧版本，v7 独立通过 `STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13`。首次旧记录误拆、JSON 字段解析、验收器路径、聚落容量测试把区域临时基线重复计入等失败均保留在 runs。历史回归复跑通过：事件队列 30104、市场 16、营地 2215、财富 18、规则承载 63+10、采集 2214、生成 42+7、生成复核 64+10、研究 26+6，四平台存档 656/656/655/655；A2 为 `files=15 asmdefs=19 guids=1543`，Core←World←Simulation 与 UI Contracts 方向保持。
+- **审查与外部边界**：独立静态审查发现拆除等级残留和危险死代码后已修复；其余建议按实际版本与资产边界复核，未把新实体虚构为 v18 旧档数据，未将货币与实物强行并账，也未把超装时拒绝继续新增误判为缺陷。v7 最终只读复核确认容量回调无递归、失效不复活旧公式、无反向依赖、拆除身份与等级对账正确、新增 Unity 测试源码无确定性编译错误、日志可复现且危险货币镜像零残余调用，无新增阻断；大型聚落按宿主建字典仅为非阻断性能建议。真实 Unity COMPILE_OK、EditMode／PlayMode、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线；独立 .NET 检查不是 Unity 通过。
+
+
+## D180 年度／季节气候统一与长时段状态保护（2026-12-06）
+
+- **共享年度基准**：新增 World 层 `AnnualClimateModel`，集中年度基础温度与主气候带分类；`PlanetTerrainGenerator` 原公共方法改为共享模型包装，生成、破碎化补算和地形重算不再各自复制公式。新增源码与 Unity 测试均带独立 .meta，A2 GUID 唯一性保持。
+- **唯一气候入口**：全量、增量和换季继续统一经过 `PlanetClimateSimulator`。年度路径使用同一 `AtmosphericCirculation` 和当前 `GenConfig.ApplyToGCM`／全局温度偏移委托；`GameWorld.CalculateClimate` 只委托年度全量入口，删除 GameWorld 私有环流字段、第二套年度温度／降水公式和零调用 `DetermineBiome`，World 不新增 Simulation／Content 依赖。
+- **时间尺度不变量**：年度重算按当前海陆、海岸、相对高程、坡度和环流结果更新年均温、年降水、气候带、Holdridge 群系、肥力、移动成本、NPP、年积温与年无霜期；海地块肥力为零，增量重算只应用标脏地块且不重置既有植被／野生动物。换季以当前年均温为环流输入，只更新空气／土壤湿度，不回写年度字段、群系、肥力或 NPP，关闭季节 tick 污染长时段状态的问题。
+- **Unity 测试源码**：新增 4 例 EditMode 测试，覆盖四季年度字段不变、共享温度／分类／肥力／NPP、高程上升降温、未标脏哨兵隔离和生成器包装委托。测试纬度直接读取同一 WorldConfig，避免期望公式使用另一常量；这些测试尚未由真实 Unity Test Runner 执行。
+- **verifier v8**：直接编译执行真实年度模型、环流、气候模拟器、Holdridge、BiomeAttributes、EcologyModel 与 GameCalendar，最终 `ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1048 wiring=12`。首轮发现换季环流输入丢失全局温度偏移，已修为读取当前年均温；后续陆地高程用例误选海洋及测试纬度常量错误均按夹具问题修正，没有放宽产品断言。失败、shell 管道错误和成功结果全部保留在 `verifier/runs/v8-runs.log`，README 只追加 v8 索引。
+- **历史回归**：A2 通过 `files=15 asmdefs=19 guids=1545`，方向保持 Core←World←Simulation、UI Contracts；自然生成 42+7、生成复核 64+10、采集营地 2215、事件队列 30104、仓储 v6 167+9、仓储 v7 174+13 均通过。事件队列首次因 `dotnet run` 下相对 EVENT_SRC 解析失败，改绝对路径后通过并保留失败。四平台存档策略复跑为 656/656/655/655。
+- **复核与生成入口修正**：v8 独立 reviewer 无阻断项，指出 seed 公开入口尚未经过注入配置的 PlanetClimateSimulator，以及 GenerateAll 存在一次重复年度调用。现已在 `GenerateTerrain(seed)` 的下游政权／省份／聚落生成前调用统一 CalculateClimate，并移除 GenerateAll 在水文重算前的冗余调用；水力侵蚀改变高程后的最终重算保留。复核后 v8 再验为 `ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14`。构造函数的 seaLand 兼容参数暂保留，未虚构其新用途。
+- **外部验证边界**：本项关闭的是双气候模型和季节覆写年度状态的代码欠账，不代表 S1 其他地形／河网欠账关闭，也不证明长周期城市校准。真实 Unity COMPILE_OK、EditMode／PlayMode、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线；独立 .NET 检查不是 Unity 通过。
+
+
+## D181 真实金属铸币与在途商队主存档（2026-12-06）
+
+- **革新与发行分离**：革新 701 完成事件只调用 `CurrencySystem.UnlockCoinage` 解锁既有货币阶段，不直接加钱、不消耗储备。实际发行由 `TryMintCoin` 消耗国家 `TreasuryVault` 中真实 Metal 物产，按金属 baseValue 与 coinPurity 计算面值，经 `RealmTreasury.Add` 进入唯一抽象支付余额 `realm.treasury`；`mintedCoinInCirculation` 只记录累计发行面值，不是第二份余额，goldReserve／silverReserve 和实物 vault 没有被强行并账。
+- **真实经济消费者**：`EconomyManager.ProcessCoinage` 接入既有经济日步，按 100 面值基础支付需求与每 tick 最多 10 单位金属的预算发行，达到需求后停止，不自动抽空全部储备。多种金属在同一实物预算内按单位金属面值降序、goodsId 稳定次序结算，避免低价值金属先耗尽预算；每次实际发行写入既有 TreasuryLedger 的 coinage 流水。EconomySchedule 将同一当前日传给日步和 EconomyDayTickedEvent。长周期批量天数下铸币与商队一样仍按 tick 近似，未伪造成逐日完全等价。
+- **贬值语义**：移除从未使用的 amountMinted 假发行参数；DebaseCoin 只调整纯度与实际纯度差对应的通胀。后续铸币在单位面值金属含量下降时可从同一金属产生更多面值，但实物储备仍只扣一次。贬值政策入口、纸币发行与金银准备金生产链仍是独立欠账，本项不宣称全部货币制度完成。
+- **在途状态入档**：新增显式 `CaravanSaveData`／`CaravanCargoSaveData`，复用既有 EconomyManager._caravans，不新增运输队列。主 SaveData v19 可选保存 caravans 与 nextCaravanId，覆盖货物、起讫区域、当前节点、移动进度、运输方式、速度、容量和滞留天数；读档在子系统与贸易中心恢复后回填同一 EconomyManager。重复 id 不重复占位，无效货物条目不生成幽灵库存，next id 推进到实体最大值之后，恢复实体不被之后的新发车上限裁剪。旧档 null 恢复空表。
+- **Unity 测试源码**：新增并扩充 CurrencyStageTests，覆盖未解锁不发行、真实革新完成事件、金属／面值守恒、日步需求上限、多金属面值优先级和贬值发行；EconomyConservationTests 增加商队货物与滞留恢复，SaveSystemRoundTripTests 增加主存档商队全字段、next id 和铸币流通量往返。均尚未由真实 Unity Test Runner 执行。
+- **verifier v9 与回归**：v9 直接编译真实货币、经济、商队、贸易和国库源码，最终 `COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12`。首轮修复 DTO 命名空间层级，第二轮修复 GoodsDef 值类型空判断，第三次失败为 System.Text.Json 夹具未启 IncludeFields，改夹具后通过；失败均保留在 runs，没有放宽产品断言。仓储 v6 `167+9`、v7 `174+13` 与 A2 `files=15 asmdefs=19 guids=1547` 复跑通过，README 只追加版本索引。
+- **独立复核修正**：v9 reviewer 无阻断，指出最终气候后的肥力收尾、GenerateAll 注释、多金属预算顺序和恢复商队容量语义。三个下游生成入口现均在最终气候后重新夹取肥力；旧档商队货物不按之后的新装货容量静默截断，避免销毁在途库存。相关 v8 复验为 `1055+14`，v9 与仓储历史回归在当前人口 API 下复跑通过。
+- **剩余边界**：在途货物保质期衰减、税收／国库流水持久化、纸币与贬值政策消费者不在本切片内。真实 Unity COMPILE_OK、EditMode／PlayMode、WebGL、浏览器和公开发布仍未完成，D168 仍是最近完整 Unity 测试基线；独立 .NET 检查不是 Unity 通过。
+
+
+## D182 自然聚落生产、真实交换与人口守恒分工（2026-12-06）
+
+- **不赠送城市条件**：默认自然局仍从真实采集营地开始，不在营地演化时直接设置固定市场、中心地职能、城市、政权、革新或人口。城市形成继续要求人口、开发、市场、中心地、非农比例、营建与 180 天口粮；本轮明确不增加城市革新门槛，政权形成后的开国知识授予顺序不变，避免“城市需要政权、政权需要城市”的循环依赖。
+- **无政权基础生产不等于绕过门禁**：手工 `mill_wheat` 与 `mill_rice` 在真实 Recipes.json 中使用 `requiredInnovation=0`，青铜、冶炼等继续保留革新门禁。`requiredBuilding>0` 时，空调用回调不再被视为建筑已经满足；生产日步读取同地块 `BuildingSystem` 的真实完工 `ActiveBuilding`，未完工或缺失建筑不消耗原料。
+- **区域—聚落实物配方物流**：`SettlementProduction.ProcessRegionalRecipe` 复用既有 `TradeCenter.inventory`、`SettlementMarket.inventory` 与 `TryCraftCore`，不新建平行生产或库存系统。缺失原料先完整预检，区域不足不部分扣取；成功转移后才消耗和产出。成品按区域实际接收量入库，区域消耗原料腾出的库容可用于部分交付，未接收成品留在本地并可在后续 tick 续传；区域＋聚落不镜像、不重复汇总。
+- **交换与市场证据**：本地生产与商队到货共用 `RecordExchange + TryForm`。只有实际交付价值累计 `tradePower` 并参与固定市场判定，人口至少 50、未毁灭和正交付价值门槛保持不变；本地既有滞货续传只在真实入库时计一次。未采用“同区域所有聚落分享一次交付积分”的建议，避免复制交换证据。
+- **非农分工与城市顺序**：既有聚落类型日步在市场、贸易／中心地职能和口粮剩余满足时，按实际 `deltaDays` 从既有农民块逐步拆出自由民，目标非农比例最高 12%，使用 `PopulationLedger.SplitToNewBlock` 保持总人口精确守恒。每个既有源块每轮最多处理一次，避免首块反复减半造成批量停滞。营地演化复用既有地理类型派生，未设防营地不免费获得木栅；城市可先形成，政权后形成。
+- **Unity 测试源码与夹具**：新增真实 Recipes.json 磨面、满仓滞货续传、革新门禁和无政权自然城市 4 例 EditMode 测试源码；生产日步夹具使用真实 102 粮仓与完工 Warehouse 设施，建筑门禁测试明确无建筑不可炼铁。旧 NaturalEmergenceTests 的默认世界断言改为真实采集营地，直接考建国规则的测试使用无政权、非采集开局夹具，自然长跑仍保留默认采集起点。所有 Unity 测试均尚未由 Test Runner 执行。
+- **verifier v10 与历史回归**：v10 直接编译执行真实人口、市场、区域库存、配方、生产日步和分工源码，最终 `NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18`，覆盖缺料不扣料、建筑与革新门禁、部分入库、滞货续传、实际交付、同地块完工建筑、多块人口转移和真实内容门禁。市场 `16+1`、营地 2215、生成 `42+7`、生成复核 `64+10`、年度气候 `1055+14`、铸币商队 `81+12`、仓储 `167+9`／`174+13`、四平台存档 `656/656/655/655` 均复跑通过；A2 为 `files=15 asmdefs=19 guids=1547`，方向保持 Core←World←Simulation。历史夹具补充 Core.Data 人口读取与市场字段的编译失败同样保留在 runs。
+- **独立复核与未完成边界**：首轮 reviewer 发现建筑门禁绕过和农民块拆分问题后已修复；复核所述无限循环经实际条件核对为会提前退出的批量停滞，未伪称存在已复现死循环。修复后第二轮 reviewer 启动因账户配额耗尽失败，故只有主执行方行为回归结果，没有第二轮独立通过结论。7000 年观测继续 Explicit，尚未实际运行新自然局长跑，不更新 firstCity／firstRealm 基线；真实 Unity COMPILE_OK、EditMode／PlayMode、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线。
+
+
+## D183 在途商队真实保质期与单 tick 衰减归属（2026-12-06）
+
+- **同一货架期口径**：`EconomyManager.ProcessCaravanShelfLife` 与区域 `ProcessShelfLife` 共用定义优先级：`shelfLifeDays>0` 时日损耗率为 `1/shelfLifeDays`，否则使用非负 `spoilagePerDay`；剩余量为 `before × Pow(max(0,1-Clamp01(lossPerDay)),days)`。0 天与负天数不衰减，批量 tick 使用实际天数；剩余低于 0.01 时移除并计为全部损失，返回值等于本批真实原量减剩余量。
+- **每批货物每 tick 只衰减一次**：日步保持 `InitiateTrades → MoveCaravans → ProcessCaravanShelfLife(span) → … → ProcessShelfLife(span)`。移动和卸货仍按 tick 近似，保质天数按 `deltaDays`；刚交付货物已经离开商队，只参与区域库存衰减，仍在途货物只参与商队衰减。未采用“移动前先腐蚀、到货后再区域腐蚀”的方案，因为会对同一批新交付货物重复结算。
+- **滞留、完全腐烂与贸易证据**：目的地满仓未接收入库的货物仍属在途并继续衰减。完全腐烂的空载商队在下一移动阶段安全移除，不向来源或目的地复制货物，不增加聚落财富、`tradePower`，也不触发固定市场形成。真实正交付仍在区域货架期结算前按实际入库价值记账，腐烂的事后库存损失不倒改已发生交易。
+- **旧档与实体守恒**：继续复用 `EconomyManager._caravans` 和既有 `CaravanSaveData`／`CaravanCargoSaveData`，不增加每货物时间戳、不新增运输队列、不升 SaveVersion 19。Capture／Restore 后按当前 GoodsDef 继续衰减，恢复实体不按之后的新装货容量或新发车上限裁减。非保质期货物不变，损失与剩余量可守恒对账。
+- **非法数值边界**：实际测试发现 NaN／Infinity 货物会污染损失统计。商队衰减入口现清理 NaN、Infinity 和负量，这些非法存量不计为真实货架损失，也不能成为后续交付财富；非法天数直接返回 0。正常有限货物的公式不变，区域库存的非法值全面治理不在本切片内。
+- **Unity 测试源码**：`EconomyConservationTests` 新增旧商队 DTO 恢复后两天衰减与质量守恒、真实 DailyTick 到货两天只衰减一次两例测试；v11 另覆盖 fallback 损耗率、0／负天数、32 天完全腐烂、满仓滞留、仍在途不提前到货、空商队与无虚假市场证据。所有 Unity 测试源码尚未由真实 Test Runner 执行。
+- **verifier v11 与历史回归**：最终实跑 `CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15`。v9 `COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12`、v6 `167+9`、v7 `174+13` 复跑通过；A2 为 `files=15 asmdefs=19 guids=1547`，Core←World←Simulation、UI Contracts 和 Save.Runtime 方向保持。命名空间、测试剩余率算式、非法数值、日步夹具、市场桩和满仓容量夹具等失败及修正均保留在 runs，没有把失败改写成首轮通过。
+- **独立复核与剩余欠账**：独立 reviewer 启动因账户配额耗尽失败，没有独立无阻断结论。在途保质期代码欠账关闭，但税收／国库流水持久化、纸币发行、金银准备金生产链、贬值政策消费者及同区域多聚落目的地设计不随之关闭。真实 Unity COMPILE_OK、EditMode／PlayMode、自然局长跑、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线。
+
+
+## D184 货币与实物税流水主存档及跨局隔离（2026-12-06）
+
+- **凭据不是第二真源**：`TreasuryLedger` 的货币收支继续服务 `GetRealmBudgetReport`，`TaxReceiptLedger` 的实物税凭据继续服务 UI／长跑断言；`realm.treasury`、`TreasuryVault`、地方 `TradeCenter.inventory` 的结算真源不变。流水只证明已发生交易，不从流水重算或修补余额。
+- **显式 DTO**：新增 `TreasuryTransactionSaveData`（realmId、absoluteDay、amount、reason）和 `TaxReceiptSaveData`（realmId、absoluteDay、regionId、goodsId、delivered）。只读 struct 不直接依赖 Unity 对 readonly 字段的序列化能力，realmId 从运行时按政权分组的键显式带出。
+- **稳定捕获与有界恢复**：两类 Capture 按 realmId 排序，同政权内部保持发生顺序，捕获不修改任何余额或库存。Restore 先清空静态表，再经既有 Record 恢复；每政权货币 2000、实物税 4000 的保留窗口不变，重复恢复替换而不复制。旧档 null 段恢复空表。
+- **不二次结算**：恢复接口不接收 RealmData、金库或区域库存，不再次征税、铸币、支付、扣地方库存或入国家实物储备。独立验证以国库余额和 vault 实物哨兵确认 Capture／Restore 前后不变。
+- **非法记录与跨局清理**：货币 NaN／Infinity／近零金额和非法政权不记录；实物税非法政权／地区／货物、NaN／Infinity、零或负交付不记录。`GameWorld.InitializeWorld` 现在同时清空 TreasuryLedger 和 TaxReceiptLedger，修复原新局只清货币流水、实物税可能跨局残留的问题；读档恢复也先清除前世界记录。
+- **主 SaveSystem 接线**：SaveData v19 增加可选 `treasuryTransactions` 和 `taxReceipts`，不升版本。SaveSystem 在捕获商队时一并捕获两类流水，并在世界、贸易中心与商队恢复后覆盖静态历史；旧档缺段不会保留当前运行时的其他世界流水。
+- **Unity 测试源码**：BudgetReportTests 新增两类凭据恢复、其他世界清理、旧档空表和不改变国库余额；SaveSystemRoundTripTests 在真实整世界往返中加入货币流水与实物税字段及恢复断言，相关 TearDown 清理两类静态表。所有新增或修改的 Unity 测试均尚未由 Test Runner 执行。
+- **verifier v12 与回归**：真实编译 TreasuryLedger、TaxReceiptLedger、预算 DTO 和既有支付类型，最终 `LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21`，其中继承 v11 全部行为并新增 36 项流水断言。首次缺支付类型、第二次缺 UnityEngine.Object 夹具的失败均保留；以真实源码和最小夹具修正后通过。v11 `121+15`、v9 `81+12`、v6 `167+9`、v7 `174+13`、四平台存档 `656/656/655/655` 与 A2 `files=15 asmdefs=19 guids=1547` 复跑通过。
+- **复核与剩余边界**：独立 reviewer 因账户配额不可用未再启动，不记为独立复审通过。本项关闭税收／国库流水持久化和新局隔离，不关闭纸币发行、金银准备金生产链、贬值政策消费者或其他经济欠账。真实 Unity COMPILE_OK、EditMode／PlayMode、自然局长跑、WebGL、浏览器与公开发布仍未完成，D168 仍是最近完整 Unity 测试基线。
+
+
+## D185 真实金银准备金纸币、金银生产链与铸币减色法令（2026-12-10）
+
+- **纸币主链**：革新 703 通过既有 OnInnovationCompletedHandler 将铸币政权推进到纸币阶段，解锁本身不创造余额或准备金。经济日步在国库不足时先执行 ProcessPaperMoney，再执行既有 ProcessCoinage；实际发行面值写入唯一 realm.treasury，并以 paper_issue 记录真实日期和面值。
+- **实物准备金**：TryIssuePaperMoney 先使用既有准备金的未占用支持额度，再从 NationalVault 把金 60、银 61 移入锁定 goldReserve/silverReserve；锁定数量不再能被铸币、军需或其他金库支出重复消费。paperReserveValue 按实际 GoodsDef.baseValue 记录标准支持价值，最多支持三倍面值；paperMoneyInCirculation 仍只是累计发行面值，不是第二支付余额。
+- **旧档与通胀**：新增 paperReserveValue/paperReserveValued 仍随 CurrencySystem 经 RealmDTO 进入 SaveVersion 19，不升版本。旧档金银字段只在首次估值时转换一次，币值查询和重复读档不得重复增加准备价值。通胀只按实际超发比例的增加量结算，准备率不变时不因拆分发行重复叠加；既有日步回落和 RealmSituation／ClassNeeds 消费者继续生效。
+- **金银实物链**：新增有限非再生金矿 62、银矿 63 及 90 个群系资源组的稀有分布；refine_gold 使用淘金革新 2086，smelt_silver 使用青铜冶炼革新 201。配方仍由 RecipeCatalog／SettlementProduction 执行，精炼金银可经区域库存和既有实物税进入国家金库，不为纸币发行凭空赠送物产。
+- **贬值真实入口**：DecreeDef 增加一次性 coinPurityReduction，完整 JSON 和最小回退目录加入 decree_debase_coinage，革新 701 为前置。ILawCommand.EnactDecree 先检查可贬损纯度，再执行通用成本、冷却和 ActiveDecree 事务，成功后调用 TryDebaseCoin 一次；失败、日步和读档不重复贬损。后续铸币按新纯度结算，通胀和货币稳定度沿用既有消费者。
+- **测试与 verifier**：新增纸币、旧准备金、法令入口和革新门禁 Unity EditMode 测试源码，法律 JSON 数量更新为完整 3／回退 2，深拷贝探针覆盖新字段。verifier v13 实跑 `PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36`；v12、v11、v9、v10、v7、v6、v5、SavePolicy 655 和 A2 复跑通过。首次夹具失败和 SAVE_SRC 路径失败均保留在 runs。
+- **边界**：独立 reviewer 配额不可用，未形成独立复审结论；真实 Unity COMPILE_OK、EditMode／PlayMode、自然局长跑、WebGL、浏览器和发布验收未完成。纸币赎回、挤兑、汇率和完整物价货币模型不在本切片内；未提交、未推送、未公开发布。
+
+
+## D186 配方生产同步事务与库存非法数量防护（2026-12-10）
+
+- **合计原料口径**：RecipeCatalog.CanCraft 与 SettlementProduction 实际扣料均先按 goodsId 合计重复原料条目，合计不足不再分别复用同一笔库存放行。SettlementProduction 按原料首次出现顺序生成扣料计划，避免依赖 Dictionary 枚举顺序。
+- **同步精确回滚**：区域转料与后续合成作为一条同步事务，失败时恢复本批涉及的聚落／区域库存原键值；聚落合成的扣料或产物入库失败同样恢复。回滚不再通过受剩余容量影响的反向 Add 完成，因此不会留下半批原料或因回滚入库失败损失货物。
+- **交付守恒**：区域实际接受量非法或聚落对应扣减失败时，恢复交付前双方该产物数量；成功仍只按 accepted 扣本地并形成交付。区域满仓、部分接收和滞货续传继续使用既有单一库存链。
+- **非法数量入口**：SettlementMarket.AddStock／TryTake 与 TradeCenter.AddGoodsReturningAccepted／RemoveGoods 拒绝 NaN、Infinity、负数量和非法计算结果，负扣减不得变成入库。公开 inventory 直接写入与其他系统的非法值治理不在本项全部关闭。
+- **测试与 verifier**：RecipeTests、SettlementMarketTests、EconomyConservationTests 新增 Unity 测试源码。verifier v14 实跑 `PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26`，继承 v10 全部 63＋18 并新增 50＋8；v10、v13、v11、v6、v7 与 A2（1547 GUID）复跑通过。二次门禁失败探针实际覆盖转料后回滚；未伪造正常单线程无法稳定触发的并发交付故障。
+- **边界**：本项关闭 v10 留下的同步生产失败回滚残余，不宣称公开 Dictionary 或经济系统线程安全，不关闭同区域多聚落商队目的地、完整非法库存治理、农业初级产出或其他主计划欠账。独立 reviewer 未启动，真实 Unity COMPILE_OK、EditMode／PlayMode、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+## D187 农业 NPP 旧档语义、非法输入与气候缓存失效（2026-12-10）
+
+- **区分旧档缺省和真实零值**：TileData 增加可选 nppInitialized，随既有 SaveData.tiles 主存档数组序列化，SaveVersion 保持 19。旧 JSON 缺省 false，旧档 npp=0 保留 0.5 中性回退，旧档正 NPP 不变；气候模型已计算的普通陆地 npp=0 不再回退产粮。
+- **所有 NPP 生产者同口径**：PlanetClimateSimulator 全量／增量重算和 PlanetTerrainGenerator 直接生成写入 NPP 后均置 true；换季只更新湿度，不改 NPP 或初始化状态，未标脏地块保持原值和原标志。河流 0.65、海岸 0.45 的既有水土下限作为独立条件保留，非法 NPP 不得借此恢复产粮。
+- **农业数值防护**：AgricultureYield 对劳动人口、肥力、NPP、开发度和最终结果检查有限性，非法 NPP、人口溢出、NaN／Infinity 不产生非法或负产量；既有农民／奴隶劳动、肥力阈值、区域小麦入库、口粮消费与饥荒公式不另建体系。
+- **缓存与全部气候入口**：EconomyManager 新增 InvalidateCropYieldCache，下次生产完整重算并重置滚动游标。GameWorld 年度 CalculateClimate 直接调用；WorldMapSimulationSystem 全量与实际增量气候完成后经 ClimateRecalculated 回调调用，无气候脏块不误触发，避免肥力／NPP 已变而旧单产最长沿用 30 天。
+- **测试与 verifier**：AgricultureYieldTests 新增 JsonUtility 旧 JSON 缺省与往返、真实零 NPP、河流海岸、非法输入及缓存失效 Unity 测试源码；AnnualClimateConsistencyTests 增加标志隔离和世界地图通知测试。verifier v15 最终实跑 `AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7` 与 `AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3`；v8 `1055+14`、v9 `81+12`、v13 `258+36`、v14 `113+26`、v10 `63+18`、营地 2215／2214、SavePolicy 655 与 A2（1547 GUID）复跑通过。首次缺 PROJECT_ROOT 的失败均保留。
+- **边界**：农场／庄园设施、独立形态及农田／灌溉建筑参与产量，完整农具／革新／运输生产要素仍留后续。独立 reviewer 未启动；Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+
+## D188 农场／庄园双形态与真实农业建筑进入同一产量链（2026-12-10）
+
+- **统一实体口径**：聚落内与独立农场／庄园都按目标地块上的真实 SettlementData／FacilityData 计数，不为独立身份另加第二份奖励。设施必须完工且未禁用／摧毁，宿主块存在、启用并与 Farm／Manor 类型匹配，废墟聚落和缺失宿主不计。
+- **具体建筑而非类别等级**：EconomyManager 通过注入的真实 BuildingSystem.GetBuildingsAtTile 读取完工记录，仅农田 100、灌溉渠 101 提供生产建筑加成；未完工农田、粮仓、磨坊及 buildingLevels[0] 的类别最高 tier 均不能冒充具体生产资产。
+- **有界资产倍率**：农场设施、庄园设施、农田和灌溉渠分别加成 0.25、0.20、0.40、0.30，总倍率限制为 1–2.5。倍率只放大既有劳动 × 肥力 × NPP × 开发度产出，不创造劳动、肥力、NPP、人口或库存；真实零 NPP、无农业劳动和低肥力仍不产粮，非法计数或倍率不产生 NaN／Infinity。
+- **真实生产与缓存接线**：首次、滚动和失效后的 AgricultureYield 缓存都读取同一地块资产倍率，实际区域食物入库使用该结果。GameWorld 注入 BuildingSystem；独立农场／庄园只有成功注册真实实体后才使农业缓存失效，创建失败不改变世界或缓存。既有实体工厂、存档结构和 SaveVersion 19 不变。
+- **测试与 verifier**：AgricultureYieldTests 新增双形态、真实设施／建筑、失效资产、倍率上限和生产前提 Unity 测试源码。verifier v16 实跑 `AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6`；v15 两项、v14、v13、v10、v9、v8、v6、v7、v11、v12、营地 2215／2214、SavePolicy 655 与 A2（1547 GUID）全部复跑通过。首次倍率夹具预期错误及旧验证桩接口编译失败均保留，修正后原行为断言不变。
+- **边界**：本项只关闭农场／庄园设施、独立形态和农田／灌溉建筑未参与既有农业产量的问题；完整农具、全部革新、运输可达性、精细土壤与长周期数值平衡仍留后续。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+
+## D189 同区域多聚落商队目的地确定归属（2026-12-10）
+
+- **真实目的聚落**：Caravan 与既有 CaravanSaveData 增加可选 toSettlementId=-1，记录真实目的聚落 anchorId。新商队发货时绑定，Capture／Restore 继续复用 caravans 主存档段，SaveVersion 保持 19，不新增第二运输队列。
+- **路线终点与稳定决胜**：目的地区域内优先选择路线最后节点上的聚落；无精确落点按空间距离，距离相同以 anchorId 决胜。聚落 Dictionary 插入顺序不再改变成交归属。旧 JSON 缺字段恢复为未绑定，再按当前真实路线确定性地补绑定。
+- **失效目标不转记**：成交留成只读取已绑定且存在、非废墟、属于目的地区域的真实聚落。目标废墟、跨区或缺失时，不把财富、tradePower 或市场形成转记给同区其他聚落；区域库存交付、滞留与退回仍按既有规则执行。
+- **实际交付才有证据**：目的地区域没有聚落仍可接收入库；满仓或零实际接受量不产生财富、贸易积累或市场。同区未绑定聚落不能因字典遍历窃取另一聚落的真实交付。
+- **测试与 verifier**：SettlementLifecycleTests 新增多聚落顺序、路线终点、旧 JSON、失效目标和市场归属 Unity 测试源码；SaveSystemRoundTripTests 增加目的聚落主存档断言。verifier v17 实跑 `CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40`，继承 258＋36 并新增 37＋4；v16 至 v6 相关回归、营地 2215／2214、SavePolicy 655 与 A2（1547 GUID）全部通过。首次验证桩命名空间编译失败及修正均保留。
+- **边界**：本项只关闭同区域多聚落商队成交收益与市场归属不确定问题，不关闭完整路线寻路、农业运输可达性、农具、全部革新或长周期平衡。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、自然局长跑、WebGL、浏览器与发布验收未完成；不声称公开发布。
+
+
+
+## D190 实物农具与三项农业革新进入真实生产（2026-12-12）
+
+- **实物农具主链**：Goods.json 与 GameWorld 缺省目录新增设备类铁农具 72；`forge_farm_tools` 复用既有配方生产主链，消耗铁 52 与加工木材 31，要求犁耕 921 和真实完工铁匠铺 200。革新 921 的 unlockRefs 指向配方键与货号 72，不新增工具点数、第二库存或第二生产队列。
+- **区域共享覆盖**：AgricultureProductionFactors 与 AgricultureYield 共用农民／奴隶劳动口径，只统计本区域实际参与产出的地块劳动。每 50 名农民需要一套工具，区域库存统一形成 0–1 覆盖率，工具倍率最高 1.5；同一批库存不能在同区域多个地块分别满额重复使用。
+- **实际使用才磨损**：工具按实际投入套数每年磨损 0.20，生产后从 TradeCenter.inventory[72] 真实扣除。零天数、无劳动、真实零 NPP、无工具或非法输入不产生产量或磨损；旧档没有新字段，SaveVersion 19 不变，无工具时保持 v16 行为。
+- **革新实物边界**：轮作 102、犁耕 921 分别提供 0.10、0.15 知识加成；重犁 104 的 0.20 加成必须乘以真实工具覆盖率，只有革新标记而无农具时实物效果为零。革新读取既有 InnovationTree.HasInnovation，无政权地块不读取政权革新，但仍可使用真实区域农具。
+- **测试与 verifier**：AgricultureYieldTests、RecipeGateTests、GoodsContentTests 与 InnovationUnlockRefTests 增加对应 Unity 测试源码。verifier v18 实跑 `AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12`，继承 v16 的 35＋6并新增 37＋6；v16 至 v6 相关回归、营地 2215／2214、SavePolicy 655 与 A2（1548 GUID）全部通过。七个历史工程首次因农业桩缺少 AgriculturalLabor 查询而编译失败，只补同口径零劳动桩后全部复跑通过，失败与成功均保留在 runs。
+- **边界**：本项只关闭实物农具及轮作／犁耕／重犁三项革新未进入既有农业产量的问题，不关闭其余农业革新、运输可达性、完整路线寻路或长周期数值平衡。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+## D191 真实商路寻路与旧路线修复（2026-12-12）
+
+- **连续真实节点**：新商路复用既有 TradeRoute.nodeTileIndices，不再只写起点和终点。陆路采用八方向 A*，对角成本 1.4142135，两个正交侧格均可通行才允许对角移动；地形成本直接调用 BarrierSystem.CalculateBaseMovementCost，道路因此真实影响路径选择，而不是只提供显示加成。
+- **真实水路**：保持旧 ClassifyRoute 的水运优先语义，以四方向 BFS 求出起讫陆地中心及中间连续可航行水体。中间节点复用 RiverNavigability.IsBoatPassable，经过海洋／海岸为 Sea，仅河道为 River；最近候选不可达不会阻断后续候选。
+- **旧路线确定性修复**：EnsureTradeRoutes 先检查并修复旧二节点、端点错误、断裂或失效路径，复用原 fromRegionId／toRegionId 和路线表。修复成功时按旧／新节点比例映射 currentNodeIndex，保留 caravanId、cargo、toSettlementId 与 moveProgress；失败时写空节点和 currentEfficiency=0，后续日步可重试。
+- **禁运与持久化边界**：Caravan.MoveTick 拒绝空路径、显式阻断、NaN／Infinity 或非正效率，空路径不得被当作到达。TradeCenterDTO 继续保存既有完整路径，SaveVersion 19 不变，不新增第二路线表、第二商队队列或第二库存。
+- **测试与 verifier**：EconomyConservationTests 增加完整路径、障碍绕行、不可达、水路、旧路线修复和在途状态保护 Unity 测试源码。verifier v19 实跑 `TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16`，继承 v18 的 72＋12并新增 34＋4；17 个历史工程与 A2（1548 GUID）全部复跑通过。v19 的重复通航桩、缺字段和道路对照夹具失败，以及十个历史工程数学依赖编译失败均保留在 runs，修正后原行为断言不变。
+- **边界**：本项只关闭商路缺少真实连续节点和旧路线跨地形的问题，不关闭农业运输可达性产量倍率、其余农业革新、长周期数值平衡、纸币赎回／挤兑或完整物价货币模型。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+## D192 农业真实路径成本与运输可达性（2026-12-13）
+
+- **逐段真实成本**：TradeRoutePathfinding.TryCalculatePathCost 复用真实连续路线逐段核算。陆路使用八方向、1.4142135 对角成本、双正交侧格通行约束和 BarrierSystem 地形／道路成本；水路按连续路径实际步数累计并包含上下船步。断裂、越界、不可通行、NaN／Infinity 或非正累计成本均拒绝，不按直线距离或 roadLevel 直接估算。
+- **只衰减、不增产**：新增 AgricultureTransportAccessibility。区域中心成本为 0，倍率为 1；一次本地短途集运成本 1 已含在基础单产内，额外成本按 `1/(1+max(0,cost-1)/12)` 形成 0–1 可交付比例。倍率只约束既有劳动—土地—资产—工具—革新产量，不能创造劳动、肥力、NPP、人口、工具或库存；12 点尺度继续标记 TODO_M05，待自然局长跑校准。
+- **同一农业与库存链**：EconomyManager 同时缓存单产和运输倍率，全量、滚动及失效后的刷新使用同一口径。不可达地块不向 TradeCenter.inventory[0] 交付，也不计入区域共享农具需求或造成磨损；路径恢复并失效缓存后可重新交付。营地 ComputeForLabor 的本地生产不支付区域运输倍率，不新增第二库存、运输队列或平行生产公式。
+- **真实通行初始化**：GameWorld 年度气候和 WorldMapSimulationSystem 全量／实际增量气候重算后，均调用 BarrierSystem.CalculatePassability 并使农业缓存失效。SaveSystem 在全部旧地块与实体恢复完成后执行同一收尾，避免初始化早期覆盖旧档地形；SaveVersion 19 不变。
+- **测试与 verifier**：AgricultureYieldTests 新增道路真实成本、不可达交付与农具守恒 Unity 测试源码。verifier v20 实跑 `AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23`，继承 v19 的 106＋16并新增 41＋7；18 个历史工程全部复跑通过，A2 为 `files=15 asmdefs=19 guids=1549`。首轮 12 项、第二轮 3 项历史验证桩编译失败及修正均保留在 runs，最终没有行为断言失败。
+- **边界**：本项只关闭农业运输可达性、真实路径成本和气候／读档后的通行初始化，不关闭其余农业革新、长周期数值平衡、纸币赎回／挤兑、跨区域汇率或完整物价货币模型。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成；本次收尾未进行新的提交或推送，未公开发布。
+
+
+## D193 三圃制进入既有农业产量链（2026-12-13）
+
+- **前置与单次增量**：三圃制 103 保持农业领域、轮作制 102 直接前置和 `capability:three_field_system` 内容定义。AgricultureProductionFactors 新增 0.15 土地管理增量并标记 TODO_M05；只有轮作与三圃都完成才结算一次，休耕／轮作／三圃连续演进不重复包装成三份独立全加成，孤立三圃标记不生效。
+- **兼容调用**：InnovationMultiplier 新增可选 threeField 输入，原四参数调用和 D190 的轮作／犁耕／重犁结果不变。三圃与既有知识、工具覆盖在同一倍率中只结算一次，不新增第二革新状态或平行公式。
+- **真实政权与库存链**：EconomyManager 读取当前地块 ownerRealmId 的 HasInnovation(103)，无政权、无革新树和其他政权不共享效果。三圃只放大既有劳动—土地—资产—工具产量，真实不毛、零天数和不可达地块仍不交付、不磨损；TradeCenter.inventory[0]、区域共享农具和真实运输口径不变，SaveVersion 19 不变。
+- **测试与 verifier**：AgricultureYieldTests 新增轮作前置、孤立标记拒绝和组合倍率 Unity 测试源码。verifier v21 实跑 `THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26`，继承 v20 的 147＋23并新增 17＋3；19 个历史工程与 A2（1549 GUID）全部复跑通过。首轮因验证桩全局共享革新而导致政权隔离失败，按 realmId 修正夹具后通过，失败与成功均留痕。
+- **边界**：本项只关闭三圃制未进入既有农业产量的问题，不关闭马轭畜力、灌溉／梯田水土条件、化肥实物投入、作物／畜牧／磨坊等其他接线、长周期数值平衡或货币欠账。独立 reviewer 未启动，Unity 测试源码尚未由 Test Runner 执行，真实 Unity COMPILE_OK、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成；未提交、未推送、未公开发布。
+
+
+## D194 实货役畜、马轭与传令马匹守恒（2026-12-13）
+
+- **区域实货覆盖**：役畜只来自 TradeCenter.inventory 中既有马 20、牛 21、驴 24、骡 25、牦牛 26，非法数量不形成覆盖。同一区域按实际可交付农业劳动共享役畜队，不能逐地块复制满额效果；不新增畜力点数、第二库存或第二革新状态。
+- **马轭真实前置**：马轭 105 保持农业领域、重犁 104 直接前置和 capability:horse_collar 内容定义。只有重犁与马轭均完成时，才按农具与役畜覆盖的较低者增加一次 0.25 增量，系数保留 TODO_M05。孤立马轭、无工具、无役畜、其他政权和无政权不获得该增量；原四／五参数 InnovationMultiplier 结果不变。
+- **耐用要素边界**：本切片不额外消耗农业役畜，既有农具仍按实际使用磨损。装运、屠宰或其他支出只有实际扣减同一库存后才减少后续农业覆盖；零天数、真实不毛和不可达地块不交付。牲畜繁育、牧场生产与完整生命周期仍留后续。
+- **传令马匹守恒**：TreasuryLedger 对骑马成本核验并扣除真实马 20。国库先核验货币、粮食和马匹再支出，缺马不留下部分扣款；区域库同样只在全部条件满足后扣货。UnitFunding 记录 horseGoodsId／horsesPaid，Equip 只按实际支付数量装备，不再按请求数量凭空生成马。
+- **步行回退**：骑马支付失败后，GameWorld 改用 ForCourier(..., mounted: false) 重新完整结算，步行不含马且只计一人口粮；步行支付仍失败才令法令订单失败，不因缺马切断法令传播。货币唯一支付余额仍是 realm.treasury，SaveVersion 19 不变。
+- **测试与 verifier**：AgricultureYieldTests 与 ProvisioningLedgerTests 新增共享役畜、马轭前置、缺马零部分支出、实际支付装备和步行成本 Unity 测试源码。verifier v22 实跑 `DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35`，继承 v21 的 164＋26并新增 67＋9；20 个历史工程与 A2（1549 GUID）全部复跑通过。
+- **失败留痕**：v22 首次对象初始化语法失败、孤立马轭夹具预期修正，以及 v21／v20 两项旧签名文本接线失败与兼容维护均保留在 runs；没有放宽产品前置或历史行为断言。
+- **边界**：本项不关闭牲畜繁育、其他运输装备、灌溉／梯田、化肥、作物／畜牧／磨坊、长周期平衡或货币欠账。新增 Unity 测试源码尚未由 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+
+
+## D195 灌溉渠系必须由真实水土与完工建筑共同承载（2026-12-13）
+
+- **否决纯标记增产**：灌溉渠系 107 不再只凭革新或完工记录提供效果；既有灌溉渠 101 仍是唯一空间载体，所在地块必须有河流、足够降水或土壤墒情，且坡度适宜。海岸本身不冒充淡水，非法地形输入不形成加成。
+- **同一水土判定**：AgricultureProductionFactors.CanSupportIrrigation 同时服务既有 CanBuildBuilding 和 EconomyManager 资产计数，直接建造、计划建造、旧档恢复和生产不各写一套条件。门槛为标记 TODO_M05 的可校准游戏参数，不伪装成学术常数。
+- **不重复奖励**：灌溉继续只使用 D188 的完工建筑 0.30 资产增量，不再添加第二份革新倍率，也不直接改写 NPP。当前政权革新 107、完工建筑和水土条件缺一不可，未完工建筑和无水旧渠不计。
+- **缓存一致性**：农业建筑完工和拆除都使既有农业缓存失效，避免资产变化后沿用旧倍率；气候、读档、设施和真实运输的既有失效路径不变。
+- **验证与兼容**：verifier v23 实跑 `262+41`，21 个历史工程与 A2（1549 GUID）全部复跑通过。轻量验证桩接口、SAVE_SRC 漏参、河流零 NPP 夹具及五项无条件灌溉旧夹具的失败和修正均留痕；没有放宽产品水土条件或旧守恒断言。
+- **边界**：本项不包含地下水抽取、渠系网络输水、水量消耗、盐碱化和维护劳力，不关闭梯田、化肥、其他农业条目、长周期平衡或货币欠账。Unity 测试源码未由 Test Runner 执行，独立 reviewer 未启动，真实 Unity／WebGL／浏览器／发布验收未完成；未提交、未推送、未公开发布。
+
+
+## D196 梯田必须由真实坡地、水源、完工农田与政权革新共同承载（2026-12-16）
+
+- **复用既有空间实体**：梯田革新 2213 接入既有完工农田建筑 100，不新增独立梯田建筑、第二库存或第二生产链。内容定义保持农业领域、era 1、researchCost 180、刀耕火种 100 直接前置与 capability:terracing。
+- **真实地形与水源**：AgricultureProductionFactors.CanSupportTerracing 只接受存在且为陆地、坡度有限且处于 2–25 度的地块，并要求河流、足够降水或土壤墒情之一；平地、过陡地、非法输入、非陆地和仅凭海岸身份均不生效。水源判定与 D195 渠系共用，坡带和效果系数保留 TODO_M05。
+- **同一资产倍率**：每座合格完工农田保留原 0.40 增量，再增加一次 0.20 梯田增量；当前 ownerRealmId 必须真实完成 2213，无革新服务、无政权、其他政权、未完工农田和无水旧档均不获得梯田效果。AssetMultiplier 以可选第五参数接收计数，旧四参数调用结果不变，总倍率仍封顶 2.5，不直接改写 NPP。
+- **原生产与缓存链**：梯田效果继续经过农业缓存、工具／役畜与革新倍率、真实路径运输和 TradeCenter.inventory[0] 入库；缓存失效后，平地或水源消失只移除梯田增量，普通农田仍保留。SaveVersion 19 不变。
+- **验证与兼容**：verifier v24 实跑 `TERRACING_CORE_CHECK_OK assertions=295 wiring=46`，继承 v23 的 262＋41并新增 33＋5；Debug／Release、22 个历史工程与 A2（1549 GUID）全部通过。首轮七项旧工程因轻量 AgricultureYield 桩缺可选第五参数而编译失败，只同步桩签名并保持原行为，失败与复跑均留痕。
+- **边界**：本项不包含梯田建材、施工劳力、维护、坍塌、水量消耗或盐碱化，不关闭化肥、其他农业条目、牲畜全生命周期、长周期平衡或货币欠账。Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+
+## D197 化学肥料必须经实货生产、区域共享与实际交付消耗（2026-12-16）
+
+- **真实内容链**：新增化肥 144 与磷矿 145；磷矿为不可再生 Mineral 资源，要求革新 2006，发现／开发后经既有 TileResource 生产进入区域库存。GameWorld 无内容目录回退注册同一货物与资源。配方 process_chemical_fertilizer 消耗磷矿 1.0、石灰 0.25，经真实窑炉 203 和革新 2006 产出化肥 1.0，2006 增加具体 Recipe unlockRefs，轮作 102 前置不变。
+- **区域实货投入**：每农民每日满剂量 0.0005，区域按当前政权完成 2006 且实际可交付的农业劳动共享库存，覆盖率为 0–1；满覆盖只增加一次 0.50 增量。无库存、无革新、无政权、其他政权和非法输入均不生效，参数保留 TODO_M05。
+- **实际接收才消耗**：每地块化肥消耗按 accepted／attemptedCropYield 缩放，部分接收只扣对应比例；零天数、无劳动、不可达、真实不毛和满仓零接收不扣肥，多地块合计不超过当日初始库存。化肥不直接改写 NPP，不新增第二库存或农业队列，SaveVersion 19 不变。
+- **配方事务与缺陷修复**：真实 RecipeCatalog 从随包 JSON 加载配方，SettlementProduction 执行革新、窑炉、原料、容量与扣料事务。修复两处对值类型 RecipeIngredient 的无效 null 判断；该问题由 v25 首次真实编译暴露，不是用静态检查替代编译。
+- **验证与回归**：verifier v25 实跑 `CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58`，继承 v24 的 295＋46并新增 57＋12；Debug／Release、23 个历史工程与 A2（1549 GUID）全部通过。首次值类型编译失败和第二轮等价接线文本失败均留痕，未放宽产品条件或历史行为断言。
+- **边界**：本项仅采用磷矿＋石灰的矿物肥料游戏抽象，不包含具体氮磷钾比例、硫酸／合成氨、有机肥、土壤养分池、施肥 AI、环境污染或盐碱化，不关闭其他农业条目、牲畜全生命周期、长周期平衡或货币欠账。Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+
+
+## D198 水力磨粉必须由稳定配方、完工磨坊与真实河流共同承载（2026-12-16）
+
+- **修复同产物替代配方执行**：SettlementProduction 新增按稳定 recipeId 的带门禁合成与区域物流入口，选中的 GoodsRecipe 对象贯穿门禁、扣料、产出和回滚，不再进入事务后按 outputGoodsId 重取首条。旧产物 id 重载保持首条配方选择，旧三参无门禁调用不变。
+- **稳定优先级而非字典偶序**：GoodsRecipe 新增缺省 priority=0 与 requiresRiver=false。SettlementProductionRuntime 以稳定插入排序让高优先级配方先执行，同优先级保持 RecipeCatalog 目录顺序；每条稳定配方每日最多执行一次，同产物不再重复跑首条。
+- **配方键解锁隔离**：有稳定 recipeId 的配方按 Recipe／key 查询 unlockRefs，旧动态配方才回退货号。革新 106 保留轮轴 807 前置，新增 watermill_wheat／watermill_rice 两条具体配方引用；mill_wheat／mill_rice 继续保持无革新、无建筑、无河流的无政权基础生产，不被同货号水磨引用锁死。
+- **真实水磨生产链**：两条水磨配方各消耗既有小麦或稻谷 1.0，产出面粉或米 2.0，priority=10，要求当前政权革新 106、同地块完工磨坊 103 和真实河流。每批 2 份产出是待自然局长跑校准的游戏抽象，不是历史出粉率。水磨先于手工消耗实货；原料仅一批时只跑水磨，两批时两者各跑一次，交付继续按区域实际接收和货物 baseValue 记录。
+- **建造与旧档同一河流边界**：BuildingSystem.CanSupportWaterMill 只接受存在、陆地且 isRiver=true 的地块，海岸、降水或墒情不能冒充河流。既有 CanBuildBuilding 拒绝无河流磨坊；运行时缺革新、完工建筑或河流不新增水磨投入／产出。旧档建筑记录不删除，河流恢复后可重新生产，无内容目录回退磨坊同样保留革新 106。SaveVersion 19 不变。
+- **验证与回归**：verifier v26 直接编译运行真实 GoodsRecipe、RecipeCatalog、SettlementProduction、SettlementProductionRuntime、BuildingSystem 及继承源码，实跑 `WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67`，继承 v25 的 352＋58并新增 63＋9；Debug／Release、24 个历史工程与 A2（1549 GUID）全部通过。验证桩命名空间、专项 out 变量赋值和 v14 旧核心调用文本失败及修正均留痕，未放宽产品门禁或历史库存断言。
+- **边界**：本项不包含水轮流量、落差、季节径流、磨坊维护、劳力分配、传动零件或实测出粉率，不关闭其他作物／畜牧消费者、牲畜全生命周期、长周期平衡或货币欠账。Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+
+
+## D199 牛羊牧场必须由真实建筑、区域饲料与同一实货库存承载（2026-12-18）
+
+- **真实空间承载**：新增农业建筑牧场 107，随包内容和无内容目录回退均为 tier 1、建造成本 120、原木 30×20、工期 15 天、革新 2215。牧场管理保留牲畜驯养 919 前置，并新增 Building／107 unlockRef。既有 CanBuildBuilding、ActiveBuilding、施工完工、捕获／恢复和拆除路径继续承担空间实体；非陆地不能建造或提供管理容量，不新增 Pasture 设施类型或抽象畜群账本。
+- **物种与政权门禁**：首切片仅牛 21、羊 22参与繁育和牧场屠宰，分别要求当前地块政权完成牛驯化 971／羊驯化 970与牧场管理 2215。无政权、其他政权、缺革新、未完工和非陆地牧场均不提供容量；马、骡等其他活畜不被默认纳入繁育。每座合格牧场对每种已支持牲畜提供 100 头管理容量，超出既有存栏保留但不参与本次管理。
+- **真实饲料与生命周期**：EconomyManager 在人口 ProcessConsumption 之后调用 ProcessLivestock，牧场只能消费同区剩余小麦 0。牛、羊按管理存栏与实际 days 共享同一饲料覆盖，合计消耗不超过可用库存；管理存栏结算自然死亡和缺料死亡，至少两头且有饲料覆盖才繁育。新生不超过牧场余量，并以 AddGoodsReturningAccepted 的实际接收量入库；零／非法天数、非法库存和无合格牧场不形成产出。活畜保质期字段仍未被冒充为全区域生命周期。
+- **原子屠宰**：LivestockProduction.TrySlaughter 同时核对物种档案及 GoodsDef 的 isLiving、canBeSlaughtered、slaughterGoodsId，实际扣除牛羊并向同区入库肉类。每头产肉 1.0 是 TODO_M05 游戏抽象，不是历史实测屠宰率；容量不足或校验失败直接恢复两侧原数量与原键存在状态。EconomyManager 公共入口另要求同区当前调用政权拥有合格牧场，其他政权不能借用。
+- **区域装运守恒**：TransportUnit.TryLoadAnimalFromRegion 只接受 PackAnimalGoods 已映射货物，先扣同一 TradeCenter.inventory，再按实际数量加入单位 animals；库存不足、非驮畜和非法数量原子失败，不在单位 cargo 复制第二份牲畜。既有 TryConvertCargoToAnimal 仍只转换单位 cargo，马匹装备、农业役畜和税收继续读取各自既有真源。
+- **验证与回归**：verifier v27 直接编译运行真实 LivestockProduction、BuildingSystem、EconomyManager、TradeCenter、TransportUnit、PackAnimalGoods 与继承源码，Debug／Release 均实跑 `LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79`，继承 v26 的 415＋67并新增 93＋12；全部 32 个历史工程与 A2（1551 GUID）通过。首轮桩默认授权造成的建造假阳性、18 项旧工程接口编译失败、2 项旧工程环境变量漏参、两项 36→37 内容计数和一项既有零交付守卫文本同步均留痕，未放宽产品门禁或历史行为断言。
+- **边界**：容量、饲料、出生、死亡和屠宰系数均标为 TODO_M05，待自然局长跑校准。本项不包含年龄／性别、妊娠、奶毛、生皮、草地 NPP 啃食、疫病、冬季干草、屠宰场、其他物种繁育、单位卸载、运输 AI 或自动屠宰决策，不关闭长周期平衡和货币欠账。新增 Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+## D200 驮畜双向装卸必须由同一实货库存与整批容量事务承载（2026-12-18）
+
+- **稳定反向映射**：PackAnimalGoods 新增 PackAnimalKind→goodsId，与既有正向表逐项互逆：马 20、牛 21、骆驼 23、驴 24、骡 25、牦牛 26、驯鹿 27、羊驼 28。Exotic、非法枚举、羊 22和其他未映射货物不生成货号或动物，既有 TryConvertCargoToAnimal 语义不变。
+- **单位到区域真实卸载**：TransportUnit.TryUnloadAnimalToRegion 按物种和正整数数量核对单位实际 animals，再通过反向映射写入同一 TradeCenter.inventory。成功只增加目标区域对应实货并移除等量同种单位动物，不写单位 cargo；混种列表中其他动物及其相对顺序保持不变，装载→部分卸载→再装载不复制牲畜。
+- **整批容量与原子恢复**：卸载先读取目标货物实际剩余容量，总容量和 useFacilityStorage 分类容量均可约束；数量不足、空区域、空动物列表、非法数量、NaN／Infinity 容量及目标货号非法库存均在变更前拒绝。入库后复核实际接收量，非整批接收时恢复原数量及键原本是否存在，成功后才移除单位动物。区域装载另补 animals 空列表前置校验，避免先扣库存再失败。
+- **既有支付与存档兼容**：马匹国库／区域库实货支付、缺马原子失败、来源回退、步行重试及 Equip 按实际支付数量装备均未改变。本项不添加通用驮畜支付字段，避免国库、区域库和装备入口只接一半；单位 animals 继续走既有 TransportUnitSaveData 整数数组，无新增字段，SaveVersion 19 不变。
+- **验证与计数校正**：verifier v28 直接编译运行真实 PackAnimalGoods、TransportUnit、TradeCenter、UnitProvisioning、TreasuryLedger 及继承源码，Debug／Release 均实跑 `PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84`，继承 v27 的 508＋79并新增 101＋5；A2 保持 15 个 asmdef 目标文件、19 个程序集定义和 1551 个 GUID。当前磁盘实际 33 个历史工程全部执行通过；首轮全量运行 300 秒超时、两项旧工程文件路径参数错误、五项补跑及最终 33 项复跑均留痕。首次 33 项全过但汇总因旧预期 32 返回 1，修正计数门禁后通过。旧 v27 最终日志实际只有 31 个项目段却汇总为 32，旧记录保留，本轮以实际 33 项为准，不回写伪造旧证据。
+- **边界**：本项只关闭双向装卸守恒，不包含通用驮畜采购／支付、多物种补给清单、车辆／船只实货支付、装卸 UI、运输 AI 或其他牲畜生命周期。新增 Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。
+
+## D201 通用驮畜补给必须由实际付款事实与同一实货库存承载（2026-12-19）
+
+- **单批次请求与旧马兼容**：UnitProvisioningCost 新增 packAnimalGoodsId／packAnimals，只表示一个通用物种批次；旧 horses 与通用批次同时为正、负数、羊 22、Exotic、非法货号和其他未映射货物均拒绝。ForCourier 继续显式使用旧 horses 批次，零动物请求不产生动物支付事实，不实现多物种清单。
+- **实际支付字段互斥**：UnitFunding 新增 packAnimalGoodsId／packAnimalsPaid，通用请求只写通用字段，旧请求继续只写 horseGoodsId／horsesPaid。通用马 20 也只形成一份实际支付事实，避免 Equip 经新旧字段重复添加。新字段沿用既有 TransportUnitSaveData 引用，不新增平行 DTO 或单位 cargo 牲畜账本，旧档缺省为 0／InvalidGoodsId，SaveVersion 19 不变。
+- **国库原子支付**：TryPayNational 在支出前同时核验 realm.treasury、真实粮食和所选驮畜库存，缺驮畜不得留下已扣货币或粮食；核验成功后才从同一 TreasuryVault 扣除对应货号并记录实际支付数量。货币仍以 realm.treasury 为唯一可支付余额，vault 货币储备不参与付款。
+- **区域与来源回退**：CanPayFromRegional 全量核验所选真实驮畜库存及 NaN／Infinity，SpendRegional 仅在全量可付后扣减。NationalTreasury、CityTreasury、ProvinceTreasury、Personal／Household 既有国库↔区域回退不变，funding.source 回写真实付款方；国库成功、区域直付及个人／家族区域回退三个成功分支都记录 packAnimalsPaid。
+- **装备只认实际支付**：UnitProvisioning.Equip 不使用 cost.packAnimals 凭空生成动物，只把 funding.packAnimalGoodsId 经 PackAnimalGoods 映射后按 packAnimalsPaid 添加。旧 horsesPaid 路径保留，非法实际货号不装备，请求三只但支付零／一只时只能装备零／一只。
+- **验证与历史接线修正**：verifier v31 直接编译运行真实支付、库存、装备、映射及 v28 继承源码，Debug／Release 均实跑 `PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91`，继承 609＋84并新增 70＋7；当前实际 33 个历史工程与 A2（1551 GUID）全部通过。首次命令漏传 PROJECT_ROOT／SAVE_SRC导致源码路径失败；首轮历史回归有 14 项因旧 csproj 未纳入真实 PackAnimalGoods／PackAnimalKind 而编译失败，补齐同一真实源码引用后 33 项全过，未添加替代映射桩或放宽历史断言。
+- **边界**：本项只关闭单物种通用驮畜付款与装备守恒，不包含多物种补给清单、车辆／船只实货支付、采购 AI、装卸 UI 或自动补给决策。六项新增 Unity 测试源码未由真实 Test Runner 执行，独立 reviewer 未启动；真实 Unity COMPILE_OK、EditMode／PlayMode、整世界 Unity 存档往返、自然局长跑、WebGL、浏览器与发布验收未完成。本切片未提交、未推送、未公开发布。

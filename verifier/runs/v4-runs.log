@@ -1,0 +1,12 @@
+
+[2026-12-06T03:59:35Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj -c Release
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=59 wiring=9
+EXIT_CODE: 0
+
+[2026-12-06T04:03:09Z] COMMAND: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj -c Release
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+EXIT_CODE: 0
+
+[2026-12-06T13:44:01Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj -c Release (post final fertility clamps)
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+[2026-12-06T13:44:09Z] exit_code: 0 check: generation-review-final-fertility

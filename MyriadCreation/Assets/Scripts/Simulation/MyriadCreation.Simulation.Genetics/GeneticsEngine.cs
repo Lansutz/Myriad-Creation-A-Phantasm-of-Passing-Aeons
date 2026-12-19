@@ -402,7 +402,8 @@ public static class GeneticsEngine
 		{
 			return new PhenotypeResult();
 		}
-		if (environment.nutrition01 <= 0f && environment.stress01 <= 0f)
+		if (!environment.isSpecified && environment.nutrition01 <= 0f &&
+			environment.stress01 <= 0f && environment.temperatureC == 0f)
 		{
 			environment = PhenotypeEnvironment.Neutral;
 		}
@@ -481,6 +482,7 @@ public static class GeneticsEngine
 			else if (GeneticsCatalog.IsDominantAllele(locus, md)) discrete[mid] = mv;
 			else { discrete[pid] = pv; }
 		}
+		phenotypeResult.expressedDiscreteTraits = new List<string>(discrete.Keys);
 		phenotypeResult.discreteTraitIds = new string[discrete.Count];
 		phenotypeResult.discreteTraitValues = new string[discrete.Count];
 		int di = 0;
@@ -542,6 +544,73 @@ public static class GeneticsEngine
 		phenotypeResult.inbreedingDepression = Clamp01(instance.inbreedingCoefficient) * 0.25f;
 		phenotypeResult.fitness = (phenotypeResult.viable ? Clamp01(1f - phenotypeResult.inbreedingDepression - Math.Abs(environment.stress01 - 0.5f) * 0.2f) : 0f);
 		return phenotypeResult;
+	}
+
+	/// <summary>
+	/// 将原始多基因分数映射到 [-1,1]。上下界逐位点枚举所有等位组合（含显性偏差），
+	/// 因而增加位点不会把同一性状简单放大；环境造成的越界在调用方钳制。
+	/// </summary>
+	public static float NormalizeTrait(GenomeDef genome, PhenotypeResult phenotype, string traitId)
+	{
+		if (genome?.loci == null || string.IsNullOrEmpty(traitId)) return 0f;
+		float minimum = 0f;
+		float maximum = 0f;
+		foreach (GenomeLocusDef locus in genome.loci)
+		{
+			if (locus?.alleles == null || locus.alleles.Count == 0) continue;
+			float locusMinimum = float.PositiveInfinity;
+			float locusMaximum = float.NegativeInfinity;
+			for (int p = 0; p < locus.alleles.Count; p++)
+			{
+				for (int m = 0; m < locus.alleles.Count; m++)
+				{
+					float value = GenotypeTraitValue(locus.alleles[p], locus.alleles[m], p == m, traitId);
+					if (value < locusMinimum) locusMinimum = value;
+					if (value > locusMaximum) locusMaximum = value;
+				}
+			}
+			if (!float.IsInfinity(locusMinimum) && !float.IsInfinity(locusMaximum))
+			{
+				minimum += locusMinimum;
+				maximum += locusMaximum;
+			}
+		}
+		float midpoint = (minimum + maximum) * 0.5f;
+		float halfRange = (maximum - minimum) * 0.5f;
+		if (halfRange <= 1e-6f) return 0f;
+		return Clamp((phenotype.GetTrait(traitId) - midpoint) / halfRange, -1f, 1f);
+	}
+
+	private static float GenotypeTraitValue(AlleleDef paternal, AlleleDef maternal, bool homozygous, string traitId)
+	{
+		float value = AlleleTraitValue(paternal, traitId) + AlleleTraitValue(maternal, traitId);
+		if (!homozygous)
+		{
+			value += (DominanceDeviation(paternal, traitId) + DominanceDeviation(maternal, traitId)) * 0.5f;
+		}
+		return value;
+	}
+
+	private static float AlleleTraitValue(AlleleDef allele, string traitId)
+	{
+		if (allele?.effects == null) return 0f;
+		float value = 0f;
+		foreach (AlleleTraitEffect effect in allele.effects)
+		{
+			if (effect != null && effect.traitId == traitId) value += effect.additiveEffect;
+		}
+		return value;
+	}
+
+	private static float DominanceDeviation(AlleleDef allele, string traitId)
+	{
+		if (allele?.effects == null) return 0f;
+		float value = 0f;
+		foreach (AlleleTraitEffect effect in allele.effects)
+		{
+			if (effect != null && effect.traitId == traitId) value += effect.dominanceDeviation;
+		}
+		return value;
 	}
 
 	private static string DiscreteId(GenomeLocusDef locus, int alleleIndex)
@@ -614,7 +683,8 @@ public static class GeneticsEngine
 			if (traitIndex.TryGetValue(effect.traitId, out var value))
 			{
 				float num = effect.additiveEffect * (float)alleleCopies;
-				num += effect.environmentalSensitivity * envShift;
+				// 环境敏感性同样按等位基因剂量计；纯合子不能因只调用一次而少算一份。
+				num += effect.environmentalSensitivity * envShift * alleleCopies;
 				values[value] += num;
 			}
 		}

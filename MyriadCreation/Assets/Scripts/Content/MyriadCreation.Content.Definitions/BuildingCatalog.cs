@@ -34,6 +34,17 @@ public sealed class BuildingContentDef
 
 	/// <summary>建造门槛：政权须已掌握该革新；0 表示无门槛（仅代码兜底表使用）。</summary>
 	public int requiredInnovation;
+
+	/// <summary>StorageKind 的 int 值；0 表示非仓储建筑。</summary>
+	public int storageKind;
+
+	public float capacityPerTier;
+
+	public int upgradeFrom;
+
+	public List<BuildingMaterialCostDef> upgradeMaterials = new List<BuildingMaterialCostDef>();
+
+	public int upgradeDays;
 }
 
 /// <summary>
@@ -73,6 +84,18 @@ public static class BuildingCatalog
 					}
 				}
 			}
+			Dictionary<int, float> upgradeMaterials = new Dictionary<int, float>();
+			if (def.upgradeMaterials != null)
+			{
+				for (int i = 0; i < def.upgradeMaterials.Count; i++)
+				{
+					BuildingMaterialCostDef cost = def.upgradeMaterials[i];
+					if (cost != null && cost.goodsId > 0)
+					{
+						upgradeMaterials[cost.goodsId] = cost.amount;
+					}
+				}
+			}
 			_defs[def.buildingId] = new BuildingDef
 			{
 				buildingId = def.buildingId,
@@ -83,7 +106,13 @@ public static class BuildingCatalog
 				materialCost = materials,
 				buildDays = def.buildDays > 0 ? def.buildDays : Math.Max(10, def.tier * 10),
 				maintenanceCost = def.maintenanceCost,
-				requiredInnovation = def.requiredInnovation
+				requiredInnovation = def.requiredInnovation,
+				storageKind = def.storageKind >= (int)StorageKind.Food && def.storageKind <= (int)StorageKind.Goods
+					? (StorageKind)def.storageKind : StorageKind.None,
+				capacityPerTier = Math.Max(0f, def.capacityPerTier),
+				upgradeFrom = Math.Max(0, def.upgradeFrom),
+				upgradeMaterials = upgradeMaterials,
+				upgradeDays = Math.Max(0, def.upgradeDays)
 			};
 		}
 	}

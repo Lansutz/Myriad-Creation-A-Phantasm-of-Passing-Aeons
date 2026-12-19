@@ -1,0 +1,1683 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using MyriadCreation.Content.Definitions;
+using MyriadCreation.Content.Modding;
+using MyriadCreation.Core.Data;
+using MyriadCreation.Core.Enums;
+using MyriadCreation.Simulation.State;
+using MyriadCreation.Simulation.Systems;
+using MyriadCreation.Simulation.Units;
+using MyriadCreation.Simulation.WorldState;
+using MyriadCreation.World.Settlement;
+
+internal static class Program
+{
+    private static int _assertions;
+    private static int _wiring;
+
+    private static void Assert(bool condition, string message)
+    {
+        _assertions++;
+        if (!condition) throw new InvalidOperationException($"ASSERT {_assertions}: {message}");
+    }
+
+    private static void Near(float expected, float actual, string message, float tolerance = 0.0001f)
+    {
+        Assert(Math.Abs(expected - actual) <= tolerance,
+            $"{message}; expected={expected}, actual={actual}");
+    }
+
+    public static int Main()
+    {
+        try
+        {
+            RollingCacheAndClimateInvalidation();
+            AgricultureAssetCountingAndDelivery();
+            ToolFactorsAndRegionalConservation();
+            InnovationFactorsReachRealProduction();
+            RoutePathfindingBehavior();
+            RouteRepairAndMovementConservation();
+            TransportAccessibilityAndConservation();
+            ThreeFieldInnovationProgression();
+            DraftAnimalAndMountedCourierConservation();
+            IrrigationCanalsRequireRealWaterAndBuildings();
+            TerracingRequiresCompletedFarmsSlopeWaterAndRealmInnovation();
+            ChemicalFertilizerRecipeAndRegionalConsumption();
+            WaterMillingStableRecipePriorityAndRiverConservation();
+            ContentDefinitionsAndUnityTestCoverage();
+            RunWiringChecks();
+            Console.WriteLine($"WATER_MILLING_CORE_CHECK_OK assertions={_assertions} wiring={_wiring}");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("WATER_MILLING_CORE_CHECK_FAILED " + ex);
+            return 1;
+        }
+    }
+
+    private static void RollingCacheAndClimateInvalidation()
+    {
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        TradeCenter center = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+        EconomyManager economy = new EconomyManager(
+            tiles,
+            new Dictionary<int, TradeCenter> { [0] = center },
+            new Dictionary<int, GoodsDef>
+            {
+                [0] = new GoodsDef
+                {
+                    goodsId = 0, goodsName = "粮食", category = GameEnums.GoodsCategory.Food,
+                    baseValue = 1f, weight = 0.1f, edible = true
+                }
+            },
+            new CurrencySystem(), new TaxSystem());
+        float yieldPerTile = AgricultureYield.Compute(tiles[0]);
+        Assert(yieldPerTile > 0f, "fixture starts with productive computed NPP");
+
+        economy.ProduceResources(0f);
+        Near(0f, Stock(center), "zero-day cache priming does not create food", 0f);
+        tiles[1].npp = 0f;
+        economy.ProduceResources();
+        Near(yieldPerTile * 2f, Stock(center),
+            "two-tile rolling cache updates only the cursor tile before invalidation");
+        Assert(tiles[1].nppInitialized && tiles[1].npp == 0f,
+            "second tile is now genuinely computed barren land");
+
+        float beforeInvalidation = Stock(center);
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(beforeInvalidation + yieldPerTile, Stock(center),
+            "invalidation fully recomputes cache and stops stale barren-land production");
+        float afterInvalidation = Stock(center);
+        economy.ProduceResources();
+        Near(afterInvalidation + yieldPerTile, Stock(center),
+            "subsequent rolling refresh preserves the recomputed zero-NPP state");
+    }
+
+    private static void AgricultureAssetCountingAndDelivery()
+    {
+        TileData[] tiles = { YieldTile() };
+        tiles[0].isRiver = true;
+        TradeCenter center = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+        SettlementData embedded = new SettlementData { tileIndex = 0 };
+        SettlementBlock farmHost = embedded.AddBlock(SettlementBlockKind.Farm);
+        FacilityData farm = new FacilityData
+        {
+            facilityType = FacilityType.Farm, constructionState = ConstructionState.Complete,
+            damageState = FacilityDamageState.Intact, hostBlockId = farmHost.blockId
+        };
+        embedded.facilities.Add(farm);
+        embedded.facilities.Add(new FacilityData
+        {
+            facilityType = FacilityType.Farm, constructionState = ConstructionState.Complete,
+            damageState = FacilityDamageState.Intact, hostBlockId = "missing-host"
+        });
+
+        SettlementData independent = new SettlementData { tileIndex = 0 };
+        SettlementBlock manorHost = independent.AddBlock(SettlementBlockKind.Manor);
+        independent.facilities.Add(new FacilityData
+        {
+            facilityType = FacilityType.Manor, constructionState = ConstructionState.Complete,
+            damageState = FacilityDamageState.Intact, hostBlockId = manorHost.blockId
+        });
+        independent.facilities.Add(new FacilityData
+        {
+            facilityType = FacilityType.Farm, constructionState = ConstructionState.Complete,
+            damageState = FacilityDamageState.Intact, hostBlockId = manorHost.blockId
+        });
+
+        BuildingSystem buildings = new BuildingSystem(tiles);
+        buildings.RestoreBuildings(new[]
+        {
+            new ActiveBuilding { buildingId = 100, tileIndex = 0, isComplete = true },
+            new ActiveBuilding { buildingId = 101, tileIndex = 0, isComplete = true },
+            new ActiveBuilding { buildingId = 100, tileIndex = 0, isComplete = false },
+            new ActiveBuilding { buildingId = 102, tileIndex = 0, isComplete = true },
+            new ActiveBuilding { buildingId = 103, tileIndex = 0, isComplete = true }
+        });
+        EconomyManager economy = new EconomyManager(
+            tiles, new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(),
+            settlements: new Dictionary<int, SettlementData> { [0] = embedded, [7] = independent });
+        economy.Buildings = buildings;
+
+        float expected = AgricultureYield.AssetMultiplier(1, 1, 1, 1);
+        Near(expected, economy.GetAgricultureAssetMultiplier(0),
+            "embedded farm and independent manor each count once; invalid hosts and non-production buildings do not count");
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources();
+        Near(baseYield * expected, Stock(center), "real asset multiplier reaches actual regional food delivery");
+
+        farm.damageState = FacilityDamageState.Disabled;
+        float withoutFarm = AgricultureYield.AssetMultiplier(0, 1, 1, 1);
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(baseYield * (expected + withoutFarm), Stock(center),
+            "disabled farm loses its bonus on the next invalidated production pass");
+
+        independent.IsRuined = true;
+        float buildingsOnly = AgricultureYield.AssetMultiplier(0, 0, 1, 1);
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(baseYield * (expected + withoutFarm + buildingsOnly), Stock(center),
+            "ruined independent estate contributes no facility bonus and no independent identity bonus");
+
+        farmHost.enabled = false;
+        embedded.IsRuined = false;
+        independent.IsRuined = false;
+        Near(withoutFarm, economy.GetAgricultureAssetMultiplier(0),
+            "disabled farm host and mismatched farm-at-manor do not count, while the valid manor bonus remains");
+        Near(AgricultureYield.MaxAssetMultiplier, AgricultureYield.AssetMultiplier(100, 100, 100, 100),
+            "asset multiplier is capped", 0f);
+        Near(1f, AgricultureYield.AssetMultiplier(-10, -10, -10, -10),
+            "negative asset counts cannot reduce or corrupt production", 0f);
+
+        tiles[0].isRiver = false;
+        tiles[0].npp = 0f;
+        economy.InvalidateCropYieldCache();
+        float beforeBarren = Stock(center);
+        economy.ProduceResources();
+        Near(beforeBarren, Stock(center), "assets cannot produce food on computed zero-NPP land", 0f);
+        tiles[0].npp = 0.6f;
+        tiles[0].populationBlocks[0].count = 0f;
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(beforeBarren, Stock(center), "assets cannot produce food without agricultural labor", 0f);
+    }
+
+    private static void ToolFactorsAndRegionalConservation()
+    {
+        Near(0.25f, AgricultureProductionFactors.ToolCoverage(200f, 1f),
+            "one tool set is shared across 200 farmers rather than duplicated per tile");
+        Near(1.125f, AgricultureProductionFactors.ToolMultiplier(0.25f),
+            "partial tool coverage has a bounded fractional effect");
+        Near(1.5f, AgricultureProductionFactors.ToolMultiplier(2f),
+            "tool multiplier is capped at full coverage");
+        Near(0f, AgricultureProductionFactors.ToolCoverage(0f, 10f), "no labor means no tool coverage", 0f);
+        Near(0f, AgricultureProductionFactors.ToolCoverage(100f, float.NaN), "NaN stock cannot create coverage", 0f);
+        Near(0f, AgricultureProductionFactors.ToolCoverage(100f, float.PositiveInfinity),
+            "infinite stock is rejected rather than creating an infinite factor", 0f);
+        Near(0f, AgricultureProductionFactors.ToolWear(100f, 1f, 0f), "zero-day priming causes no wear", 0f);
+        Near(0f, AgricultureProductionFactors.ToolWear(0f, 1f, 360f), "no labor causes no wear", 0f);
+        Near(0.2f, AgricultureProductionFactors.ToolWear(50f, 1f, 360f),
+            "one actively used set wears at the configured annual rate");
+        Near(1f, AgricultureProductionFactors.ToolWear(50f, 1f, 36000f),
+            "wear can never remove more than actual stock");
+
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        TradeCenter center = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+        center.inventory[AgricultureProductionFactors.FarmToolsGoodsId] = 1f;
+        EconomyManager economy = new EconomyManager(
+            tiles, new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem());
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources(0f);
+        Near(0f, Stock(center), "tool-aware cache priming still creates no food", 0f);
+        Near(1f, center.inventory[72], "tool-aware cache priming causes no wear", 0f);
+        economy.ProduceResources();
+        Near(baseYield * 2f * 1.125f, Stock(center),
+            "two productive tiles share one real regional tool set");
+        Near(1f - 0.2f / 360f, center.inventory[72],
+            "actual tool stock wears once at regional level");
+
+        tiles[0].npp = tiles[1].npp = 0f;
+        economy.InvalidateCropYieldCache();
+        float foodBefore = Stock(center);
+        float toolsBefore = center.inventory[72];
+        economy.ProduceResources();
+        Near(foodBefore, Stock(center), "barren land gains nothing from tools", 0f);
+        Near(toolsBefore, center.inventory[72], "barren land causes no tool wear", 0f);
+    }
+
+    private static void InnovationFactorsReachRealProduction()
+    {
+        Near(1f, AgricultureProductionFactors.InnovationMultiplier(false, false, true, 0f),
+            "heavy plow knowledge alone has no physical effect without tools", 0f);
+        Near(1.25f, AgricultureProductionFactors.InnovationMultiplier(true, true, true, 0f),
+            "rotation and plow knowledge work while heavy plow waits for tools", 0f);
+        Near(1.35f, AgricultureProductionFactors.InnovationMultiplier(true, true, true, 0.5f),
+            "heavy plow scales by real tool coverage");
+        Near(1f, AgricultureProductionFactors.InnovationMultiplier(false, false, false, float.NaN),
+            "invalid coverage cannot corrupt innovation output", 0f);
+
+        TileData[] tiles = { YieldTile() };
+        tiles[0].ownerRealmId = 1;
+        TradeCenter center = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+        EconomyManager economy = new EconomyManager(
+            tiles, new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem());
+        InnovationTree innovations = new InnovationTree();
+        economy.Innovations = innovations;
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources();
+        Near(baseYield, Stock(center), "uncompleted innovations do not change production");
+
+        innovations.GrantForCheck(102);
+        innovations.GrantForCheck(921);
+        innovations.GrantForCheck(104);
+        economy.ProduceResources();
+        Near(baseYield * (1f + 1.25f), Stock(center),
+            "completed rotation and plow knowledge reaches production; heavy plow remains inactive without tools");
+
+        center.inventory[72] = 2f;
+        economy.ProduceResources();
+        Near(baseYield * (1f + 1.25f + 2.175f), Stock(center),
+            "full tool coverage activates both the tool factor and heavy plow knowledge");
+        Near(2f - 2f * 0.2f / 360f, center.inventory[72],
+            "two required sets wear once during the tool-active production day");
+    }
+
+    private static void RoutePathfindingBehavior()
+    {
+        TileData[] land = LandTiles(25);
+        land[1].passable = false;
+        land[6].passable = false;
+        Assert(TradeRoutePathfinding.TryFindPath(land, 5, 0, 4,
+            out List<int> detour, out MyriadCreation.World.Hydrology.TransportMode detourMode),
+            "a real detour exists around blocked tiles");
+        Assert(detourMode == MyriadCreation.World.Hydrology.TransportMode.Land,
+            "land-only map remains land transport");
+        Assert(detour.Count > 5 && !detour.Contains(1) && !detour.Contains(6),
+            "detour contains intermediate nodes and never crosses blocked tiles");
+        Assert(TradeRoutePathfinding.IsUsablePath(land, 5,
+            new TradeRoute { transportMode = detourMode, nodeTileIndices = detour }, 0, 4),
+            "returned detour passes the shared continuity validator");
+
+        land[3].passable = false;
+        land[8].passable = false;
+        land[9].passable = false;
+        Assert(!TradeRoutePathfinding.TryFindPath(land, 5, 0, 4, out _, out _),
+            "isolated destination cannot be reached by endpoint teleport");
+
+        TileData[] roads = LandTiles(15);
+        roads[1].slopeDegree = roads[2].slopeDegree = roads[3].slopeDegree = 30f;
+        roads[6].passable = roads[7].passable = roads[8].passable = false;
+        Assert(TradeRoutePathfinding.TryFindPath(roads, 5, 0, 4,
+            out List<int> withoutRoads, out _), "rough direct row still permits a real detour");
+        Assert(!withoutRoads.Contains(1) && !withoutRoads.Contains(2) && !withoutRoads.Contains(3),
+            "high-cost rough row loses to a cheaper passable route");
+        roads[1].roadLevel = roads[2].roadLevel = roads[3].roadLevel = GameEnums.RoadLevel.ImperialHighway;
+        Assert(TradeRoutePathfinding.TryFindPath(roads, 5, 0, 4,
+            out List<int> withRoads, out _), "road-equipped route is found");
+        Assert(withRoads.Contains(1) && withRoads.Contains(2) && withRoads.Contains(3),
+            "real road movement costs change the selected path rather than only a display bonus");
+
+        TileData[] sea = LandTiles(5);
+        for (int i = 1; i <= 3; i++)
+            sea[i] = new TileData
+            {
+                exists = true, isLand = false, passable = false,
+                oceanTier = GameEnums.OceanTier.DeepSea
+            };
+        Assert(TradeRoutePathfinding.TryFindPath(sea, 5, 0, 4,
+            out List<int> seaPath, out MyriadCreation.World.Hydrology.TransportMode seaMode),
+            "coastal centers can use connected sea water");
+        Assert(seaMode == MyriadCreation.World.Hydrology.TransportMode.Sea,
+            "crossing ocean tiles selects sea transport");
+        Assert(seaPath.Count == 5 && seaPath[0] == 0 && seaPath[1] == 1
+            && seaPath[2] == 2 && seaPath[3] == 3 && seaPath[4] == 4,
+            "sea route includes both land endpoints and every contiguous water node");
+        Assert(TradeRoutePathfinding.IsUsablePath(sea, 5,
+            new TradeRoute { transportMode = seaMode, nodeTileIndices = seaPath }, 0, 4),
+            "water route validator accepts real navigable nodes");
+
+        TileData[] river = LandTiles(5);
+        for (int i = 1; i <= 3; i++)
+        {
+            river[i].isRiver = true;
+            river[i].riverStreamOrder = 2;
+            river[i].riverWidthMeters = 25f;
+            river[i].riverDepthMeters = 1f;
+        }
+        Assert(TradeRoutePathfinding.TryFindPath(river, 5, 0, 4,
+            out List<int> riverPath, out MyriadCreation.World.Hydrology.TransportMode riverMode),
+            "navigable river connects the same centers");
+        Assert(riverMode == MyriadCreation.World.Hydrology.TransportMode.River && riverPath.Count == 5,
+            "river-only water path remains river transport with real nodes");
+    }
+
+    private static void RouteRepairAndMovementConservation()
+    {
+        TileData[] tiles = LandTiles(32);
+        TradeCenter origin = new TradeCenter { regionId = 0, centerTileIndex = 0 };
+        TradeCenter target = new TradeCenter { regionId = 1, centerTileIndex = 7 };
+        origin.tradeRoutes.Add(new TradeRoute
+        {
+            fromRegionId = 0, toRegionId = 1,
+            nodeTileIndices = new List<int> { 0, 7 }, currentEfficiency = 1f
+        });
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = origin, [1] = target }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 8);
+        var caravan = new Caravan
+        {
+            caravanId = 88, fromRegionId = 0, toRegionId = 1, toSettlementId = 42,
+            currentNodeIndex = 1, moveProgress = 0.4f
+        };
+        caravan.cargo[0] = 25f;
+        economy.RegisterCaravan(caravan);
+
+        Assert(economy.EnsureTradeRoutes() == 0, "legacy repair is not counted as a duplicate new route");
+        TradeRoute repaired = origin.tradeRoutes[0];
+        Assert(repaired.nodeTileIndices.Count == 8 && repaired.fromRegionId == 0 && repaired.toRegionId == 1,
+            "legacy endpoints gain the real intermediate path without changing route identity");
+        Assert(caravan.caravanId == 88 && caravan.toSettlementId == 42
+            && caravan.cargo[0] == 25f && Math.Abs(caravan.moveProgress - 0.4f) < 0.0001f,
+            "repair preserves caravan id, destination settlement, cargo and fractional progress");
+        Assert(caravan.currentNodeIndex == repaired.nodeTileIndices.Count - 1,
+            "legacy final-node progress maps to the repaired final node rather than restarting");
+
+        tiles[6].passable = tiles[14].passable = tiles[15].passable = false;
+        economy.EnsureTradeRoutes();
+        Assert(repaired.nodeTileIndices.Count == 0 && repaired.currentEfficiency == 0f,
+            "unreachable legacy route becomes empty and inactive while recovery is impossible");
+        economy.MoveCaravans();
+        Assert(economy.GetActiveCaravans().Count == 1 && caravan.cargo[0] == 25f
+            && target.inventory.GetValueOrDefault(0, 0f) == 0f,
+            "empty failed path neither delivers nor destroys in-transit cargo");
+        Assert(!caravan.MoveTick(repaired, tiles), "empty route can never be interpreted as arrival");
+
+        tiles[6].passable = tiles[14].passable = tiles[15].passable = true;
+        economy.EnsureTradeRoutes();
+        Assert(repaired.nodeTileIndices.Count == 8 && caravan.cargo[0] == 25f,
+            "restored terrain permits deterministic path recovery with the same cargo");
+        TradeCenterDTO dto = TradeCenterDTO.FromTradeCenter(origin);
+        TradeCenter restored = dto.ToTradeCenter();
+        Assert(restored.tradeRoutes[0].nodeTileIndices.Count == repaired.nodeTileIndices.Count
+            && restored.tradeRoutes[0].toRegionId == 1,
+            "existing TradeCenterDTO keeps the complete repaired route on the main persistence path");
+
+        TileData[] candidates = LandTiles(16);
+        int[] isolated = { 2, 3, 6, 10, 11 };
+        foreach (int index in isolated) candidates[index].passable = false;
+        TradeCenter source = new TradeCenter { regionId = 0, centerTileIndex = 0 };
+        TradeCenter blocked = new TradeCenter { regionId = 1, centerTileIndex = 7 };
+        TradeCenter reachable = new TradeCenter { regionId = 2, centerTileIndex = 15 };
+        source.localSupply[0] = 100f;
+        source.localDemand[0] = 0f;
+        blocked.localSupply[0] = reachable.localSupply[0] = 0f;
+        blocked.localDemand[0] = reachable.localDemand[0] = 100f;
+        EconomyManager fallback = new EconomyManager(candidates,
+            new Dictionary<int, TradeCenter> { [0] = source, [1] = blocked, [2] = reachable }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 4);
+        Assert(fallback.EnsureTradeRoutes() == 1 && source.tradeRoutes.Count == 1
+            && source.tradeRoutes[0].toRegionId == 2
+            && source.tradeRoutes[0].nodeTileIndices[source.tradeRoutes[0].nodeTileIndices.Count - 1] == 15,
+            "unreachable nearest candidate does not prevent a reachable alternate route");
+    }
+
+    private static TileData[] LandTiles(int count)
+    {
+        var tiles = new TileData[count];
+        for (int i = 0; i < tiles.Length; i++)
+            tiles[i] = new TileData
+            {
+                exists = true, isLand = true, passable = true, stability = 50f,
+                regionId = i / 16, buildingLevels = new int[6], resources = new List<TileResource>(),
+                populationBlocks = new List<PopulationBlock>()
+            };
+        return tiles;
+    }
+
+    private static void TransportAccessibilityAndConservation()
+    {
+        Near(0f, AgricultureTransportAccessibility.Multiplier(false, 0f), "unreachable production cannot enter regional storage", 0f);
+        Near(0f, AgricultureTransportAccessibility.Multiplier(true, float.NaN), "NaN path cost is rejected", 0f);
+        Near(0f, AgricultureTransportAccessibility.Multiplier(true, float.PositiveInfinity), "infinite path cost is rejected", 0f);
+        Near(0f, AgricultureTransportAccessibility.Multiplier(true, -1f), "negative path cost is rejected", 0f);
+        Near(1f, AgricultureTransportAccessibility.Multiplier(true, 0f), "regional-center production has neutral transport", 0f);
+        Near(1f, AgricultureTransportAccessibility.Multiplier(true, 1f), "included local haul has no extra bonus or penalty", 0f);
+        Near(0.5f, AgricultureTransportAccessibility.Multiplier(true, 13f), "twelve extra cost points halve deliverable production");
+        Assert(AgricultureTransportAccessibility.Multiplier(true, 25f)
+            < AgricultureTransportAccessibility.Multiplier(true, 13f), "accessibility decreases with real path cost");
+        Assert(AgricultureTransportAccessibility.Multiplier(true, 0.001f) <= 1f,
+            "transport can never create extra agricultural output");
+
+        TileData[] roadTiles = new TileData[5];
+        for (int i = 0; i < roadTiles.Length; i++) roadTiles[i] = YieldTile();
+        Assert(TradeRoutePathfinding.TryFindPath(roadTiles, 5, 4, 0,
+            out List<int> roadPath, out MyriadCreation.World.Hydrology.TransportMode roadMode),
+            "farm-to-center fixture has a real path");
+        Assert(TradeRoutePathfinding.TryCalculatePathCost(roadTiles, 5, roadPath, roadMode, out float landCost),
+            "real land path cost can be calculated");
+        Near(4f, landCost, "four ordinary orthogonal land steps cost four");
+        roadTiles[1].roadLevel = GameEnums.RoadLevel.ImperialHighway;
+        Assert(TradeRoutePathfinding.TryFindPath(roadTiles, 5, 4, 0,
+            out roadPath, out roadMode), "road fixture retains a real path");
+        Assert(TradeRoutePathfinding.TryCalculatePathCost(roadTiles, 5, roadPath, roadMode, out float roadCost),
+            "road path cost can be recalculated");
+        Near(3.5f, roadCost, "imperial road lowers only the actual traversed tile cost");
+        TradeCenter roadCenter = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        EconomyManager roadEconomy = new EconomyManager(roadTiles,
+            new Dictionary<int, TradeCenter> { [0] = roadCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 5);
+        Near(AgricultureTransportAccessibility.Multiplier(true, roadCost),
+            roadEconomy.GetAgricultureTransportMultiplier(4),
+            "economy transport multiplier consumes the same real path cost");
+        roadPath[2] = 99;
+        Assert(!TradeRoutePathfinding.TryCalculatePathCost(roadTiles, 5, roadPath, roadMode, out _),
+            "broken or out-of-map paths cannot produce a transport bonus");
+
+        TileData[] waterTiles = new TileData[5];
+        for (int i = 0; i < waterTiles.Length; i++) waterTiles[i] = YieldTile();
+        waterTiles[1].isLand = waterTiles[2].isLand = waterTiles[3].isLand = false;
+        waterTiles[1].oceanTier = waterTiles[2].oceanTier = waterTiles[3].oceanTier = GameEnums.OceanTier.Coast;
+        Assert(TradeRoutePathfinding.TryFindPath(waterTiles, 5, 4, 0,
+            out List<int> waterPath, out MyriadCreation.World.Hydrology.TransportMode waterMode)
+            && waterMode == MyriadCreation.World.Hydrology.TransportMode.Sea,
+            "agricultural water transport uses real continuous water nodes");
+        Assert(TradeRoutePathfinding.TryCalculatePathCost(waterTiles, 5, waterPath, waterMode, out float waterCost),
+            "water path cost is calculable");
+        Near(4f, waterCost, "water accessibility counts actual path steps including embarkation and landing");
+
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        tiles[1].passable = false;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 100000f };
+        center.inventory[AgricultureProductionFactors.FarmToolsGoodsId] = 10f;
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 2);
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        Near(0f, economy.GetAgricultureTransportMultiplier(1), "isolated farm is unreachable", 0f);
+        economy.ProduceResources(0f);
+        Near(0f, Stock(center), "zero-day transport-cache priming creates no food", 0f);
+        Near(10f, center.inventory[AgricultureProductionFactors.FarmToolsGoodsId],
+            "zero-day transport-cache priming causes no tool wear", 0f);
+        economy.ProduceResources(360f);
+        Near(baseYield * 1.5f * 360f, Stock(center),
+            "unreachable farm delivers nothing while regional-center production continues");
+        Near(9.6f, center.inventory[AgricultureProductionFactors.FarmToolsGoodsId],
+            "unreachable farm labor is excluded from regional tool demand and wear");
+        tiles[1].passable = true;
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(baseYield * 1.5f * 360f + baseYield * 3f, Stock(center),
+            "restored path rejoins production after cache invalidation");
+        Assert(AgricultureYield.ComputeForLabor(tiles[1], 100f) > 0f,
+            "local camp production does not pay the regional transport multiplier");
+    }
+
+    private static void ThreeFieldInnovationProgression()
+    {
+        Near(1f, AgricultureProductionFactors.InnovationMultiplier(false, false, false, 0f),
+            "no agricultural knowledge keeps neutral production");
+        Near(1.10f, AgricultureProductionFactors.InnovationMultiplier(true, false, false, 0f),
+            "crop rotation preserves its established bonus");
+        Near(1.25f, AgricultureProductionFactors.InnovationMultiplier(true, false, false, 0f, true),
+            "three-field adds exactly one increment after crop rotation");
+        Near(1f, AgricultureProductionFactors.InnovationMultiplier(false, false, false, 0f, true),
+            "orphan three-field state cannot bypass crop rotation");
+        Near(1.50f, AgricultureProductionFactors.InnovationMultiplier(true, true, true, 0.5f, true),
+            "three-field combines once with existing tools and innovations");
+
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        tiles[0].ownerRealmId = 1;
+        tiles[1].ownerRealmId = 2;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 100000f };
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 2);
+        InnovationTree innovations = new InnovationTree();
+        innovations.GrantForCheck(AgricultureProductionFactors.CropRotationInnovationId);
+        innovations.GrantForCheck(AgricultureProductionFactors.ThreeFieldInnovationId);
+        economy.Innovations = innovations;
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources(0f);
+        Near(0f, Stock(center), "three-field cache priming creates no food", 0f);
+        economy.ProduceResources();
+        Near(baseYield * 2.25f, Stock(center),
+            "only the realm owning rotation and three-field receives the increment");
+
+        TileData[] orphanTiles = { YieldTile() };
+        orphanTiles[0].ownerRealmId = 3;
+        TradeCenter orphanCenter = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        EconomyManager orphanEconomy = new EconomyManager(orphanTiles,
+            new Dictionary<int, TradeCenter> { [0] = orphanCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        InnovationTree orphanInnovations = new InnovationTree();
+        orphanInnovations.GrantForCheck(AgricultureProductionFactors.ThreeFieldInnovationId, realmId: 3);
+        orphanEconomy.Innovations = orphanInnovations;
+        orphanEconomy.ProduceResources();
+        Near(baseYield, Stock(orphanCenter),
+            "real economy also rejects an orphan three-field completion marker");
+
+        TileData[] statelessTiles = { YieldTile() };
+        TradeCenter statelessCenter = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        EconomyManager statelessEconomy = new EconomyManager(statelessTiles,
+            new Dictionary<int, TradeCenter> { [0] = statelessCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        statelessEconomy.Innovations = innovations;
+        statelessEconomy.ProduceResources();
+        Near(baseYield, Stock(statelessCenter),
+            "stateless agricultural production does not read another realm's innovations");
+
+        float beforeBarren = Stock(center);
+        tiles[0].npp = tiles[1].npp = 0f;
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(beforeBarren, Stock(center),
+            "three-field cannot create food on genuinely barren land", 0f);
+
+        string root = Environment.GetEnvironmentVariable("PROJECT_ROOT");
+        Assert(!string.IsNullOrEmpty(root) && Directory.Exists(root), "project root supplied for three-field content");
+        using JsonDocument document = JsonDocument.Parse(Read(root,
+            "MyriadCreation/Assets/StreamingAssets/Base/Innovation/Innovations.json"));
+        JsonElement definition = FindById(document.RootElement.GetProperty("innovations"), "innovationId",
+            AgricultureProductionFactors.ThreeFieldInnovationId);
+        bool capability = false;
+        foreach (JsonElement unlock in definition.GetProperty("unlocks").EnumerateArray())
+            if (unlock.GetString() == "capability:three_field_system") capability = true;
+        Assert(definition.GetProperty("field").GetInt32() == 1
+            && definition.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32()
+                == AgricultureProductionFactors.CropRotationInnovationId
+            && capability,
+            "three-field content remains agriculture with a direct crop-rotation prerequisite and capability"); _wiring++;
+    }
+
+    private static void DraftAnimalAndMountedCourierConservation()
+    {
+        var stock = new Dictionary<int, float>
+        {
+            [20] = 0.20f, [21] = 0.30f, [24] = 0.25f, [25] = 0.15f, [26] = 0.10f,
+            [22] = 100f, [23] = 100f
+        };
+        Near(1f, AgricultureProductionFactors.DraftAnimalStock(stock),
+            "draft stock sums only the five real draft-animal goods in the regional inventory");
+        Near(0f, AgricultureProductionFactors.DraftAnimalStock(
+            new Dictionary<int, float> { [20] = float.NaN }), "NaN animal stock is rejected", 0f);
+        Near(0f, AgricultureProductionFactors.DraftAnimalStock(
+            new Dictionary<int, float> { [20] = -1f }), "negative animal stock is rejected", 0f);
+        Near(0.5f, AgricultureProductionFactors.DraftAnimalCoverage(100f, 1f),
+            "one draft team covers half of two required teams");
+        Near(0.25f, AgricultureProductionFactors.DraftAnimalCoverage(200f, 1f),
+            "regional labor shares the same draft team without per-tile duplication");
+        Near(0f, AgricultureProductionFactors.DraftAnimalCoverage(0f, 10f),
+            "no agricultural labor means no active draft coverage", 0f);
+        Near(0f, AgricultureProductionFactors.DraftAnimalCoverage(100f, float.PositiveInfinity),
+            "infinite draft stock cannot create coverage", 0f);
+
+        Near(1.35f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 0.5f, false, false, 1f),
+            "legacy innovation result is unchanged without horse collar");
+        Near(1.25f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, false, 0.5f, false, true, 1f),
+            "orphan horse collar cannot bypass heavy plow or activate heavy-plow coverage");
+        Near(1.35f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 0.5f, false, true, 0f),
+            "horse collar has no effect without real draft coverage");
+        Near(1.25f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 0f, false, true, 1f),
+            "horse collar and heavy plow cannot work without tools");
+        Near(1.475f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 0.5f, false, true, 1f),
+            "horse collar uses the lower of tool and draft coverage exactly once");
+        Near(1.575f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 1f, false, true, 0.5f),
+            "full tools do not duplicate the same draft team into full collar coverage");
+        Near(1.35f, AgricultureProductionFactors.InnovationMultiplier(
+            true, true, true, 0.5f, false, true, float.NaN),
+            "invalid draft coverage leaves horse collar neutral without corrupting other factors");
+
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        tiles[0].ownerRealmId = 1;
+        tiles[1].ownerRealmId = 2;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 100000f };
+        center.inventory[AgricultureProductionFactors.FarmToolsGoodsId] = 2f;
+        center.inventory[20] = 1f;
+        center.inventory[21] = 1f;
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 2);
+        InnovationTree innovations = new InnovationTree();
+        innovations.GrantForCheck(AgricultureProductionFactors.HeavyPlowInnovationId, realmId: 1);
+        innovations.GrantForCheck(AgricultureProductionFactors.HorseCollarInnovationId, realmId: 1);
+        economy.Innovations = innovations;
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources(0f);
+        Near(0f, Stock(center), "draft-aware cache priming creates no food", 0f);
+        Near(2f, center.inventory[20] + center.inventory[21],
+            "cache priming does not consume draft animals", 0f);
+        economy.ProduceResources();
+        Near(baseYield * 2.78125f, Stock(center),
+            "only the owning realm receives collar output while both realms share regional tool and draft coverage");
+        Near(2f, center.inventory[20] + center.inventory[21],
+            "durable draft animals are not consumed by agricultural use", 0f);
+        Near(2f - 0.4f / 360f, center.inventory[AgricultureProductionFactors.FarmToolsGoodsId],
+            "regional tools still wear once under draft-aware production");
+
+        TileData[] orphanTiles = { YieldTile() };
+        orphanTiles[0].ownerRealmId = 3;
+        TradeCenter orphanCenter = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        orphanCenter.inventory[72] = 2f;
+        orphanCenter.inventory[20] = 2f;
+        EconomyManager orphanEconomy = new EconomyManager(orphanTiles,
+            new Dictionary<int, TradeCenter> { [0] = orphanCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        InnovationTree orphanInnovations = new InnovationTree();
+        orphanInnovations.GrantForCheck(AgricultureProductionFactors.HorseCollarInnovationId, realmId: 3);
+        orphanEconomy.Innovations = orphanInnovations;
+        orphanEconomy.ProduceResources();
+        Near(baseYield * 1.5f, Stock(orphanCenter),
+            "real economy rejects an orphan collar while retaining the physical tool multiplier");
+
+        var paymentGoods = FoodGoods();
+        paymentGoods[60] = new GoodsDef
+        {
+            goodsId = 60, goodsName = "金", category = GameEnums.GoodsCategory.Metal,
+            baseValue = 100f, weight = 0.05f
+        };
+        var realm = new RealmData { realmId = 11, treasury = 100f };
+        TreasuryVault national = TreasuryLedger.NationalVault(realm);
+        national.Add(0, 100f);
+        national.Add(UnitProvisioningCost.HorseGoodsId, 1f);
+        UnitProvisioningCost mounted = UnitProvisioningCost.ForCourier(10f, 0, 60);
+        Assert(UnitProvisioning.TryFund(null, paymentGoods, realm, null,
+            UnitFundingSource.NationalTreasury, -1, mounted, out UnitFunding funding, out string reason),
+            "mounted national funding succeeds with a real horse: " + reason);
+        Assert(funding.horsesPaid == 1 && funding.horseGoodsId == UnitProvisioningCost.HorseGoodsId,
+            "funding records the actual paid horse goods and count");
+        Near(100f - mounted.money, realm.treasury, "mounted funding deducts money once");
+        Near(100f - mounted.food, national.Get(0), "mounted funding deducts food once");
+        Near(0f, national.Get(UnitProvisioningCost.HorseGoodsId), "mounted funding removes the real horse", 0f);
+        var mountedUnit = new TransportUnit();
+        UnitProvisioning.Equip(mountedUnit, mounted, funding, paymentGoods);
+        Assert(mountedUnit.animals.Count == 1 && mountedUnit.animals[0] == PackAnimalKind.Horse,
+            "Equip creates exactly the one horse actually paid");
+        Near(mounted.food, mountedUnit.GetCargoAmount(0), "paid food reaches the unit");
+        Near(mounted.money, mountedUnit.GetCargoAmount(60), "paid currency reaches the unit");
+
+        var missingRealm = new RealmData { realmId = 12, treasury = 100f };
+        TreasuryVault missingVault = TreasuryLedger.NationalVault(missingRealm);
+        missingVault.Add(0, 100f);
+        Assert(!UnitProvisioning.TryFund(null, paymentGoods, missingRealm, null,
+            UnitFundingSource.NationalTreasury, -1, mounted, out funding, out reason),
+            "mounted funding fails without a real horse");
+        Assert(reason.Contains("马"), "missing horse failure is explicit");
+        Assert(funding.horsesPaid == 0, "failed mounted funding pays no horse");
+        Near(100f, missingRealm.treasury, "missing horse does not partially spend money", 0f);
+        Near(100f, missingVault.Get(0), "missing horse does not partially spend food", 0f);
+        UnitProvisioningCost foot = UnitProvisioningCost.ForCourier(10f, 0, 60, mounted: false);
+        Assert(foot.horses == 0 && foot.food < mounted.food,
+            "foot fallback removes the mount and its daily food demand");
+        Near(14.95f, foot.food, "foot courier provisions one person for travel, buffer and loss margin");
+        Assert(UnitProvisioning.TryFund(null, paymentGoods, missingRealm, null,
+            UnitFundingSource.NationalTreasury, -1, foot, out funding, out reason),
+            "foot funding can succeed after the atomic mounted failure: " + reason);
+        var footUnit = new TransportUnit();
+        UnitProvisioning.Equip(footUnit, foot, funding, paymentGoods);
+        Assert(footUnit.animals.Count == 0, "foot Equip never materializes a requested horse");
+        Near(100f - foot.money, missingRealm.treasury,
+            "mounted failure plus foot retry deducts money exactly once");
+        Near(100f - foot.food, missingVault.Get(0),
+            "mounted failure plus foot retry deducts only foot food");
+
+        var regionalRealm = new RealmData { realmId = 13, treasury = 0f };
+        TradeCenter regional = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+        regional.inventory[0] = 100f;
+        regional.inventory[60] = 100f;
+        regional.inventory[UnitProvisioningCost.HorseGoodsId] = 2f;
+        var world = new GameWorld
+        {
+            tradeCenters = new Dictionary<int, TradeCenter> { [0] = regional },
+            goodsDefs = paymentGoods
+        };
+        Assert(UnitProvisioning.TryFund(world, paymentGoods, regionalRealm, null,
+            UnitFundingSource.CityTreasury, 0, mounted, out funding, out reason),
+            "regional mounted funding succeeds with real stock: " + reason);
+        Assert(funding.source == UnitFundingSource.CityTreasury && funding.horsesPaid == 1,
+            "regional funding records the actual payer and mount");
+        Near(1f, regional.inventory[UnitProvisioningCost.HorseGoodsId],
+            "regional horse stock is deducted once");
+        Near(100f - mounted.food, regional.inventory[0], "regional food stock is deducted once");
+        Near(100f - mounted.money, regional.inventory[60], "regional currency stock is deducted once");
+
+        UnitProvisioningCost unpaidRequest = new UnitProvisioningCost { horses = 2 };
+        var unpaidUnit = new TransportUnit();
+        UnitProvisioning.Equip(unpaidUnit, unpaidRequest,
+            new UnitFunding { horsesPaid = 0, horseGoodsId = UnitProvisioningCost.HorseGoodsId });
+        Assert(unpaidUnit.animals.Count == 0, "requested horses are not equipped when funding paid zero");
+        UnitProvisioning.Equip(unpaidUnit, unpaidRequest,
+            new UnitFunding { horsesPaid = 1, horseGoodsId = UnitProvisioningCost.HorseGoodsId });
+        Assert(unpaidUnit.animals.Count == 1, "Equip never exceeds the paid horse count");
+    }
+
+    private static void IrrigationCanalsRequireRealWaterAndBuildings()
+    {
+        TileData tile = YieldTile();
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile),
+            "dry land without a river, sufficient rain or soil water cannot support canals");
+        tile.isCoast = true;
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile), "coast alone is not a freshwater source");
+        tile.annualPrecipMm = AgricultureProductionFactors.MinIrrigationPrecipitationMm;
+        Assert(AgricultureProductionFactors.CanSupportIrrigation(tile), "sufficient real precipitation supports canals");
+        tile.slopeDegree = AgricultureProductionFactors.MaxIrrigationSlopeDegree + 0.1f;
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile), "excessive slope rejects canal irrigation");
+        tile.slopeDegree = float.NaN;
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile), "NaN slope is rejected");
+        tile.slopeDegree = float.PositiveInfinity;
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile), "infinite slope is rejected");
+        tile.slopeDegree = 0f;
+        tile.annualPrecipMm = 0f;
+        tile.soilHumidityPct = AgricultureProductionFactors.MinIrrigationSoilHumidityPct;
+        Assert(AgricultureProductionFactors.CanSupportIrrigation(tile), "real soil water is an alternative water condition");
+        tile.soilHumidityPct = 0f;
+        tile.isRiver = true;
+        Assert(AgricultureProductionFactors.CanSupportIrrigation(tile), "a real river is a water source");
+        tile.isLand = false;
+        Assert(!AgricultureProductionFactors.CanSupportIrrigation(tile), "non-land cannot support agricultural canals");
+        tile.isLand = true;
+
+        TileData[] tiles = { tile };
+        tiles[0].ownerRealmId = 1;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        BuildingSystem buildings = new BuildingSystem(tiles);
+        buildings.RestoreBuildings(new[]
+        {
+            new ActiveBuilding { buildingId = 101, tileIndex = 0, isComplete = false },
+            new ActiveBuilding { buildingId = 101, tileIndex = 0, isComplete = true }
+        });
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        economy.Buildings = buildings;
+        InnovationTree innovations = new InnovationTree();
+        economy.Innovations = innovations;
+        Near(1f, economy.GetAgricultureAssetMultiplier(0),
+            "a completed canal on suitable land still requires the owning realm's real innovation", 0f);
+        innovations.GrantForCheck(AgricultureProductionFactors.IrrigationCanalsInnovationId, realmId: 1);
+        Near(AgricultureYield.AssetMultiplier(0, 0, 0, 1), economy.GetAgricultureAssetMultiplier(0),
+            "one completed canal counts once while its unfinished twin does not count");
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources();
+        Near(baseYield * 1.3f, Stock(center),
+            "innovation, completed canal, river and suitable slope reach actual food delivery");
+
+        tiles[0].isRiver = false;
+        tiles[0].annualPrecipMm = 0f;
+        tiles[0].soilHumidityPct = 0f;
+        economy.InvalidateCropYieldCache();
+        Near(1f, economy.GetAgricultureAssetMultiplier(0),
+            "restored completed canals lose their asset effect when no real water condition remains", 0f);
+        float beforeDry = Stock(center);
+        economy.ProduceResources();
+        Near(beforeDry + AgricultureYield.Compute(tiles[0]), Stock(center),
+            "the innovation marker alone cannot restore the canal bonus on dry land");
+
+        var realm = new RealmData { realmId = 1, treasury = 10000f };
+        Assert(!buildings.CanBuildBuilding(0, 101, 1, realm),
+            "the existing construction entry rejects a canal without water");
+        tiles[0].annualPrecipMm = AgricultureProductionFactors.MinIrrigationPrecipitationMm;
+        Assert(buildings.CanBuildBuilding(0, 101, 1, realm),
+            "the existing construction entry accepts suitable irrigated land with ownership and funds");
+        tiles[0].slopeDegree = AgricultureProductionFactors.MaxIrrigationSlopeDegree + 1f;
+        Assert(!buildings.CanBuildBuilding(0, 101, 1, realm),
+            "the existing construction entry rejects excessive slope");
+    }
+
+    private static void TerracingRequiresCompletedFarmsSlopeWaterAndRealmInnovation()
+    {
+        TileData tile = YieldTile();
+        tile.slopeDegree = 10f;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile),
+            "dry sloped land without river, rain or soil water cannot support terracing");
+        tile.isRiver = true;
+        Assert(AgricultureProductionFactors.CanSupportTerracing(tile),
+            "a real river and a suitable slope support terracing");
+        tile.slopeDegree = 0f;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile),
+            "flat land cannot gain a terracing asset increment");
+        tile.slopeDegree = AgricultureProductionFactors.MinTerracingSlopeDegree;
+        Assert(AgricultureProductionFactors.CanSupportTerracing(tile),
+            "the inclusive lower slope bound supports terracing");
+        tile.slopeDegree = AgricultureProductionFactors.MaxTerracingSlopeDegree;
+        Assert(AgricultureProductionFactors.CanSupportTerracing(tile),
+            "the inclusive upper slope bound supports terracing");
+        tile.slopeDegree = AgricultureProductionFactors.MaxTerracingSlopeDegree + 0.1f;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile),
+            "excessively steep land cannot gain the terracing asset");
+        tile.slopeDegree = float.NaN;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "NaN slope is rejected");
+        tile.slopeDegree = float.PositiveInfinity;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "infinite slope is rejected");
+        tile.slopeDegree = -1f;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "negative slope is rejected");
+        tile.slopeDegree = 10f;
+        tile.isLand = false;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "non-land cannot support terracing");
+        tile.isLand = true;
+        tile.exists = false;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "missing tiles cannot support terracing");
+        tile.exists = true;
+        tile.isRiver = false;
+        tile.isCoast = true;
+        Assert(!AgricultureProductionFactors.CanSupportTerracing(tile), "coast alone is not terracing freshwater");
+        tile.annualPrecipMm = AgricultureProductionFactors.MinIrrigationPrecipitationMm;
+        Assert(AgricultureProductionFactors.CanSupportTerracing(tile),
+            "real precipitation is an alternative terracing water source");
+        tile.annualPrecipMm = 0f;
+        tile.soilHumidityPct = AgricultureProductionFactors.MinIrrigationSoilHumidityPct;
+        Assert(AgricultureProductionFactors.CanSupportTerracing(tile),
+            "real soil water is an alternative terracing water source");
+
+        TileData[] tiles = { tile };
+        tiles[0].ownerRealmId = 1;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        BuildingSystem buildings = new BuildingSystem(tiles);
+        buildings.RestoreBuildings(new[]
+        {
+            new ActiveBuilding { buildingId = 100, tileIndex = 0, isComplete = false },
+            new ActiveBuilding { buildingId = 100, tileIndex = 0, isComplete = true }
+        });
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        economy.Buildings = buildings;
+        float ordinaryFarm = AgricultureYield.AssetMultiplier(0, 0, 1, 0);
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "a missing innovation service never grants terracing from the building alone", 0f);
+        InnovationTree innovations = new InnovationTree();
+        economy.Innovations = innovations;
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "ordinary farm output remains unchanged before terracing research", 0f);
+        innovations.GrantForCheck(AgricultureProductionFactors.TerracingInnovationId, realmId: 2);
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "another realm's terracing innovation is isolated", 0f);
+        innovations.GrantForCheck(AgricultureProductionFactors.TerracingInnovationId, realmId: 1);
+        float terracedFarm = AgricultureYield.AssetMultiplier(0, 0, 1, 0, 1);
+        Near(ordinaryFarm + AgricultureYield.TerracedFarmBuildingBonus, terracedFarm,
+            "terracing adds exactly one increment to the existing completed farm");
+        Near(terracedFarm, economy.GetAgricultureAssetMultiplier(0),
+            "one completed farm gains one terrace while its unfinished twin gains neither asset");
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources();
+        Near(baseYield * terracedFarm, Stock(center),
+            "terracing reaches actual regional food delivery through the existing production chain");
+
+        tiles[0].slopeDegree = 0f;
+        economy.InvalidateCropYieldCache();
+        economy.ProduceResources();
+        Near(baseYield * (terracedFarm + ordinaryFarm), Stock(center),
+            "flat land loses only the terracing increment on the next invalidated production pass");
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "the ordinary completed farm remains after terracing becomes invalid", 0f);
+        tiles[0].slopeDegree = 10f;
+        tiles[0].isCoast = false;
+        tiles[0].soilHumidityPct = 0f;
+        economy.InvalidateCropYieldCache();
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "restored farms on dry slopes cannot keep a legacy terracing effect", 0f);
+        float beforeDry = Stock(center);
+        economy.ProduceResources();
+        Near(beforeDry + baseYield * ordinaryFarm, Stock(center),
+            "innovation alone cannot restore terracing delivery without water");
+
+        tiles[0].ownerRealmId = -1;
+        Near(ordinaryFarm, economy.GetAgricultureAssetMultiplier(0),
+            "unowned land cannot borrow a realm innovation", 0f);
+        Near(1f, AgricultureYield.AssetMultiplier(0, 0, 0, 0, -10),
+            "negative terrace counts cannot reduce output", 0f);
+        Near(AgricultureYield.MaxAssetMultiplier, AgricultureYield.AssetMultiplier(0, 0, 0, 0, 100),
+            "terracing remains bounded by the existing asset cap", 0f);
+    }
+
+    private static void ChemicalFertilizerRecipeAndRegionalConsumption()
+    {
+        Near(1f, AgricultureProductionFactors.FertilizerCoverage(100f, 0.05f, 1f),
+            "100 farmers require exactly 0.05 fertilizer for one full-coverage day");
+        Near(0.5f, AgricultureProductionFactors.FertilizerCoverage(200f, 0.05f, 1f),
+            "two tiles share one regional fertilizer stock");
+        Near(1.25f, AgricultureProductionFactors.FertilizerMultiplier(0.5f),
+            "half coverage adds half of the bounded fertilizer increment");
+        Near(0.0125f, AgricultureProductionFactors.FertilizerConsumption(100f, 1f, 0.5f, 0.5f),
+            "half accepted food consumes only half of the planned dose");
+        Near(0f, AgricultureProductionFactors.FertilizerCoverage(100f, 0.05f, 0f),
+            "zero days create no fertilizer coverage", 0f);
+        Near(0f, AgricultureProductionFactors.FertilizerConsumption(100f, 1f, 0.5f, 0f),
+            "zero accepted food consumes no fertilizer", 0f);
+        Near(0f, AgricultureProductionFactors.FertilizerCoverage(100f, float.NaN, 1f),
+            "NaN stock is rejected", 0f);
+        Near(0f, AgricultureProductionFactors.FertilizerCoverage(100f, float.PositiveInfinity, 1f),
+            "infinite stock is rejected", 0f);
+        Near(1f, AgricultureProductionFactors.FertilizerMultiplier(float.NaN),
+            "invalid coverage leaves production neutral", 0f);
+
+        string root = Environment.GetEnvironmentVariable("PROJECT_ROOT");
+        Assert(!string.IsNullOrEmpty(root) && Directory.Exists(root), "project root supplied for fertilizer recipe");
+        RecipeCatalog.Initialize(Path.Combine(root, "MyriadCreation/Assets/StreamingAssets"));
+        Assert(RecipeCatalog.TryGet(AgricultureProductionFactors.ChemicalFertilizerGoodsId, out GoodsRecipe recipe)
+            && recipe.recipeId == "process_chemical_fertilizer",
+            "real RecipeCatalog loads the shipped fertilizer recipe from JSON");
+        var market = new SettlementMarket(100f);
+        market.inventory[AgricultureProductionFactors.PhosphateRockGoodsId] = 2f;
+        market.inventory[142] = 1f;
+        var recipeInnovations = new InnovationTree();
+        Assert(!SettlementProduction.TryCraft(market, AgricultureProductionFactors.ChemicalFertilizerGoodsId,
+            out _, recipeInnovations, 1, _ => true), "fertilizer recipe rejects a missing innovation");
+        Near(2f, market.GetStock(AgricultureProductionFactors.PhosphateRockGoodsId),
+            "innovation rejection does not consume phosphate", 0f);
+        Near(1f, market.GetStock(142), "innovation rejection does not consume lime", 0f);
+        recipeInnovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 2);
+        Assert(!SettlementProduction.TryCraft(market, AgricultureProductionFactors.ChemicalFertilizerGoodsId,
+            out _, recipeInnovations, 1, _ => true), "another realm cannot pay the recipe innovation gate");
+        recipeInnovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 1);
+        Assert(!SettlementProduction.TryCraft(market, AgricultureProductionFactors.ChemicalFertilizerGoodsId,
+            out _, recipeInnovations, 1, null), "fertilizer recipe rejects a missing real kiln");
+        Near(2f, market.GetStock(AgricultureProductionFactors.PhosphateRockGoodsId),
+            "building rejection does not consume phosphate", 0f);
+        Near(1f, market.GetStock(142), "building rejection does not consume lime", 0f);
+        Assert(SettlementProduction.TryCraft(market, AgricultureProductionFactors.ChemicalFertilizerGoodsId,
+            out float crafted, recipeInnovations, 1, id => id == 203), "real innovation and kiln permit crafting");
+        Near(1f, crafted, "one recipe batch creates one fertilizer unit");
+        Near(1f, market.GetStock(AgricultureProductionFactors.PhosphateRockGoodsId),
+            "crafting removes the real phosphate input");
+        Near(0.75f, market.GetStock(142), "crafting removes the real lime input");
+        Near(1f, market.GetStock(AgricultureProductionFactors.ChemicalFertilizerGoodsId),
+            "crafted fertilizer enters the existing settlement inventory");
+        market.inventory[AgricultureProductionFactors.PhosphateRockGoodsId] = 0f;
+        Assert(!SettlementProduction.TryCraft(market, AgricultureProductionFactors.ChemicalFertilizerGoodsId,
+            out _, recipeInnovations, 1, id => id == 203), "missing phosphate blocks the next batch");
+        Near(0.75f, market.GetStock(142), "missing phosphate does not partially consume lime", 0f);
+
+        TileData[] resourceTiles = { YieldTile() };
+        resourceTiles[0].resources = new List<TileResource>
+        {
+            new TileResource
+            {
+                goodsId = AgricultureProductionFactors.PhosphateRockGoodsId,
+                discovered = true, developed = true, EffectiveOutput = 2f
+            }
+        };
+        TradeCenter resourceCenter = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        EconomyManager resourceEconomy = new EconomyManager(resourceTiles,
+            new Dictionary<int, TradeCenter> { [0] = resourceCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        resourceEconomy.ProduceResources();
+        Near(2f, resourceCenter.inventory.GetValueOrDefault(AgricultureProductionFactors.PhosphateRockGoodsId, 0f),
+            "a discovered developed phosphate deposit delivers through the existing resource chain");
+        resourceTiles[0].resources[0].IsDepleted = true;
+        resourceEconomy.ProduceResources();
+        Near(2f, resourceCenter.inventory.GetValueOrDefault(AgricultureProductionFactors.PhosphateRockGoodsId, 0f),
+            "a depleted deposit cannot duplicate phosphate output");
+
+        TileData[] tiles = { YieldTile(), YieldTile() };
+        tiles[0].ownerRealmId = tiles[1].ownerRealmId = 1;
+        TradeCenter center = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        center.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId] = 0.05f;
+        EconomyManager economy = new EconomyManager(tiles,
+            new Dictionary<int, TradeCenter> { [0] = center }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 2);
+        InnovationTree innovations = new InnovationTree();
+        economy.Innovations = innovations;
+        float baseYield = AgricultureYield.Compute(tiles[0]);
+        economy.ProduceResources();
+        Near(baseYield * 2f, Stock(center), "fertilizer stock alone does not change production");
+        Near(0.05f, center.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "fertilizer stock alone is not consumed");
+        innovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 2);
+        economy.ProduceResources();
+        Near(baseYield * 4f, Stock(center), "other-realm fertilizer research remains isolated");
+        Near(0.05f, center.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "other-realm research consumes no local fertilizer");
+        innovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 1);
+        economy.ProduceResources(0f);
+        Near(baseYield * 4f, Stock(center), "zero-day cache priming creates no fertilized food", 0f);
+        Near(0.05f, center.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "zero-day cache priming consumes no fertilizer", 0f);
+        economy.ProduceResources();
+        Near(baseYield * 6.5f, Stock(center),
+            "two farms each receive 1.25x from shared half coverage rather than duplicated full coverage");
+        Near(0f, center.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "shared half coverage consumes exactly the initial regional stock", 0f);
+        economy.ProduceResources();
+        Near(baseYield * 8.5f, Stock(center), "exhausted fertilizer returns production to baseline");
+
+        TileData[] partialTiles = { YieldTile() };
+        partialTiles[0].ownerRealmId = 1;
+        float partialBase = AgricultureYield.Compute(partialTiles[0]);
+        TradeCenter partialCenter = new TradeCenter
+        {
+            regionId = 0, centerTileIndex = 0, inventoryCapacity = partialBase * 0.75f
+        };
+        partialCenter.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId] = 0.05f;
+        EconomyManager partial = new EconomyManager(partialTiles,
+            new Dictionary<int, TradeCenter> { [0] = partialCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 1);
+        partial.Innovations = new InnovationTree();
+        partial.Innovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 1);
+        partial.ProduceResources();
+        Near(partialBase * 0.75f, Stock(partialCenter),
+            "storage accepts exactly half of the attempted fertilized delivery");
+        Near(0.025f, partialCenter.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "partial food acceptance consumes only the matching fraction of fertilizer");
+        partial.ProduceResources();
+        Near(0.025f, partialCenter.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "a full food store with zero acceptance consumes no additional fertilizer", 0f);
+
+        TileData[] unreachableTiles = new TileData[16];
+        for (int i = 0; i < unreachableTiles.Length; i++)
+        {
+            unreachableTiles[i] = YieldTile();
+            unreachableTiles[i].exists = i == 0;
+            unreachableTiles[i].populationBlocks = i == 0
+                ? unreachableTiles[i].populationBlocks : new List<PopulationBlock>();
+        }
+        unreachableTiles[0].ownerRealmId = 1;
+        unreachableTiles[0].passable = false;
+        TradeCenter unreachableCenter = new TradeCenter
+        {
+            regionId = 0, centerTileIndex = 1, inventoryCapacity = 10000f
+        };
+        unreachableCenter.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId] = 1f;
+        EconomyManager unreachable = new EconomyManager(unreachableTiles,
+            new Dictionary<int, TradeCenter> { [0] = unreachableCenter }, FoodGoods(),
+            new CurrencySystem(), new TaxSystem(), mapWidth: 4);
+        unreachable.Innovations = new InnovationTree();
+        unreachable.Innovations.GrantForCheck(AgricultureProductionFactors.ChemicalFertilizerInnovationId, realmId: 1);
+        unreachable.ProduceResources();
+        Near(0f, Stock(unreachableCenter), "unreachable fertilized crops cannot be delivered", 0f);
+        Near(1f, unreachableCenter.inventory[AgricultureProductionFactors.ChemicalFertilizerGoodsId],
+            "unreachable crops consume no regional fertilizer", 0f);
+    }
+
+    private static void WaterMillingStableRecipePriorityAndRiverConservation()
+    {
+        string root = Environment.GetEnvironmentVariable("PROJECT_ROOT");
+        Assert(!string.IsNullOrEmpty(root) && Directory.Exists(root), "project root supplied for water milling");
+        RecipeCatalog.Initialize(Path.Combine(root, "MyriadCreation/Assets/StreamingAssets"));
+        Assert(RecipeCatalog.TryGet(100, out GoodsRecipe firstWheat) && firstWheat.recipeId == "mill_wheat",
+            "legacy output lookup still selects the first hand-milling recipe");
+        Assert(firstWheat.requiredInnovation == 0 && firstWheat.requiredBuilding == 0
+            && firstWheat.priority == 0 && !firstWheat.requiresRiver,
+            "hand milling remains an unowned, building-free and river-free baseline");
+        Assert(RecipeCatalog.TryGet("watermill_wheat", out GoodsRecipe waterWheat),
+            "real catalog resolves watermill wheat by stable recipe id");
+        Assert(RecipeCatalog.TryGet("watermill_rice", out GoodsRecipe waterRice),
+            "real catalog resolves watermill rice by stable recipe id");
+        Assert(waterWheat.requiredInnovation == 106 && waterWheat.requiredBuilding == 103
+            && waterWheat.priority == 10 && waterWheat.requiresRiver && waterWheat.outputAmount == 2f,
+            "watermill wheat carries the real innovation, completed mill, priority and river requirement");
+        Assert(waterRice.requiredInnovation == 106 && waterRice.requiredBuilding == 103
+            && waterRice.priority == 10 && waterRice.requiresRiver && waterRice.outputAmount == 2f,
+            "watermill rice uses the same physical gates without replacing hand milling");
+
+        var market = new SettlementMarket(100f);
+        market.inventory[0] = 2f;
+        var innovations = new InnovationTree();
+        Assert(!SettlementProduction.TryCraft(market, "watermill_wheat", out _, innovations, 1,
+            id => id == 103, hasRiver: true), "water milling rejects a missing innovation");
+        Near(2f, market.GetStock(0), "missing innovation consumes no wheat", 0f);
+        Assert(SettlementProduction.TryCraft(market, "mill_wheat", out float handProduced,
+            innovations, 1, null), "same-output watermill unlock refs do not lock hand milling");
+        Near(1f, handProduced, "stable hand recipe executes once");
+        Near(1f, market.GetStock(0), "hand milling consumes its own real input");
+        innovations.GrantForCheck(BuildingSystem.WaterMillingInnovationId, realmId: 2);
+        Assert(!SettlementProduction.TryCraft(market, "watermill_wheat", out _, innovations, 1,
+            id => id == 103, hasRiver: true), "another realm's water milling remains isolated");
+        innovations.GrantForCheck(BuildingSystem.WaterMillingInnovationId, realmId: 1);
+        Assert(!SettlementProduction.TryCraft(market, "watermill_wheat", out _, innovations, 1,
+            null, hasRiver: true), "missing building query never satisfies the water mill");
+        Assert(!SettlementProduction.TryCraft(market, "watermill_wheat", out _, innovations, 1,
+            id => id == 103, hasRiver: false), "innovation and mill cannot replace a real river");
+        Near(1f, market.GetStock(0), "building and river rejection consume no wheat", 0f);
+        Assert(SettlementProduction.TryCraft(market, "watermill_wheat", out float waterProduced,
+            innovations, 1, id => id == 103, hasRiver: true), "all real gates permit stable watermill crafting");
+        Near(2f, waterProduced, "watermill produces its configured two units");
+        Near(0f, market.GetStock(0), "watermill consumes exactly one wheat", 0f);
+        Near(3f, market.GetStock(100), "hand and water outputs each enter real local stock once");
+        market.inventory[10] = 1f;
+        Assert(SettlementProduction.TryCraft(market, "watermill_rice", out float riceProduced,
+            innovations, 1, id => id == 103, hasRiver: true), "stable rice recipe executes the rice variant");
+        Near(2f, riceProduced, "watermill rice produces two units");
+        Near(0f, market.GetStock(10), "watermill rice consumes real paddy", 0f);
+        Near(2f, market.GetStock(101), "milled rice enters the existing inventory");
+
+        var legacyMarket = new SettlementMarket(20f);
+        legacyMarket.inventory[0] = 1f;
+        Assert(SettlementProduction.TryCraft(legacyMarket, 100, out float legacyProduced,
+            innovations, 1, id => id == 103), "legacy output-id overload remains callable");
+        Near(1f, legacyProduced, "legacy output-id overload still executes hand milling rather than the water variant");
+        Near(1f, legacyMarket.GetStock(100), "legacy output enters inventory once");
+
+        GameWorld wetWorld = MillingWorld(river: true, complete: true, innovationRealm: 1, wheat: 1f,
+            out TradeCenter wetRegion, out SettlementData wetSettlement);
+        new SettlementProductionRuntime(wetWorld.settlements, wetWorld.tiles, wetWorld).DailyTick();
+        Near(0f, wetRegion.inventory[0], "one input is consumed by the higher-priority water mill", 0f);
+        Near(2f, wetRegion.inventory[100], "one input never repeats the first hand recipe", 0f);
+        Near(0f, wetSettlement.market.GetStock(100), "accepted output is not mirrored locally", 0f);
+        Near(0.04f, wetSettlement.tradePower, "two delivered flour at base value two create exchange evidence once");
+        wetRegion.inventory[0] = 2f;
+        new SettlementProductionRuntime(wetWorld.settlements, wetWorld.tiles, wetWorld).DailyTick();
+        Near(0f, wetRegion.inventory[0], "two inputs permit exactly one water and one hand batch", 0f);
+        Near(5f, wetRegion.inventory[100], "second tick adds two water flour and one hand flour", 0f);
+        Near(0.10f, wetSettlement.tradePower, "same-output variants record only their own real delivery");
+
+        GameWorld dryWorld = MillingWorld(river: false, complete: true, innovationRealm: 1, wheat: 2f,
+            out TradeCenter dryRegion, out SettlementData _);
+        new SettlementProductionRuntime(dryWorld.settlements, dryWorld.tiles, dryWorld).DailyTick();
+        Near(1f, dryRegion.inventory[0], "legacy completed mill without a river leaves watermill input untouched", 0f);
+        Near(1f, dryRegion.inventory[100], "dry legacy mill retains only hand production", 0f);
+        TileData restoredTile = dryWorld.tiles[0];
+        restoredTile.isRiver = true;
+        dryWorld.tiles[0] = restoredTile;
+        dryRegion.inventory[0] = 2f;
+        new SettlementProductionRuntime(dryWorld.settlements, dryWorld.tiles, dryWorld).DailyTick();
+        Near(4f, dryRegion.inventory[100], "restoring a real river re-enables one water and one hand batch", 0f);
+        restoredTile.isRiver = false;
+        dryWorld.tiles[0] = restoredTile;
+        dryRegion.inventory[0] = 2f;
+        new SettlementProductionRuntime(dryWorld.settlements, dryWorld.tiles, dryWorld).DailyTick();
+        Near(5f, dryRegion.inventory[100], "losing the river again stops water production without deleting the mill", 0f);
+        Assert(dryWorld.Buildings.GetBuildingsAtTile(0).Count == 1
+            && dryWorld.Buildings.GetBuildingsAtTile(0)[0].isComplete,
+            "river changes never delete the restored building record");
+
+        GameWorld unfinishedWorld = MillingWorld(river: true, complete: false, innovationRealm: 1, wheat: 2f,
+            out TradeCenter unfinishedRegion, out SettlementData _);
+        new SettlementProductionRuntime(unfinishedWorld.settlements, unfinishedWorld.tiles, unfinishedWorld).DailyTick();
+        Near(1f, unfinishedRegion.inventory[0], "unfinished mill cannot consume watermill input", 0f);
+        Near(1f, unfinishedRegion.inventory[100], "unfinished mill retains hand production only", 0f);
+        GameWorld otherRealmWorld = MillingWorld(river: true, complete: true, innovationRealm: 2, wheat: 2f,
+            out TradeCenter otherRegion, out SettlementData _);
+        new SettlementProductionRuntime(otherRealmWorld.settlements, otherRealmWorld.tiles, otherRealmWorld).DailyTick();
+        Near(1f, otherRegion.inventory[0], "runtime isolates another realm's innovation", 0f);
+        Near(1f, otherRegion.inventory[100], "other-realm knowledge produces only the hand batch", 0f);
+
+        TileData terrain = YieldTile();
+        Assert(!BuildingSystem.CanSupportWaterMill(terrain), "dry land cannot support a water mill");
+        terrain.isCoast = true;
+        terrain.annualPrecipMm = 1000f;
+        terrain.soilHumidityPct = 100f;
+        Assert(!BuildingSystem.CanSupportWaterMill(terrain), "coast, rain and soil water cannot impersonate a river");
+        terrain.isRiver = true;
+        Assert(BuildingSystem.CanSupportWaterMill(terrain), "real river land supports a water mill");
+        terrain.isLand = false;
+        Assert(!BuildingSystem.CanSupportWaterMill(terrain), "non-land river identity is rejected");
+        terrain.isLand = true;
+        terrain.exists = false;
+        Assert(!BuildingSystem.CanSupportWaterMill(terrain), "missing tiles are rejected");
+
+        TileData[] constructionTiles = { YieldTile() };
+        constructionTiles[0].ownerRealmId = 1;
+        var construction = new BuildingSystem(constructionTiles);
+        var realm = new RealmData { realmId = 1, treasury = 10000f };
+        Assert(!construction.CanBuildBuilding(0, BuildingSystem.WaterMillBuildingId, 1, realm),
+            "existing construction entry rejects a mill without a river");
+        Assert(construction.CanBuildBuilding(0, AgricultureYield.FarmBuildingId, 1, realm),
+            "watermill terrain gate does not block ordinary farms");
+        constructionTiles[0].isRiver = true;
+        Assert(construction.CanBuildBuilding(0, BuildingSystem.WaterMillBuildingId, 1, realm),
+            "existing construction entry accepts a mill on real river land");
+        Assert(construction.GetBuildingDef(BuildingSystem.WaterMillBuildingId).Value.requiredInnovation
+            == BuildingSystem.WaterMillingInnovationId,
+            "no-content fallback mill retains the same water-milling innovation gate");
+    }
+
+    private static GameWorld MillingWorld(bool river, bool complete, int innovationRealm, float wheat,
+        out TradeCenter region, out SettlementData settlement)
+    {
+        TileData tile = YieldTile();
+        tile.ownerRealmId = 1;
+        tile.isRiver = river;
+        region = new TradeCenter { regionId = 0, centerTileIndex = 0, inventoryCapacity = 10000f };
+        region.inventory[0] = wheat;
+        settlement = new SettlementData
+        {
+            tileIndex = 0, population = 60f, market = new SettlementMarket(1000f)
+        };
+        var world = new GameWorld
+        {
+            tiles = new[] { tile },
+            tradeCenters = new Dictionary<int, TradeCenter> { [0] = region },
+            goodsDefs = new Dictionary<int, GoodsDef>
+            {
+                [100] = new GoodsDef { goodsId = 100, goodsName = "面粉", baseValue = 2f },
+                [101] = new GoodsDef { goodsId = 101, goodsName = "米", baseValue = 2f }
+            },
+            settlements = new Dictionary<int, SettlementData> { [0] = settlement }
+        };
+        world.Buildings = new BuildingSystem(world.tiles);
+        world.Buildings.RestoreBuildings(new[]
+        {
+            new ActiveBuilding { buildingId = BuildingSystem.WaterMillBuildingId, tileIndex = 0, realmId = 1, isComplete = complete }
+        });
+        if (innovationRealm >= 0)
+            world.Innovations.GrantForCheck(BuildingSystem.WaterMillingInnovationId, innovationRealm);
+        return world;
+    }
+
+    private static void ContentDefinitionsAndUnityTestCoverage()
+    {
+        string root = Environment.GetEnvironmentVariable("PROJECT_ROOT");
+        Assert(!string.IsNullOrEmpty(root) && Directory.Exists(root), "project root supplied for content checks");
+        using JsonDocument goods = JsonDocument.Parse(Read(root,
+            "MyriadCreation/Assets/StreamingAssets/Base/Goods/Goods.json"));
+        JsonElement tool = FindById(goods.RootElement.GetProperty("goods"), "goodsId", 72);
+        Assert(tool.GetProperty("goodsName").GetString() == "铁农具"
+            && tool.GetProperty("category").GetInt32() == 8,
+            "shipped goods catalog defines equipment farm tools 72"); _wiring++;
+
+        using JsonDocument recipes = JsonDocument.Parse(Read(root,
+            "MyriadCreation/Assets/StreamingAssets/Base/Crafting/Recipes.json"));
+        JsonElement recipe = FindById(recipes.RootElement.GetProperty("recipes"), "outputGoodsId", 72);
+        Assert(recipe.GetProperty("recipeId").GetString() == "forge_farm_tools"
+            && recipe.GetProperty("requiredInnovation").GetInt32() == 921
+            && recipe.GetProperty("requiredBuilding").GetInt32() == 200
+            && recipe.GetProperty("process").GetInt32() == 3,
+            "farm tools require plow knowledge and a real smithy"); _wiring++;
+        Assert(HasIngredient(recipe, 52, 0.4f) && HasIngredient(recipe, 31, 0.6f),
+            "farm tools consume actual iron and processed wood"); _wiring++;
+
+        using JsonDocument innovations = JsonDocument.Parse(Read(root,
+            "MyriadCreation/Assets/StreamingAssets/Base/Innovation/Innovations.json"));
+        JsonElement plow = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId", 921);
+        bool unlockFound = false;
+        foreach (JsonElement unlock in plow.GetProperty("unlockRefs").EnumerateArray())
+            if (unlock.GetProperty("kind").GetInt32() == 11
+                && unlock.GetProperty("id").GetInt32() == 72
+                && unlock.GetProperty("key").GetString() == "forge_farm_tools") unlockFound = true;
+        Assert(unlockFound, "plow innovation resolves the farm-tool recipe and goods id"); _wiring++;
+
+        string core = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs");
+        Assert(core.Contains("AddGoodsDef(72, \"铁农具\""),
+            "fallback goods catalog also contains farm tools"); _wiring++;
+        string agricultureTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/AgricultureYieldTests.cs");
+        string recipeTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/RecipeGateTests.cs");
+        Assert(agricultureTests.Contains("FarmTools_RegionalStockLimitsActualYieldAndWears")
+            && recipeTests.Contains("FarmTools_UseRealMaterialsInnovationAndSmithy"),
+            "Unity test source covers real stock, wear and recipe gates"); _wiring++;
+
+        JsonElement collar = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId",
+            AgricultureProductionFactors.HorseCollarInnovationId);
+        bool collarCapability = false;
+        foreach (JsonElement unlock in collar.GetProperty("unlocks").EnumerateArray())
+            if (unlock.GetString() == "capability:horse_collar") collarCapability = true;
+        Assert(collar.GetProperty("field").GetInt32() == 1
+            && collar.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32()
+                == AgricultureProductionFactors.HeavyPlowInnovationId
+            && collarCapability,
+            "horse collar remains agriculture with a direct heavy-plow prerequisite and capability"); _wiring++;
+        Assert(agricultureTests.Contains("HorseCollar_RequiresHeavyPlowToolsAndSharedRealDraftAnimals"),
+            "Unity test source covers collar prerequisites and shared real draft animals"); _wiring++;
+        JsonElement irrigation = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId",
+            AgricultureProductionFactors.IrrigationCanalsInnovationId);
+        Assert(irrigation.GetProperty("field").GetInt32() == 1
+            && irrigation.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32()
+                == AgricultureProductionFactors.ThreeFieldInnovationId,
+            "irrigation canals retain their agricultural three-field prerequisite"); _wiring++;
+        using JsonDocument buildingCatalog = JsonDocument.Parse(Read(root,
+            "MyriadCreation/Assets/StreamingAssets/Base/Building/Buildings.json"));
+        JsonElement canal = FindById(buildingCatalog.RootElement.GetProperty("buildings"), "buildingId",
+            AgricultureYield.IrrigationBuildingId);
+        Assert(canal.GetProperty("requiredInnovation").GetInt32()
+            == AgricultureProductionFactors.IrrigationCanalsInnovationId,
+            "the real canal building remains gated by irrigation innovation 107"); _wiring++;
+        Assert(agricultureTests.Contains("Irrigation_RequiresRealWaterSuitableSlopeAndCompletedCanal"),
+            "Unity test source covers water, slope, completion, restored saves and construction"); _wiring++;
+        JsonElement terracing = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId",
+            AgricultureProductionFactors.TerracingInnovationId);
+        bool terracingCapability = false;
+        foreach (JsonElement unlock in terracing.GetProperty("unlocks").EnumerateArray())
+            if (unlock.GetString() == "capability:terracing") terracingCapability = true;
+        Assert(terracing.GetProperty("field").GetInt32() == 1
+            && terracing.GetProperty("era").GetInt32() == 1
+            && terracing.GetProperty("researchCost").GetSingle() == 180f
+            && terracing.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32() == 100
+            && terracingCapability,
+            "terracing 2213 retains its shipped agricultural definition, prerequisite and capability"); _wiring++;
+        JsonElement farm = FindById(buildingCatalog.RootElement.GetProperty("buildings"), "buildingId",
+            AgricultureYield.FarmBuildingId);
+        Assert(farm.GetProperty("requiredInnovation").GetInt32() == 100,
+            "terracing reuses the shipped farm building 100 rather than a parallel building id"); _wiring++;
+        Assert(agricultureTests.Contains("Terracing_RequiresRealmInnovationCompletedFarmSlopeAndWater"),
+            "Unity test source covers terracing terrain, realm isolation, completed farms and actual delivery"); _wiring++;
+        JsonElement fertilizer = FindById(goods.RootElement.GetProperty("goods"), "goodsId",
+            AgricultureProductionFactors.ChemicalFertilizerGoodsId);
+        Assert(fertilizer.GetProperty("goodsName").GetString() == "化学肥料"
+            && fertilizer.GetProperty("category").GetInt32() == 4
+            && fertilizer.GetProperty("requiredInnovation").GetInt32()
+                == AgricultureProductionFactors.ChemicalFertilizerInnovationId
+            && !fertilizer.GetProperty("isNaturalResource").GetBoolean(),
+            "chemical fertilizer 144 is a manufactured real good gated by innovation 2006"); _wiring++;
+        JsonElement phosphate = FindById(goods.RootElement.GetProperty("goods"), "goodsId",
+            AgricultureProductionFactors.PhosphateRockGoodsId);
+        Assert(phosphate.GetProperty("goodsName").GetString() == "磷矿"
+            && phosphate.GetProperty("category").GetInt32() == 5
+            && phosphate.GetProperty("isNaturalResource").GetBoolean()
+            && phosphate.GetProperty("resourceType").GetInt32() == 2
+            && !phosphate.GetProperty("renewable").GetBoolean()
+            && phosphate.GetProperty("requiredInnovation").GetInt32()
+                == AgricultureProductionFactors.ChemicalFertilizerInnovationId,
+            "phosphate rock 145 is a nonrenewable mineral resource with the same knowledge gate"); _wiring++;
+        JsonElement fertilizerRecipe = FindById(recipes.RootElement.GetProperty("recipes"), "outputGoodsId",
+            AgricultureProductionFactors.ChemicalFertilizerGoodsId);
+        Assert(fertilizerRecipe.GetProperty("recipeId").GetString() == "process_chemical_fertilizer"
+            && fertilizerRecipe.GetProperty("requiredInnovation").GetInt32()
+                == AgricultureProductionFactors.ChemicalFertilizerInnovationId
+            && fertilizerRecipe.GetProperty("requiredBuilding").GetInt32() == 203
+            && fertilizerRecipe.GetProperty("process").GetInt32() == 9
+            && fertilizerRecipe.GetProperty("craftDays").GetSingle() == 1f,
+            "fertilizer recipe uses real masonry work, innovation 2006 and kiln 203"); _wiring++;
+        Assert(HasIngredient(fertilizerRecipe, AgricultureProductionFactors.PhosphateRockGoodsId, 1f)
+            && HasIngredient(fertilizerRecipe, 142, 0.25f),
+            "fertilizer consumes actual phosphate rock and lime"); _wiring++;
+        JsonElement chemical = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId",
+            AgricultureProductionFactors.ChemicalFertilizerInnovationId);
+        bool fertilizerUnlock = false;
+        foreach (JsonElement unlock in chemical.GetProperty("unlockRefs").EnumerateArray())
+            if (unlock.GetProperty("kind").GetInt32() == 11
+                && unlock.GetProperty("id").GetInt32() == AgricultureProductionFactors.ChemicalFertilizerGoodsId
+                && unlock.GetProperty("key").GetString() == "process_chemical_fertilizer") fertilizerUnlock = true;
+        Assert(chemical.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32()
+                == AgricultureProductionFactors.CropRotationInnovationId && fertilizerUnlock,
+            "chemical fertilizer keeps crop rotation prerequisite and resolves the concrete recipe"); _wiring++;
+        JsonElement kiln = FindById(buildingCatalog.RootElement.GetProperty("buildings"), "buildingId", 203);
+        Assert(kiln.GetProperty("buildingName").GetString() == "窑炉",
+            "the required kiln is an existing shipped building rather than a parallel chemical industry"); _wiring++;
+        Assert(core.Contains("AddGoodsDef(AgricultureProductionFactors.ChemicalFertilizerGoodsId")
+            && core.Contains("AddGoodsDef(AgricultureProductionFactors.PhosphateRockGoodsId")
+            && core.Contains("MarkNaturalResource(AgricultureProductionFactors.PhosphateRockGoodsId"),
+            "fallback catalog and natural-resource registration include both fertilizer goods"); _wiring++;
+        Assert(agricultureTests.Contains("ChemicalFertilizer_SharesRealStockAndConsumesOnlyAcceptedFood")
+            && recipeTests.Contains("ChemicalFertilizer_UsesRealPhosphateLimeInnovationAndKiln"),
+            "Unity test source covers real recipe inputs, gates, regional sharing and accepted-delivery consumption"); _wiring++;
+
+        JsonElement handWheat = FindByKey(recipes.RootElement.GetProperty("recipes"), "recipeId", "mill_wheat");
+        JsonElement handRice = FindByKey(recipes.RootElement.GetProperty("recipes"), "recipeId", "mill_rice");
+        Assert(handWheat.GetProperty("requiredInnovation").GetInt32() == 0
+            && handWheat.GetProperty("requiredBuilding").GetInt32() == 0
+            && handWheat.GetProperty("priority").GetInt32() == 0
+            && !handWheat.GetProperty("requiresRiver").GetBoolean()
+            && handRice.GetProperty("requiredInnovation").GetInt32() == 0
+            && handRice.GetProperty("requiredBuilding").GetInt32() == 0
+            && !handRice.GetProperty("requiresRiver").GetBoolean(),
+            "shipped hand wheat and rice recipes retain their no-realm baseline"); _wiring++;
+        JsonElement waterWheatJson = FindByKey(recipes.RootElement.GetProperty("recipes"), "recipeId", "watermill_wheat");
+        JsonElement waterRiceJson = FindByKey(recipes.RootElement.GetProperty("recipes"), "recipeId", "watermill_rice");
+        Assert(waterWheatJson.GetProperty("outputGoodsId").GetInt32() == 100
+            && waterWheatJson.GetProperty("outputAmount").GetSingle() == 2f
+            && waterWheatJson.GetProperty("requiredInnovation").GetInt32() == 106
+            && waterWheatJson.GetProperty("requiredBuilding").GetInt32() == 103
+            && waterWheatJson.GetProperty("priority").GetInt32() == 10
+            && waterWheatJson.GetProperty("requiresRiver").GetBoolean()
+            && HasIngredient(waterWheatJson, 0, 1f)
+            && waterRiceJson.GetProperty("outputGoodsId").GetInt32() == 101
+            && waterRiceJson.GetProperty("outputAmount").GetSingle() == 2f
+            && HasIngredient(waterRiceJson, 10, 1f),
+            "shipped watermill variants consume real grain and use the shared bounded game abstraction"); _wiring++;
+        JsonElement milling = FindById(innovations.RootElement.GetProperty("innovations"), "innovationId", 106);
+        bool wheatUnlock = false, riceUnlock = false;
+        foreach (JsonElement unlock in milling.GetProperty("unlockRefs").EnumerateArray())
+        {
+            string key = unlock.GetProperty("key").GetString();
+            if (unlock.GetProperty("kind").GetInt32() == 11
+                && unlock.GetProperty("id").GetInt32() == 100 && key == "watermill_wheat") wheatUnlock = true;
+            if (unlock.GetProperty("kind").GetInt32() == 11
+                && unlock.GetProperty("id").GetInt32() == 101 && key == "watermill_rice") riceUnlock = true;
+        }
+        Assert(milling.GetProperty("prerequisiteTree").GetProperty("innovationId").GetInt32() == 807
+            && wheatUnlock && riceUnlock,
+            "water milling retains wheel-axle prerequisite and resolves both exact recipe keys"); _wiring++;
+        JsonElement millBuilding = FindById(buildingCatalog.RootElement.GetProperty("buildings"), "buildingId", 103);
+        Assert(millBuilding.GetProperty("requiredInnovation").GetInt32() == 106,
+            "water milling reuses shipped mill building 103 and its innovation 106"); _wiring++;
+        string naturalTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/NaturalSettlementChainTests.cs");
+        Assert(recipeTests.Contains("WaterMillRecipes_UseStableIdsRealMillInnovationAndRiver")
+            && naturalTests.Contains("WaterMillRuntime_PrioritizesStableRecipeAndRunsEachVariantOnce")
+            && naturalTests.Contains("WaterMillRuntime_RequiresRealmCompletedMillAndRiver_AndConstructionChecksRiver"),
+            "Unity test source covers stable ids, priority, real gates, legacy rivers and construction"); _wiring++;
+
+        string provisioningTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/ProvisioningLedgerTests.cs");
+        Assert(provisioningTests.Contains("MountedFunding_MissingHorseDoesNotPartiallySpend")
+            && provisioningTests.Contains("Equip_NeverExceedsActuallyPaidHorseCount"),
+            "Unity test source covers atomic horse payment and paid-count equipment"); _wiring++;
+    }
+
+    private static JsonElement FindById(JsonElement array, string property, int id)
+    {
+        foreach (JsonElement item in array.EnumerateArray())
+            if (item.GetProperty(property).GetInt32() == id) return item;
+        throw new InvalidOperationException($"missing {property}={id}");
+    }
+
+    private static JsonElement FindByKey(JsonElement array, string property, string id)
+    {
+        foreach (JsonElement item in array.EnumerateArray())
+            if (item.GetProperty(property).GetString() == id) return item;
+        throw new InvalidOperationException($"missing {property}={id}");
+    }
+
+    private static bool HasIngredient(JsonElement recipe, int goodsId, float amount)
+    {
+        foreach (JsonElement input in recipe.GetProperty("inputs").EnumerateArray())
+            if (input.GetProperty("goodsId").GetInt32() == goodsId
+                && Math.Abs(input.GetProperty("amount").GetSingle() - amount) < 0.0001f) return true;
+        return false;
+    }
+
+    private static Dictionary<int, GoodsDef> FoodGoods() => new Dictionary<int, GoodsDef>
+    {
+        [0] = new GoodsDef
+        {
+            goodsId = 0, goodsName = "粮食", category = GameEnums.GoodsCategory.Food,
+            baseValue = 1f, weight = 0.1f, edible = true
+        }
+    };
+
+    private static TileData YieldTile() => new TileData
+    {
+        exists = true, isLand = true, passable = true, regionId = 0, ownerRealmId = -1,
+        fertility = 0.6f, npp = 0.6f, nppInitialized = true, development = 0.2f,
+        buildingLevels = new int[6], resources = new List<TileResource>(),
+        populationBlocks = new List<PopulationBlock>
+        {
+            new PopulationBlock { count = 100f, socialClass = GameEnums.SocialClass.Peasant }
+        }
+    };
+
+    private static float Stock(TradeCenter center)
+        => center.inventory.TryGetValue(AgricultureYield.FoodGoodsId, out float value) ? value : 0f;
+
+    private static void RunWiringChecks()
+    {
+        string root = Environment.GetEnvironmentVariable("PROJECT_ROOT");
+        Assert(!string.IsNullOrEmpty(root) && Directory.Exists(root), "project root supplied");
+        string economy = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs");
+        string invalidate = Between(economy, "public void InvalidateCropYieldCache()", "private void RefreshCropYieldCache()");
+        Assert(invalidate.Contains("_cropYieldPrimed = false") && invalidate.Contains("_cropYieldCursor = 0"),
+            "cache invalidation resets both full-prime state and rolling cursor"); _wiring++;
+        string simulation = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Simulation.cs");
+        string calculate = Between(simulation, "public void CalculateClimate()", "public void RecalculateHydrology()");
+        Assert(calculate.Contains("_economyManager?.InvalidateCropYieldCache()"),
+            "GameWorld annual climate entry invokes the real economy invalidator"); _wiring++;
+        string tests = Read(root, "MyriadCreation/Assets/Tests/EditMode/AgricultureYieldTests.cs");
+        Assert(tests.Contains("ClimateInvalidation_RecomputesRollingCropCacheBeforeNextProduction")
+            && tests.Contains("AgricultureAssets_RequireRealFacilitiesAndCompletedBuildings"),
+            "Unity test source covers rolling cache invalidation and real agriculture assets"); _wiring++;
+        string assets = Between(economy, "public float GetAgricultureAssetMultiplier(int tileIndex)",
+            "public void InvalidateCropYieldCache()");
+        Assert(assets.Contains("Buildings.GetBuildingsAtTile(tileIndex)")
+            && assets.Contains("building.isComplete") && !assets.Contains("buildingLevels"),
+            "agriculture assets use completed concrete buildings rather than category tier"); _wiring++;
+        Assert(assets.Contains("AgricultureProductionFactors.CanSupportIrrigation(tile)")
+            && assets.Contains("AgricultureProductionFactors.IrrigationCanalsInnovationId")
+            && assets.Contains("irrigationTerrain && irrigationUnlocked"),
+            "canal asset effects require terrain, completion and the current realm's real innovation"); _wiring++;
+        Assert(assets.Contains("AgricultureProductionFactors.CanSupportTerracing(tile)")
+            && assets.Contains("AgricultureProductionFactors.TerracingInnovationId")
+            && assets.Contains("terracingTerrain && terracingUnlocked")
+            && assets.Contains("farmFacilities, manorFacilities, farmBuildings, irrigationBuildings, terracedFarmBuildings"),
+            "terracing requires current-realm innovation, real terrain and completed farms in the same asset chain"); _wiring++;
+        string yieldSource = Read(root,
+            "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/AgricultureYield.cs");
+        Assert(yieldSource.Contains("int irrigationBuildings, int terracedFarmBuildings = 0")
+            && yieldSource.Contains("Mathf.Max(0, terracedFarmBuildings) * TerracedFarmBuildingBonus"),
+            "the optional fifth asset count preserves existing four-argument callers and adds one bounded increment"); _wiring++;
+        string buildingSystem = Read(root,
+            "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/BuildingSystem.cs");
+        string canBuild = Between(buildingSystem, "public bool CanBuildBuilding", "private bool HasInnovationGate");
+        Assert(canBuild.Contains("buildingId == AgricultureYield.IrrigationBuildingId")
+            && canBuild.Contains("AgricultureProductionFactors.CanSupportIrrigation(_tiles[tileIndex])"),
+            "the existing construction gate rejects canals without suitable real terrain and water"); _wiring++;
+        string complete = Between(buildingSystem, "private bool OnBuildingComplete", "private bool CompleteStorageEntity");
+        string demolish = Between(buildingSystem, "public bool DemolishBuilding", "private void RecalculateBuildingLevel");
+        Assert(complete.Contains("def.category == BuildingCategory.Agriculture")
+            && complete.Contains("InvalidateCropYieldCache()")
+            && demolish.Contains("completed.category == BuildingCategory.Agriculture")
+            && demolish.Contains("InvalidateCropYieldCache()"),
+            "agricultural completion and demolition both invalidate the existing crop cache"); _wiring++;
+        string core = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs");
+        Assert(core.Contains("_economyManager.Buildings = _buildingSystem;"),
+            "GameWorld injects the real BuildingSystem into agriculture production"); _wiring++;
+        string entities = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.SettlementEntities.cs");
+        string create = Between(entities, "public bool TryCreateIndependentEstate", "public void ReconcileOrganizations()");
+        Assert(create.Contains("settlements[anchorId] = settlement;")
+            && create.Contains("_economyManager?.InvalidateCropYieldCache();")
+            && create.IndexOf("settlements[anchorId] = settlement;", StringComparison.Ordinal)
+                < create.IndexOf("_economyManager?.InvalidateCropYieldCache();", StringComparison.Ordinal),
+            "successful independent estate creation invalidates agriculture after the real entity is registered"); _wiring++;
+
+        string pathfinding = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/TradeRoutePathfinding.cs");
+        Assert(pathfinding.Contains("BarrierSystem.CalculateBaseMovementCost")
+            && pathfinding.Contains("RiverNavigability.IsBoatPassable"),
+            "route pathfinding consumes real terrain costs and navigability"); _wiring++;
+        string ensure = Between(economy, "public int EnsureTradeRoutes()", "/// <summary>水运容量");
+        Assert(ensure.Contains("RepairTradeRoutePaths()") && ensure.Contains("TradeRoutePathfinding.TryFindPath")
+            && !ensure.Contains("new List<int> { origin.centerTileIndex, target.centerTileIndex }"),
+            "new and legacy routes both use the real pathfinder without endpoint-only creation"); _wiring++;
+        string caravan = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Caravan.cs");
+        Assert(caravan.Contains("route.nodeTileIndices.Count == 0")
+            && caravan.Contains("route.currentEfficiency <= 0f"),
+            "caravan movement rejects empty or inactive paths"); _wiring++;
+        string routeTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/EconomyConservationTests.cs");
+        Assert(routeTests.Contains("TradeRoutePathfinding_DetoursAroundImpassableAndRejectsIsolatedTarget")
+            && routeTests.Contains("TradeRoutePathfinding_WaterPathHasRealNodes")
+            && routeTests.Contains("EnsureTradeRoutes_RepairsLegacyPathWithoutResettingCaravan"),
+            "Unity test source covers detours, real water nodes and legacy caravan preservation"); _wiring++;
+
+        string transport = Between(economy, "public float GetAgricultureTransportMultiplier(int tileIndex)",
+            "public void InvalidateCropYieldCache()");
+        Assert(transport.Contains("TradeRoutePathfinding.TryFindPath")
+            && transport.Contains("TradeRoutePathfinding.TryCalculatePathCost")
+            && transport.Contains("AgricultureTransportAccessibility.Multiplier"),
+            "agricultural transport consumes real paths and their calculated costs"); _wiring++;
+        string refresh = Between(economy, "private void RefreshCropYieldCache()", "private void ProcessConsumption");
+        Assert(refresh.Contains("_cropTransportCache[i] = GetAgricultureTransportMultiplier(i)")
+            && refresh.Contains("_cropTransportCache[index] = GetAgricultureTransportMultiplier(index)"),
+            "full and rolling crop-cache refreshes both recalculate transport accessibility"); _wiring++;
+        Assert(economy.Contains("cachedYield > 0f && transport > 0f")
+            && economy.Contains("GetAgricultureInnovationMultiplier(")
+            && economy.Contains("tile, toolCoverage, draftAnimalCoverage) * transport"),
+            "unreachable farms neither wear shared tools nor deliver regional food"); _wiring++;
+        Assert(calculate.Contains("RecalculatePassability()")
+            && calculate.Contains("BarrierSystem.CalculatePassability") == false
+            && simulation.Contains("BarrierSystem.CalculatePassability(tiles, mapWidth"),
+            "annual climate finalization recalculates real passability through the shared world entry"); _wiring++;
+        Assert(core.Contains("ClimateRecalculated = () =>")
+            && core.Contains("RecalculatePassability();")
+            && core.Contains("_economyManager?.InvalidateCropYieldCache();"),
+            "full and incremental world-map recalculation refresh passability and crop transport"); _wiring++;
+        string save = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Persistence/SaveSystem.cs");
+        string apply = Between(save, "private static void ApplyToWorld", "private static void CapturePersistentEntities");
+        Assert(apply.IndexOf("world.tiles = data.tiles;", StringComparison.Ordinal) >= 0
+            && apply.IndexOf("world.tiles = data.tiles;", StringComparison.Ordinal)
+                < apply.IndexOf("world.RecalculatePassability();", StringComparison.Ordinal)
+            && apply.Contains("world.GetEconomyManager()?.InvalidateCropYieldCache();"),
+            "loaded tiles are restored before passability and agricultural transport caches are refreshed"); _wiring++;
+        Assert(tests.Contains("AgricultureTransport_UsesRealPathCostAndRoads")
+            && tests.Contains("AgricultureTransport_UnreachableTileDoesNotDeliverOrWearTools"),
+            "Unity test source covers real path costs, roads, unreachable delivery and tool conservation"); _wiring++;
+        string innovation = Between(economy, "private float GetAgricultureInnovationMultiplier", "public int EnsureTradeRoutes()");
+        Assert(innovation.Contains("AgricultureProductionFactors.ThreeFieldInnovationId")
+            && innovation.Contains("Innovations.HasInnovation(tile.ownerRealmId")
+            && innovation.Contains("toolCoverage,"),
+            "economy passes the current realm's real three-field completion into the existing production factor"); _wiring++;
+        Assert(tests.Contains("ThreeFieldSystem_AddsOneIncrementAfterCropRotation"),
+            "Unity test source covers crop-rotation prerequisite and one three-field increment"); _wiring++;
+
+        Assert(economy.Contains("AgricultureProductionFactors.DraftAnimalStock(tradeCenter.inventory)")
+            && economy.Contains("AgricultureProductionFactors.DraftAnimalCoverage(regionalFarmers, draftAnimalStock)")
+            && innovation.Contains("AgricultureProductionFactors.HorseCollarInnovationId")
+            && innovation.Contains("draftAnimalCoverage"),
+            "economy shares real regional draft stock and passes current-realm collar completion into production"); _wiring++;
+        string ledger = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/TreasuryLedger.cs");
+        string national = Between(ledger, "private static bool TryPayNational", "\n\t}\n}");
+        Assert(national.Contains("treasuryVault.Has(UnitProvisioningCost.HorseGoodsId, cost.horses)")
+            && national.IndexOf("treasuryVault.Has(UnitProvisioningCost.HorseGoodsId", StringComparison.Ordinal)
+                < national.IndexOf("RealmTreasury.Spend", StringComparison.Ordinal)
+            && national.Contains("funding.horsesPaid = cost.horses"),
+            "national payment validates horses before spending and records the paid count"); _wiring++;
+        string regionalSpend = Between(ledger, "private static void SpendRegional", "private static bool TryPayNational");
+        Assert(regionalSpend.Contains("tc.inventory[UnitProvisioningCost.HorseGoodsId] -= cost.horses"),
+            "regional payment removes horses from the same real inventory"); _wiring++;
+        string provisioning = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Units/UnitProvisioning.cs");
+        string equip = Between(provisioning, "public static void Equip", "\n\t}\n}");
+        Assert(equip.Contains("funding != null ? funding.horsesPaid : 0")
+            && !equip.Contains("i < cost.horses"),
+            "Equip consumes paid horse count rather than requested horse count"); _wiring++;
+        string couriers = Between(simulation, "private void SpawnDecreeCouriers", "private void TickDecreeOrders");
+        Assert(couriers.Contains("mounted: false")
+            && couriers.IndexOf("mounted: false", StringComparison.Ordinal)
+                < couriers.LastIndexOf("UnitProvisioning.TryFund", StringComparison.Ordinal),
+            "failed mounted provisioning retries with real foot provisioning before failing an order"); _wiring++;
+        Assert(economy.Contains("AgricultureProductionFactors.FertilizerCoverage(")
+            && economy.Contains("regionalFertilizerFarmers, fertilizerStock, days")
+            && economy.Contains("AgricultureProductionFactors.FertilizerMultiplier(fertilizerCoverage)"),
+            "regional eligible labor shares the same real fertilizer stock and bounded coverage"); _wiring++;
+        string fertilizerGate = Between(economy, "private bool HasChemicalFertilizerInnovation",
+            "private float GetAgricultureInnovationMultiplier");
+        Assert(fertilizerGate.Contains("Innovations != null") && fertilizerGate.Contains("tile.ownerRealmId >= 0")
+            && fertilizerGate.Contains("Innovations.HasInnovation(tile.ownerRealmId")
+            && fertilizerGate.Contains("AgricultureProductionFactors.ChemicalFertilizerInnovationId"),
+            "fertilizer effects require the current tile realm's completed innovation"); _wiring++;
+        Assert(economy.Contains("accepted / attemptedCropYield")
+            && economy.Contains("AgricultureProductionFactors.FertilizerConsumption(")
+            && economy.Contains("Mathf.Min(fertilizerStock, fertilizerUsed + dose)")
+            && economy.Contains("tradeCenter.RemoveGoods(AgricultureProductionFactors.ChemicalFertilizerGoodsId, fertilizerUsed)"),
+            "actual accepted food scales fertilizer consumption and removal never exceeds initial stock"); _wiring++;
+        string recipeCatalogSource = Read(root,
+            "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/RecipeCatalog.cs");
+        string settlementProduction = Read(root,
+            "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProduction.cs");
+        Assert(!recipeCatalogSource.Contains("input == null") && !settlementProduction.Contains("input == null"),
+            "value-type RecipeIngredient inputs no longer carry uncompilable null checks"); _wiring++;
+        string productionRuntime = Read(root,
+            "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/SettlementProductionRuntime.cs");
+        Assert(productionRuntime.Contains("_recipes[insertAt - 1].priority < recipe.priority")
+            && productionRuntime.Contains("market, region, recipe.recipeId")
+            && productionRuntime.Contains("BuildingSystem.CanSupportWaterMill(tile)"),
+            "runtime uses stable priority, exact recipe ids and current-tile river state"); _wiring++;
+        Assert(settlementProduction.Contains("ProcessRegionalRecipeCore(market, region, recipe")
+            && settlementProduction.Contains("TryCraftCore(market, recipe")
+            && settlementProduction.Contains("InnovationUnlockKind.Recipe, recipe.recipeId")
+            && settlementProduction.Contains("!recipe.requiresRiver || hasRiver"),
+            "selected recipe objects survive the whole transaction and use keyed innovation plus river gates"); _wiring++;
+        Assert(canBuild.Contains("buildingId == WaterMillBuildingId")
+            && canBuild.Contains("CanSupportWaterMill(_tiles[tileIndex])"),
+            "the existing construction entry shares the real river gate"); _wiring++;
+        Assert(!yieldSource.Contains("WaterMill") && !yieldSource.Contains("watermill")
+            && !economy.Contains("watermill_wheat") && !economy.Contains("watermill_rice"),
+            "water milling stays in recipe production rather than agricultural yield or crop multiplication"); _wiring++;
+        string constants = Read(root, "MyriadCreation/Assets/Scripts/Core/MyriadCreation.Core.Constants/GameConstants.cs");
+        Assert(constants.Contains("public const int SaveVersion = 19;"),
+            "fertilizer wiring keeps SaveVersion 19"); _wiring++;
+    }
+
+    private static string Between(string source, string start, string end)
+    {
+        int startIndex = source.IndexOf(start, StringComparison.Ordinal);
+        Assert(startIndex >= 0, "source section start found: " + start);
+        int endIndex = source.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
+        Assert(endIndex > startIndex, "source section end found: " + end);
+        return source.Substring(startIndex, endIndex - startIndex);
+    }
+
+    private static string Read(string root, string relative)
+    {
+        string path = Path.Combine(root, relative);
+        Assert(File.Exists(path), "source exists: " + relative);
+        return File.ReadAllText(path);
+    }
+}

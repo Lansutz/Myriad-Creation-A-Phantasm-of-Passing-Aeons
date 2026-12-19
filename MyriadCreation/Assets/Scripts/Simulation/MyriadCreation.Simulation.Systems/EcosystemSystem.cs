@@ -47,6 +47,12 @@ public static class EcosystemSystem
 	/// <summary>狩猎口粮占人均日粮的比例（其余靠农牧；比例小，避免把野味当主粮）。</summary>
 	public const float HuntFoodPerPersonPerDay = 0.001f;
 
+	/// <summary>采集营地的人均野生植物口粮需求；狩猎与捕鱼提供补充，不读取农业产量。</summary>
+	public const float GatherFoodPerPersonPerDay = 0.01f;
+
+	/// <summary>每单位食物造成的植被密度消耗；与月度恢复共同约束采集营地能否长期存续。</summary>
+	public const float VegetationLossPerGatheredFood = 0.001f;
+
 	/// <summary>野生密度 1.0 对应每日可提供的食物单位（丰度→肉的换算）。</summary>
 	public const float WildlifeFoodCapacityPerUnit = 20f;
 
@@ -78,18 +84,36 @@ public static class EcosystemSystem
 		return HarvestForPeople(ref tile, people, days);
 	}
 
-	/// <summary>给定人口规模（不要求已写成地块人口块）的狩猎产出；扣减与产出同源。</summary>
-	public static float HarvestForPeople(ref TileData tile, float people, float days)
+	/// <summary>
+	/// 给定人口规模（不要求已写成地块人口块）的狩猎产出；扣减与产出同源。
+	/// maxHarvest 用于仓储等实体接收上限；装不下的动物留在地块，不在采集后被抹掉。
+	/// </summary>
+	public static float HarvestForPeople(ref TileData tile, float people, float days, float maxHarvest = float.MaxValue)
 	{
-		if (!tile.exists || !tile.isLand || days <= 0f || people <= 0f) return 0f;
+		if (!tile.exists || !tile.isLand || days <= 0f || people <= 0f || maxHarvest <= 0f) return 0f;
 		EnsureInitialized(ref tile);
 		if (tile.wildlife <= 0f) return 0f;
 		float capacity = tile.wildlife * WildlifeFoodCapacityPerUnit * days
 			* EcologySpeciesCatalog.HuntYieldFactor(HabitatOf(in tile));
 		float demand = people * HuntFoodPerPersonPerDay * days;
-		float harvest = Mathf.Min(capacity, demand);
+		float harvest = Mathf.Min(Mathf.Min(capacity, demand), maxHarvest);
 		if (harvest <= 0f) return 0f;
 		tile.wildlife = Mathf.Clamp01(tile.wildlife - harvest / WildlifeFoodCapacityPerUnit);
+		return harvest;
+	}
+
+	/// <summary>野生植物采集：产出受植被与仓储约束，实际收获才扣减植被，不伪装成农业耕作。</summary>
+	public static float GatherPlantsForPeople(ref TileData tile, float people, float days,
+		float maxHarvest = float.MaxValue)
+	{
+		if (!tile.exists || !tile.isLand || days <= 0f || people <= 0f || maxHarvest <= 0f) return 0f;
+		// 采集不能像旧档初始化那样把已耗尽植被立即重置到 NPP；恢复只由月度生态演替产生。
+		if (tile.vegetation <= 0f) return 0f;
+		float demand = people * GatherFoodPerPersonPerDay * days;
+		float capacity = tile.vegetation / VegetationLossPerGatheredFood;
+		float harvest = Mathf.Min(Mathf.Min(capacity, demand), maxHarvest);
+		if (harvest <= 0f) return 0f;
+		tile.vegetation = Mathf.Clamp01(tile.vegetation - harvest * VegetationLossPerGatheredFood);
 		return harvest;
 	}
 
@@ -106,15 +130,15 @@ public static class EcosystemSystem
 		return HarvestFishForPeople(ref tile, people, days);
 	}
 
-	/// <summary>给定人口规模的捕鱼产出。</summary>
-	public static float HarvestFishForPeople(ref TileData tile, float people, float days)
+	/// <summary>给定人口规模的捕鱼产出；maxHarvest 之外的可捕量留在鱼群中。</summary>
+	public static float HarvestFishForPeople(ref TileData tile, float people, float days, float maxHarvest = float.MaxValue)
 	{
-		if (!tile.exists || !tile.isLand || !tile.isCoast || days <= 0f || people <= 0f) return 0f;
+		if (!tile.exists || !tile.isLand || !tile.isCoast || days <= 0f || people <= 0f || maxHarvest <= 0f) return 0f;
 		if (tile.fishStock <= 0f) return 0f;
 		float capacity = tile.fishStock * FishFoodCapacityPerUnit * days
 			* EcologySpeciesCatalog.CarryingFactor("coast", "fish");
 		float demand = people * FishFoodPerPersonPerDay * days;
-		float harvest = Mathf.Min(capacity, demand);
+		float harvest = Mathf.Min(Mathf.Min(capacity, demand), maxHarvest);
 		if (harvest <= 0f) return 0f;
 		tile.fishStock = Mathf.Clamp01(tile.fishStock - harvest / FishFoodCapacityPerUnit);
 		return harvest;

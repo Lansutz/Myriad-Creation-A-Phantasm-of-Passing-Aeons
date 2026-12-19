@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>WorldRulesCarriersCoreCheck</AssemblyName>
+    <PROJECT_ROOT Condition="'$(PROJECT_ROOT)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../..'))</PROJECT_ROOT>
+    <CORE_SRC Condition="'$(CORE_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/Core</CORE_SRC>
+    <WORLD_SRC Condition="'$(WORLD_SRC)' == ''">$(PROJECT_ROOT)/MyriadCreation/Assets/Scripts/World</WORLD_SRC>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Data/WorldRuleSettings.cs" Link="WorldRuleSettings.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Enums/SettlementForm.cs" Link="SettlementForm.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Enums/SettlementLevel.cs" Link="SettlementLevel.cs" />
+    <Compile Include="$(CORE_SRC)/MyriadCreation.Core.Enums/SiteMode.cs" Link="SiteMode.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/SettlementBlockKind.cs" Link="SettlementBlockKind.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/SettlementBlockSubtype.cs" Link="SettlementBlockSubtype.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/FacilityType.cs" Link="FacilityType.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/FacilityKeys.cs" Link="FacilityKeys.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/FacilityData.cs" Link="FacilityData.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/FacilityForm.cs" Link="FacilityForm.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/ConstructionState.cs" Link="ConstructionState.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/FacilityDamageState.cs" Link="FacilityDamageState.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/EconomicSector.cs" Link="EconomicSector.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/SettlementFunction.cs" Link="SettlementFunction.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/SettlementStructureCapacity.cs" Link="SettlementStructureCapacity.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/OrganizationData.cs" Link="OrganizationData.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/OrganizationCarrierSystem.cs" Link="OrganizationCarrierSystem.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Settlement/ProductionEstateFactory.cs" Link="ProductionEstateFactory.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Anchor/AnchorData.cs" Link="AnchorData.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World.Anchor/AnchorGenerator.cs" Link="AnchorGenerator.cs" />
+    <Compile Include="$(WORLD_SRC)/MyriadCreation.World/Province.cs" Link="Province.cs" />
+  </ItemGroup>
+</Project>

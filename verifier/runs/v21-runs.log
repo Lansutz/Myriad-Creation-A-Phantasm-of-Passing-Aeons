@@ -1,0 +1,59 @@
+[2026-12-13T11:43:06Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj -c Release
+THREE_FIELD_INNOVATION_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 98: only the realm owning rotation and three-field receives the increment; expected=5.58144, actual=6.2016
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 20
+   at Program.Near(Single expected, Single actual, String message, Single tolerance) in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 25
+   at Program.ThreeFieldInnovationProgression() in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 521
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v21/ThreeFieldInnovation/Program.cs:line 40
+
+exit_code=1
+
+[2026-12-13T11:43:30Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj -c Release
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+
+exit_code=0
+
+[2026-12-13T11:45:53Z] command=python3 inline D193 historical regression runner
+verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj | exit_code=0 | AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj | exit_code=0 | TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj | exit_code=0 | AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj | exit_code=0 | CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj | exit_code=0 | AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj | exit_code=0 | AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj | exit_code=0 | AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj | exit_code=0 | PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj | exit_code=0 | PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj | exit_code=0 | LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj | exit_code=0 | CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj | exit_code=0 | NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj | exit_code=0 | COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj | exit_code=0 | ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj | exit_code=0 | STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj | exit_code=0 | STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+verifier/v1/CampStorage/CampStorageCoreCheck.csproj | exit_code=0 | CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj | exit_code=0 | FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj | exit_code=0 | SAVE_POLICY_CORE_CHECK_OK assertions=655
+D193_HISTORICAL_REGRESSIONS_OK count=19 failures=0
+exit_code=0
+
+[2026-12-13T11:45:57Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj -c Release
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+
+exit_code=0
+
+[2026-12-13T11:45:57Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1549
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-13T11:49:09Z] command=python3 inline D193 final documentation and verifier consistency check
+D193_DOC_AND_VERIFIER_OK files=7 historical_regressions=19 assertions=164 wiring=26 guids=1549 checks=44
+
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj -c Release
+THREE_FIELD_INNOVATION_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 153: unreachable farms neither wear shared tools nor deliver regional food
+exit_code=1
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj -c Release
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+exit_code=0

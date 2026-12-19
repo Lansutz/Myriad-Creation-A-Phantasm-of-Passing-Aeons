@@ -185,6 +185,9 @@ public sealed class SettlementStructureRowDto
 	public bool supportsOccupants;
 	public int occupantCount;
 	public int containmentCapacity;
+	/// <summary>该建筑承载的组织；空字符串表示无组织。</summary>
+	public string organizationName = "";
+	public bool organizationIsActive;
 }
 
 /// <summary>单个建筑的真实占用对账结果；totalCount 不受 characters 展示上限影响。</summary>
@@ -194,6 +197,8 @@ public sealed class SettlementStructureOccupantsDto
 	public string displayName = "";
 	public bool supportsOccupants;
 	public int totalCount;
+	public string organizationName = "";
+	public bool organizationIsActive;
 	public List<CharacterRowDto> characters = new List<CharacterRowDto>();
 }
 

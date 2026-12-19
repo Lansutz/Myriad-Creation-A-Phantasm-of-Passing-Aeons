@@ -1,0 +1,329 @@
+[2026-12-06T04:39:30Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+exit_code=134
+--- output ---
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs(306,76): warning CS0649: Field 'Program.BuildingWrapper.buildings' is never assigned to, and will always have its default value null [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+Unhandled exception. System.InvalidOperationException: ASSERT 22: stale pre-upgrade record cannot demolish the upgraded entity
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.BuildingLifecycle() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 129
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 365
+[2026-12-06T04:39:38Z] end
+
+[2026-12-06T04:39:47Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+exit_code=134
+--- output ---
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs(306,76): warning CS0649: Field 'Program.BuildingWrapper.buildings' is never assigned to, and will always have its default value null [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+Unhandled exception. System.InvalidOperationException: ASSERT 92: shipped content contains 36 building definitions
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.ContentAndWiring() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 315
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 370
+[2026-12-06T04:39:56Z] end
+
+[2026-12-06T04:40:05Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+exit_code=134
+--- output ---
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs(306,76): warning CS0649: Field 'Program.BuildingWrapper.buildings' is never assigned to, and will always have its default value null [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+Unhandled exception. System.InvalidOperationException: ASSERT 151: required source exists: MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Planning/ConstructionPlanSystem.cs
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.Read(String root, String relative) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 378
+   at Program.ContentAndWiring() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 345
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 370
+[2026-12-06T04:40:10Z] end
+
+[2026-12-06T04:40:23Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+exit_code=0
+--- output ---
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs(306,76): warning CS0649: Field 'Program.BuildingWrapper.buildings' is never assigned to, and will always have its default value null [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=160 wiring=7
+[2026-12-06T04:40:27Z] end
+
+[2026-12-06T04:41:57Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+exit_code=0
+--- output ---
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=164 wiring=9
+[2026-12-06T04:42:05Z] end
+
+[2026-12-06T04:42:19Z] command=python3 verifier/v1/verify_a2.py
+exit_code=0
+--- output ---
+A2_VERIFY_OK files=15 asmdefs=19 guids=1543
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+[2026-12-06T04:42:43Z] end
+
+[2026-12-06T04:42:43Z] command=dotnet run --project verifier/v1/CampStorage/CampStorageCoreCheck.csproj
+exit_code=0
+--- output ---
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+[2026-12-06T04:42:47Z] end
+
+[2026-12-06T04:42:47Z] command=dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj
+exit_code=134
+--- output ---
+Unhandled exception. System.InvalidOperationException: ASSERT 30101: GameWorld source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 13
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/EventQueue/Program.cs:line 65
+[2026-12-06T04:42:50Z] end
+
+[2026-12-06T04:42:50Z] command=dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj
+exit_code=134
+--- output ---
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+[2026-12-06T04:42:53Z] end
+
+[2026-12-06T04:42:54Z] command=dotnet run --project verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj
+exit_code=1
+--- output ---
+CSC : error CS2001: Source file '/Settings/AutoSaveIntervalPolicy.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Save/SaveSlotRules.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/App/MyriadCreation.App/AutoSaveScheduler.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+CSC : error CS2001: Source file '/Simulation/MyriadCreation.Simulation.Persistence/SaveStorageLayout.cs' could not be found. [/mnt/agents/output/.work/myriad-latest/verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T04:42:56Z] end
+
+[2026-12-06T04:42:57Z] command=dotnet run --project verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj
+exit_code=0
+--- output ---
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+[2026-12-06T04:42:59Z] end
+
+[2026-12-06T04:43:00Z] command=dotnet run --project verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj
+exit_code=0
+--- output ---
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+[2026-12-06T04:43:04Z] end
+
+[2026-12-06T04:43:04Z] command=dotnet run --project verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj
+exit_code=0
+--- output ---
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+[2026-12-06T04:43:09Z] end
+
+[2026-12-06T04:43:09Z] command=dotnet run --project verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj
+exit_code=0
+--- output ---
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+[2026-12-06T04:43:14Z] end
+
+[2026-12-06T04:43:14Z] command=dotnet run --project verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj
+exit_code=0
+--- output ---
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+[2026-12-06T04:43:19Z] end
+
+[2026-12-06T04:43:19Z] command=dotnet run --project verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj
+exit_code=0
+--- output ---
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+[2026-12-06T04:43:24Z] end
+
+
+[2026-12-06T04:46:08Z] COMMAND: GAMEWORLD_SRC=.../GameWorld.Core.cs dotnet run --project verifier/v1/EventQueue/EventQueueCoreCheck.csproj -c Release
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=6 wiring=1
+EXIT_CODE: 0
+
+[2026-12-06T04:46:18Z] COMMAND: ECONOMY_SRC=.../EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+EXIT_CODE: 0
+
+[2026-12-06T04:46:18Z] COMMAND: SavePolicy 四模式条件编译与运行，SAVE_SRC=.../Assets/Scripts
+UNITY_EDITOR: SAVE_POLICY_CORE_CHECK_OK assertions=656
+UNITY_STANDALONE: SAVE_POLICY_CORE_CHECK_OK assertions=656
+UNITY_STANDALONE_OSX: SAVE_POLICY_CORE_CHECK_OK assertions=655
+UNITY_WEBGL: SAVE_POLICY_CORE_CHECK_OK assertions=655
+EXIT_CODE: 0
+NOTE: tee 在命令成功结束后报告 Input/output error；以上为本次终端实际输出补记。
+
+[2026-12-06T04:49:57Z] command=dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 72: settlement market sums the same food salt and goods hosts but excludes treasury; expected=17500, actual=15500
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.Near(Single actual, Single expected, String message, Single epsilon) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 25
+   at Program.DerivedCapacity() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 251
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 378
+exit_code=134
+[2026-12-06T04:50:03Z] end
+
+[2026-12-06T04:50:11Z] command=dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 93: project root supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 21
+   at Program.ContentAndWiring() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 314
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Program.cs:line 380
+exit_code=134
+[2026-12-06T04:50:16Z] end
+
+[2026-12-06T04:50:24Z] command=PROJECT_ROOT=.../myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=166 wiring=9
+exit_code=0
+[2026-12-06T04:50:27Z] end
+
+[2026-12-06T04:50:41Z] command=python3 verifier/v1/verify_a2.py
+
+[2026-12-06T04:50:41Z] command=ECONOMY_SRC=.../EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/World/MyriadCreation.World.Settlement/SettlementMarket.cs(94,8): error CS0246: The type or namespace name 'SettlementBlock' could not be found (are you missing a using directive or an assembly reference?) [/mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-06T04:53:46Z] command=PROJECT_ROOT=.../myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+[2026-12-06T04:53:50Z] end
+
+[2026-12-06T04:53:53Z] command=dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 14: EconomyManager source path supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 49
+exit_code=134
+
+[2026-12-06T04:54:00Z] command=ECONOMY_SRC=.../EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+Unhandled exception. System.InvalidOperationException: ASSERT 15: actual accepted-delivery settlement calls the market formation rule
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 12
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v1/MarketEmergence/Program.cs:line 50
+exit_code=134
+
+[2026-12-06T04:54:12Z] command=ECONOMY_SRC=.../EconomyManager.cs dotnet run --project verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj -c Release
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+exit_code=0
+
+[2026-12-06T04:54:19Z] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1543
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-06T04:54:43Z] command=SavePolicy 四模式条件编译与运行 SAVE_SRC=.../Assets/Scripts
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.23
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.97
+SAVE_POLICY_CORE_CHECK_OK assertions=656
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.03
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.42
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+exit_code=0
+
+[2026-12-06T04:55:03Z] command=v1-v5 affected historical regression batch
+RUN verifier/v1/CampStorage/CampStorageCoreCheck.csproj
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+RUN verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+RUN verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj
+Unhandled exception. System.InvalidOperationException: ASSERT 44: project root supplied
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v2/WorldRulesCarriers/Program.cs:line 17
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v2/WorldRulesCarriers/Program.cs:line 218
+
+[2026-12-06T04:55:18Z] command=PROJECT_ROOT=.../myriad-latest v2-v5 historical regression batch
+RUN verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+RUN verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+RUN verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+RUN verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+RUN verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+exit_code=0
+[2026-12-06T04:55:36Z] end
+[2026-12-06T13:43:02Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release (Core.Data PopulationLedger compatibility)
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(851,30): error CS0117: 'SettlementMarketEmergence' does not contain a definition for 'RecordExchange' [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+[2026-12-06T13:43:09Z] exit_code: 1 check: storage-vertical-population-api
+[2026-12-06T13:43:28Z] command: PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release (market exchange fixture compatibility)
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+[2026-12-06T13:43:34Z] exit_code: 0 check: storage-vertical-market-exchange-fixture
+
+[2026-12-06T22:16:24+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-10T20:11:01+08:00] command=PROJECT_ROOT=$ROOT dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+timestamp=2026-12-10T20:26:36+08:00
+command=PROJECT_ROOT=. dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+exit_code=0
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+timestamp=2026-12-10T20:42:06+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+exit_code=0
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+
+[2026-12-10T13:08:29Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-12T13:36:04Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-12T14:02:39Z] command=dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:04:33Z] command=dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+[2026-12-12T14:14:45Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Stubs.cs(367,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/Stubs.cs(367,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:18:06Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-12T14:27:52Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:30:25Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+
+[2026-12-13T11:37:22Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-13T11:45:32Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj -c Release
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+exit_code=0

@@ -793,7 +793,7 @@ public class CharacterManager
 	{
 		GenomeInstance childGenome = genomeOverride;
 		RaceData raceDataForGenome = ResolveRace(raceId);
-		GenomeDef genomeDefForChild = GeneticsCatalog.ResolveGenome(raceDataForGenome?.GetGenomeId());
+		GenomeDef genomeDefForChild = DnaSystem.ResolvePopulationGenome(raceDataForGenome);
 		if (dna != null)
 		{
 			// 旧档/旧调用方传入的 DnaData：一次性转成 GenomeInstance，之后不再以 dna 为源。
@@ -855,17 +855,22 @@ public class CharacterManager
 			genome = childGenome
 		};
 		RaceData raceData = expressionRace ?? ResolveRace(raceId);
+		SpeciesPhysiology.ApplyToRace(raceData);
 		DnaExpression expr = (characterData3.dnaExpression = DnaSystem.ComputeExpression(childGenome, raceData));
+		characterData3.RefreshAppearance(raceData);
 		characterData3.bodyParts = BodyPartSystem.InitializeBodyParts();
 		characterData3.expectedLifespanYears = Mathf.Clamp((raceData?.lifespanBaseYears ?? 75f) + expr.longevityOffsetYears, 20f, 150f);
 		characterData3.individualResistance = Mathf.Clamp((raceData?.resistanceBaseline ?? 50f) + expr.resistanceOffset, 0f, 100f);
 		characterData3.basicAbilities = BasicAbilities.Random(50f, 12f);
-		characterData3.basicAbilities.strength = Mathf.Clamp(characterData3.basicAbilities.strength + expr.martialOffset, 5f, 95f);
-		characterData3.basicAbilities.coordination = Mathf.Clamp(characterData3.basicAbilities.coordination + expr.martialOffset, 5f, 95f);
-		characterData3.basicAbilities.endurance = Mathf.Clamp(characterData3.basicAbilities.endurance + expr.martialOffset, 5f, 95f);
-		characterData3.basicAbilities.memory = Mathf.Clamp(characterData3.basicAbilities.memory + expr.intelligenceOffset, 5f, 95f);
-		characterData3.basicAbilities.logic = Mathf.Clamp(characterData3.basicAbilities.logic + expr.intelligenceOffset, 5f, 95f);
-		characterData3.basicAbilities.inspiration = Mathf.Clamp(characterData3.basicAbilities.inspiration + expr.intelligenceOffset, 5f, 95f);
+		// 群体基线是物种/族群生理锚点，个体多基因值与出生后的发育差异再叠加其上。
+		float martialBaselineOffset = (raceData?.martialBaseline ?? 50f) - 50f;
+		float intelligenceBaselineOffset = (raceData?.intelligenceBaseline ?? 50f) - 50f;
+		characterData3.basicAbilities.strength = Mathf.Clamp(characterData3.basicAbilities.strength + martialBaselineOffset + expr.martialOffset, 5f, 95f);
+		characterData3.basicAbilities.coordination = Mathf.Clamp(characterData3.basicAbilities.coordination + martialBaselineOffset + expr.martialOffset, 5f, 95f);
+		characterData3.basicAbilities.endurance = Mathf.Clamp(characterData3.basicAbilities.endurance + martialBaselineOffset + expr.martialOffset, 5f, 95f);
+		characterData3.basicAbilities.memory = Mathf.Clamp(characterData3.basicAbilities.memory + intelligenceBaselineOffset + expr.intelligenceOffset, 5f, 95f);
+		characterData3.basicAbilities.logic = Mathf.Clamp(characterData3.basicAbilities.logic + intelligenceBaselineOffset + expr.intelligenceOffset, 5f, 95f);
+		characterData3.basicAbilities.inspiration = Mathf.Clamp(characterData3.basicAbilities.inspiration + intelligenceBaselineOffset + expr.intelligenceOffset, 5f, 95f);
 		// M3：专精 = f(基本能力, 训练)；暂无教育系统，先给统一训练基线。
 		float trainingBaseline = 0.6f;
 		characterData3.prowess = SpecialtyDerivation.Derive(SpecialtyType.Prowess, characterData3.basicAbilities, trainingBaseline);
@@ -883,16 +888,8 @@ public class CharacterManager
 		characterData3.scholarship = SpecialtyDerivation.Derive(SpecialtyType.Scholarship, characterData3.basicAbilities, trainingBaseline);
 		ApplyTalentDefectEffect(characterData3, expr);
 		InitializePersonality(characterData3, fatherId, motherId);
-		float num3;
-		if (DnaSystem.IsAppearanceHomozygous(childGenome, raceData))
-		{
-			num3 = 5f;
-		}
-		else
-		{
-			num3 = -3f;
-		}
-		characterData3.charm = Mathf.Clamp(50f + num3 + Random.Range(-10f, 10f), 0f, 100f);
+		// 外观等位基因只描述身体特征，不把纯合性等同于普遍吸引力；魅力以社交能力为基础并保留个体差异。
+		characterData3.charm = Mathf.Clamp(characterData3.social + Random.Range(-5f, 5f), 0f, 100f);
 		if (template != null)
 		{
 			ApplyTemplate(characterData3, template);

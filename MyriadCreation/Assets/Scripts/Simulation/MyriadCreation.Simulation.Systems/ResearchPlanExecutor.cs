@@ -26,7 +26,9 @@ internal sealed class ResearchPlanExecutor : IPlanExecutor
 		{
 			return PlanExecutionResult.Fail("researcher_unavailable");
 		}
-		float num = Mathf.Clamp(character.scholarship / 100f, 0.05f, 1f);
+		// 突破概率与预估时长已使用有效属性；实际验证必须采用同一口径。
+		character.GetEffectiveStats(out _, out _, out _, out _, out _, out float effectiveScholarship, out _);
+		float num = Mathf.Clamp(effectiveScholarship / 100f, 0.05f, 1f);
 		float num2 = (0.004f + num * 0.012f) * (0.75f + data.relevance * 0.5f) * deltaDays;
 		float num3 = Mathf.Clamp01(data.verificationProgress + num2);
 		if (num3 >= 1f && !_system.TryFormalizeResearch(data))

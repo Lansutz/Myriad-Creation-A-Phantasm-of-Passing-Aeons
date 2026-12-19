@@ -349,6 +349,16 @@ public partial class GameWorld : MonoBehaviour
 				cultures.TryGetValue(value.primaryCultureId, out value2);
 			}
 			ClassEmergenceEvents.RecordEmergence(innovationId, value.realmName, value2, _innovationTree, realmId, _chronicle);
+			if (innovationId == CurrencySystem.CoinageInnovationId
+				&& value.currencySystem != null && value.currencySystem.UnlockCoinage())
+			{
+				_chronicle?.Add("currency_coinage_unlocked", $"{value.realmName} 掌握铸币，开始以真实金属储备发行铸币。", true, realmId);
+			}
+			else if (innovationId == CurrencySystem.PaperMoneyInnovationId
+				&& value.currencySystem != null && value.currencySystem.UnlockPaperMoney())
+			{
+				_chronicle?.Add("currency_paper_unlocked", $"{value.realmName} 掌握纸币，可在真实金银准备金支持下发行纸券。", true, realmId);
+			}
 		}
 	}
 
@@ -546,43 +556,20 @@ public partial class GameWorld : MonoBehaviour
 		_regimeDynamics.NotifyEvent(day, num, type, rawSeverity);
 	}
 
+	/// <summary>地形／读档最终状态确定后重算通行输入；不能在旧档回填前的子系统构造期调用。</summary>
+	public void RecalculatePassability()
+	{
+		if (tiles == null || mapWidth <= 0) return;
+		BarrierSystem.CalculatePassability(tiles, mapWidth, Mathf.Max(1, tiles.Length / mapWidth));
+	}
+
 	public void CalculateClimate()
 	{
-		if (_atmosphericCirculation == null)
-		{
-			_atmosphericCirculation = new AtmosphericCirculation(mapWidth, mapHeight);
-		}
-		float[] array = new float[tiles.Length];
-		bool[] array2 = new bool[tiles.Length];
-		float[] array3 = new float[tiles.Length];
-		for (int i = 0; i < tiles.Length; i++)
-		{
-			array[i] = tiles[i].elevation01;
-			array2[i] = tiles[i].isLand;
-			array3[i] = tiles[i].annualTemp;
-		}
-		GenConfig.ApplyToGCM(_atmosphericCirculation);
-		_atmosphericCirculation.Run(array, array2, array3);
-		for (int j = 0; j < tiles.Length; j++)
-		{
-			tiles[j].annualPrecipMm = _atmosphericCirculation.Precipitation[j];
-			tiles[j].airHumidityPct = Mathf.Clamp(_atmosphericCirculation.SpecificHumidity[j] * 10000f, 0f, 100f);
-			_worldMapSimulation?.MarkClimateDirty(j);
-		}
-		for (int k = 0; k < tiles.Length; k++)
-		{
-			float latAbs = Mathf.Abs((float)((double)TileGrid.ToY(k, mapWidth) - (double)mapHeight * 0.5) / (float)mapHeight * 180f);
-			tiles[k].biome = HoldridgeBiomeClassifier.Classify(tiles[k].annualTemp, tiles[k].annualPrecipMm, tiles[k].elevation01, tiles[k].isLand, tiles[k].isCoast, tiles[k].isRiver, tiles[k].slopeDegree, latAbs);
-			tiles[k].movementCost = BiomeAttributes.GetMovementCost(tiles[k].biome);
-			// 气候重算会改变群系；肥力必须跟着新气候下调，否则沙漠地块会保留冲积平原的 0.8+ 肥力，
-			// 长跑里城市会在“实际产不出粮的沃土”上慢慢饿死（P7 诊断：HotDesert 肥力 0.77 / 潜力 0.02）。
-			if (tiles[k].isLand)
-			{
-				float potential = HoldridgeBiomeClassifier.CalculateFertility(tiles[k].annualTemp, tiles[k].annualPrecipMm, tiles[k].elevation01, tiles[k].slopeDegree, tiles[k].biome);
-				tiles[k].fertility = Mathf.Min(tiles[k].fertility, potential);
-			}
-		}
-		Debug.Log((object)"[GameWorld] 气候计算完成：GCM已运行，降水/湿度/生物群系已更新");
+		// 年度全量重算与 WMS 全量／增量重算共用同一入口；这里不再维护第二套 GCM 和分类流程。
+		_climateSimulator?.RecalculateAll();
+		RecalculatePassability();
+		_economyManager?.InvalidateCropYieldCache();
+		Debug.Log((object)"[GameWorld] 年度气候计算完成：温度、GCM降水、湿度、群系、肥力与NPP已统一更新");
 	}
 
 	public void RecalculateHydrology()
@@ -759,9 +746,14 @@ public partial class GameWorld : MonoBehaviour
 			int regionId = ((num >= 0 && num < tiles.Length) ? tiles[num].regionId : (-1));
 			if (!UnitProvisioning.TryFund(this, realm, null, source, regionId, cost, out var funding, out var reason))
 			{
-				order.state = DecreeOrderState.Failed;
-				order.note = reason;
-				continue;
+				// 缺马不能切断法令传播，也不能凭空装备马；以步行口粮重新完整结算。
+				cost = UnitProvisioningCost.ForCourier(distanceTiles, foodGoodsId, currencyGoodsId, mounted: false);
+				if (!UnitProvisioning.TryFund(this, realm, null, source, regionId, cost, out funding, out reason))
+				{
+					order.state = DecreeOrderState.Failed;
+					order.note = reason;
+					continue;
+				}
 			}
 			MapActor mapActor = _mapActorManager.SpawnActor(MapActorType.Courier, num, 1, new CourierAI(order.targetTile), UnitSubcategory.Courier);
 			mapActor.ownerRealmId = realm.realmId;
@@ -991,8 +983,14 @@ public partial class GameWorld : MonoBehaviour
 		{
 			DailyJusticeTick();
 		});
+		// 组织身份不随承载物毁损而删除；每日按真实建筑/设施状态重算活跃状态。
+		_simulationScheduler.Register("organizations.reconcile.daily", SimulationCadence.Daily, 28, (SimulationTickContext _) =>
+		{
+			ReconcileOrganizations();
+		});
 		AISchedule.Register(_simulationScheduler, _aiManager, () => realms, () => tiles, _diplomacyManager, _innovationTree, _characterManager, MissionaryTick, _aiIntentExecutor, () => this);
-		InnovationResearchSchedule.Register(_simulationScheduler, _innovationTree, _aiManager, () => realms, () => tiles);
+		InnovationResearchSchedule.Register(_simulationScheduler, _innovationTree, _aiManager,
+			() => realms, () => tiles, () => cultures);
 		EventSchedule.Register(_simulationScheduler, ProcessEvents);
 		ResearchPlanSchedule.Register(_simulationScheduler, ResearchPlans);
 		PlanSchedule.Register(_simulationScheduler, _planSystem);

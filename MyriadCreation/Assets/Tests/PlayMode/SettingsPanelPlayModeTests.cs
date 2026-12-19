@@ -75,11 +75,35 @@ namespace MyriadCreation.Tests
             SettingsPanel panel = CreatePanel();
             yield return null;
 
+            var viewport = _canvas.transform.Find("SettingsOverlay/Panel") as RectTransform;
+            Assert.IsNotNull(viewport, "设置面板应有可随窗口收缩的视口");
+            var scroll = viewport.GetComponent<ScrollRect>();
+            Assert.IsNotNull(scroll, "低分辨率下必须通过真实 ScrollRect 访问全部设置与底部按钮");
+            Assert.IsFalse(scroll.horizontal);
+            Assert.IsTrue(scroll.vertical);
+            Assert.AreSame(viewport, scroll.viewport);
+            Assert.AreEqual(ScrollRect.MovementType.Clamped, scroll.movementType);
+            var content = _canvas.transform.Find("SettingsOverlay/Panel/Content") as RectTransform;
+            Assert.IsNotNull(content);
+            Assert.AreSame(content, scroll.content);
+            Assert.GreaterOrEqual(content.sizeDelta.y, 1082f, "滚动内容应保留完整设置项所需高度");
+            Assert.IsNotNull(viewport.GetComponent<RectMask2D>(), "超出视口的设置内容应被裁切而不是遮挡其它 UI");
+            string[] sectionNames =
+            {
+                "画面与场景表现_Section", "界面与世界信息_Section", "音频_Section", "新游戏与存档_Section"
+            };
+            for (int i = 0; i < sectionNames.Length; i++)
+            {
+                Transform section = content.Find(sectionNames[i]);
+                Assert.IsNotNull(section, "游戏设置应按本游戏内容明确分类：" + sectionNames[i]);
+            }
+            Assert.IsNull(content.Find("其它_Section"), "不应再把本游戏设置混在笼统的其它分类中");
+
             TMP_Dropdown[] dropdowns = _canvas.GetComponentsInChildren<TMP_Dropdown>(true);
             Slider[] sliders = _canvas.GetComponentsInChildren<Slider>(true);
             Toggle[] toggles = _canvas.GetComponentsInChildren<Toggle>(true);
-            Assert.GreaterOrEqual(dropdowns.Length, 7,
-                "设置面板应包含 分辨率/显示模式/画质/帧率/UI缩放/语言/地图尺寸 等下拉");
+            Assert.GreaterOrEqual(dropdowns.Length, 8,
+                "设置面板应包含显示、语言、地图、建筑人物上限与自动存档间隔等下拉");
             Assert.GreaterOrEqual(sliders.Length, 3, "设置面板应包含主音量/音乐音量/音效音量 3 条滑条");
             Assert.GreaterOrEqual(toggles.Length, 1, "设置面板应包含垂直同步开关");
 
@@ -101,6 +125,12 @@ namespace MyriadCreation.Tests
             Assert.IsNotNull(structureLimit, "应有建筑人物显示上限下拉");
             Assert.AreEqual(4, structureLimit.options.Count, "应提供 10/20/25(默认)/30 人档位");
             Assert.AreEqual(2, structureLimit.value, "未保存时默认显示 25 人");
+            TMP_Dropdown autoSaveInterval = FindByName(dropdowns, "自动存档间隔");
+            Assert.IsNotNull(autoSaveInterval, "应有自动存档间隔下拉");
+            Assert.AreEqual(5, autoSaveInterval.options.Count, "应提供 3/5/10/20/30 分钟五档");
+            Assert.AreEqual(2, autoSaveInterval.value, "未保存时默认每 10 分钟自动存档");
+            CollectionAssert.AreEqual(new[] { "3 分钟", "5 分钟", "10 分钟（默认）", "20 分钟", "30 分钟" },
+                autoSaveInterval.options.ConvertAll(option => option.text));
 
             Slider master = FindByName(sliders, "主音量");
             Slider music = FindByName(sliders, "音乐音量");
@@ -112,6 +142,7 @@ namespace MyriadCreation.Tests
             // 分辨率切到「自动」，避免 PlayMode 测试真的改窗口分辨率
             resolution.value = 0;
             structureLimit.value = 3; // 30 人
+            autoSaveInterval.value = 4; // 30 分钟
             master.value = 0.35f;
             music.value = 0.45f;
             sfx.value = 0.55f;
@@ -143,12 +174,15 @@ namespace MyriadCreation.Tests
             Assert.AreEqual(0.35f, AudioListener.volume, 0.01f, "主音量应应用到 AudioListener");
             Assert.AreEqual(30, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit),
                 "建筑人物显示上限应写入 PlayerPrefs");
+            Assert.AreEqual(30, PlayerPrefs.GetInt(SettingsModel.KeyAutoSaveIntervalMinutes),
+                "自动存档间隔应写入 PlayerPrefs");
 
             // 重新打开面板：应读取已保存的当前值
             panel.Show();
             yield return null;
             Assert.AreEqual(0.35f, master.value, 0.01f, "重新打开面板应显示已保存的主音量");
             Assert.AreEqual(0.45f, music.value, 0.01f, "重新打开面板应显示已保存的音乐音量");
+            Assert.AreEqual(4, autoSaveInterval.value, "重新打开面板应显示已保存的 30 分钟档位");
         }
 
         [UnityTest]
@@ -161,6 +195,10 @@ namespace MyriadCreation.Tests
             Slider master = FindByName(sliders, "主音量");
             Assert.IsNotNull(master, "应有主音量滑条");
             master.value = 0.2f;
+            TMP_Dropdown autoSaveInterval = FindByName(
+                _canvas.GetComponentsInChildren<TMP_Dropdown>(true), "自动存档间隔");
+            Assert.IsNotNull(autoSaveInterval, "应有自动存档间隔下拉");
+            autoSaveInterval.value = 4;
 
             Button reset = null;
             Button[] buttons = _canvas.GetComponentsInChildren<Button>(true);
@@ -183,6 +221,9 @@ namespace MyriadCreation.Tests
             Assert.IsTrue(SettingsModel.HasSaved(), "重置默认后仍应保留保存标记");
             Assert.AreEqual(25, PlayerPrefs.GetInt(SettingsModel.KeySettlementStructureDisplayLimit),
                 "重置默认后建筑人物显示上限应恢复 25");
+            Assert.AreEqual(10, PlayerPrefs.GetInt(SettingsModel.KeyAutoSaveIntervalMinutes),
+                "重置默认后自动存档间隔应恢复 10 分钟");
+            Assert.AreEqual(2, autoSaveInterval.value, "重置默认后下拉应回显 10 分钟");
         }
     }
 }

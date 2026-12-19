@@ -18,6 +18,10 @@ public enum SettlementBlockKind
 	Palace,
 	Administration,
 	Building,
-	Other
+	Other,
+	// 追加而不重排既有枚举，避免旧存档中的数值含义变化。
+	GuildHall,
+	Farm,
+	Manor
 }
 }

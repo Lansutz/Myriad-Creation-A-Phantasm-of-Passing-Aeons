@@ -168,5 +168,12 @@ namespace MyriadCreation.Simulation.WorldState
 
         CharacterDetailDto ICharacterDetailQuery.GetCharacterDetail(int characterId)
             => ReadModel.GetCharacterDetail(characterId);
+
+        // ===== IChronicleQuery =====
+
+        int IChronicleQuery.GetLatestChronicleEntryId() => ReadModel.GetLatestChronicleEntryId();
+
+        IReadOnlyList<ChronicleReportDto> IChronicleQuery.GetPublicReportsAfter(int afterEntryId, int maxRows)
+            => ReadModel.GetPublicReportsAfter(afterEntryId, maxRows);
     }
 }

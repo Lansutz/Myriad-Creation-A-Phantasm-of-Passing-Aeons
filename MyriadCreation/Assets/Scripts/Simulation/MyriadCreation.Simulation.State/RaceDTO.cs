@@ -77,6 +77,51 @@ public class RaceDTO
 
 	public List<LocusFrequency> locusFrequencies = new List<LocusFrequency>();
 
+	public List<LocusAlleleFrequencies> populationAlleleFrequencies = new List<LocusAlleleFrequencies>();
+
+	public bool inheritSpeciesPhysiology;
+
+	private static List<LocusFrequency> CopyLegacyFrequencies(List<LocusFrequency> source)
+	{
+		List<LocusFrequency> copy = new List<LocusFrequency>();
+		if (source == null) return copy;
+		foreach (LocusFrequency frequency in source)
+		{
+			if (frequency == null) continue;
+			copy.Add(new LocusFrequency
+			{
+				locus = frequency.locus,
+				dominantFrequency = frequency.dominantFrequency
+			});
+		}
+		return copy;
+	}
+
+	private static List<LocusAlleleFrequencies> CopyPopulationFrequencies(List<LocusAlleleFrequencies> source)
+	{
+		List<LocusAlleleFrequencies> copy = new List<LocusAlleleFrequencies>();
+		if (source == null) return copy;
+		foreach (LocusAlleleFrequencies profile in source)
+		{
+			if (profile == null) continue;
+			LocusAlleleFrequencies profileCopy = new LocusAlleleFrequencies { locusId = profile.locusId };
+			if (profile.alleles != null)
+			{
+				foreach (AlleleFrequency frequency in profile.alleles)
+				{
+					if (frequency == null) continue;
+					profileCopy.alleles.Add(new AlleleFrequency
+					{
+						alleleId = frequency.alleleId,
+						frequency = frequency.frequency
+					});
+				}
+			}
+			copy.Add(profileCopy);
+		}
+		return copy;
+	}
+
 	public static RaceDTO FromRaceData(RaceData r)
 	{
 		RaceDTO raceDTO = new RaceDTO
@@ -111,7 +156,9 @@ public class RaceDTO
 			lifespanBaseYears = r.lifespanBaseYears,
 			lifespanRangeYears = r.lifespanRangeYears,
 			resistanceBaseline = r.resistanceBaseline,
-			locusFrequencies = (r.locusFrequencies ?? new List<LocusFrequency>())
+			locusFrequencies = CopyLegacyFrequencies(r.locusFrequencies),
+			populationAlleleFrequencies = CopyPopulationFrequencies(r.populationAlleleFrequencies),
+			inheritSpeciesPhysiology = r.inheritSpeciesPhysiology
 		};
 		if (r.productionModifiers != null)
 		{
@@ -171,7 +218,9 @@ public class RaceDTO
 			lifespanBaseYears = lifespanBaseYears,
 			lifespanRangeYears = lifespanRangeYears,
 			resistanceBaseline = resistanceBaseline,
-			locusFrequencies = (locusFrequencies ?? new List<LocusFrequency>())
+			locusFrequencies = CopyLegacyFrequencies(locusFrequencies),
+			populationAlleleFrequencies = CopyPopulationFrequencies(populationAlleleFrequencies),
+			inheritSpeciesPhysiology = inheritSpeciesPhysiology
 		};
 		foreach (IntFloatEntry productionModifier in productionModifiers)
 		{

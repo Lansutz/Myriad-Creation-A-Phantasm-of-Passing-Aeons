@@ -124,6 +124,34 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
+        public void StartResearch_SwitchingProjectResetsPointsButRestartingSameProjectPreservesThem()
+        {
+            var roots = new List<InnovationDef>();
+            foreach (var pair in _tree.GetAllInnovations())
+            {
+                InnovationDef def = pair.Value;
+                if (def != null && def.GetPrerequisiteIds().Count == 0 && def.researchCost >= 100f)
+                    roots.Add(def);
+                if (roots.Count == 2) break;
+            }
+            Assert.AreEqual(2, roots.Count, "需要两个无前置项目验证换项点数语义");
+
+            Assert.IsTrue(_tree.StartResearch(1, roots[0].innovationId));
+            _tree.DailyTick(1, 25f);
+            Assert.Greater(_tree.GetResearchProgress(1), 0f);
+
+            Assert.IsTrue(_tree.StartResearch(1, roots[1].innovationId));
+            Assert.AreEqual(0f, _tree.GetResearchProgress(1), 0.0001f,
+                "旧项目研究点不能移植给新项目");
+
+            _tree.DailyTick(1, 5f);
+            float beforeRestart = _tree.GetResearchProgress(1);
+            Assert.IsTrue(_tree.StartResearch(1, roots[1].innovationId));
+            Assert.AreEqual(beforeRestart, _tree.GetResearchProgress(1), 0.0001f,
+                "重复提交同一项目不应清空既有进度");
+        }
+
+        [Test]
         public void AvailableList_ExcludesResearchedInnovation()
         {
             CompleteChain(_tree, 700);

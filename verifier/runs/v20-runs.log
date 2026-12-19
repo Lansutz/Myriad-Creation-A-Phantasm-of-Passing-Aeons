@@ -1,0 +1,60 @@
+[2026-12-12T14:26:14Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj -c Release
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+
+[2026-12-12T14:28:04Z] command=python3 inline D192 historical regression runner
+D192_HISTORICAL_REGRESSIONS_FAILED count=18 failures=12
+exit_code=1
+
+[2026-12-12T14:30:40Z] command=python3 inline D192 historical regression rerun after compatibility fix
+D192_HISTORICAL_REGRESSIONS_FAILED count=18 failures=3
+exit_code=1
+
+
+[2026-12-13T11:37:48Z] command=python3 inline D192 historical regression rerun after passable fixture completion
+verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj | exit_code=0 | AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj | exit_code=0 | CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj | exit_code=0 | AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj | exit_code=0 | AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj | exit_code=0 | AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj | exit_code=0 | PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj | exit_code=0 | PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj | exit_code=0 | LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj | exit_code=0 | CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj | exit_code=0 | NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj | exit_code=0 | COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj | exit_code=0 | ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj | exit_code=0 | STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=167 wiring=9
+verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj | exit_code=0 | STORAGE_READ_MODEL_CORE_CHECK_OK assertions=174 wiring=13
+verifier/v1/CampStorage/CampStorageCoreCheck.csproj | exit_code=0 | CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj | exit_code=0 | FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj | exit_code=0 | SAVE_POLICY_CORE_CHECK_OK assertions=655
+verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj | exit_code=0 | TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+D192_HISTORICAL_REGRESSIONS_OK count=18 failures=0
+exit_code=0
+
+[2026-12-13T11:37:52Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj -c Release
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+
+exit_code=0
+
+[2026-12-13T11:37:52Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1549
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+exit_code=0
+
+[2026-12-13T11:39:18Z] command=python3 inline D192 documentation and verifier consistency checks
+D192_DOC_AND_VERIFIER_OK files=7 historical_regressions=18 assertions=147 wiring=23 guids=1549 checks=19
+exit_code=0
+
+[2026-12-13T11:43:43Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj -c Release
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj -c Release
+AGRICULTURE_TRANSPORT_CORE_CHECK_FAILED System.InvalidOperationException: ASSERT 140: unreachable farms neither wear shared tools nor deliver regional food
+exit_code=1
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj -c Release
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+exit_code=0

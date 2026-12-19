@@ -1,0 +1,92 @@
+timestamp=2026-12-10T20:25:05+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+exit_code=134
+Unhandled exception. System.InvalidOperationException: ASSERT 157: direct issue credits only physically supported face; expected=290, actual=390
+   at Program.Assert(Boolean condition, String message) in /mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Program.cs:line 23
+   at Program.Near(Single actual, Single expected, String message, Single epsilon) in /mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Program.cs:line 27
+   at Program.PaperReserveIssueAndSchedule() in /mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Program.cs:line 542
+   at Program.Main() in /mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Program.cs:line 835
+timestamp=2026-12-10T20:25:33+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+exit_code=0
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+timestamp=2026-12-10T20:29:18+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+exit_code=0
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+timestamp=2026-12-10T20:42:06+08:00
+command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+exit_code=0
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+
+[2026-12-10T12:55:10Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-10T13:05:33Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1039,49): error CS0117: 'AgricultureYield' does not contain a definition for 'FarmBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1040,54): error CS0117: 'AgricultureYield' does not contain a definition for 'IrrigationBuildingId' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1043,27): error CS0117: 'AgricultureYield' does not contain a definition for 'AssetMultiplier' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1065,82): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1074,46): error CS1501: No overload for method 'Compute' takes 2 arguments [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-10T13:07:47Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-12T13:35:05Z] command=PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-12T14:02:21Z] command=dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(406,43): error CS0117: 'AgricultureYield' does not contain a definition for 'AgriculturalLabor' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:03:55Z] command=dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+[2026-12-12T14:14:28Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Stubs.cs(348,34): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/Stubs.cs(348,62): error CS0103: The name 'Mathf' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(569,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(573,32): error CS0266: Cannot implicitly convert type 'float' to 'int'. An explicit conversion exists (are you missing a cast?) [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:17:21Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-12T14:27:34Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1201,30): error CS0117: 'TradeRoutePathfinding' does not contain a definition for 'TryCalculatePathCost' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,10): error CS0103: The name 'AgricultureTransportAccessibility' does not exist in the current context [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/EconomyManager.cs(1202,61): error CS0165: Use of unassigned local variable 'cost' [/mnt/agents/output/.work/myriad-latest/verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj]
+
+The build failed. Fix the build errors and run again.
+exit_code=1
+
+[2026-12-12T14:29:47Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+
+[2026-12-13T11:36:20Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-13T11:44:35Z] command=env PROJECT_ROOT=/mnt/agents/output/.work/myriad-latest SAVE_SRC=/mnt/agents/output/.work/myriad-latest/MyriadCreation/Assets/Scripts dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+[2026-12-13T12:13:36Z] command=D194 inherited regression: dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0
+
+[2026-12-13T12:16:14Z] command=D194 inherited regression rerun: dotnet run --project verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj -c Release
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+exit_code=0

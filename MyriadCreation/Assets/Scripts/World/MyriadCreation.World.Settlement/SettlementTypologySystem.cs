@@ -218,6 +218,20 @@ public static class SettlementTypologySystem
 		return SettlementEvolutionTree.DeriveEvolutionPath(tile, settlement);
 	}
 
+	private static readonly float[] LevelPopulationRequirements = { 0f, 500f, 2000f, 8000f, 20000f };
+
+	/// <summary>
+	/// 升级营建需要支付的材料、运输与工匠财富。工程量沿用同一级人口门槛推导，
+	/// 不另建一套脱离聚落规模的造价表；财富只能来自既有贸易留成等真实来源。
+	/// </summary>
+	public static float GetLevelUpWealthCost(SettlementData settlement)
+	{
+		if (settlement == null) return 0f;
+		int nextLevel = (int)settlement.settlementLevel + 1;
+		if (nextLevel <= (int)SettlementLevel.LevelI || nextLevel > (int)SettlementLevel.LevelV) return 0f;
+		return LevelPopulationRequirements[nextLevel] * 0.1f;
+	}
+
 	public static bool CanLevelUp(SettlementData settlement, out string reason)
 	{
 		reason = "";
@@ -243,10 +257,15 @@ public static class SettlementTypologySystem
 			reason = $"建设度不足（需第5档/100，当前第{settlement.constructionTier}档/{settlement.constructionProgress:0}）";
 			return false;
 		}
-		float[] array = new float[5] { 0f, 500f, 2000f, 8000f, 20000f };
-		if (settlement.population < array[(int)settlementLevel])
+		if (settlement.population < LevelPopulationRequirements[(int)settlementLevel])
 		{
-			reason = $"人口不足（需{array[(int)settlementLevel]:0}，当前{settlement.population:0}）";
+			reason = $"人口不足（需{LevelPopulationRequirements[(int)settlementLevel]:0}，当前{settlement.population:0}）";
+			return false;
+		}
+		float wealthCost = GetLevelUpWealthCost(settlement);
+		if (settlement.wealth < wealthCost)
+		{
+			reason = $"营建财富不足（需{wealthCost:0}，当前{settlement.wealth:0}）";
 			return false;
 		}
 		if (settlementLevel >= SettlementLevel.LevelIII && settlement.GetEffectiveFortificationLevel() < FortificationLevels.EarthenRampart)
@@ -296,6 +315,10 @@ public static class SettlementTypologySystem
 
 	public static void PerformLevelUp(SettlementData settlement)
 	{
+		// 保留公开 void API，但即使调用方绕过前置检查也不能免费升级。
+		if (settlement == null || !CanLevelUp(settlement, out _)) return;
+		float wealthCost = GetLevelUpWealthCost(settlement);
+		settlement.wealth = Mathf.Max(0f, settlement.wealth - wealthCost);
 		settlement.settlementLevel++;
 		settlement.evolutionStage = EvolutionStage.Transformed;
 		settlement.constructionProgress = 0f;

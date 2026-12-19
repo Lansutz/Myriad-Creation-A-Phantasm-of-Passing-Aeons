@@ -195,6 +195,13 @@ public static class PopulationLedger
 		}
 	}
 
+	/// <summary>安全读取单个地块总人口；无效索引和空人口表都返回零。</summary>
+	public static float TotalAt(TileData[] tiles, int tileIndex)
+	{
+		if (tiles == null || tileIndex < 0 || tileIndex >= tiles.Length) return 0f;
+		return Total(tiles[tileIndex]);
+	}
+
 	private static bool SamePopulation(PopulationBlock a, PopulationBlock b)
 	{
 		return a.raceId == b.raceId

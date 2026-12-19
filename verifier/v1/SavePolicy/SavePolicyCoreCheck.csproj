@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>SavePolicyCoreCheck</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="UnityStubs.cs" />
+    <Compile Include="$(SAVE_SRC)/Save/SaveSlotRules.cs" Link="SaveSlotRules.cs" />
+    <Compile Include="$(SAVE_SRC)/Settings/AutoSaveIntervalPolicy.cs" Link="AutoSaveIntervalPolicy.cs" />
+    <Compile Include="$(SAVE_SRC)/App/MyriadCreation.App/AutoSaveScheduler.cs" Link="AutoSaveScheduler.cs" />
+    <Compile Include="$(SAVE_SRC)/Simulation/MyriadCreation.Simulation.Persistence/SaveStorageLayout.cs" Link="SaveStorageLayout.cs" />
+  </ItemGroup>
+</Project>
