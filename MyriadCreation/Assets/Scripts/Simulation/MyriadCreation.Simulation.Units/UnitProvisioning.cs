@@ -129,6 +129,16 @@ public static class UnitProvisioning
 		{
 			for (int i = 0; i < packAnimalsPaid; i++) unit.animals.Add(packAnimalKind);
 		}
+		if (funding != null && funding.packAnimalPayments != null)
+		{
+			for (int i = 0; i < funding.packAnimalPayments.Count; i++)
+			{
+				PackAnimalPayment payment = funding.packAnimalPayments[i];
+				if (payment == null || payment.count <= 0
+					|| !PackAnimalGoods.TryGetKind(payment.goodsId, out PackAnimalKind manifestKind)) continue;
+				for (int j = 0; j < payment.count; j++) unit.animals.Add(manifestKind);
+			}
+		}
 		for (int j = 0; j < cost.carts; j++)
 		{
 			unit.carts.Add(CartKind.Handcart);

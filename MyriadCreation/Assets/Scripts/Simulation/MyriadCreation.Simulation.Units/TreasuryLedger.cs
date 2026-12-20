@@ -203,6 +203,40 @@ public static class TreasuryLedger
 			reason = "驮畜数量非法";
 			return false;
 		}
+		bool hasPackAnimalRequests = cost.packAnimalRequests != null && cost.packAnimalRequests.Count > 0;
+		if (hasPackAnimalRequests && (cost.horses > 0 || cost.packAnimals > 0))
+		{
+			reason = "多物种清单不能与旧马匹或单物种批次同时请求";
+			return false;
+		}
+		if (hasPackAnimalRequests)
+		{
+			HashSet<int> requestedGoods = new HashSet<int>();
+			for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+			{
+				PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+				if (request == null)
+				{
+					reason = "多物种清单包含空项目";
+					return false;
+				}
+				if (request.count <= 0)
+				{
+					reason = "多物种清单数量必须为正整数";
+					return false;
+				}
+				if (!PackAnimalGoods.TryGetKind(request.goodsId, out _))
+				{
+					reason = "多物种清单包含非驮畜物产";
+					return false;
+				}
+				if (!requestedGoods.Add(request.goodsId))
+				{
+					reason = "多物种清单货号重复";
+					return false;
+				}
+			}
+		}
 		if (cost.horses > 0 && cost.packAnimals > 0)
 		{
 			reason = "旧马匹批次与通用驮畜批次不能同时请求";
@@ -216,7 +250,8 @@ public static class TreasuryLedger
 		funding.horseGoodsId = cost.horses > 0 ? UnitProvisioningCost.HorseGoodsId : UnitProvisioningCost.InvalidGoodsId;
 		funding.packAnimalGoodsId = cost.packAnimals > 0
 			? cost.packAnimalGoodsId : UnitProvisioningCost.InvalidGoodsId;
-		if (cost.money <= 0f && cost.food <= 0f && cost.horses <= 0 && cost.packAnimals <= 0)
+		if (cost.money <= 0f && cost.food <= 0f && cost.horses <= 0 && cost.packAnimals <= 0
+			&& !hasPackAnimalRequests)
 		{
 			return true;
 		}
@@ -238,6 +273,13 @@ public static class TreasuryLedger
 		if (cost.food > 0f && funding.foodGoodsId < 0)
 		{
 			reason = "缺少粮食物产";
+			return false;
+		}
+		// 钱粮与动物若错误地指向同一货号，分别验货会让同一批库存被重复授权。
+		if ((cost.food > 0f && UsesAnimalGoods(cost, funding.foodGoodsId))
+			|| (cost.money > 0f && UsesAnimalGoods(cost, funding.currencyGoodsId)))
+		{
+			reason = "驮畜与钱粮不能共用同一物产货号";
 			return false;
 		}
 		switch (source)
@@ -263,6 +305,7 @@ public static class TreasuryLedger
 					funding.foodPaid = cost.food;
 					funding.horsesPaid = cost.horses;
 					funding.packAnimalsPaid = cost.packAnimals;
+					RecordPackAnimalPayments(funding, cost);
 					reason = "";
 					return true;
 				}
@@ -279,6 +322,7 @@ public static class TreasuryLedger
 				funding.foodPaid = cost.food;
 				funding.horsesPaid = cost.horses;
 				funding.packAnimalsPaid = cost.packAnimals;
+				RecordPackAnimalPayments(funding, cost);
 				return true;
 			}
 			if (TryPayNational(realm, funding, cost, out reason))
@@ -296,6 +340,40 @@ public static class TreasuryLedger
 		}
 		default:
 			return TryPayNational(realm, funding, cost, out reason);
+		}
+	}
+
+	private static bool UsesAnimalGoods(UnitProvisioningCost cost, int goodsId)
+	{
+		if (goodsId < 0) return false;
+		if (cost.horses > 0 && goodsId == UnitProvisioningCost.HorseGoodsId) return true;
+		if (cost.packAnimals > 0 && goodsId == cost.packAnimalGoodsId) return true;
+		if (cost.packAnimalRequests == null) return false;
+		for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+		{
+			PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+			if (request != null && request.count > 0 && request.goodsId == goodsId) return true;
+		}
+		return false;
+	}
+
+	/// <summary>只有付款成功后才把请求清单复制为实际支付事实；非清单请求保持 null。</summary>
+	private static void RecordPackAnimalPayments(UnitFunding funding, UnitProvisioningCost cost)
+	{
+		if (cost.packAnimalRequests == null || cost.packAnimalRequests.Count == 0)
+		{
+			funding.packAnimalPayments = null;
+			return;
+		}
+		funding.packAnimalPayments = new List<PackAnimalPayment>(cost.packAnimalRequests.Count);
+		for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+		{
+			PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+			funding.packAnimalPayments.Add(new PackAnimalPayment
+			{
+				goodsId = request.goodsId,
+				count = request.count
+			});
 		}
 	}
 
@@ -347,6 +425,16 @@ public static class TreasuryLedger
 				|| float.IsNaN(packAnimals) || float.IsInfinity(packAnimals)
 				|| packAnimals + 0.0001f < cost.packAnimals) return false;
 		}
+		if (cost.packAnimalRequests != null)
+		{
+			for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+			{
+				PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+				if (!tc.inventory.TryGetValue(request.goodsId, out float packAnimals)
+					|| float.IsNaN(packAnimals) || float.IsInfinity(packAnimals)
+					|| packAnimals + 0.0001f < request.count) return false;
+			}
+		}
 		return true;
 	}
 
@@ -380,6 +468,16 @@ public static class TreasuryLedger
 			if (tc.inventory[cost.packAnimalGoodsId] <= 0.0001f)
 				tc.inventory.Remove(cost.packAnimalGoodsId);
 		}
+		if (cost.packAnimalRequests != null)
+		{
+			for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+			{
+				PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+				tc.inventory[request.goodsId] -= request.count;
+				if (tc.inventory[request.goodsId] <= 0.0001f)
+					tc.inventory.Remove(request.goodsId);
+			}
+		}
 	}
 
 	private static bool TryPayNational(RealmData realm, UnitFunding funding, UnitProvisioningCost cost, out string reason)
@@ -409,14 +507,35 @@ public static class TreasuryLedger
 			reason = "国库驮畜货物不足";
 			return false;
 		}
+		if (cost.packAnimalRequests != null)
+		{
+			for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+			{
+				PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+				if (!treasuryVault.Has(request.goodsId, request.count))
+				{
+					reason = "国库多物种驮畜货物不足";
+					return false;
+				}
+			}
+		}
 		if (cost.money > 0f) RealmTreasury.Spend(realm, cost.money);
 		if (cost.food > 0f) treasuryVault.TrySpend(funding.foodGoodsId, cost.food);
 		if (cost.horses > 0) treasuryVault.TrySpend(UnitProvisioningCost.HorseGoodsId, cost.horses);
 		if (cost.packAnimals > 0) treasuryVault.TrySpend(cost.packAnimalGoodsId, cost.packAnimals);
+		if (cost.packAnimalRequests != null)
+		{
+			for (int i = 0; i < cost.packAnimalRequests.Count; i++)
+			{
+				PackAnimalProvisioningRequest request = cost.packAnimalRequests[i];
+				treasuryVault.TrySpend(request.goodsId, request.count);
+			}
+		}
 		funding.moneyPaid = cost.money;
 		funding.foodPaid = ((cost.food > 0f && funding.foodGoodsId >= 0) ? cost.food : 0f);
 		funding.horsesPaid = cost.horses;
 		funding.packAnimalsPaid = cost.packAnimals;
+		RecordPackAnimalPayments(funding, cost);
 		return true;
 	}
 }

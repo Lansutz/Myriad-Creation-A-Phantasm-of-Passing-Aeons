@@ -1,0 +1,41 @@
+# v32 执行轨迹（只追加）
+
+[2026-12-19T21:13:13+08:00] command=create verifier/v32/ACCEPTANCE.md before product edits
+result=acceptance_created; scope=multi_species_pack_animal_manifest_conservation; no runtime validation claimed
+exit_code=0
+
+[2026-12-19T21:24:43+08:00] command=requested local commit of validated work through D201; D202 backup restored after commit
+result=commit_created; commit=8e9dcbd; v32_excluded=true; push_performed=false
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=apply D202 patch (5 tracked files) and copy verifier/v32 + verifier/runs/v32-runs.log onto architecture-2-0-refactor@8e9dcbd in branch d202-multi-species-pack-animal
+result=apply_clean; files_modified=5; files_added=5
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run --project verifier/v32/PackAnimalManifestCoreCheck.csproj -c Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run --project verifier/v32/PackAnimalManifestCoreCheck.csproj -c Release
+PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=rerun all 33 historical csproj from v31 regression list plus v28 and v31, Debug, with full env
+result=31_of_35_ok_on_first_pass; failures: v1/EventQueue ASSERT 30101 GameWorld source path supplied, v1/MarketEmergence ASSERT 14 EconomyManager source path supplied; cause=GAMEWORLD_SRC/ECONOMY_SRC were given directory paths instead of the expected file paths (test harness parameter error, not product failure)
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=rerun v1/EventQueue and v1/MarketEmergence with GAMEWORLD_SRC=.../Simulation.WorldState/GameWorld.Core.cs and ECONOMY_SRC=.../Simulation.Systems/EconomyManager.cs
+v1/MarketEmergence MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1 exit_code=0; v1/EventQueue still failed ASSERT at Program.cs:67 because GameWorld was split into GameWorld.Core.cs
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=env GAMEWORLD_SRC=.../Simulation.WorldState/GameWorld.Core.cs ECONOMY_SRC=.../Simulation.Systems/EconomyManager.cs rerun v1/EventQueue
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=9 wiring=1
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1551; A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-20T21:43:27+08:00] summary=D202_FIRST_COMPILE_AND_CORE_VERIFIERS_OK historical_regressions=35 failures=0 v32_debug=749+99 v32_release=749+99 a2_guids=1551
+bounds=no independent reviewer sign-off; no real Unity COMPILE_OK; no EditMode/PlayMode; no WebGL/browser/release acceptance; D202 remains unaccepted until those are actually performed
+exit_code=0

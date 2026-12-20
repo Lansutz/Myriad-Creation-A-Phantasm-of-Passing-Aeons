@@ -47,6 +47,28 @@ namespace MyriadCreation.Tests.EditMode
             return new RealmData { realmId = 1, realmName = "测试国", treasury = treasury };
         }
 
+        private static UnitProvisioningCost ManifestCost(
+            float food = 0f, float money = 0f, params int[] goodsAndCounts)
+        {
+            var cost = new UnitProvisioningCost
+            {
+                food = food,
+                money = money,
+                foodGoodsId = 0,
+                currencyGoodsId = 60,
+                packAnimalGoodsId = UnitProvisioningCost.InvalidGoodsId,
+                packAnimalRequests = new List<PackAnimalProvisioningRequest>()
+            };
+            for (int i = 0; i < goodsAndCounts.Length; i += 2)
+            {
+                cost.packAnimalRequests.Add(new PackAnimalProvisioningRequest
+                {
+                    goodsId = goodsAndCounts[i], count = goodsAndCounts[i + 1]
+                });
+            }
+            return cost;
+        }
+
         [Test]
         public void FoodGoodsIdZero_IsValidInCargoAndVault()
         {
@@ -379,6 +401,185 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(2, restored.packAnimalsPaid);
             Assert.AreEqual(21, restored.packAnimalGoodsId);
             Assert.AreEqual(1, restored.horsesPaid);
+        }
+
+        [Test]
+        public void PackAnimalManifest_NationalPaysAndEquipsMultipleSpecies()
+        {
+            var goods = DefaultGoods();
+            var realm = NewRealm();
+            var vault = TreasuryLedger.NationalVault(realm);
+            vault.Add(0, 100f);
+            vault.Add(21, 2f);
+            vault.Add(23, 1f);
+            var cost = ManifestCost(10f, 5f, 21, 2, 23, 1);
+
+            bool ok = UnitProvisioning.TryFund(null, goods, realm, null,
+                UnitFundingSource.NationalTreasury, -1, cost, out var funding, out var reason);
+
+            Assert.IsTrue(ok, reason);
+            Assert.AreEqual(2, funding.packAnimalPayments.Count);
+            Assert.AreEqual(21, funding.packAnimalPayments[0].goodsId);
+            Assert.AreEqual(2, funding.packAnimalPayments[0].count);
+            Assert.AreEqual(23, funding.packAnimalPayments[1].goodsId);
+            Assert.AreEqual(1, funding.packAnimalPayments[1].count);
+            Assert.AreEqual(0, funding.horsesPaid);
+            Assert.AreEqual(0, funding.packAnimalsPaid);
+            Assert.AreEqual(UnitProvisioningCost.InvalidGoodsId, funding.horseGoodsId);
+            Assert.AreEqual(UnitProvisioningCost.InvalidGoodsId, funding.packAnimalGoodsId);
+            Assert.AreEqual(95f, realm.treasury, 0.001f);
+            Assert.AreEqual(90f, vault.Get(0), 0.001f);
+            Assert.AreEqual(0f, vault.Get(21), 0.001f);
+            Assert.AreEqual(0f, vault.Get(23), 0.001f);
+            var unit = new TransportUnit();
+            UnitProvisioning.Equip(unit, cost, funding, goods);
+            CollectionAssert.AreEqual(new[]
+            {
+                PackAnimalKind.Ox, PackAnimalKind.Ox, PackAnimalKind.Camel
+            }, unit.animals);
+        }
+
+        [Test]
+        public void PackAnimalManifest_MissingOneSpeciesDoesNotPartiallySpend()
+        {
+            var goods = DefaultGoods();
+            var realm = NewRealm();
+            var vault = TreasuryLedger.NationalVault(realm);
+            vault.Add(0, 100f);
+            vault.Add(21, 2f);
+            var cost = ManifestCost(10f, 5f, 21, 2, 23, 1);
+
+            Assert.IsFalse(UnitProvisioning.TryFund(null, goods, realm, null,
+                UnitFundingSource.NationalTreasury, -1, cost, out var funding, out var reason));
+            StringAssert.Contains("驮畜", reason);
+            Assert.IsNull(funding.packAnimalPayments);
+            Assert.AreEqual(100f, realm.treasury, 0.001f);
+            Assert.AreEqual(100f, vault.Get(0), 0.001f);
+            Assert.AreEqual(2f, vault.Get(21), 0.001f);
+            Assert.AreEqual(0f, vault.Get(23), 0.001f);
+        }
+
+        [Test]
+        public void PackAnimalManifest_PersonalFallsBackToRegionalVault()
+        {
+            var goods = DefaultGoods();
+            var realm = NewRealm(treasury: 0f);
+            var go = new GameObject("PackAnimalManifestRegion");
+            try
+            {
+                var world = go.AddComponent<GameWorld>();
+                var region = new TradeCenter { regionId = 0, inventoryCapacity = 10000f };
+                region.inventory[0] = 100f;
+                region.inventory[60] = 100f;
+                region.inventory[21] = 1f;
+                region.inventory[24] = 2f;
+                world.tradeCenters = new Dictionary<int, TradeCenter> { [0] = region };
+                var cost = ManifestCost(5f, 5f, 21, 1, 24, 2);
+
+                Assert.IsTrue(UnitProvisioning.TryFund(world, goods, realm, null,
+                    UnitFundingSource.Personal, 0, cost, out var funding, out var reason), reason);
+                Assert.AreEqual(UnitFundingSource.CityTreasury, funding.source);
+                Assert.AreEqual(2, funding.packAnimalPayments.Count);
+                Assert.AreEqual(95f, region.inventory[0], 0.001f);
+                Assert.AreEqual(95f, region.inventory[60], 0.001f);
+                Assert.IsFalse(region.inventory.ContainsKey(21));
+                Assert.IsFalse(region.inventory.ContainsKey(24));
+                var unit = new TransportUnit();
+                UnitProvisioning.Equip(unit, cost, funding, goods);
+                CollectionAssert.AreEqual(new[]
+                {
+                    PackAnimalKind.Ox, PackAnimalKind.Donkey, PackAnimalKind.Donkey
+                }, unit.animals);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void PackAnimalManifest_InvalidRequestsAreRejectedWithoutSpending()
+        {
+            var goods = DefaultGoods();
+            var realm = NewRealm();
+            var vault = TreasuryLedger.NationalVault(realm);
+            vault.Add(0, 100f);
+            vault.Add(20, 2f);
+            vault.Add(21, 2f);
+            vault.Add(23, 2f);
+            var invalidCosts = new List<UnitProvisioningCost>
+            {
+                ManifestCost(0f, 0f, 21, 0),
+                ManifestCost(0f, 0f, 21, -1),
+                ManifestCost(0f, 0f, 21, 1, 21, 1),
+                ManifestCost(0f, 0f, 22, 1)
+            };
+            var nullEntry = ManifestCost();
+            nullEntry.packAnimalRequests.Add(null);
+            invalidCosts.Add(nullEntry);
+            var mixedLegacy = ManifestCost(0f, 0f, 21, 1, 23, 1);
+            mixedLegacy.horses = 1;
+            invalidCosts.Add(mixedLegacy);
+            var mixedSingle = ManifestCost(0f, 0f, 21, 1, 23, 1);
+            mixedSingle.packAnimals = 1;
+            mixedSingle.packAnimalGoodsId = 20;
+            invalidCosts.Add(mixedSingle);
+
+            foreach (var cost in invalidCosts)
+            {
+                Assert.IsFalse(UnitProvisioning.TryFund(null, goods, realm, null,
+                    UnitFundingSource.NationalTreasury, -1, cost, out var funding, out _));
+                Assert.IsNull(funding.packAnimalPayments);
+            }
+            Assert.AreEqual(100f, realm.treasury, 0.001f);
+            Assert.AreEqual(100f, vault.Get(0), 0.001f);
+            Assert.AreEqual(2f, vault.Get(20), 0.001f);
+            Assert.AreEqual(2f, vault.Get(21), 0.001f);
+            Assert.AreEqual(2f, vault.Get(23), 0.001f);
+            Assert.IsTrue(UnitProvisioning.TryFund(null, goods, null, null,
+                UnitFundingSource.NationalTreasury, -1, ManifestCost(), out var empty, out _));
+            Assert.IsNull(empty.packAnimalPayments);
+        }
+
+        [Test]
+        public void Equip_PackAnimalManifestUsesOnlyActualValidPayments()
+        {
+            var cost = ManifestCost(0f, 0f, 21, 3, 23, 2);
+            var funding = new UnitFunding
+            {
+                packAnimalPayments = new List<PackAnimalPayment>
+                {
+                    new PackAnimalPayment { goodsId = 21, count = 1 },
+                    null,
+                    new PackAnimalPayment { goodsId = 23, count = 0 },
+                    new PackAnimalPayment { goodsId = 22, count = 3 },
+                    new PackAnimalPayment { goodsId = 23, count = 1 }
+                }
+            };
+            var unit = new TransportUnit();
+            UnitProvisioning.Equip(unit, cost, funding);
+            CollectionAssert.AreEqual(new[] { PackAnimalKind.Ox, PackAnimalKind.Camel }, unit.animals);
+        }
+
+        [Test]
+        public void UnitFunding_PackAnimalManifestJsonRoundTripsAndLegacyDefaultsNull()
+        {
+            string legacyJson = "{\"horsesPaid\":1,\"horseGoodsId\":20,\"foodGoodsId\":0}";
+            var legacy = JsonUtility.FromJson<UnitFunding>(legacyJson);
+            Assert.IsNull(legacy.packAnimalPayments);
+            legacy.packAnimalPayments = new List<PackAnimalPayment>
+            {
+                new PackAnimalPayment { goodsId = 21, count = 2 },
+                new PackAnimalPayment { goodsId = 23, count = 1 }
+            };
+            var restored = JsonUtility.FromJson<UnitFunding>(JsonUtility.ToJson(legacy));
+            Assert.AreEqual(2, restored.packAnimalPayments.Count);
+            Assert.AreEqual(21, restored.packAnimalPayments[0].goodsId);
+            Assert.AreEqual(2, restored.packAnimalPayments[0].count);
+            Assert.AreEqual(23, restored.packAnimalPayments[1].goodsId);
+            Assert.AreEqual(1, restored.packAnimalPayments[1].count);
+            Assert.AreEqual(1, restored.horsesPaid);
+            Assert.AreEqual(20, restored.horseGoodsId);
         }
 
         [Test]

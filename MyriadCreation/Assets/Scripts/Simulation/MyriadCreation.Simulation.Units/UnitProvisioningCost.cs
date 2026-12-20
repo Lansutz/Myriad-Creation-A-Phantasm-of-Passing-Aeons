@@ -1,7 +1,16 @@
 using System;
+using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.Units
 {
+[Serializable]
+public class PackAnimalProvisioningRequest
+{
+	public int goodsId;
+
+	public int count;
+}
+
 [Serializable]
 public struct UnitProvisioningCost
 {
@@ -19,6 +28,9 @@ public struct UnitProvisioningCost
 	public int packAnimalGoodsId;
 
 	public int packAnimals;
+
+	/// <summary>一次请求内的多物种清单；与旧 horses、单物种 packAnimals 批次互斥。</summary>
+	public List<PackAnimalProvisioningRequest> packAnimalRequests;
 
 	public int carts;
 
@@ -45,6 +57,7 @@ public struct UnitProvisioningCost
 			horses = mounted ? 1 : 0,
 			packAnimalGoodsId = InvalidGoodsId,
 			packAnimals = 0,
+			packAnimalRequests = null,
 			carts = 0,
 			foodGoodsId = foodGoodsId,
 			currencyGoodsId = currencyGoodsId

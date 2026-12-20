@@ -1,7 +1,16 @@
 using System;
+using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.Units
 {
+[Serializable]
+public class PackAnimalPayment
+{
+	public int goodsId;
+
+	public int count;
+}
+
 [Serializable]
 public class UnitFunding
 {
@@ -21,6 +30,9 @@ public class UnitFunding
 	public int packAnimalsPaid;
 
 	public int packAnimalGoodsId = UnitProvisioningCost.InvalidGoodsId;
+
+	/// <summary>实际支付的多物种清单；旧档及非清单请求缺省为 null。</summary>
+	public List<PackAnimalPayment> packAnimalPayments;
 
 	public int currencyGoodsId = UnitProvisioningCost.InvalidGoodsId;
 
