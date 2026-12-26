@@ -306,5 +306,122 @@ namespace MyriadCreation.Tests.EditMode
             List<string> errors = NameGrammar.ValidateFormat(badSource, lang);
             Assert.GreaterOrEqual(errors.Count, 2, "未知域 + 未知 source 类型都应报错");
         }
+
+        [Test]
+        public void GenerateParts_ExposesSlotsConsistentWithGenerate()
+        {
+            LanguageDef lang = LoadLaethis();
+            NameFormatDef male = PersonNaming.FindPrimaryFormat(lang, true);
+            Assert.IsNotNull(male);
+            Assert.AreEqual("laethis.person.male", male.formatId);
+            var ctx = new NameGrammarContext { isMale = true, language = lang };
+            NameGrammarResult parts = NameGrammar.GenerateParts(male, ctx, new Random(12345));
+            CollectionAssert.IsEmpty(parts.errors);
+            CollectionAssert.AreEqual(new List<string> { "given", "family" }, parts.roles);
+            Assert.Contains(parts.GetValue("given"), lang.maleNames, "given 槽应来自男名词池");
+            Assert.Contains(parts.GetValue("family"), lang.familyNames, "family 槽应来自姓氏词池");
+            Assert.AreEqual(NameGrammar.Generate(male, ctx, new Random(12345), out var errors), parts.display, "Generate 应是 GenerateParts 的字符串投影");
+            CollectionAssert.IsEmpty(errors);
+            Assert.AreEqual("", parts.GetValue("patronymic"), "没有的槽位返回空串");
+        }
+
+        [Test]
+        public void PersonNaming_GeneratesByGenderAndFamily_AndIsDeterministic()
+        {
+            LanguageDef lang = LoadLaethis();
+            Assert.IsTrue(PersonNaming.HasPersonFormat(lang));
+            for (int entityId = 1; entityId <= 20; entityId++)
+            {
+                string male = PersonNaming.GenerateNamePart(lang, 0, 20261226, 7, entityId);
+                string female = PersonNaming.GenerateNamePart(lang, 1, 20261226, 7, entityId);
+                string family = PersonNaming.GenerateNamePart(lang, 2, 20261226, 7, entityId);
+                Assert.Contains(male, lang.maleNames, "type 0 应取男名");
+                Assert.Contains(female, lang.femaleNames, "type 1 应取女名");
+                Assert.Contains(family, lang.familyNames, "type 2 应取姓氏");
+                Assert.AreEqual(male, PersonNaming.GenerateNamePart(lang, 0, 20261226, 7, entityId), "同种子同日子同 id 必得同名");
+            }
+            var distinct = new HashSet<string>();
+            for (int entityId = 1; entityId <= 30; entityId++)
+            {
+                distinct.Add(PersonNaming.GenerateNamePart(lang, 0, 99, 1, entityId));
+            }
+            Assert.Greater(distinct.Count, 1, "不同角色 id 不应千人一面");
+            Assert.GreaterOrEqual(distinct.Count, 8, "30 个角色至少应出现 8 个不同男名");
+
+            Assert.IsFalse(PersonNaming.HasPersonFormat(null));
+            Assert.AreEqual("", PersonNaming.GenerateNamePart(new LanguageDef { languageId = "no_format" }, 0, 1, 1, 1), "无格式语言应返回空串交回旧词池");
+        }
+
+        [Test]
+        public void PersonNaming_RequiresFather_WhenPrimaryFormatHasPatronymic()
+        {
+            var lang = new LanguageDef
+            {
+                languageId = "test_ru",
+                maleNames = new List<string> { "Ivan" },
+                familyNames = new List<string> { "Petrov" },
+            };
+            lang.nameFormats.Add(new NameFormatDef
+            {
+                formatId = "test.ru.male",
+                languageId = "test_ru",
+                scope = NamingScopes.Person,
+                gender = "male",
+                primary = true,
+                separator = " ",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "", gender = "male" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", separator = " " },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
+                },
+            });
+            Assert.AreEqual("", PersonNaming.GenerateNamePart(lang, 0, 1, 1, 1), "缺父名时父称格式不得硬造");
+            Assert.IsTrue(PersonNaming.TryGenerate(lang, true, new NameGrammarContext { fatherGiven = "Anton" }, new Random(3), out string given, out string family, out var errors), string.Join(";", errors));
+            Assert.AreEqual("Ivan", given);
+            Assert.AreEqual("Petrov", family);
+        }
+
+        [Test]
+        public void PlaceNameGenerator_UsesLexiconTerrainWords_AndComposesSettlementNames()
+        {
+            LanguageDef lang = LoadLaethis();
+            Assert.AreEqual("Vael", PlaceNameGenerator.FindTerrainWord(lang, "valley"), "目录已载入时地貌词应取词库词形");
+            Assert.AreEqual("Karn", PlaceNameGenerator.FindTerrainWord(lang, "mountain"));
+            Assert.AreEqual("Laemor", PlaceNameGenerator.Generate("river", "city", lang), "Generate 也应优先词库");
+
+            string cityA = PlaceNameGenerator.GenerateFromLanguage(lang, "city", new Random(7));
+            string cityB = PlaceNameGenerator.GenerateFromLanguage(lang, "city", new Random(7));
+            Assert.AreEqual(cityA, cityB, "同种子同结果");
+            Assert.IsTrue(cityA.EndsWith("hold"), "城市后缀应为 hold：" + cityA);
+            Assert.Greater(cityA.Length, "hold".Length);
+
+            string home = PlaceNameGenerator.GenerateFromLanguage(lang, "home", new Random(11));
+            Assert.IsTrue(home.EndsWith("stead"), "聚落后缀应为 stead：" + home);
+
+            for (int seed = 0; seed < 40; seed++)
+            {
+                string port = PlaceNameGenerator.GenerateFromLanguage(lang, "port", new Random(seed));
+                Assert.IsTrue(port == "Mereport" || port == "Laemorport", "港口只能由水缘地貌词干构成：" + port);
+                Assert.IsFalse(PlaceNameGenerator.GenerateFromLanguage(lang, "city", new Random(seed)).StartsWith("Thal"), "sea 未声明 settlement 命名域，不得作聚落词干");
+            }
+
+            int plain = 0;
+            int desert = 0;
+            for (int seed = 0; seed < 600; seed++)
+            {
+                string name = PlaceNameGenerator.GenerateFromLanguage(lang, "city", new Random(seed));
+                if (name.StartsWith("Leth"))
+                {
+                    plain++;
+                }
+                else if (name.StartsWith("Sahr"))
+                {
+                    desert++;
+                }
+            }
+            Assert.Greater(plain, desert, "nameWeight 应生效：plain(6) 应比 desert(2) 更常见");
+            Assert.Greater(plain + desert, 0);
+        }
     }
 }

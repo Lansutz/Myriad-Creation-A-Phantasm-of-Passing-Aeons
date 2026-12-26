@@ -121,3 +121,13 @@
 **来源**：https://mnhp.unideb.hu/tanulmanyok/eloadasok/20240823/Toth_ICOS.pdf · https://escholarship.org/content/qt0z899937/qt0z899937.pdf
 
 **置信度**：中高（读了摘要与标题级别的信息）
+
+## 16. 聚落地名后缀词（古英语地名要素，D204 补记）
+
+- **-stead / stede**：古英语 `stede`「地方、位置」（原始日耳曼 *stadi-，与 stand 同根）；地名如 Stansted、Hampstead、Halstead。来源：https://www.st-andrews.ac.uk/~cr30/Mercian/2%20Place-Names,%20Names%20and%20Maps%20Students'%20Copy.pdf · https://www.etymonline.com/cn/word/stead · https://www.oxfordreference.com/display/10.1093/acref/9780199547920.001.0001/acref-9780199547920-e-4728。置信度：高。
+- **-wick / wic**：古英语 `wīc`「聚落」（拉丁 vicus 借词）；地名如 Ipswich、Bramwick。来源：同上 St Andrews PDF（-wich 条）。置信度：高。
+- **hold / hald**：古英语 `hald`「避难处、庇护所」；Halstead = hald + stede「安全之处」。来源：https://www.shturl.cc/46ede0b645e2e303b7be2e92f4410c3c（Halstead, Kent 词源段）。置信度：中（地方志级，作城镇后缀的频度低于 -stead/-wich，故只用于 `city` 词干后专名一角）。
+- **mark / mearc**：古英语 `mearc`「边界、边区、记号」（原始日耳曼 *markō；与 mercian「边区人」、Denmark「丹麦人边区」同源）；地名如 March (Cambridgeshire)、Markyate。来源：https://www.merriam-webster.com/dictionary/mark?dir=b&lang=en_us · https://www.etymonline.com/tw/word/landmark · http://www.shturl.cc/fd005834833e85c996dd3244ee64a202 · https://discovery.ucl.ac.uk/1471711/2/Brookes_BakerBrookesGeatNSS6.pdf。置信度：高。
+- **-port**：古英语 `port`「港口、市镇」（拉丁 portus 借词），与既有 `CityNames.csv` 的 Vaelport 一致。置信度：中高（通用拉丁借词，未单列专条）。
+
+**用途**：D204 给 Laethis `Language.json` 的 `placeSuffixes` 选取 city→hold、port→port、fort→wick、region→mark、home→stead，使 `PlaceNameGenerator.GenerateFromLanguage` 能拼出与 `CityNames.csv` 同风格的地名（如 Vaelhold、Bramwick、Thornstead、Laemorport）。

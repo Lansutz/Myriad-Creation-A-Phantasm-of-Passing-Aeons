@@ -6,5 +6,27 @@
     "laemor（渡口）",
     "thorn（荆棘）",
     "bram（石桥）"
+  ],
+  "placeSuffixes": [
+    {
+      "semantic": "city",
+      "word": "hold"
+    },
+    {
+      "semantic": "port",
+      "word": "port"
+    },
+    {
+      "semantic": "fort",
+      "word": "wick"
+    },
+    {
+      "semantic": "region",
+      "word": "mark"
+    },
+    {
+      "semantic": "home",
+      "word": "stead"
+    }
   ]
 }

@@ -1,7 +1,7 @@
-# 语言—命名—语义系统（D203）
+# 语言—命名—语义系统（D203 + D204）
 
-> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203。
-> 状态：**核心验证器通过（verifier v33），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写本切片实际存在的东西。
+> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204。
+> 状态：**核心验证器通过（verifier v33、v34），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
 
 ## 0. 问题
 
@@ -78,6 +78,7 @@
 - 值：必填非空；`slot.gender` 与 `isMale` 一致；`pool:` 值必须真实在对应词池；`lexicon:` 值必须等于该概念词形；`kin:` 值必须等于真实亲属值。
 - 人名附加约束：`given` 不得含 `tabooCharacters` 中任一字（避讳）；`given` 不得在 `siblingGivenNames` 中（同辈重名）；`given != family`。
 - `Generate(format, ctx, rng, out errors)`：按 `source` 取词 → 组值 → 用同一套校验复核 → 返回 `Compose` 结果。
+- `GenerateParts(format, ctx, rng)`（D204）：同一流程返回分槽结果 `NameGrammarResult`（按槽位顺序的 `roles`/`values`、`errors`、`display`，`GetValue(role)` 取该角色第一个非空值）；`Generate` 只是它的字符串投影。消费者用 `GetValue("given")`/`GetValue("family")` 取人物名的名与姓。
 
 **Laethis 现行格式**（`NameFormats.json`，2 个）：`laethis.person.male` / `laethis.person.female`，槽位 `given (pool:given)` + `family (pool:family, sep " ")`，`given` 分隔符为空、`family` 前加空格 →「Vaelic Velsor」。
 
@@ -93,21 +94,23 @@
 | 汉语/韩语/日语 | `family(pool:family)` + `given(pool:given)`，`separator=""` | 姓在前；避讳字、同辈重名、名=姓 |
 | 氏族/王朝 | `clan(kin:parent.clan)`（`scope=dynasty`） | 继承自父系氏族名，canon 不符即拒绝 |
 
-## 5. 接线现状（只做了一半，如实记录）
+## 5. 消费者接线现状（D204）
 
-- **已接线**：`ContentRegistry.Initialize` 在 `GoodsPropertyCatalog.Initialize` 后调用 `SemanticConceptCatalog.Initialize(streamingAssetsPath)`，`ContentRegistry.Reset` 同步 `Reset()`；`ContentDefinitionIndex.LoadLanguage` 读入 `Lexicon.csv` 与 `NameFormats.json`。
-- **未接线**：`CharacterManager.GenerateName` 与 `AnchorGenerator.GenerateName` 仍走旧路径（词池直取 + 硬编码后缀）；`PlaceNameGenerator`、`EpithetCatalog` 未改；没有 UI 显示；`nameWeight` 无消费者。**本切片不改变任何既有命名输出**。
-- **验证**：`verifier/v33/NamingGrammarCoreCheck`（Debug/Release）`NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2153 wiring=107`；33 项历史核心工程 + v28 + v31 + v32 全过；A2 GUID 1564（+13 个新资产 meta）。Unity 侧 `MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs` 11 个 `[Test]`，未由真实 Test Runner 执行。
+- **人物名（已接线）**：`CharacterManager.GenerateName(cultureId, type)` 已由 `static` 改为实例方法；解析 文化包 → `data.languageId` → `ContentResolvers.Languages` → `PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId)`（type 0 男名／1 女名／2 姓）。`PersonNaming` 提供 `FindPrimaryFormat`（`person` 域：优先性别匹配且 `primary`，其次 `gender=="any"`，再次任意 person 格式）、`HasPersonFormat`、`TryGenerate`（校验失败时清空 given/family 并返回 false，不向调用方外泄半成品）与 `GenerateNamePart`（`DeterministicRandom.Create(seed, day, entityId*131 + type*17 + 7)`；type 2 取 family 槽，否则取 given）。`GameWorld.Core.InitializeSubsystems` 在 `_characterManager.Realms = realms;` 之后注入 `NamingSeed = randomSeed`、`NamingDay = currentDay`。语言无人名格式、组合不合法或取不到该段时回退 `ContentQueries.GetRandomName` 旧词池（旧路径 rng 为空时的 `new Random(0)` 同名缺陷因此不再在真实主路径上）。
+- **聚落名（已接线）**：`PlaceNameGenerator.FindTerrainWord(lang, semantic)` 在语义目录已载入且该地貌概念在 `settlement` 域可具名时取 `language.lexicon` 的词形，否则回退 `terrainWords`（旧内容与 `PlaceNameGeneratorTests` 测试语言仍走回退）；`PickTerrainSemantic(lang, suffixSemantic, rng)` 按 `nameWeight` 加权抽可选地貌词（须 `CanCombine` 且有词形）；`GenerateFromLanguage(lang, suffixSemantic, rng)` = 地貌词干 + `placeSuffixes` 后缀词。`GameWorld.Simulation.CreateCity`：`GenerateFromLanguage(value2, "city", DeterministicRandom.Create(randomSeed, currentDay, num*31 + 1))` → 空则 `FounderCity`（建城者纪念名）→ 空则「新市镇」。`CreateWildernessSettlement`：`"home"`＋`num*31 + 2` 同构，生成结果为空时不覆盖默认「新拓居地」。Laethis `Language.json` 的 `placeSuffixes`：city→hold、port→port、fort→wick、region→mark、home→stead（词形取自 `CityNames.csv`：Vaelport、Cinderhold、Thornstead、Bramwick、Pelford、Rynhaven；古英语地名要素证据见 research 文档 §16）。`nameWeight` 由此第一次有真实消费者，`nameScopes` 也第一次成为过滤条件（`sea` 只属 `polity` 域，永不作聚落词干）。
+- **仍走旧路径 / 未接线**：`AnchorGenerator.GenerateName` 仍硬编码地貌名（被 v2/v3/v4 编译，不在本切片）；`EpithetCatalog` 81 条仍零引用；`goods` 域 53 个物产概念仍无命名消费者；`CharacterData.fullName` 仍是 `firstName + " " + lastName`，姓前格式无法在完整名串里表达；没有 UI 显示。
+- **验证**：`verifier/v34/NamingConsumersCoreCheck`（Debug/Release）`NAMING_CONSUMERS_CORE_CHECK_OK assertions=3652 wiring=120`（继承 v33 的 2153＋107）；33 项历史核心工程 + v28/v31/v32/v33 共 37 项全过；A2 GUID 1565（+1 `PersonNaming.cs.meta`）。Unity 侧 `NamingGrammarTests` 15 个 `[Test]`（D203 的 11 + D204 的 4）与既有 `PlaceNameGeneratorTests` 4 个，均未由真实 Test Runner 执行。
 
 ## 6. 边界与后续
 
-本切片关闭：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板、合法组合校验与生成、与内容加载/SemanticConceptCatalog 的接线。
+已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
 
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
-1. 把 `CharacterManager` / `AnchorGenerator` 的实际命名切到 `NameGrammar`（需要先定：既有存档里的名字是否要兼容、随机种子如何从 `GameWorld` 传入、`CharacterManager` 现有 rng 入口）。
-2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者，暂不生成展示名。
-3. 音系/词形派生（如俄语 -ович/-овна 性别词尾、蒙古属格 -ын、泰米尔首字母缩写）：当前 `kin:` 槽只能**精确等于**父名/姓，没有形态派生函数；要加需先有消费者与形态学规则表。
-4. `nameWeight` 抽词加权、`nameScopes` 按域取概念生成名字（目前 `GetByScope` 只有验证器/测试在读）。
-5. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`）；Mod 对 `SemanticConcepts.json` 的覆盖合并（`ModsPath` 已接线但无真实 Mod 样例）。
-6. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。
+1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
+2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
+3. 音系/词形派生（如俄语 -ович/-овна 性别词尾、蒙古属格 -ын、泰米尔首字母缩写、性别化姓氏词尾）：当前 `kin:` 槽只能**精确等于**父名/姓，没有形态派生函数。
+4. 人物名的家庭上下文：`AutoProcreate` 现在子代直接继承 `character.lastName`；`PersonNaming` 未给 `NameGrammarContext` 填父名/母名/避讳/同辈名，父称/母称类格式会因缺亲属值回退旧词池——要启用须先把亲属上下文接进来。
+5. `CharacterData.fullName` 的姓前格式表达（汉语/日语/韩语类）；王朝/政体/氏族命名。
+6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
+7. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。

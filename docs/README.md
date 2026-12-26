@@ -20,7 +20,7 @@
 | 文件 | 挂在哪 | 一句话 |
 |---|---|---|
 | `INTEGRATION_PLAN.md` | WP1–WP6 | 跨系统耦合矩阵 + 六问门禁 + 四轴 + 命名事件 |
-| `NAMING_SEMANTICS_SYSTEM.md` | P3.6 / S11（D203） | 语言—命名—语义：语义概念目录与命名空间白名单、语言词库、姓名格式与合法组合校验 |
+| `NAMING_SEMANTICS_SYSTEM.md` | P3.6 / S11（D203、D204） | 语言—命名—语义：语义概念目录与命名空间白名单、语言词库、姓名格式与合法组合校验、人物名（PersonNaming/CharacterManager）与聚落名（PlaceNameGenerator/GameWorld）消费者接线 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |
 | `CHARACTER_COUPLING.md` | WP1/WP4 | 人物互动收敛耦合：授权→代理→执行→结果→追责 |
 | `BELIEF_SYSTEM_MODEL.md` | WP2/WP3 | 信仰实体分层（family/religion/denomination/faith/lineage 等） |
@@ -39,7 +39,7 @@
 |---|---|---|
 | `plan-v3/audit/` | A–M 共 13 份域审计（逐条 `file:line`） | 状态矩阵的证据来源 |
 | `plan-v3/research/` | 宗教结构与核证（10 原型、8 条已核事实、19 条 URL、学术辨析） | RELIGION_V2 的证据来源 |
-| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（15 条，带 URL 与置信度，2026-12-26） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
+| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（15 条 + D204 聚落地名后缀词补记，带 URL 与置信度，2026-12-26） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
 | `architecture/REFERENCE_GAMES_UNIFIED_PLAN.md` | 借鉴边界（Earth Simulator/civ-atlas/CK3/V3/EU4…） | 宪章 §6 引用 |
 
 ## 4. 归档（只读，**不要再引用**）

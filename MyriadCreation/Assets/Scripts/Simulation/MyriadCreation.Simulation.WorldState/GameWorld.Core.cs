@@ -797,6 +797,8 @@ public partial class GameWorld : MonoBehaviour
 		_characterManager.Economy = _economyManager;
 		_characterManager.Tiles = tiles;
 		_characterManager.Realms = realms;
+		_characterManager.NamingSeed = randomSeed;
+		_characterManager.NamingDay = currentDay;
 		_thoughtManager = new ThoughtManager();
 		_disasterSystem = new DisasterSystem(tiles, mapWidth, mapHeight);
 		_diseaseSystem = new DiseaseSystem(tiles, _characterManager, mapWidth, mapHeight);

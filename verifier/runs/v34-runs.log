@@ -1,0 +1,38 @@
+# v34 执行轨迹（只追加）
+
+[2026-12-26T21:59:05+08:00] command=write D204 slice sources: NameGrammar.cs (NameGrammarResult + GenerateParts, Generate delegates), new Generation/PersonNaming.cs(+meta), CharacterManager.GenerateName (static→instance, NamingSeed/NamingDay, PersonNaming.GenerateNamePart with ContentQueries fallback), GameWorld.Core.cs (inject NamingSeed=randomSeed/NamingDay=currentDay), PlaceNameGenerator.cs (FindTerrainWord/FindLexiconForm/PickTerrainSemantic/GenerateFromLanguage), GameWorld.Simulation.cs (CreateCity city + CreateWildernessSettlement home via GenerateFromLanguage then FounderCity), Laethis/Language.json (placeSuffixes hold/port/wick/mark/stead), NamingGrammarTests.cs (+4 tests), verifier/v34
+result=slice_written; product_files=NameGrammar.cs,PersonNaming.cs,CharacterManager.cs,GameWorld.Core.cs,GameWorld.Simulation.cs,PlaceNameGenerator.cs,Language.json,NamingGrammarTests.cs
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] command=dotnet run --project verifier/v34/NamingConsumersCoreCheck.csproj -c Debug (env vars not yet exported)
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 102: project root supplied for three-field content
+exit_code=1
+
+[2026-12-26T21:59:05+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run --project verifier/v34/NamingConsumersCoreCheck.csproj -c Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 2183: TryGenerate reports the missing father instead of a name
+exit_code=1
+
+[2026-12-26T21:59:05+08:00] command=fix PersonNaming.TryGenerate to clear out given/family when validation fails (no half-built name leaks to caller) and rerun v34 Debug
+NAMING_CONSUMERS_CORE_CHECK_OK assertions=6192 wiring=120
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] command=trim sampling loops (city sampling 1200→400 seeds, port 60 seeds) and drop unused LanguageFile.languageId field warning; rerun Debug and Release
+Debug: NAMING_CONSUMERS_CORE_CHECK_OK assertions=3652 wiring=120
+Release: NAMING_CONSUMERS_CORE_CHECK_OK assertions=3652 wiring=120
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] command=rerun all 33 historical csproj from v31 runs log 33-project block, Debug, PROJECT_ROOT/SAVE_SRC/GAMEWORLD_SRC(GameWorld.Core.cs)/ECONOMY_SRC, 4 parallel workers
+result=33_of_33_ok
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug for verifier/v28, verifier/v31, verifier/v32, verifier/v33
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84; PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91; PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99; NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2153 wiring=107
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1565; A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts (+1 new asset meta PersonNaming.cs.meta)
+exit_code=0
+
+[2026-12-26T21:59:05+08:00] summary=D204_CORE_VERIFIERS_OK historical_regressions=37 failures=0 v34_debug=3652+120 v34_release=3652+120 v33=2153+107 v28=609+84 v31=679+91 v32=749+99 a2_guids=1565
+bounds=no independent reviewer sign-off; no real Unity COMPILE_OK; no EditMode/PlayMode; no full-world save roundtrip; no WebGL/browser/release acceptance; AnchorGenerator still on legacy hardcoded path; goods scope naming, phonology/derivation, other languages and Mod override samples not done; D202/D203/D204 remain unaccepted
+exit_code=0

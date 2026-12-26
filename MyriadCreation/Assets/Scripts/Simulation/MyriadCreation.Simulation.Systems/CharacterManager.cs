@@ -8,6 +8,7 @@ using MyriadCreation.Simulation.State;
 using UnityEngine;
 using MyriadCreation.Simulation.Faith;
 using MyriadCreation.Content.Definitions;
+using MyriadCreation.Simulation.Generation;
 
 namespace MyriadCreation.Simulation.Systems
 {
@@ -34,6 +35,11 @@ public class CharacterManager
 	public TileData[] Tiles { get; set; }
 
 	public Dictionary<int, RealmData> Realms { get; set; }
+
+	/// <summary>世界种子与日子：人物命名的确定性随机从这里派生（由 GameWorld 初始化时注入）。</summary>
+	public int NamingSeed { get; set; }
+
+	public int NamingDay { get; set; }
 
 	public void InitPrivateFaith(CharacterData c)
 	{
@@ -1022,13 +1028,26 @@ public class CharacterManager
 		return false;
 	}
 
-	private static string GenerateName(int cultureId, int type)
+	/// <summary>
+	/// 人物取名的唯一入口：type 0=男名 1=女名 2=姓。
+	/// 优先走语言的人名格式（PersonNaming → NameGrammar，按世界种子/当日/下一个角色 id 确定性取词）；
+	/// 语言没有可用人名格式或组合不合法时，回退到旧词池（ContentQueries.GetRandomName）。
+	/// </summary>
+	private string GenerateName(int cultureId, int type)
 	{
-		if (ContentResolvers.Cultures.TryGet(cultureId, out var value))
+		if (!ContentResolvers.Cultures.TryGet(cultureId, out var value))
 		{
-			return ContentQueries.GetRandomName(value, type);
+			return "无名";
 		}
-		return "无名";
+		if (value != null && value.data != null && ContentResolvers.Languages.TryGet(value.data.languageId, out var language))
+		{
+			string text = PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId);
+			if (text.Length > 0)
+			{
+				return text;
+			}
+		}
+		return ContentQueries.GetRandomName(value, type);
 	}
 
 	public void CreateInitialRulers(Dictionary<int, RealmData> realms, int currentYear)

@@ -99,13 +99,150 @@ public static class PlaceNameGenerator
 		return stemWord + suffixWord;
 	}
 
+	/// <summary>
+	/// 取某地貌语义的词干词形：语义概念目录已载入且该地貌概念在 settlement 域可具名时，从语言词库(lexicon)取词形；
+	/// 否则回退到语言旧字段 terrainWords（旧内容与测试语言仍走这条）。
+	/// </summary>
+	public static string FindTerrainWord(LanguageDef lang, string semantic)
+	{
+		if (lang == null)
+		{
+			return "";
+		}
+		if (SemanticConceptCatalog.IsLoaded)
+		{
+			IReadOnlyList<SemanticConceptDef> all = SemanticConceptCatalog.All;
+			for (int i = 0; i < all.Count; i++)
+			{
+				SemanticConceptDef def = all[i];
+				if (def.anchorKind != "terrain" || def.anchorId != semantic)
+				{
+					continue;
+				}
+				if (def.IsNameable && def.nameScopes != null && def.nameScopes.Contains(NamingScopes.Settlement))
+				{
+					string form = FindLexiconForm(lang, def.conceptId);
+					if (form.Length > 0)
+					{
+						return form;
+					}
+				}
+				break;
+			}
+		}
+		return FindWord(lang.terrainWords, semantic);
+	}
+
+	/// <summary>取该语言词库里某概念 ID 的词形；没有返回 ""。</summary>
+	public static string FindLexiconForm(LanguageDef lang, string conceptId)
+	{
+		if (lang == null || lang.lexicon == null || string.IsNullOrEmpty(conceptId))
+		{
+			return "";
+		}
+		for (int i = 0; i < lang.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = lang.lexicon[i];
+			if (lexeme != null && lexeme.conceptId == conceptId && !string.IsNullOrEmpty(lexeme.form))
+			{
+				return lexeme.form;
+			}
+		}
+		return "";
+	}
+
+	/// <summary>
+	/// 按语义概念的命名权重(nameWeight)在该语言可用地貌词里加权抽一个：必须能配 suffixSemantic 且在该语言词库/旧字段里有词形。
+	/// 目录未载入时退回遍历 terrainWords（权重均 1）。没有候选返回 ""。
+	/// </summary>
+	public static string PickTerrainSemantic(LanguageDef lang, string suffixSemantic, System.Random rng)
+	{
+		if (lang == null)
+		{
+			return "";
+		}
+		rng = rng ?? new System.Random(0);
+		List<string> candidates = new List<string>();
+		List<int> weights = new List<int>();
+		int total = 0;
+		if (SemanticConceptCatalog.IsLoaded)
+		{
+			IReadOnlyList<SemanticConceptDef> all = SemanticConceptCatalog.All;
+			for (int i = 0; i < all.Count; i++)
+			{
+				SemanticConceptDef def = all[i];
+				if (def.anchorKind != "terrain" || def.nameWeight <= 0 || !def.IsNameable || def.nameScopes == null || !def.nameScopes.Contains(NamingScopes.Settlement))
+				{
+					continue;
+				}
+				if (!CanCombine(def.anchorId, suffixSemantic) || FindTerrainWord(lang, def.anchorId).Length == 0)
+				{
+					continue;
+				}
+				candidates.Add(def.anchorId);
+				weights.Add(def.nameWeight);
+				total += def.nameWeight;
+			}
+		}
+		else if (lang.terrainWords != null)
+		{
+			for (int i = 0; i < lang.terrainWords.Count; i++)
+			{
+				PlaceSuffixDef word = lang.terrainWords[i];
+				if (word == null || string.IsNullOrEmpty(word.word) || string.IsNullOrEmpty(word.semantic) || !CanCombine(word.semantic, suffixSemantic))
+				{
+					continue;
+				}
+				candidates.Add(word.semantic);
+				weights.Add(1);
+				total++;
+			}
+		}
+		if (total <= 0)
+		{
+			return "";
+		}
+		int roll = rng.Next(total);
+		for (int j = 0; j < candidates.Count; j++)
+		{
+			roll -= weights[j];
+			if (roll < 0)
+			{
+				return candidates[j];
+			}
+		}
+		return candidates[candidates.Count - 1];
+	}
+
+	/// <summary>
+	/// 从语言自动组一个聚落名：按 nameWeight 抽地貌词干再拼 suffixSemantic 的后缀词；抽不到或组合非法返回 ""。
+	/// </summary>
+	public static string GenerateFromLanguage(LanguageDef lang, string suffixSemantic, System.Random rng)
+	{
+		if (lang == null)
+		{
+			return "";
+		}
+		string suffixWord = FindWord(lang.placeSuffixes, suffixSemantic);
+		if (string.IsNullOrEmpty(suffixWord))
+		{
+			return "";
+		}
+		string stemSemantic = PickTerrainSemantic(lang, suffixSemantic, rng);
+		if (string.IsNullOrEmpty(stemSemantic))
+		{
+			return "";
+		}
+		return Combine(FindTerrainWord(lang, stemSemantic), suffixWord, stemSemantic, suffixSemantic);
+	}
+
 	public static string Generate(string stemSemantic, string suffixSemantic, LanguageDef lang)
 	{
 		if (lang == null)
 		{
 			return "";
 		}
-		string text = FindWord(lang.terrainWords, stemSemantic);
+		string text = FindTerrainWord(lang, stemSemantic);
 		string text2 = FindWord(lang.placeSuffixes, suffixSemantic);
 		if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(text2))
 		{

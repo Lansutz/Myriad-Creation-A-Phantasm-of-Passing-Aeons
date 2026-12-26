@@ -1205,7 +1205,11 @@ public partial class GameWorld : MonoBehaviour
 		CharacterData characterData = _characterManager?.GetCharacter(founderCharId);
 		if (characterData != null && cultures != null && cultures.TryGetValue(characterData.cultureId, out var value) && ContentResolvers.Languages.TryGet(value.languageId, out var value2))
 		{
-			text = PlaceNameGenerator.FounderCity(characterData.firstName + characterData.lastName, value2);
+			text = PlaceNameGenerator.GenerateFromLanguage(value2, "city", MyriadCreation.Core.DeterministicRandom.Create(randomSeed, currentDay, num * 31 + 1));
+			if (string.IsNullOrEmpty(text))
+			{
+				text = PlaceNameGenerator.FounderCity(characterData.firstName + characterData.lastName, value2);
+			}
 		}
 		if (string.IsNullOrEmpty(text))
 		{
@@ -1270,7 +1274,15 @@ public partial class GameWorld : MonoBehaviour
 		CharacterData characterData = _characterManager?.GetCharacter(founderCharId);
 		if (characterData != null && cultures != null && cultures.TryGetValue(characterData.cultureId, out var value2) && ContentResolvers.Languages.TryGet(value2.languageId, out var value3))
 		{
-			text = PlaceNameGenerator.FounderCity(characterData.firstName + characterData.lastName, value3);
+			string generated = PlaceNameGenerator.GenerateFromLanguage(value3, "home", MyriadCreation.Core.DeterministicRandom.Create(randomSeed, currentDay, num * 31 + 2));
+			if (string.IsNullOrEmpty(generated))
+			{
+				generated = PlaceNameGenerator.FounderCity(characterData.firstName + characterData.lastName, value3);
+			}
+			if (!string.IsNullOrEmpty(generated))
+			{
+				text = generated;
+			}
 		}
 		SettlementData settlementData = new SettlementData
 		{

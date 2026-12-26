@@ -301,32 +301,42 @@ public static class NameGrammar
 	/// <summary>按格式模板与上下文生成一个名字；返回显示串，errors 非空表示组合不合法。</summary>
 	public static string Generate(NameFormatDef format, NameGrammarContext ctx, Random rng, out List<string> errors)
 	{
-		errors = new List<string>();
+		NameGrammarResult result = GenerateParts(format, ctx, rng);
+		errors = result.errors;
+		return result.display;
+	}
+
+	/// <summary>
+	/// 按格式模板生成一个名字的「分槽结果」：roles/values 按槽位顺序，display 为拼装串，errors 非空表示组合不合法。
+	/// Generate 只是它的字符串投影；需要分取某槽（如人物名的 given/family）的消费者用这个方法。
+	/// </summary>
+	public static NameGrammarResult GenerateParts(NameFormatDef format, NameGrammarContext ctx, Random rng)
+	{
+		NameGrammarResult result = new NameGrammarResult();
 		if (format == null || format.slots == null)
 		{
-			errors.Add("格式为空");
-			return string.Empty;
+			result.errors.Add("格式为空");
+			return result;
 		}
 		if (ctx == null)
 		{
 			ctx = new NameGrammarContext();
 		}
 		rng = rng ?? new Random(0);
-		List<string> roles = new List<string>();
-		List<string> values = new List<string>();
 		for (int i = 0; i < format.slots.Count; i++)
 		{
 			NameSlotDef slot = format.slots[i];
 			string value = PickValue(slot, ctx, rng);
 			if (string.IsNullOrEmpty(value) && slot.required)
 			{
-				errors.Add("无法为必填槽位取词：" + slot.role + " (" + slot.source + ")");
+				result.errors.Add("无法为必填槽位取词：" + slot.role + " (" + slot.source + ")");
 			}
-			roles.Add(slot.role);
-			values.Add(value ?? string.Empty);
+			result.roles.Add(slot.role);
+			result.values.Add(value ?? string.Empty);
 		}
-		errors.AddRange(ValidatePersonName(format, roles, values, ctx));
-		return Compose(format, values);
+		result.errors.AddRange(ValidatePersonName(format, result.roles, result.values, ctx));
+		result.display = Compose(format, result.values);
+		return result;
 	}
 
 	private static string PickValue(NameSlotDef slot, NameGrammarContext ctx, Random rng)
@@ -577,6 +587,31 @@ public static class NameGrammar
 	private static bool IsKnownGender(string gender)
 	{
 		return gender == "any" || gender == "male" || gender == "female";
+	}
+}
+
+/// <summary>一次姓名生成的分槽结果：角色、取值、拼装串与违规列表。</summary>
+public sealed class NameGrammarResult
+{
+	public readonly List<string> roles = new List<string>();
+
+	public readonly List<string> values = new List<string>();
+
+	public readonly List<string> errors = new List<string>();
+
+	public string display = string.Empty;
+
+	/// <summary>取某角色的第一个非空取值（如 given/family）；没有时返回空串。</summary>
+	public string GetValue(string role)
+	{
+		for (int i = 0; i < roles.Count && i < values.Count; i++)
+		{
+			if (roles[i] == role && !string.IsNullOrEmpty(values[i]))
+			{
+				return values[i];
+			}
+		}
+		return string.Empty;
 	}
 }
 }
