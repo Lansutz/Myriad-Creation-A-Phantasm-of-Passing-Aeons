@@ -191,6 +191,12 @@ namespace MyriadCreation.Content.Modding
             public List<EcologySpeciesDef> species = new List<EcologySpeciesDef>();
         }
 
+        [Serializable]
+        private class NameFormatsWrapper
+        {
+            public List<NameFormatDef> formats = new List<NameFormatDef>();
+        }
+
         /// <summary>
         /// 按 ContentSourceCatalog（Base→Mods 优先级）解析全部纯定义；root 为空/不存在/坏 JSON 安全（沿用原 provider 的 try/catch 行为）。
         /// </summary>
@@ -616,7 +622,21 @@ namespace MyriadCreation.Content.Modding
             PackCsv(def.femaleNames, Path.Combine(dir, "CharacterFirstNames_Female.csv"));
             PackCsv(def.familyNames, Path.Combine(dir, "CharacterLastNames.csv"));
             PackCsv(def.cityNames, Path.Combine(dir, "CityNames.csv"));
+            PackLexicon(def.lexicon, Path.Combine(dir, "Lexicon.csv"));
+            LoadNameFormats(def.nameFormats, Path.Combine(dir, "NameFormats.json"));
             target.Set(def.languageId, def);
+        }
+
+        private static void LoadNameFormats(List<NameFormatDef> target, string path)
+        {
+            if (!File.Exists(path)) return;
+            NameFormatsWrapper wrapper = JsonUtility.FromJson<NameFormatsWrapper>(File.ReadAllText(path));
+            if (wrapper == null || wrapper.formats == null) return;
+            for (int i = 0; i < wrapper.formats.Count; i++)
+            {
+                NameFormatDef format = wrapper.formats[i];
+                if (format != null && !string.IsNullOrEmpty(format.formatId)) target.Add(format);
+            }
         }
 
         private static void LoadTitlesFile(string path, IContentStore<string, TitleDef> target)
@@ -815,6 +835,26 @@ namespace MyriadCreation.Content.Modding
                 int comma = text.IndexOf(',');
                 string name = (comma >= 0 ? text.Substring(comma + 1) : text).Trim();
                 if (name.Length > 0) target.Add(name);
+            }
+        }
+
+        // Lexicon.csv：每行 conceptId,form,wordClass；首行可为表头（conceptId 开头），# 注释与空行跳过。
+        private static void PackLexicon(List<LexemeDef> target, string path)
+        {
+            if (!File.Exists(path)) return;
+            string[] lines = File.ReadAllLines(path);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string text = lines[i].Trim();
+                if (text.Length == 0 || text.StartsWith("#")) continue;
+                string[] parts = text.Split(',');
+                if (parts.Length < 2) continue;
+                string conceptId = parts[0].Trim();
+                string form = parts[1].Trim();
+                if (i == 0 && conceptId == "conceptId") continue;
+                if (conceptId.Length == 0 || form.Length == 0) continue;
+                string wordClass = parts.Length >= 3 ? parts[2].Trim() : "noun";
+                target.Add(new LexemeDef(conceptId, form, wordClass));
             }
         }
     }

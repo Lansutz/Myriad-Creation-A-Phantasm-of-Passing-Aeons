@@ -1,0 +1,50 @@
+# v33 执行轨迹（只追加）
+
+[2026-12-26T21:37:43+08:00] command=write verifier/v33/ACCEPTANCE.md, SemanticConcepts.json/Lexicon.csv/NameFormats.json and C# slices before product validation run
+result=acceptance_created; scope=semantic_concept_catalog_lexicon_name_grammar; no runtime validation claimed
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=copy verifier/v32 baseline to verifier/v33 (rename csproj to NamingGrammarCoreCheck, add new Compile items for SemanticConcept*/LexemeDef/NameSlot*/NameFormatDef/NamingScopes/LanguageDef/PlaceSuffixDef/NameGrammar*, add Localization stub to Stubs.cs)
+result=baseline_copied; product_source_compiled=11_new_files_plus_v32_set
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=env PROJECT_ROOT dotnet build verifier/v33/NamingGrammarCoreCheck.csproj -c Debug
+Build succeeded. 0 Warning(s) 0 Error(s)
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=dotnet run --project verifier/v33/NamingGrammarCoreCheck.csproj -c Debug --no-build
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 1894: Laethis name pools load unchanged (assert expected male19/female19/family19/city14; CSV files have no trailing newline so wc -l undercounted)
+exit_code=1
+
+[2026-12-26T21:37:43+08:00] command=fix counts to 19/19/20/15 and rerun Debug
+ASSERT 1894 again (actual male20/female20/family20/city15; python simulation of ReadNamePool confirmed)
+exit_code=1
+
+[2026-12-26T21:37:43+08:00] command=fix counts to 20/20/20/15 and rerun Debug
+ASSERT 1995: unknown scope + unknown source + bad slot reported (ValidateFormat returns 2 errors for scope+source because NameSlotDef.required defaults true; verifier and Unity test both asserted >=3)
+exit_code=1
+
+[2026-12-26T21:37:43+08:00] command=fix verifier and MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs threshold to >=2; also tighten NameGrammar lexicon source to require SemanticConceptCatalog.IsNameable(arg) and remove unanchored laethis.person.male.epithet format (replaced with synthetic lexicon slot in tests)
+rerun Debug: NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2153 wiring=107
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=env PROJECT_ROOT dotnet run --project verifier/v33/NamingGrammarCoreCheck.csproj -c Release
+NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2153 wiring=107
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=rerun all 33 historical csproj from v31 runs log 33-project block, Debug, with PROJECT_ROOT/SAVE_SRC/GAMEWORLD_SRC(GameWorld.Core.cs)/ECONOMY_SRC, 4 parallel workers
+result=33_of_33_ok
+v1/SavePolicy 655; v1/CampStorage 2215; v1/EventQueue 30104 burst=30000 wiring=1; v1/MarketEmergence 16+1; v1/SettlementWealth 18; v2/WorldRulesCarriers 63+10; v3/ForagerCamp 2214; v3/GenerationBaseline 42+7; v4/GenerationReview 64+10; v5/ResearchConsistency 26+6; v6/StorageVerticalSlice 168+9; v7/StorageReadModel 175+13; v8/AnnualClimate 1055+14; v9/CoinageCaravan 81+12; v10/NaturalSettlement 63+18; v11/CaravanShelfLife 121+15; v12/LedgerPersistence 157+21; v13/PaperCurrency 258+36; v14/ProductionTransaction 113+26; v15/AgricultureCache 17+3; v15/AgricultureClimate 105+7; v16/AgricultureAssets 35+6; v17/CaravanDestination 295+40; v18/AgricultureTools 72+12; v19/TradeRoutes 106+16; v20/AgricultureTransport 147+23; v21/ThreeFieldInnovation 164+26; v22/DraftAnimalEconomy 231+35; v23/IrrigationCanals 262+41; v24/Terracing 295+46; v25/ChemicalFertilizer 352+58; v26/WaterMilling 415+67; v27/LivestockProduction 508+79
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug for verifier/v28, verifier/v31, verifier/v32
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84; PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91; PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1564; A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts (+13 new asset metas)
+exit_code=0
+
+[2026-12-26T21:37:43+08:00] summary=D203_CORE_VERIFIERS_OK historical_regressions=35 failures=0 v33_debug=2153+107 v33_release=2153+107 a2_guids=1564
+bounds=no independent reviewer sign-off; no real Unity COMPILE_OK; no EditMode/PlayMode; no full-world save roundtrip; no WebGL/browser/release acceptance; CharacterManager/AnchorGenerator not switched to NameGrammar; D202 and D203 remain unaccepted
+exit_code=0

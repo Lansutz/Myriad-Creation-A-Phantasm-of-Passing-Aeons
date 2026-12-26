@@ -29,6 +29,10 @@ public class LanguageDef
 
 	public List<PlaceSuffixDef> terrainWords = new List<PlaceSuffixDef>();
 
+	public List<LexemeDef> lexicon = new List<LexemeDef>();
+
+	public List<NameFormatDef> nameFormats = new List<NameFormatDef>();
+
 	public string GetName()
 	{
 		return Localization.Get(languageId + "_name");

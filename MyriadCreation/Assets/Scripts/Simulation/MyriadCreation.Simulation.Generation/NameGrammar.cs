@@ -1,0 +1,582 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using MyriadCreation.Content.Modding;
+
+namespace MyriadCreation.Simulation.Generation
+{
+/// <summary>
+/// 姓名语法：把 NameFormatDef（槽位模板）与语言词池/词库/亲属上下文组合成合法姓名，并校验一组槽位取值是否合法。
+/// 纯函数、不依赖 Unity 状态；同 seed 的 Random 必得同结果。
+/// </summary>
+public static class NameGrammar
+{
+	/// <summary>角色序列是否与格式模板的槽位序列吻合（允许可选槽缺席与 maxCount 次重复）。</summary>
+	public static bool StructureMatches(NameFormatDef format, IList<string> roles)
+	{
+		if (format == null || format.slots == null || roles == null)
+		{
+			return false;
+		}
+		int[] mapping = new int[roles.Count];
+		return MatchFrom(format.slots, roles, 0, 0, mapping);
+	}
+
+	/// <summary>按格式槽位顺序把取值用各槽的 separator 拼成显示名；空值槽跳过。</summary>
+	public static string Compose(NameFormatDef format, IList<string> values)
+	{
+		if (format == null || format.slots == null || values == null)
+		{
+			return string.Empty;
+		}
+		StringBuilder sb = new StringBuilder();
+		int n = Math.Min(format.slots.Count, values.Count);
+		for (int i = 0; i < n; i++)
+		{
+			string value = values[i] ?? string.Empty;
+			if (value.Length == 0)
+			{
+				continue;
+			}
+			if (sb.Length > 0)
+			{
+				string sep = format.slots[i] != null ? format.slots[i].separator : format.separator;
+				if (!string.IsNullOrEmpty(sep))
+				{
+					sb.Append(sep);
+				}
+			}
+			sb.Append(value);
+		}
+		return sb.ToString();
+	}
+
+	/// <summary>校验格式定义本身（加载期/测试期使用）。返回违规列表，空表 = 合法。</summary>
+	public static List<string> ValidateFormat(NameFormatDef format, LanguageDef language)
+	{
+		List<string> errors = new List<string>();
+		if (format == null)
+		{
+			errors.Add("格式为 null");
+			return errors;
+		}
+		if (string.IsNullOrEmpty(format.formatId))
+		{
+			errors.Add("formatId 为空");
+		}
+		if (!NamingScopes.IsValid(format.scope))
+		{
+			errors.Add("未知命名域 " + format.scope);
+		}
+		if (!IsKnownGender(format.gender))
+		{
+			errors.Add("未知性别 " + format.gender);
+		}
+		if (format.slots == null || format.slots.Count == 0)
+		{
+			errors.Add("slots 为空");
+			return errors;
+		}
+		bool hasRequired = false;
+		int givenSlots = 0;
+		for (int i = 0; i < format.slots.Count; i++)
+		{
+			NameSlotDef slot = format.slots[i];
+			if (slot == null)
+			{
+				errors.Add("槽位 " + i + " 为 null");
+				continue;
+			}
+			if (!NameSlotRoles.IsValid(slot.role))
+			{
+				errors.Add("槽位 " + i + " 未知角色 " + slot.role);
+			}
+			if (!IsKnownGender(slot.gender))
+			{
+				errors.Add("槽位 " + i + " 未知性别 " + slot.gender);
+			}
+			if (slot.maxCount < 1 || slot.maxCount > 8)
+			{
+				errors.Add("槽位 " + i + " maxCount 越界 " + slot.maxCount);
+			}
+			string sourceError;
+			if (!ValidateSource(slot.source, language, out sourceError))
+			{
+				errors.Add("槽位 " + i + " " + sourceError);
+			}
+			if (slot.required)
+			{
+				hasRequired = true;
+			}
+			if (slot.role == NameSlotRoles.Given)
+			{
+				givenSlots++;
+			}
+		}
+		if (!hasRequired)
+		{
+			errors.Add("格式没有必填槽位");
+		}
+		if (format.scope == NamingScopes.Person && givenSlots != 1)
+		{
+			errors.Add("人名格式必须恰好有一个 given 槽位（现有 " + givenSlots + "）");
+		}
+		return errors;
+	}
+
+	/// <summary>取词来源（pool:xxx / lexicon:conceptId / kin:xxx）是否可用。</summary>
+	public static bool ValidateSource(string source, LanguageDef language, out string error)
+	{
+		error = null;
+		if (string.IsNullOrEmpty(source))
+		{
+			error = "source 为空";
+			return false;
+		}
+		int colon = source.IndexOf(':');
+		if (colon <= 0)
+		{
+			error = "source 缺少前缀 " + source;
+			return false;
+		}
+		string kind = source.Substring(0, colon);
+		string arg = source.Substring(colon + 1);
+		if (arg.Length == 0)
+		{
+			error = "source 参数为空 " + source;
+			return false;
+		}
+		if (kind == "pool")
+		{
+			if (arg != "given" && arg != "family" && arg != "city")
+			{
+				error = "未知词池 " + arg;
+				return false;
+			}
+			if (language != null)
+			{
+				if (arg == "given" && (language.maleNames == null || language.maleNames.Count == 0 || language.femaleNames == null || language.femaleNames.Count == 0))
+				{
+					error = "语言缺少 given 词池";
+					return false;
+				}
+				if (arg == "family" && (language.familyNames == null || language.familyNames.Count == 0))
+				{
+					error = "语言缺少 family 词池";
+					return false;
+				}
+				if (arg == "city" && (language.cityNames == null || language.cityNames.Count == 0))
+				{
+					error = "语言缺少 city 词池";
+					return false;
+				}
+			}
+			return true;
+		}
+		if (kind == "lexicon")
+		{
+			if (SemanticConceptCatalog.IsLoaded && !SemanticConceptCatalog.Contains(arg))
+			{
+				error = "lexicon 概念不存在于语义目录 " + arg;
+				return false;
+			}
+			if (SemanticConceptCatalog.IsLoaded && !SemanticConceptCatalog.IsNameable(arg))
+			{
+				error = "lexicon 概念未进入命名空间（无模拟锚点或未声明 nameScopes）" + arg;
+				return false;
+			}
+			if (language != null)
+			{
+				bool found = false;
+				if (language.lexicon != null)
+				{
+					for (int i = 0; i < language.lexicon.Count; i++)
+					{
+						if (language.lexicon[i] != null && language.lexicon[i].conceptId == arg)
+						{
+							found = true;
+							break;
+						}
+					}
+				}
+				if (!found)
+				{
+					error = "语言词库缺少概念 " + arg;
+					return false;
+				}
+			}
+			return true;
+		}
+		if (kind == "kin")
+		{
+			if (arg == "father.given" || arg == "mother.given" || arg == "father.family" || arg == "mother.family" || arg == "self.family" || arg == "parent.clan")
+			{
+				return true;
+			}
+			error = "未知亲属来源 " + arg;
+			return false;
+		}
+		error = "未知 source 类型 " + kind;
+		return false;
+	}
+
+	/// <summary>
+	/// 校验一次人名组合是否合法：槽位顺序、必填、性别一致、词池/词库归属、亲属继承值、避讳与同辈重名。
+	/// roles 与 values 等长且按显示顺序排列；可选槽取空串。
+	/// </summary>
+	public static List<string> ValidatePersonName(NameFormatDef format, IList<string> roles, IList<string> values, NameGrammarContext ctx)
+	{
+		List<string> errors = new List<string>();
+		if (format == null)
+		{
+			errors.Add("格式为 null");
+			return errors;
+		}
+		if (roles == null || values == null)
+		{
+			errors.Add("roles/values 为 null");
+			return errors;
+		}
+		if (roles.Count != values.Count)
+		{
+			errors.Add("槽位数与取值数不一致");
+			return errors;
+		}
+		if (ctx == null)
+		{
+			ctx = new NameGrammarContext();
+		}
+		int[] mapping = new int[roles.Count];
+		if (!MatchFrom(format.slots ?? new List<NameSlotDef>(), roles, 0, 0, mapping))
+		{
+			errors.Add("槽位顺序不符合格式模板 " + format.formatId);
+			return errors;
+		}
+		for (int i = 0; i < roles.Count; i++)
+		{
+			NameSlotDef slot = format.slots[mapping[i]];
+			string value = values[i] ?? string.Empty;
+			if (value.Trim().Length == 0)
+			{
+				if (slot.required)
+				{
+					errors.Add("必填槽位为空：" + slot.role);
+				}
+				continue;
+			}
+			if (slot.gender == "male" && !ctx.isMale)
+			{
+				errors.Add("槽位 " + slot.role + " 仅限男性");
+			}
+			if (slot.gender == "female" && ctx.isMale)
+			{
+				errors.Add("槽位 " + slot.role + " 仅限女性");
+			}
+			string valueError;
+			if (!ValidateSlotValue(slot, value, ctx, out valueError))
+			{
+				errors.Add(valueError);
+			}
+			if (slot.role == NameSlotRoles.Given)
+			{
+				if (!string.IsNullOrEmpty(ctx.tabooCharacters) && SharesCharacter(value, ctx.tabooCharacters))
+				{
+					errors.Add("名「" + value + "」含避讳字");
+				}
+				if (ctx.siblingGivenNames != null && ctx.siblingGivenNames.Contains(value))
+				{
+					errors.Add("名「" + value + "」与同辈同名");
+				}
+			}
+		}
+		string given = FirstValue(roles, values, NameSlotRoles.Given);
+		string family = FirstValue(roles, values, NameSlotRoles.Family);
+		if (given.Length > 0 && family.Length > 0 && given == family)
+		{
+			errors.Add("名与姓相同");
+		}
+		return errors;
+	}
+
+	/// <summary>按格式模板与上下文生成一个名字；返回显示串，errors 非空表示组合不合法。</summary>
+	public static string Generate(NameFormatDef format, NameGrammarContext ctx, Random rng, out List<string> errors)
+	{
+		errors = new List<string>();
+		if (format == null || format.slots == null)
+		{
+			errors.Add("格式为空");
+			return string.Empty;
+		}
+		if (ctx == null)
+		{
+			ctx = new NameGrammarContext();
+		}
+		rng = rng ?? new Random(0);
+		List<string> roles = new List<string>();
+		List<string> values = new List<string>();
+		for (int i = 0; i < format.slots.Count; i++)
+		{
+			NameSlotDef slot = format.slots[i];
+			string value = PickValue(slot, ctx, rng);
+			if (string.IsNullOrEmpty(value) && slot.required)
+			{
+				errors.Add("无法为必填槽位取词：" + slot.role + " (" + slot.source + ")");
+			}
+			roles.Add(slot.role);
+			values.Add(value ?? string.Empty);
+		}
+		errors.AddRange(ValidatePersonName(format, roles, values, ctx));
+		return Compose(format, values);
+	}
+
+	private static string PickValue(NameSlotDef slot, NameGrammarContext ctx, Random rng)
+	{
+		if (slot == null)
+		{
+			return string.Empty;
+		}
+		string source = slot.source ?? string.Empty;
+		int colon = source.IndexOf(':');
+		string kind = colon > 0 ? source.Substring(0, colon) : source;
+		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		if (kind == "pool")
+		{
+			if (arg == "given")
+			{
+				List<string> givenPool = ctx.isMale ? ctx.language?.maleNames : ctx.language?.femaleNames;
+				return PickFromPool(givenPool, rng);
+			}
+			if (arg == "family")
+			{
+				if (!string.IsNullOrEmpty(ctx.selfFamily))
+				{
+					return ctx.selfFamily;
+				}
+				return PickFromPool(ctx.language?.familyNames, rng);
+			}
+			if (arg == "city")
+			{
+				return PickFromPool(ctx.language?.cityNames, rng);
+			}
+			return string.Empty;
+		}
+		if (kind == "kin")
+		{
+			switch (arg)
+			{
+			case "father.given":
+				return ctx.fatherGiven ?? string.Empty;
+			case "mother.given":
+				return ctx.motherGiven ?? string.Empty;
+			case "father.family":
+				return ctx.fatherFamily ?? string.Empty;
+			case "mother.family":
+				return ctx.motherFamily ?? string.Empty;
+			case "self.family":
+				return ctx.selfFamily ?? string.Empty;
+			case "parent.clan":
+				return ctx.clanName ?? string.Empty;
+			default:
+				return string.Empty;
+			}
+		}
+		if (kind == "lexicon")
+		{
+			if (ctx.language?.lexicon == null)
+			{
+				return string.Empty;
+			}
+			for (int i = 0; i < ctx.language.lexicon.Count; i++)
+			{
+				LexemeDef lexeme = ctx.language.lexicon[i];
+				if (lexeme != null && lexeme.conceptId == arg)
+				{
+					return lexeme.form ?? string.Empty;
+				}
+			}
+			return string.Empty;
+		}
+		return string.Empty;
+	}
+
+	private static string PickFromPool(List<string> pool, Random rng)
+	{
+		if (pool == null || pool.Count == 0)
+		{
+			return string.Empty;
+		}
+		return pool[rng.Next(pool.Count)];
+	}
+
+	private static bool ValidateSlotValue(NameSlotDef slot, string value, NameGrammarContext ctx, out string error)
+	{
+		error = null;
+		string source = slot.source ?? string.Empty;
+		int colon = source.IndexOf(':');
+		string kind = colon > 0 ? source.Substring(0, colon) : source;
+		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		if (kind == "pool")
+		{
+			List<string> pool = null;
+			if (arg == "given")
+			{
+				pool = ctx.isMale ? ctx.language?.maleNames : ctx.language?.femaleNames;
+			}
+			else if (arg == "family")
+			{
+				pool = ctx.language?.familyNames;
+			}
+			else if (arg == "city")
+			{
+				pool = ctx.language?.cityNames;
+			}
+			if (pool == null || !pool.Contains(value))
+			{
+				error = "取值「" + value + "」不在词池 " + source + " 中";
+				return false;
+			}
+			return true;
+		}
+		if (kind == "kin")
+		{
+			string expected = null;
+			switch (arg)
+			{
+			case "father.given":
+				expected = ctx.fatherGiven;
+				break;
+			case "mother.given":
+				expected = ctx.motherGiven;
+				break;
+			case "father.family":
+				expected = ctx.fatherFamily;
+				break;
+			case "mother.family":
+				expected = ctx.motherFamily;
+				break;
+			case "self.family":
+				expected = ctx.selfFamily;
+				break;
+			case "parent.clan":
+				expected = ctx.clanName;
+				break;
+			}
+			if (string.IsNullOrEmpty(expected) || expected != value)
+			{
+				error = "槽位 " + slot.role + " 取值「" + value + "」与亲属来源 " + source + " 不一致";
+				return false;
+			}
+			return true;
+		}
+		if (kind == "lexicon")
+		{
+			if (SemanticConceptCatalog.IsLoaded && !SemanticConceptCatalog.IsNameable(arg))
+			{
+				error = "词库概念未进入命名空间 " + arg;
+				return false;
+			}
+			if (ctx.language?.lexicon == null)
+			{
+				error = "缺少语言词库";
+				return false;
+			}
+			for (int i = 0; i < ctx.language.lexicon.Count; i++)
+			{
+				LexemeDef lexeme = ctx.language.lexicon[i];
+				if (lexeme != null && lexeme.conceptId == arg)
+				{
+					if (lexeme.form == value)
+					{
+						return true;
+					}
+					error = "取值「" + value + "」不是概念 " + arg + " 在该语言的词形（应为 " + lexeme.form + "）";
+					return false;
+				}
+			}
+			error = "语言词库缺少概念 " + arg;
+			return false;
+		}
+		error = "未知 source 类型 " + source;
+		return false;
+	}
+
+	private static bool MatchFrom(List<NameSlotDef> slots, IList<string> roles, int slotIndex, int roleIndex, int[] mapping)
+	{
+		if (slotIndex == slots.Count)
+		{
+			return roleIndex == roles.Count;
+		}
+		NameSlotDef slot = slots[slotIndex];
+		if (slot == null)
+		{
+			return false;
+		}
+		int max = slot.maxCount < 1 ? 1 : slot.maxCount;
+		int remaining = roles.Count - roleIndex;
+		int kMax = Math.Min(max, remaining);
+		for (int k = kMax; k >= 0; k--)
+		{
+			if (k == 0 && slot.required)
+			{
+				continue;
+			}
+			bool rolesOk = true;
+			for (int j = 0; j < k; j++)
+			{
+				if (roles[roleIndex + j] != slot.role)
+				{
+					rolesOk = false;
+					break;
+				}
+			}
+			if (!rolesOk)
+			{
+				continue;
+			}
+			for (int j = 0; j < k; j++)
+			{
+				mapping[roleIndex + j] = slotIndex;
+			}
+			if (MatchFrom(slots, roles, slotIndex + 1, roleIndex + k, mapping))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static string FirstValue(IList<string> roles, IList<string> values, string role)
+	{
+		for (int i = 0; i < roles.Count; i++)
+		{
+			if (roles[i] == role && !string.IsNullOrEmpty(values[i]))
+			{
+				return values[i];
+			}
+		}
+		return string.Empty;
+	}
+
+	private static bool SharesCharacter(string value, string tabooCharacters)
+	{
+		for (int i = 0; i < value.Length; i++)
+		{
+			char c = value[i];
+			if (char.IsWhiteSpace(c))
+			{
+				continue;
+			}
+			if (tabooCharacters.IndexOf(c) >= 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static bool IsKnownGender(string gender)
+	{
+		return gender == "any" || gender == "male" || gender == "female";
+	}
+}
+}

@@ -1,0 +1,57 @@
+{
+  "languageId": "laethis_lang",
+  "formats": [
+    {
+      "formatId": "laethis.person.male",
+      "languageId": "laethis_lang",
+      "scope": "person",
+      "gender": "male",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "given",
+          "source": "pool:given",
+          "required": true,
+          "separator": "",
+          "gender": "male",
+          "maxCount": 1
+        },
+        {
+          "role": "family",
+          "source": "pool:family",
+          "required": true,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
+    },
+    {
+      "formatId": "laethis.person.female",
+      "languageId": "laethis_lang",
+      "scope": "person",
+      "gender": "female",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "given",
+          "source": "pool:given",
+          "required": true,
+          "separator": "",
+          "gender": "female",
+          "maxCount": 1
+        },
+        {
+          "role": "family",
+          "source": "pool:family",
+          "required": true,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
+    }
+  ]
+}

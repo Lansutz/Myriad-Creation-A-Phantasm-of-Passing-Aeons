@@ -1,0 +1,1473 @@
+{
+  "artifact": "myriad-creation.semantic-concepts",
+  "version": 1,
+  "concepts": [
+    {
+      "conceptId": "nature",
+      "parentId": "",
+      "semanticField": "nature",
+      "gloss": "自然（总领域）",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin",
+      "parentId": "",
+      "semanticField": "kin",
+      "gloss": "亲属",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society",
+      "parentId": "",
+      "semanticField": "society",
+      "gloss": "社会",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy",
+      "parentId": "",
+      "semanticField": "economy",
+      "gloss": "经济",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "polity",
+      "parentId": "",
+      "semanticField": "polity",
+      "gloss": "政治",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality",
+      "parentId": "",
+      "semanticField": "quality",
+      "gloss": "性质",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action",
+      "parentId": "",
+      "semanticField": "action",
+      "gloss": "动作",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.landform",
+      "parentId": "nature",
+      "semanticField": "nature",
+      "gloss": "地貌",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.landform.mountain",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "山",
+      "anchorKind": "terrain",
+      "anchorId": "mountain",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 7
+    },
+    {
+      "conceptId": "nature.landform.plain",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "平原",
+      "anchorKind": "terrain",
+      "anchorId": "plain",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "nature.landform.cliff",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "崖",
+      "anchorKind": "terrain",
+      "anchorId": "cliff",
+      "nameScopes": [
+        "settlement"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.landform.valley",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "谷地",
+      "anchorKind": "terrain",
+      "anchorId": "valley",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "nature.landform.coast",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "海岸",
+      "anchorKind": "terrain",
+      "anchorId": "coast",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "nature.landform.river",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "河流",
+      "anchorKind": "terrain",
+      "anchorId": "river",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 7
+    },
+    {
+      "conceptId": "nature.landform.sea",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "海",
+      "anchorKind": "terrain",
+      "anchorId": "sea",
+      "nameScopes": [
+        "polity"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "nature.landform.hill",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "丘陵",
+      "anchorKind": "terrain",
+      "anchorId": "hill",
+      "nameScopes": [
+        "settlement"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "nature.landform.desert",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "荒漠",
+      "anchorKind": "terrain",
+      "anchorId": "desert",
+      "nameScopes": [
+        "settlement"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "nature.landform.highland",
+      "parentId": "nature.landform",
+      "semanticField": "nature",
+      "gloss": "高地",
+      "anchorKind": "terrain",
+      "anchorId": "highland",
+      "nameScopes": [
+        "settlement",
+        "polity"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "nature.water",
+      "parentId": "nature",
+      "semanticField": "nature",
+      "gloss": "水体",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.water.spring",
+      "parentId": "nature.water",
+      "semanticField": "nature",
+      "gloss": "泉",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.water.lake",
+      "parentId": "nature.water",
+      "semanticField": "nature",
+      "gloss": "湖",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.water.ford",
+      "parentId": "nature.water",
+      "semanticField": "nature",
+      "gloss": "渡口",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.water.waterfall",
+      "parentId": "nature.water",
+      "semanticField": "nature",
+      "gloss": "瀑布",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.weather",
+      "parentId": "nature",
+      "semanticField": "nature",
+      "gloss": "天象",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.weather.rain",
+      "parentId": "nature.weather",
+      "semanticField": "nature",
+      "gloss": "雨",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.weather.snow",
+      "parentId": "nature.weather",
+      "semanticField": "nature",
+      "gloss": "雪",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.weather.wind",
+      "parentId": "nature.weather",
+      "semanticField": "nature",
+      "gloss": "风",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.weather.thunder",
+      "parentId": "nature.weather",
+      "semanticField": "nature",
+      "gloss": "雷",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.animal",
+      "parentId": "nature",
+      "semanticField": "nature",
+      "gloss": "动物",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.animal.horse",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "马",
+      "anchorKind": "goods",
+      "anchorId": "20",
+      "nameScopes": [
+        "person",
+        "settlement",
+        "goods"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "nature.animal.cattle",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "牛",
+      "anchorKind": "goods",
+      "anchorId": "21",
+      "nameScopes": [
+        "person",
+        "settlement",
+        "goods"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "nature.animal.sheep",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "羊",
+      "anchorKind": "goods",
+      "anchorId": "22",
+      "nameScopes": [
+        "person",
+        "settlement",
+        "goods"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "nature.animal.camel",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "骆驼",
+      "anchorKind": "goods",
+      "anchorId": "23",
+      "nameScopes": [
+        "person",
+        "goods"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.animal.donkey",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "驴",
+      "anchorKind": "goods",
+      "anchorId": "24",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.animal.mule",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "骡",
+      "anchorKind": "goods",
+      "anchorId": "25",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "nature.animal.yak",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "牦牛",
+      "anchorKind": "goods",
+      "anchorId": "26",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.animal.reindeer",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "驯鹿",
+      "anchorKind": "goods",
+      "anchorId": "27",
+      "nameScopes": [
+        "person",
+        "goods"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.animal.alpaca",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "羊驼",
+      "anchorKind": "goods",
+      "anchorId": "28",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant",
+      "parentId": "nature",
+      "semanticField": "nature",
+      "gloss": "植物",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "nature.plant.wheat",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "小麦",
+      "anchorKind": "goods",
+      "anchorId": "0",
+      "nameScopes": [
+        "goods",
+        "settlement"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.plant.rice",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "稻谷",
+      "anchorKind": "goods",
+      "anchorId": "10",
+      "nameScopes": [
+        "goods",
+        "settlement"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.plant.cotton",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "棉花",
+      "anchorKind": "goods",
+      "anchorId": "11",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.millet",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "粟",
+      "anchorKind": "goods",
+      "anchorId": "15",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.broomcorn_millet",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "黍",
+      "anchorKind": "goods",
+      "anchorId": "16",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.barley",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "大麦",
+      "anchorKind": "goods",
+      "anchorId": "17",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.corn",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "玉米",
+      "anchorKind": "goods",
+      "anchorId": "18",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.potato",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "马铃薯",
+      "anchorKind": "goods",
+      "anchorId": "19",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "nature.plant.flax",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "亚麻",
+      "anchorKind": "goods",
+      "anchorId": "110",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "nature.plant.reed",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "芦苇",
+      "anchorKind": "goods",
+      "anchorId": "111",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "nature.plant.papyrus",
+      "parentId": "nature.plant",
+      "semanticField": "nature",
+      "gloss": "莎草",
+      "anchorKind": "goods",
+      "anchorId": "112",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.goods",
+      "parentId": "economy",
+      "semanticField": "economy",
+      "gloss": "物产",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.material",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "材料",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.material.stone",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "石料",
+      "anchorKind": "goods",
+      "anchorId": "40",
+      "nameScopes": [
+        "goods",
+        "settlement"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "economy.material.timber",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "原木",
+      "anchorKind": "goods",
+      "anchorId": "30",
+      "nameScopes": [
+        "goods",
+        "settlement"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "economy.material.worked_timber",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "加工木材",
+      "anchorKind": "goods",
+      "anchorId": "31",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.material.charcoal",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "木炭",
+      "anchorKind": "goods",
+      "anchorId": "14",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.material.leather",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "皮革",
+      "anchorKind": "goods",
+      "anchorId": "13",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.material.raw_hide",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "生皮",
+      "anchorKind": "goods",
+      "anchorId": "130",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.material.fur",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "毛皮",
+      "anchorKind": "goods",
+      "anchorId": "131",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.material.clay",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "黏土",
+      "anchorKind": "goods",
+      "anchorId": "140",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.material.pottery",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "陶器",
+      "anchorKind": "goods",
+      "anchorId": "141",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.material.lime",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "石灰",
+      "anchorKind": "goods",
+      "anchorId": "142",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.material.glass",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "玻璃",
+      "anchorKind": "goods",
+      "anchorId": "143",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "economy.material.fertilizer",
+      "parentId": "economy.material",
+      "semanticField": "economy",
+      "gloss": "化学肥料",
+      "anchorKind": "goods",
+      "anchorId": "144",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.metal",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "金属",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.metal.iron",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "铁",
+      "anchorKind": "goods",
+      "anchorId": "52",
+      "nameScopes": [
+        "person",
+        "goods"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "economy.metal.copper",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "铜",
+      "anchorKind": "goods",
+      "anchorId": "53",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "economy.metal.tin",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "锡",
+      "anchorKind": "goods",
+      "anchorId": "55",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.metal.bronze",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "青铜",
+      "anchorKind": "goods",
+      "anchorId": "56",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "economy.metal.steel",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "钢",
+      "anchorKind": "goods",
+      "anchorId": "57",
+      "nameScopes": [
+        "person",
+        "goods"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "economy.metal.lead",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "铅",
+      "anchorKind": "goods",
+      "anchorId": "59",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.metal.gold",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "金",
+      "anchorKind": "goods",
+      "anchorId": "60",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "settlement",
+        "goods"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "economy.metal.silver",
+      "parentId": "economy.metal",
+      "semanticField": "economy",
+      "gloss": "银",
+      "anchorKind": "goods",
+      "anchorId": "61",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "settlement",
+        "goods"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "economy.ore",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "矿石",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.iron_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "铁矿",
+      "anchorKind": "goods",
+      "anchorId": "50",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.copper_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "铜矿",
+      "anchorKind": "goods",
+      "anchorId": "51",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.tin_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "锡矿",
+      "anchorKind": "goods",
+      "anchorId": "54",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.lead_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "铅矿",
+      "anchorKind": "goods",
+      "anchorId": "58",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.gold_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "金矿",
+      "anchorKind": "goods",
+      "anchorId": "62",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.silver_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "银矿",
+      "anchorKind": "goods",
+      "anchorId": "63",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.ore.phosphate_ore",
+      "parentId": "economy.ore",
+      "semanticField": "economy",
+      "gloss": "磷矿",
+      "anchorKind": "goods",
+      "anchorId": "145",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.food",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "食物",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.food.meat",
+      "parentId": "economy.food",
+      "semanticField": "economy",
+      "gloss": "肉类",
+      "anchorKind": "goods",
+      "anchorId": "1",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.food.fish",
+      "parentId": "economy.food",
+      "semanticField": "economy",
+      "gloss": "鱼类",
+      "anchorKind": "goods",
+      "anchorId": "2",
+      "nameScopes": [
+        "goods",
+        "settlement"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "economy.food.salt",
+      "parentId": "economy.food",
+      "semanticField": "economy",
+      "gloss": "盐",
+      "anchorKind": "goods",
+      "anchorId": "3",
+      "nameScopes": [
+        "goods",
+        "settlement",
+        "person"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "economy.food.flour",
+      "parentId": "economy.food",
+      "semanticField": "economy",
+      "gloss": "面粉",
+      "anchorKind": "goods",
+      "anchorId": "100",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.food.husked_rice",
+      "parentId": "economy.food",
+      "semanticField": "economy",
+      "gloss": "米",
+      "anchorKind": "goods",
+      "anchorId": "101",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.textile",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "织物",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.textile.cotton_cloth",
+      "parentId": "economy.textile",
+      "semanticField": "economy",
+      "gloss": "棉布",
+      "anchorKind": "goods",
+      "anchorId": "12",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.textile.silk",
+      "parentId": "economy.textile",
+      "semanticField": "economy",
+      "gloss": "丝绸",
+      "anchorKind": "goods",
+      "anchorId": "80",
+      "nameScopes": [
+        "goods",
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "economy.textile.linen",
+      "parentId": "economy.textile",
+      "semanticField": "economy",
+      "gloss": "麻布",
+      "anchorKind": "goods",
+      "anchorId": "120",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.textile.papyrus_paper",
+      "parentId": "economy.textile",
+      "semanticField": "economy",
+      "gloss": "莎草纸",
+      "anchorKind": "goods",
+      "anchorId": "121",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.textile.reed_mat",
+      "parentId": "economy.textile",
+      "semanticField": "economy",
+      "gloss": "苇席",
+      "anchorKind": "goods",
+      "anchorId": "122",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.luxury",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "奢侈品",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.luxury.spice",
+      "parentId": "economy.luxury",
+      "semanticField": "economy",
+      "gloss": "香料",
+      "anchorKind": "goods",
+      "anchorId": "81",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "economy.equipment",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "器物",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.equipment.weapon",
+      "parentId": "economy.equipment",
+      "semanticField": "economy",
+      "gloss": "武器",
+      "anchorKind": "goods",
+      "anchorId": "70",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "economy.equipment.armor",
+      "parentId": "economy.equipment",
+      "semanticField": "economy",
+      "gloss": "盔甲",
+      "anchorKind": "goods",
+      "anchorId": "71",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 2
+    },
+    {
+      "conceptId": "economy.equipment.iron_farm_tool",
+      "parentId": "economy.equipment",
+      "semanticField": "economy",
+      "gloss": "铁农具",
+      "anchorKind": "goods",
+      "anchorId": "72",
+      "nameScopes": [
+        "goods"
+      ],
+      "nameWeight": 1
+    },
+    {
+      "conceptId": "economy.labor",
+      "parentId": "economy.goods",
+      "semanticField": "economy",
+      "gloss": "劳动力",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "economy.labor.slave",
+      "parentId": "economy.labor",
+      "semanticField": "economy",
+      "gloss": "奴隶（贸易品，不作命名词源）",
+      "anchorKind": "goods",
+      "anchorId": "90",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles",
+      "parentId": "society",
+      "semanticField": "society",
+      "gloss": "身份角色",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.king",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "王",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.priest",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "祭司",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.smith",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "匠",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.farmer",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "农",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.freeman",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "自由民",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.people",
+      "parentId": "society",
+      "semanticField": "society",
+      "gloss": "民",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term",
+      "parentId": "kin",
+      "semanticField": "kin",
+      "gloss": "亲属称谓",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.father",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "父",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.mother",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "母",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.son",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "子",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.daughter",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "女",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.brother",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "兄弟",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "kin.term.sister",
+      "parentId": "kin.term",
+      "semanticField": "kin",
+      "gloss": "姐妹",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "polity.realm",
+      "parentId": "polity",
+      "semanticField": "polity",
+      "gloss": "境域",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "polity.law",
+      "parentId": "polity",
+      "semanticField": "polity",
+      "gloss": "法",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "polity.crown",
+      "parentId": "polity",
+      "semanticField": "polity",
+      "gloss": "王权",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.freedom",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "自由",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.glory",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "荣耀",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.fate",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "命运",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.justice",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "正义",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.new",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "新",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.old",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "古",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.great",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "大",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "quality.high",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "高",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action.build",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "建",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action.cross",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "渡",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action.guard",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "守",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action.dwell",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "居",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "action.fight",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "战",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    }
+  ]
+}

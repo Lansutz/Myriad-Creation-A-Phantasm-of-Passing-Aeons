@@ -349,6 +349,8 @@
 - 继续外提可编辑表（政体/阶层门槛等）；UI 文案走 Localization JSON；`RealmData` 可变字段逐步私有化；`DnaData` 仅保留旧档迁移；法律 Host 运行逻辑按需再拆。
 - 所有新增阈值带 `source/TODO_M05`。
 
+  **语言—命名—语义（D203，见 `NAMING_SEMANTICS_SYSTEM.md`）**：`Language/SemanticConcepts.json`（131 个概念，63 个进入 person/dynasty/settlement/polity/goods 命名空间，锚点对 `Goods.json` 与 `PlaceNameGenerator` 地貌键）、`Language/<语言>/Lexicon.csv`、`NameFormats.json` 与 `NameGrammar` 校验/生成已落地；只完成内容目录、词库、语法与 `ContentRegistry` 初始化接线，`CharacterManager`/`AnchorGenerator` 尚未切换，`nameWeight` 无消费者。
+
 ### 9.5 顺序与并行
 
 - **串行**：P3.0 → P3.2（生态反馈依赖产出链）；P3.1 可与 P3.0 并行（不同文件面）。

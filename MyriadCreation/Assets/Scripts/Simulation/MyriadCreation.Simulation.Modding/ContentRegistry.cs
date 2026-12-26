@@ -120,6 +120,7 @@ public static class ContentRegistry
 			TraditionConversionCatalog.Initialize(streamingAssetsPath);
 			PropertyDefinitionCatalog.Initialize(streamingAssetsPath);
 			GoodsPropertyCatalog.Initialize(streamingAssetsPath);
+			SemanticConceptCatalog.Initialize(streamingAssetsPath);
 			RecipeCatalog.Initialize(streamingAssetsPath);
 			IsInitialized = true;
 		}
@@ -150,6 +151,7 @@ public static class ContentRegistry
 		LanguageFamilyCatalog.Reset();
 		PropertyDefinitionCatalog.Reset();
 		GoodsPropertyCatalog.Reset();
+		SemanticConceptCatalog.Reset();
 		RecipeCatalog.Reset();
 		// Reset 之后立即重建默认内容，避免测试/调用方在 Reset 与 Initialize 之间看到空表。
 		Initialize();
