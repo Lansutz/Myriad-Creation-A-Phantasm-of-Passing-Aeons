@@ -33,6 +33,8 @@ using MyriadCreation.World.Settlement;
 using MyriadCreation.World.Terrain;
 using UnityEngine;
 using MyriadCreation.Simulation.Faith;
+using MyriadCreation.Simulation.ContentHost;
+using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.Culture;
 using MyriadCreation.Content.Definitions;
 using Object = UnityEngine.Object;
@@ -565,6 +567,55 @@ public partial class GameWorld : MonoBehaviour
 		Debug.Log((object)$"[GameWorld] 省份生成：{num}地块/省 → {provinces.Count}省");
 	}
 
+	/// <summary>
+	/// D211：生成期聚落命名——走 NameGrammar 的 settlement 格式与语义目录命名域，而非 AnchorGenerator 内的硬编码中文。
+	/// 生成期尚未分配文化，先取已加载语言中语言 id 最小者（稳定、可复现）；没有语言时返回空串，由 AnchorGenerator 退回中性占位名。
+	/// </summary>
+	private string GenerateInitialSettlementName(TileData tile, SiteMode mode, SettlementForm type)
+	{
+		LanguageDef language = ResolveInitialNamingLanguage();
+		if (language == null)
+		{
+			return string.Empty;
+		}
+		string suffixSemantic = "home";
+		if (mode == SiteMode.FortifiedOutpost)
+		{
+			suffixSemantic = "fort";
+		}
+		else if (type == SettlementForm.City)
+		{
+			suffixSemantic = tile.isCoast ? "port" : "city";
+		}
+		NameGrammarContext ctx = new NameGrammarContext
+		{
+			language = language,
+			placeSuffixSemantic = suffixSemantic
+		};
+		int salt = tile.tileIndex * 31 + (int)mode * 7 + (int)type;
+		System.Random rng = MyriadCreation.Core.DeterministicRandom.Create(randomSeed, 0, salt);
+		List<string> errors;
+		string name = NameGrammar.Generate(NamingScopes.Settlement, language, ctx, rng, out errors);
+		return errors.Count == 0 ? name : string.Empty;
+	}
+
+	private static LanguageDef ResolveInitialNamingLanguage()
+	{
+		LanguageDef best = null;
+		foreach (LanguageDef language in ContentResolvers.Languages.All)
+		{
+			if (language == null || string.IsNullOrEmpty(language.languageId))
+			{
+				continue;
+			}
+			if (best == null || string.CompareOrdinal(language.languageId, best.languageId) < 0)
+			{
+				best = language;
+			}
+		}
+		return best;
+	}
+
 	private void AdoptSettlements(Dictionary<int, SettlementData> generated)
 	{
 		// 子系统在 InitializeWorld 时已持有 settlements 字典引用；这里必须就地替换，
@@ -589,7 +640,9 @@ public partial class GameWorld : MonoBehaviour
 			return;
 		}
 		bool foragerBaseline = SetupOptions.startWithForagerCamps;
-		(Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) tuple = new AnchorGenerator(tiles, mapWidth, mapHeight, provinces, seed)
+		AnchorGenerator anchorGenerator = new AnchorGenerator(tiles, mapWidth, mapHeight, provinces, seed);
+		anchorGenerator.NameResolver = GenerateInitialSettlementName;
+		(Dictionary<int, AnchorData> anchors, Dictionary<int, SettlementData> settlements) tuple = anchorGenerator
 			.Generate(foragerBaseline, out Dictionary<int, GeneratedPopulationSeed> generatedPopulation);
 		Dictionary<int, AnchorData> item = tuple.anchors;
 		Dictionary<int, SettlementData> item2 = tuple.settlements;

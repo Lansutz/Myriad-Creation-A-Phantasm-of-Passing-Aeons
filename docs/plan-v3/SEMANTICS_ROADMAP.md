@@ -1,12 +1,13 @@
-# 语义—命名后续路线图（D210 后，2026-12-27）
+# 语义—命名后续路线图（D211 后，2026-12-27）
 
 > 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
 
-## 已完成基线（截至 D210）
+## 已完成基线（截至 D211）
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
-- 姓名格式原型 14 条（按结构命名、来源放宽），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验。
-- 验证器 v33–v40 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150`；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8002 wiring=165`。
+- 姓名格式原型 16 条（14 条 person + `settlement.lexeme_suffix` + `goods.lexeme_origin`），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验；Laethis 词库 84 条、格式 4 条（2 person + settlement + goods）。
+- 验证器 v33–v41 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`。
+- D211 已完成：`AnchorGenerator` 去硬编码并以注入解析器接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源与 `item` 角色；新增 `GoodsNaming` 及 `goods`/`settlement` 格式原型，`DynamicGoodsRegistry` 可选接入；Laethis 补 43 个 goods 词形（41→84）；原型目录 Mod 覆盖告警；A2 1571。
 - D210 已完成：家庭上下文（父母名姓、同辈已用名、姓继承/父称姓生成）、派生方式 `none/suffix/root/truncate` + `LexemeDef.alternateForms`（`Lexicon.csv` 第 4 列后向兼容）、姓前式显示（`GetDisplayStyle` + `CharacterData.fullName`）、样本 32→36（冰岛属格基形 Jónsson、俄语家庭父称、汉语姓前、俄语昵称 Саша）。
 - D209 已完成：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、Laethis 词库 41 行、命名空间仍 86）、原型兼容、样本 30→32、EditMode 增测试。
 
@@ -22,7 +23,9 @@
 - **设计**：`PersonNaming`/`AutoProcreate` 给 `NameGrammarContext` 填 `fatherGiven/motherGiven/fatherFamily/motherFamily` 与避讳字、同辈字；新增 `NameSlotDef.derivation` 枚举（none/suffix/truncate/apocope/root，先做 `suffix` 已有 + `root` 去词尾变格 + `truncate` 昵称型）；`CharacterData.fullName` 增加 `displayOrder` 或按语言格式 `compose` 输出显示名（不改存储字段）；新增样本：冰岛属格基形、俄语父称前置、汉语姓前显示、俄语昵称（Саша 型，不硬编码，用 lexicon 的 `nicknameForms`）；v39/v40 对应断言，更新 Laethis `NameFormats` 若有新槽位。
 - **边界**：不把昵称词表写死在代码；`Lexicon.csv` 增 `alternateForms` 列必须向后兼容旧三列（缺列回退空）。
 
-## D211 非人物命名消费者：AnchorGenerator 与物产命名
+## D211 非人物命名消费者：AnchorGenerator 与物产命名【已完成】
+
+> 完成记录（2026-12-27）：v41 通过 8280＋166；v33–v40 Debug/Release 同步全过；A2 1571；详见 `DECISIONS.md` D211 与 `verifier/v41/ACCEPTANCE.md`。
 
 - **目标**：清掉 `AnchorGenerator.GenerateName` 的硬编码名，把 `goods` 53 个可命名概念接上真实消费者（库存货品专名/产地名），王朝/政体/氏族命名走同一套 `NameGrammar`。
 - **设计**：先读 `AnchorGenerator` 与 v2/v3/v4 旧测试的期望，改为 `NameGrammar.Generate(scope, rng, ctx)` + `SemanticConceptCatalog.GetByScope`；物产名 = 词库词形 + 可选产地/品质后缀（`NameFormats.json` 增 `goods` scope 格式与 archetype `goods.*`——若需要新增原型，先做消费者再补原型，避免无消费者的抽象）；v41 验证器覆盖「旧硬编码名不再出现」「每类 goods 概念可生成合法名字」「Mod 覆盖原型文件后告警」。

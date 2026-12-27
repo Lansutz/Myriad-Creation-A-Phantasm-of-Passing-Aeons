@@ -41,5 +41,14 @@ public class NameGrammarContext
 
 	/// <summary>主保对象概念 id（society.belief.patronage.*，D209）；随上下文携带，供后续姓名/称号扩展使用。</summary>
 	public string patronageConceptId = string.Empty;
+
+	/// <summary>物产上下文（D211）：当前命名的物产概念 id（须在 goods 命名空间可名）；goods:primary 语素读取它。</summary>
+	public string goodsConceptId = string.Empty;
+
+	/// <summary>物产产地/限定词（D211，可选）：如产地聚落名或品质词；goods:origin 语素读取它。</summary>
+	public string goodsOrigin = string.Empty;
+
+	/// <summary>聚落名后缀语义键（D211）：place:primary 语素读取它（home/city/port/fort/region 等）。</summary>
+	public string placeSuffixSemantic = "home";
 }
 }

@@ -1,0 +1,46 @@
+=== D211 v41 运行轨迹（2026-12-27）
+
+# 新增 verifier/v41（继承 v40 + D211 NonPersonNamingChecks）
+# 16 个工程 Debug、v33–v41 Release、A2 全量复跑
+
+=== 初次失败与修正 ===
+1. v40/v33-v40 词库原行数断言 41 失败：D211 Laethis Lexicon.csv 补 43 个 goods 词形后共 84 行；同步旧验证器计数（v40 首次还暴露原文件缺尾换行导致首行追加被拼接，已修复）。
+2. v40 原型全命中/全部 person 断言失败：新增 settlement/goods 两条原型后，旧验证器按 scope 跳过非人物原型与格式；计数 14→16。
+3. v33 编译失败 CS0103 PlaceNameGenerator：v33 csproj 补 PlaceNameGenerator.cs；随后因 v33 的 Laethis 加载器未读 Language.json.placeSuffixes 导致 settlement 格式校验失败，已补 LanguageFile/placeSuffixes 读取。
+4. v41 首次编译 `new Random(seed: ...)` 语法错误已改为位置参数；未知地名后缀断言原要求返回空串，但 NameGrammar.Generate 按设计返回部分 display 并以 errors 报错，断言改为 errors.Count > 0。
+
+=== Debug 全量（16 工程） ===
+v23 IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+v24 TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+v25 CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+v26 WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+v27 LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+v28 PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+v31 PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+v32 PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+v39 RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+v40 FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+v41 NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+
+=== Release 复跑（v33–v41） ===
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+v39 RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+v40 FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+v41 NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+
+=== A2 ===
+A2_VERIFY_OK files=15 asmdefs=19 guids=1571
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+（未做：真实 Unity COMPILE_OK / EditMode / PlayMode、存档往返、WebGL）

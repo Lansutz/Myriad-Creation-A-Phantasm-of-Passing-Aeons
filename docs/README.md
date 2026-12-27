@@ -40,7 +40,7 @@
 |---|---|---|
 | `plan-v3/audit/` | A–M 共 13 份域审计（逐条 `file:line`） | 状态矩阵的证据来源 |
 | `plan-v3/research/` | 宗教结构与核证（10 原型、8 条已核事实、19 条 URL、学术辨析） | RELIGION_V2 的证据来源 |
-| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（§1–§16 + D204 聚落地名后缀词补记 + D205 姓名类型学 §17 与命名要素锚点对照 §18 + D206 派生后缀/头衔↔名字/神祇名单依据 §19 + D207 格式原型/神职神格语义与 D206 依据复核 §20 + D209 神名式姓名结构与宗教上下文依据 §22 + D210 家庭上下文/派生姓名/姓前显示依据 §23，带 URL 与置信度，2026-12-27） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
+| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（§1–§16 + D204 聚落地名后缀词补记 + D205 姓名类型学 §17 与命名要素锚点对照 §18 + D206 派生后缀/头衔↔名字/神祇名单依据 §19 + D207 格式原型/神职神格语义与 D206 依据复核 §20 + D209 神名式姓名结构与宗教上下文依据 §22 + D210 家庭上下文/派生姓名/姓前显示依据 §23，带 URL 与置信度，2026-12-27；D211 非人物命名消费者无新增外部学术结论，设计见 NAMING_SEMANTICS_SYSTEM §5.11） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
 | `architecture/REFERENCE_GAMES_UNIFIED_PLAN.md` | 借鉴边界（Earth Simulator/civ-atlas/CK3/V3/EU4…） | 宪章 §6 引用 |
 
 ## 4. 归档（只读，**不要再引用**）

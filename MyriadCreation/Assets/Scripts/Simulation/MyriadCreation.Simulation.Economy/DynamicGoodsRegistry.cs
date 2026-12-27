@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using MyriadCreation.Core.Enums;
 using MyriadCreation.Content.Definitions;
+using MyriadCreation.Content.Modding;
+using MyriadCreation.Simulation.Generation;
 
 namespace MyriadCreation.Simulation.Economy
 {
@@ -54,7 +56,7 @@ public static class DynamicGoodsRegistry
 		return def.goodsId;
 	}
 
-	public static bool TryCreateAlloy(IReadOnlyList<GoodsDef> inputs, IReadOnlyList<float> amounts, bool hasAlloyTech, out int newGoodsId, string nameOverride = null)
+	public static bool TryCreateAlloy(IReadOnlyList<GoodsDef> inputs, IReadOnlyList<float> amounts, bool hasAlloyTech, out int newGoodsId, string nameOverride = null, LanguageDef language = null, string semanticConceptId = null, string originName = null)
 	{
 		newGoodsId = -1;
 		if (!hasAlloyTech || inputs == null || amounts == null || inputs.Count < 2 || inputs.Count != amounts.Count)
@@ -114,7 +116,21 @@ public static class DynamicGoodsRegistry
 			return false;
 		}
 		int num5 = (goodsRecipe.outputGoodsId = _nextId++);
-		string goodsName = (string.IsNullOrEmpty(nameOverride) ? (string.Join("-", list) + (flag ? "合金" : "合成物")) : nameOverride);
+		string goodsName = nameOverride;
+		if (string.IsNullOrEmpty(goodsName) && language != null && !string.IsNullOrEmpty(semanticConceptId))
+		{
+			List<string> namingErrors;
+			Random namingRng = GoodsNaming.CreateRng(inputs[0].goodsId, inputs.Count, num5);
+			string generatedName = GoodsNaming.Generate(language, semanticConceptId, namingRng, out namingErrors, originName);
+			if (namingErrors.Count == 0 && !string.IsNullOrEmpty(generatedName))
+			{
+				goodsName = generatedName;
+			}
+		}
+		if (string.IsNullOrEmpty(goodsName))
+		{
+			goodsName = string.Join("-", list) + (flag ? "合金" : "合成物");
+		}
 		List<GoodsPropertyValue> list2 = new List<GoodsPropertyValue>();
 		foreach (KeyValuePair<string, float> item in dictionary)
 		{

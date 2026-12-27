@@ -54,6 +54,60 @@
           "maxCount": 1
         }
       ]
+    },
+    {
+      "formatId": "laethis.settlement.generic",
+      "archetypeId": "settlement.lexeme_suffix",
+      "languageId": "laethis_lang",
+      "scope": "settlement",
+      "gender": "any",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "item",
+          "source": "scope:settlement",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "epithet",
+          "source": "place:primary",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
+    },
+    {
+      "formatId": "laethis.goods.generic",
+      "archetypeId": "goods.lexeme_origin",
+      "languageId": "laethis_lang",
+      "scope": "goods",
+      "gender": "any",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "item",
+          "source": "goods:primary",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "epithet",
+          "source": "goods:origin",
+          "required": false,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
     }
   ]
 }

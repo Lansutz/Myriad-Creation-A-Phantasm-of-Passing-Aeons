@@ -21,7 +21,10 @@ public static class NameSlotRoles
 
 	public const string Dynasty = "dynasty";
 
-	public static readonly string[] All = new string[9] { "given", "family", "patronymic", "matronymic", "generation", "clan", "nisba", "epithet", "dynasty" };
+	/// <summary>非人物命名域（物产/聚落等）的核心实体词槽位；D211 引入，不用于人物格式。</summary>
+	public const string Item = "item";
+
+	public static readonly string[] All = new string[10] { "given", "family", "patronymic", "matronymic", "generation", "clan", "nisba", "epithet", "dynasty", "item" };
 
 	public static bool IsValid(string role)
 	{

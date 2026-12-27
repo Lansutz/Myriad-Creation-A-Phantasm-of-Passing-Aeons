@@ -337,6 +337,61 @@ public static class NameGrammar
 			error = "未知亲属来源 " + arg;
 			return false;
 		}
+		if (kind == "scope")
+		{
+			if (!NamingScopes.IsValid(arg))
+			{
+				error = "未知命名域 " + arg;
+				return false;
+			}
+			if (SemanticConceptCatalog.IsLoaded && SemanticConceptCatalog.GetByScope(arg).Count == 0)
+			{
+				error = "语义目录命名域为空 " + arg;
+				return false;
+			}
+			if (language != null && !HasAnyScopeForm(language, arg))
+			{
+				error = "语言词库没有任何 " + arg + " 命名域词形";
+				return false;
+			}
+			return true;
+		}
+		if (kind == "goods")
+		{
+			if (arg != "primary" && arg != "origin")
+			{
+				error = "未知物产来源参数 " + arg;
+				return false;
+			}
+			if (arg == "primary")
+			{
+				if (SemanticConceptCatalog.IsLoaded && SemanticConceptCatalog.GetByScope(NamingScopes.Goods).Count == 0)
+				{
+					error = "语义目录没有 goods 命名域概念";
+					return false;
+				}
+				if (language != null && !HasAnyScopeForm(language, NamingScopes.Goods))
+				{
+					error = "语言词库没有任何 goods 命名域词形";
+					return false;
+				}
+			}
+			return true;
+		}
+		if (kind == "place")
+		{
+			if (arg != "primary" && language != null && PlaceNameGenerator.FindWord(language.placeSuffixes, arg).Length == 0)
+			{
+				error = "语言缺少地名后缀词 " + arg;
+				return false;
+			}
+			if (arg == "primary" && language != null && (language.placeSuffixes == null || language.placeSuffixes.Count == 0))
+			{
+				error = "语言缺少地名后缀词表";
+				return false;
+			}
+			return true;
+		}
 		error = "未知 source 类型 " + kind;
 		return false;
 	}
@@ -426,6 +481,65 @@ public static class NameGrammar
 		NameGrammarResult result = GenerateParts(format, ctx, rng);
 		errors = result.errors;
 		return result.display;
+	}
+
+	/// <summary>
+	/// D211：按命名域从语言里选主格式并生成一个名字（聚落/物产等非人物消费者用）。
+	/// 人物域按 ctx.isMale 过滤性别；非人物域优先取 primary 格式，找不到返回错误。
+	/// </summary>
+	public static string Generate(string scope, LanguageDef language, NameGrammarContext ctx, Random rng, out List<string> errors)
+	{
+		errors = new List<string>();
+		if (language == null)
+		{
+			errors.Add("缺少语言");
+			return string.Empty;
+		}
+		if (ctx == null)
+		{
+			ctx = new NameGrammarContext();
+		}
+		ctx.language = language;
+		string gender = scope == NamingScopes.Person ? (ctx.isMale ? "male" : "female") : "any";
+		NameFormatDef format = FindFormat(language, scope, gender);
+		if (format == null)
+		{
+			errors.Add("语言没有可用的 " + scope + " 命名格式");
+			return string.Empty;
+		}
+		return Generate(format, ctx, rng, out errors);
+	}
+
+	/// <summary>D211：按域名/性别选格式；优先 primary，其次第一个可用格式。</summary>
+	public static NameFormatDef FindFormat(LanguageDef language, string scope, string gender)
+	{
+		if (language == null || language.nameFormats == null)
+		{
+			return null;
+		}
+		NameFormatDef fallback = null;
+		for (int i = 0; i < language.nameFormats.Count; i++)
+		{
+			NameFormatDef format = language.nameFormats[i];
+			if (format == null || format.scope != scope)
+			{
+				continue;
+			}
+			bool genderOk = gender == "any" || string.IsNullOrEmpty(format.gender) || format.gender == "any" || format.gender == gender;
+			if (!genderOk)
+			{
+				continue;
+			}
+			if (format.primary)
+			{
+				return format;
+			}
+			if (fallback == null)
+			{
+				fallback = format;
+			}
+		}
+		return fallback;
 	}
 
 	/// <summary>
@@ -560,7 +674,140 @@ public static class NameGrammar
 			}
 			return string.Empty;
 		}
+		if (kind == "scope")
+		{
+			return PickScopeForm(ctx.language, arg, rng);
+		}
+		if (kind == "goods")
+		{
+			if (arg == "primary")
+			{
+				return FindGoodsPrimaryForm(ctx);
+			}
+			if (arg == "origin")
+			{
+				return ctx.goodsOrigin ?? string.Empty;
+			}
+			return string.Empty;
+		}
+		if (kind == "place")
+		{
+			string semantic = arg == "primary" ? (ctx.placeSuffixSemantic ?? string.Empty) : arg;
+			return PlaceNameGenerator.FindWord(ctx.language?.placeSuffixes, semantic);
+		}
 		return string.Empty;
+	}
+
+	private static bool HasAnyScopeForm(LanguageDef language, string scope)
+	{
+		if (language == null || language.lexicon == null)
+		{
+			return false;
+		}
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme != null && !string.IsNullOrEmpty(lexeme.form) && IsConceptInScope(lexeme.conceptId, scope))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static bool IsConceptInScope(string conceptId, string scope)
+	{
+		if (string.IsNullOrEmpty(conceptId) || string.IsNullOrEmpty(scope))
+		{
+			return false;
+		}
+		if (!SemanticConceptCatalog.IsLoaded)
+		{
+			return true;
+		}
+		SemanticConceptDef def;
+		if (!SemanticConceptCatalog.TryGet(conceptId, out def) || def == null || !def.IsNameable || def.nameScopes == null)
+		{
+			return false;
+		}
+		return def.nameScopes.Contains(scope);
+	}
+
+	private static string PickScopeForm(LanguageDef language, string scope, Random rng)
+	{
+		if (language == null || language.lexicon == null || string.IsNullOrEmpty(scope))
+		{
+			return string.Empty;
+		}
+		List<string> candidates = new List<string>();
+		List<int> weights = new List<int>();
+		int total = 0;
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme == null || string.IsNullOrEmpty(lexeme.form) || !IsConceptInScope(lexeme.conceptId, scope))
+			{
+				continue;
+			}
+			int weight = 1;
+			SemanticConceptDef def;
+			if (SemanticConceptCatalog.TryGet(lexeme.conceptId, out def) && def != null && def.nameWeight > 0)
+			{
+				weight = def.nameWeight;
+			}
+			candidates.Add(lexeme.form);
+			weights.Add(weight);
+			total += weight;
+		}
+		if (total <= 0)
+		{
+			return string.Empty;
+		}
+		int roll = (rng ?? new Random(0)).Next(total);
+		for (int i = 0; i < candidates.Count; i++)
+		{
+			roll -= weights[i];
+			if (roll < 0)
+			{
+				return candidates[i];
+			}
+		}
+		return candidates[candidates.Count - 1];
+	}
+
+	private static bool MatchesScopeForm(LanguageDef language, string scope, string value)
+	{
+		if (language == null || language.lexicon == null || string.IsNullOrEmpty(value))
+		{
+			return false;
+		}
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme != null && lexeme.form == value && IsConceptInScope(lexeme.conceptId, scope))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static string FindGoodsPrimaryForm(NameGrammarContext ctx)
+	{
+		if (ctx == null || string.IsNullOrEmpty(ctx.goodsConceptId))
+		{
+			return string.Empty;
+		}
+		if (SemanticConceptCatalog.IsLoaded)
+		{
+			SemanticConceptDef def;
+			if (!SemanticConceptCatalog.TryGet(ctx.goodsConceptId, out def) || def == null || !def.IsNameable
+				|| def.nameScopes == null || !def.nameScopes.Contains(NamingScopes.Goods))
+			{
+				return string.Empty;
+			}
+		}
+		return PlaceNameGenerator.FindLexiconForm(ctx.language, ctx.goodsConceptId);
 	}
 
 	private static string PickFromPool(List<string> pool, Random rng)
@@ -742,6 +989,61 @@ public static class NameGrammar
 				return true;
 			}
 			error = "取值「" + value + "」不是头衔 " + arg + " 在该语言的词形（应为 " + word + "）";
+			return false;
+		}
+		if (kind == "scope")
+		{
+			if (MatchesScopeForm(ctx.language, arg, value))
+			{
+				return true;
+			}
+			error = "取值「" + value + "」不是命名域 " + arg + " 在该语言词库中的合法词形";
+			return false;
+		}
+		if (kind == "goods")
+		{
+			if (arg == "primary")
+			{
+				string expectedGoods = FindGoodsPrimaryForm(ctx);
+				if (expectedGoods.Length == 0)
+				{
+					error = "当前物产上下文没有可命名的 goods 概念或词形";
+					return false;
+				}
+				if (expectedGoods == value)
+				{
+					return true;
+				}
+				error = "取值「" + value + "」不是物产概念 " + ctx.goodsConceptId + " 在该语言的词形（应为 " + expectedGoods + "）";
+				return false;
+			}
+			if (arg == "origin")
+			{
+				string expectedOrigin = ctx.goodsOrigin ?? string.Empty;
+				if (expectedOrigin.Length == 0 || expectedOrigin != value)
+				{
+					error = "物产限定词与上下文不一致（应为 " + expectedOrigin + "）";
+					return false;
+				}
+				return true;
+			}
+			error = "未知物产来源参数 " + arg;
+			return false;
+		}
+		if (kind == "place")
+		{
+			string semantic = arg == "primary" ? (ctx.placeSuffixSemantic ?? string.Empty) : arg;
+			string expectedPlace = PlaceNameGenerator.FindWord(ctx.language?.placeSuffixes, semantic);
+			if (expectedPlace.Length == 0)
+			{
+				error = "语言缺少地名后缀词 " + semantic;
+				return false;
+			}
+			if (expectedPlace == value)
+			{
+				return true;
+			}
+			error = "取值「" + value + "」不是地名后缀 " + semantic + " 在该语言的词形（应为 " + expectedPlace + "）";
 			return false;
 		}
 		error = "未知 source 类型 " + source;

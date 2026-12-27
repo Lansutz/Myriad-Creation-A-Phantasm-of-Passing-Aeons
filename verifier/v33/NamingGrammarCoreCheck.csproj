@@ -93,6 +93,7 @@
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/TitleFormDef.cs" Link="TitleFormDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/PlaceSuffixDef.cs" Link="PlaceSuffixDef.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Generation/NameGrammar.cs" Link="NameGrammar.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Generation/PlaceNameGenerator.cs" Link="PlaceNameGenerator.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Generation/NameGrammarContext.cs" Link="NameGrammarContext.cs" />
   </ItemGroup>
 </Project>

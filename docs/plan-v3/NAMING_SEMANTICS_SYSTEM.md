@@ -184,6 +184,15 @@
 - **学术依据**（research §23）：冰岛国家登记处/Ísland.is 属格父称；Cornell/Elon.io 俄语父称与正式顺序；Wiktionary/Slavic name suffixes 的 Саша 型非规则昵称；IFLA/Liverpool/UCSD 的汉语姓前式。
 - **验证**：`verifier/v40/FamilyDerivationCoreCheck`（Debug／Release）`FAMILY_DERIVATION_CORE_CHECK_OK assertions=8002 wiring=165`；v33–v39 同步保持全过（3630＋107 / 5129＋120 / 5366＋125 / 6354＋140 / 6920＋147 / 7832＋150 / 7903＋157）；16 个验证器工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1570`；EditMode `NamingGrammarTests` 新增 `DerivedNameSlots_SupportRootAndTruncate_FromLexiconAlternateForms`、`FamilyContext_FeedsPatronymic_AndSiblingNamesAreAvoided`、`DisplayStyle_AndFullName_RespectSurnameFirstLanguages`。
 
+## 5.11 非人物命名消费者：AnchorGenerator 与物产命名（D211）
+
+- **AnchorGenerator 去硬编码**：删除 `GenerateName(TileData, SiteMode, SettlementForm)` 与「山/海/原/润/干/丰/寨/营/城/村」字面量；新增注入委托 `NameResolver(TileData, SiteMode, SettlementForm)`，缺失/失败退回中性占位名 `settlement_<anchorId>`；生产聚落不再按中文「村」后缀拼「农场/庄园」。
+- **生成期接线**：`GameWorld.Generation.GenerateSettlements` 注入 `GenerateInitialSettlementName`，以 `NameGrammar.Generate(NamingScopes.Settlement, language, ctx, rng, out errors)` 走 settlement 格式；`ctx.placeSuffixSemantic` 按 `fort/city/port/home` 取值；rng 由 `DeterministicRandom.Create(randomSeed, 0, tile.tileIndex*31 + mode*7 + type)` 派生；生成期语言取 `ContentResolvers.Languages.All` 中 `languageId` 最小者。
+- **NameGrammar 新来源**：`scope:<命名域>` 按 `SemanticConceptCatalog.GetByScope` 与 `nameWeight` 从语言词库加权抽取域内可名词形；`goods:primary|origin` 从 `NameGrammarContext.goodsConceptId/goodsOrigin` 取值（primary 须为 goods 命名空间可名概念且核对词形）；`place:primary|<后缀键>` 读 `LanguageDef.placeSuffixes`；新增 `NameGrammar.Generate(scope, language, ctx, rng, out errors)` / `FindFormat`；`NameSlotRoles` 增 `item`。
+- **物产消费者**：新增 `Simulation.Generation/GoodsNaming`（`GoodsNaming.Generate`、`IsNameableGoodsConcept`、`CreateRng`），物产名 = `goods` 格式词形 + 可选产地/限定词；`DynamicGoodsRegistry.TryCreateAlloy` 增可选 `language/semanticConceptId/originName`，显式提供时走 `GoodsNaming`，旧默认名与旧测试保持兼容。
+- **内容与原型**：Laethis `Lexicon.csv` 41→84（补 43 个 goods 概念词形）；`NameFormats.json` 增 `laethis.settlement.generic`（`scope:settlement` + `place:primary`）与 `laethis.goods.generic`（`goods:primary` + 可选 `goods:origin`）；`NameFormatArchetypes.json` 增 `settlement.lexeme_suffix`、`goods.lexeme_origin`（14→16）；`NameFormatArchetypeCatalog` 对 Mod 覆盖同名原型 `Debug.LogWarning`。
+- **验证**：`verifier/v41/NonPersonNamingCoreCheck`（Debug／Release）`NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v33–v40 同步全过；16 个工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1571`；EditMode `NamingGrammarTests` 增 `GoodsNaming_AllGoodsConcepts_GenerateValidNames_WithOptionalOrigin`、`SettlementFormat_GeneratesViaSemanticScopeAndPlaceSuffix`。
+
 ## 6. 边界与后续
 
 已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
@@ -200,13 +209,15 @@
 
 已关闭（D210）：家庭上下文（`PersonNaming.ApplyFamilyContext`、`CharacterManager` 出生取名新重载 + 同辈/父母数据、新生儿姓氏走格式并可回退父姓）、派生方式 `none/suffix/root/truncate`（`NameSlotDef.derivation` + `NameDerivations` + `NameGrammar` 生成/校验共用）、`LexemeDef.alternateForms` 与 `Lexicon.csv` 第 4 列后向兼容解析、`PersonNaming.GetDisplayStyle` 与 `CharacterData.fullName` 姓前式显示、类型学样本 32→36、v40 验证器与 v33–v39 同步。
 
+已关闭（D211）：`AnchorGenerator` 去硬编码并注入 `NameResolver` 接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源、`Generate(scope,...)` 与 `item` 角色；新增 `GoodsNaming`、`goods`/`settlement` 格式与两条原型（14→16）；Laethis 词库补 43 个 goods 词形（41→84）、格式 2→4；`DynamicGoodsRegistry` 可选接入；原型目录 Mod 覆盖告警；v41 与 v33–v40 同步全过。
+
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
-1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
-2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
+1. ~~`AnchorGenerator.GenerateName` 切到同一套语义命名~~（D211 已完成）；生成期按文化归属命名仍待后续（当前取语言 id 最小者）。
+2. ~~物产命名（`goods` 域）~~（D211 已提供 `GoodsNaming` 与 `DynamicGoodsRegistry` 可选路径、53 个概念全部可生成）；库存界面/市场专名展示与产地词来源仍待后续。
 3. 音系/词形派生已补**后置后缀**（D206 `suffix`）与 **D210 的替代形/去词尾变格**（`alternateForms` + `truncate`/`root`：Александр→Саша、Jón→Jóns→Jónsson、Jóns→Jón）；**仍缺**：无词位替代形时的规则型截短、俄语 -ович 前的辅音交替、性别化姓氏词尾（Petrov/Petrova 类）自动派生。
    3b. 神格/神职/主保语义与姓名接线已完成（D207–D209：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`office:`/`nature:` 神名语素进入姓名语法并受宗教上下文约束）；**仍缺**：完整神祇群/节日/圣徒列表、`patronage` 在姓名/称谓中的消费者、`SaintDef` 主保字段。
 4. 人物名的家庭上下文：D210 已由 `Procreate` 把父/母名姓与同辈已用名写入上下文，父称/母称/继承家姓/父称姓可消费；**仍缺**：命名避讳字的真实内容来源（`LanguageDef`/文化暂无避讳表，`tabooCharacters` 只能由调用方显式提供）。
-5. `CharacterData.fullName` 已支持按语言主格式姓前显示（D210，`nameFamilyFirst`/`nameDisplaySeparator`，不改存储字段）；**仍缺**：王朝/政体/氏族命名、`goods` 物产命名。
+5. `CharacterData.fullName` 已支持按语言主格式姓前显示（D210，`nameFamilyFirst`/`nameDisplaySeparator`，不改存储字段）；`goods` 物产命名已由 `GoodsNaming` 与 `DynamicGoodsRegistry` 可选路径提供（D211）；**仍缺**：王朝/政体/氏族命名、库存/市场专名展示与产地词真实来源。
 6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
 7. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。

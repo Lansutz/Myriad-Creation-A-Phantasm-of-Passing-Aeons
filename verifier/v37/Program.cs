@@ -2563,7 +2563,7 @@ internal static class Program
 
         // ── 3. Laethis：词库 → 姓名语法 ──
         LanguageDef lang = BuildLaethisLanguage(root);
-        Assert(lang.lexicon.Count == 41, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
+        Assert(lang.lexicon.Count == 84, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
         var lexemeForms = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (LexemeDef lexeme in lang.lexicon)
         {
@@ -2576,13 +2576,16 @@ internal static class Program
         Assert(lexemeForms.ContainsKey("economy.metal.gold") && lexemeForms["economy.metal.gold"] == "Aur", "goods lexeme gold=Aur");
         Assert(lang.maleNames.Count == 20 && lang.femaleNames.Count == 20 && lang.familyNames.Count == 20 && lang.cityNames.Count == 15, "Laethis name pools load unchanged");
 
-        Assert(lang.nameFormats.Count == 2, "Laethis ships two person formats: " + lang.nameFormats.Count);
+        Assert(lang.nameFormats.Count == 4, "Laethis ships two person + settlement + goods formats: " + lang.nameFormats.Count);
         NameFormatDef male = FindNameFormat(lang, "laethis.person.male");
         NameFormatDef female = FindNameFormat(lang, "laethis.person.female");
         foreach (NameFormatDef format in lang.nameFormats)
         {
             Assert(format.languageId == lang.languageId, "format language matches: " + format.formatId);
-            Assert(format.scope == NamingScopes.Person && format.primary, "primary person format: " + format.formatId);
+            if (format.scope == NamingScopes.Person)
+            {
+                Assert(format.primary, "primary person format: " + format.formatId);
+            }
             List<string> formatErrors = NameGrammar.ValidateFormat(format, lang);
             Assert(formatErrors.Count == 0, "format validates: " + format.formatId + " :: " + string.Join("; ", formatErrors));
         }
@@ -3770,7 +3773,7 @@ internal static class Program
         NameFormatArchetypeCatalog.Initialize(streaming);
 
         // ── 1. 格式原型库：抽象格式而非文明名单；每条原型都有真实样本落到它上面 ──
-        Assert(NameFormatArchetypeCatalog.Count == 14, "D207: archetype library ships 14 abstract person formats, got " + NameFormatArchetypeCatalog.Count);
+        Assert(NameFormatArchetypeCatalog.Count == 16, "D211: archetype library ships 14 person + settlement + goods abstract formats, got " + NameFormatArchetypeCatalog.Count);
         foreach (string id in new[] { "person.mononym", "person.compound_given", "person.theophoric", "person.given_patronymic", "person.patronymic_given",
             "person.given_patronymic_family", "person.given_lineage_nisba", "person.given_family", "person.family_given", "person.family_generation_given",
             "person.given_family_epithet", "person.given_nickname", "person.given_double_family", "person.given_matronymic" })
@@ -3784,6 +3787,10 @@ internal static class Program
         foreach (NameFormatArchetypeDef archetype in NameFormatArchetypeCatalog.All)
         {
             Assert(seenIds.Add(archetype.archetypeId), "archetype ids are unique: " + archetype.archetypeId);
+            if (archetype.scope != NamingScopes.Person)
+            {
+                continue;
+            }
             Assert(archetype.scope == NamingScopes.Person, "archetype scope is person: " + archetype.archetypeId);
             Assert(!string.IsNullOrEmpty(archetype.label) && !string.IsNullOrEmpty(archetype.description), "archetype carries label + description: " + archetype.archetypeId);
             Assert(archetype.slots != null && archetype.slots.Count >= 1, "archetype has slots: " + archetype.archetypeId);
@@ -3810,12 +3817,16 @@ internal static class Program
             }
             Assert(_archetypeSampleHits.Contains(archetype.archetypeId), "every abstract format is instantiated by at least one sample: " + archetype.archetypeId);
         }
-        Assert(_archetypeSampleHits.Count == NameFormatArchetypeCatalog.Count, "all archetypes are hit by the typology samples: " + _archetypeSampleHits.Count);
+        Assert(_archetypeSampleHits.Count == 14, "all 14 person archetypes are hit by the typology samples: " + _archetypeSampleHits.Count);
 
         // ── 2. 真实消费者：Laethis 格式标注原型并通过校验；错配/未知/越权后缀被拒 ──
         LanguageDef laethis = BuildLaethisLanguage(root);
         foreach (NameFormatDef format in laethis.nameFormats)
         {
+            if (format.scope != NamingScopes.Person)
+            {
+                continue;
+            }
             Assert(format.archetypeId == "person.given_family", "Laethis format declares its archetype: " + format.formatId);
             Assert(NameFormatArchetypeCatalog.Matches(format.archetypeId, format), "Laethis format conforms to its archetype: " + format.formatId);
             Assert(NameGrammar.ValidateFormat(format, laethis).Count == 0, "Laethis format validates with the archetype catalog loaded: " + format.formatId);

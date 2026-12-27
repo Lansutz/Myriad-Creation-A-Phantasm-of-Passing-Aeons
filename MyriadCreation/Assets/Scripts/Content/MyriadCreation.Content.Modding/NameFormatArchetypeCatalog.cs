@@ -38,8 +38,8 @@ public static class NameFormatArchetypeCatalog
 		Reset();
 		if (!string.IsNullOrEmpty(streamingAssetsRoot) && Directory.Exists(streamingAssetsRoot))
 		{
-			LoadFile(ContentPaths.BasePath(streamingAssetsRoot, RelativePath));
-			LoadFile(ContentPaths.ModsPath(streamingAssetsRoot, RelativePath));
+			LoadFile(ContentPaths.BasePath(streamingAssetsRoot, RelativePath), false);
+			LoadFile(ContentPaths.ModsPath(streamingAssetsRoot, RelativePath), true);
 		}
 		_all.Clear();
 		_all.AddRange(_byId.Values);
@@ -271,7 +271,7 @@ public static class NameFormatArchetypeCatalog
 		return list != null && list.Contains(value);
 	}
 
-	private static void LoadFile(string path)
+	private static void LoadFile(string path, bool isMod)
 	{
 		if (!File.Exists(path))
 		{
@@ -289,6 +289,10 @@ public static class NameFormatArchetypeCatalog
 				if (archetype == null || string.IsNullOrEmpty(archetype.archetypeId))
 				{
 					continue;
+				}
+				if (isMod && _byId.ContainsKey(archetype.archetypeId))
+				{
+					Debug.LogWarning((object)("[NameFormatArchetypeCatalog] Mod 覆盖原型 " + archetype.archetypeId + " :: " + path));
 				}
 				_byId[archetype.archetypeId] = archetype;
 			}

@@ -43,6 +43,12 @@ public class AnchorGenerator
 
 	public const float FortressSpawnChance = 0.25f;
 
+	/// <summary>
+	/// D211：聚落命名解析器（由 Simulation 侧注入，World 程序集不直接依赖语言/语义内容）。
+	/// 入参为地块、选址模式、聚落形态；返回空串时退回中性占位名，不再使用旧硬编码中文地貌名。
+	/// </summary>
+	public Func<TileData, SiteMode, SettlementForm, string> NameResolver;
+
 	public AnchorGenerator(TileData[] tiles, int width, int height, Dictionary<int, Province> provinces, int seed)
 	{
 		_tiles = tiles;
@@ -135,9 +141,6 @@ public class AnchorGenerator
 				if (!foragerBaseline && TryGetIndependentEstateKind(key, i, out ProductionEstateKind estateKind))
 				{
 					string estateName = item8.settlementName;
-					if (estateName.EndsWith("村", StringComparison.Ordinal))
-						estateName = estateName.Substring(0, estateName.Length - 1);
-					estateName += estateKind == ProductionEstateKind.Farm ? "农场" : "庄园";
 					if (ProductionEstateFactory.TryCreateIndependent(estateKind, item8.anchorId,
 						estateName, null, out SettlementData estate, out _))
 					{
@@ -339,6 +342,11 @@ public class AnchorGenerator
 	{
 		ref TileData reference = ref _tiles[tileIndex];
 		int anchorId = nextId++;
+		string generatedName = NameResolver != null ? NameResolver(reference, mode, type) : null;
+		if (string.IsNullOrEmpty(generatedName))
+		{
+			generatedName = "settlement_" + anchorId;
+		}
 		AnchorData item = new AnchorData
 		{
 			anchorId = anchorId,
@@ -350,7 +358,7 @@ public class AnchorGenerator
 		SettlementData settlementData = new SettlementData
 		{
 			anchorId = anchorId,
-			settlementName = GenerateName(reference, mode, type),
+			settlementName = generatedName,
 			isCoastal = reference.isCoast,
 			siteMode = mode,
 			constructionProgress = 0f,
@@ -438,32 +446,4 @@ public class AnchorGenerator
 		return false;
 	}
 
-	private string GenerateName(TileData tile, SiteMode mode, SettlementForm type)
-	{
-		string text;
-		if (tile.elevation01 > 0.55f)
-		{
-			text = "山";
-		}
-		else
-		{
-			text = (tile.isCoast ? "海" : "原");
-		}
-		string text2;
-		if (tile.annualPrecipMm > 900f)
-		{
-			text2 = "润";
-		}
-		else
-		{
-			text2 = ((tile.annualPrecipMm < 300f) ? "干" : "丰");
-		}
-		return text + text2 + mode switch
-		{
-			SiteMode.FortifiedOutpost => "寨", 
-			SiteMode.TemporaryEncampment => "营", 
-			_ => (type == SettlementForm.City) ? "城" : "村", 
-		};
-	}
-}
 }

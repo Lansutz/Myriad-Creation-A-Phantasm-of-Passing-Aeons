@@ -2562,7 +2562,7 @@ internal static class Program
 
         // ── 3. Laethis：词库 → 姓名语法 ──
         LanguageDef lang = BuildLaethisLanguage(root);
-        Assert(lang.lexicon.Count == 41, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
+        Assert(lang.lexicon.Count == 84, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
         var lexemeForms = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (LexemeDef lexeme in lang.lexicon)
         {
@@ -2575,13 +2575,16 @@ internal static class Program
         Assert(lexemeForms.ContainsKey("economy.metal.gold") && lexemeForms["economy.metal.gold"] == "Aur", "goods lexeme gold=Aur");
         Assert(lang.maleNames.Count == 20 && lang.femaleNames.Count == 20 && lang.familyNames.Count == 20 && lang.cityNames.Count == 15, "Laethis name pools load unchanged");
 
-        Assert(lang.nameFormats.Count == 2, "Laethis ships two person formats: " + lang.nameFormats.Count);
+        Assert(lang.nameFormats.Count == 4, "Laethis ships two person + settlement + goods formats: " + lang.nameFormats.Count);
         NameFormatDef male = FindNameFormat(lang, "laethis.person.male");
         NameFormatDef female = FindNameFormat(lang, "laethis.person.female");
         foreach (NameFormatDef format in lang.nameFormats)
         {
             Assert(format.languageId == lang.languageId, "format language matches: " + format.formatId);
-            Assert(format.scope == NamingScopes.Person && format.primary, "primary person format: " + format.formatId);
+            if (format.scope == NamingScopes.Person)
+            {
+                Assert(format.primary, "primary person format: " + format.formatId);
+            }
             List<string> formatErrors = NameGrammar.ValidateFormat(format, lang);
             Assert(formatErrors.Count == 0, "format validates: " + format.formatId + " :: " + string.Join("; ", formatErrors));
         }

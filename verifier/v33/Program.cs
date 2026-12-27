@@ -2559,7 +2559,7 @@ internal static class Program
 
         // ── 3. Laethis：词库 → 姓名语法 ──
         LanguageDef lang = BuildLaethisLanguage(root);
-        Assert(lang.lexicon.Count == 41, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
+        Assert(lang.lexicon.Count == 84, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
         var lexemeForms = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (LexemeDef lexeme in lang.lexicon)
         {
@@ -2572,13 +2572,16 @@ internal static class Program
         Assert(lexemeForms.ContainsKey("economy.metal.gold") && lexemeForms["economy.metal.gold"] == "Aur", "goods lexeme gold=Aur");
         Assert(lang.maleNames.Count == 20 && lang.femaleNames.Count == 20 && lang.familyNames.Count == 20 && lang.cityNames.Count == 15, "Laethis name pools load unchanged");
 
-        Assert(lang.nameFormats.Count == 2, "Laethis ships two person formats: " + lang.nameFormats.Count);
+        Assert(lang.nameFormats.Count == 4, "Laethis ships two person + settlement + goods formats: " + lang.nameFormats.Count);
         NameFormatDef male = FindNameFormat(lang, "laethis.person.male");
         NameFormatDef female = FindNameFormat(lang, "laethis.person.female");
         foreach (NameFormatDef format in lang.nameFormats)
         {
             Assert(format.languageId == lang.languageId, "format language matches: " + format.formatId);
-            Assert(format.scope == NamingScopes.Person && format.primary, "primary person format: " + format.formatId);
+            if (format.scope == NamingScopes.Person)
+            {
+                Assert(format.primary, "primary person format: " + format.formatId);
+            }
             List<string> formatErrors = NameGrammar.ValidateFormat(format, lang);
             Assert(formatErrors.Count == 0, "format validates: " + format.formatId + " :: " + string.Join("; ", formatErrors));
         }
@@ -3147,6 +3150,11 @@ internal static class Program
         public List<NameFormatDef> formats = new List<NameFormatDef>();
     }
 
+    private class LanguageFile
+    {
+        public List<PlaceSuffixDef> placeSuffixes = new List<PlaceSuffixDef>();
+    }
+
     private static int ScopeCount(Dictionary<string, int> counts, string scope)
     {
         int n;
@@ -3195,6 +3203,18 @@ internal static class Program
             language.lexicon.Add(new LexemeDef(conceptId, form, parts.Length >= 3 ? parts[2].Trim() : "noun"));
         }
         var options = new JsonSerializerOptions { IncludeFields = true };
+        LanguageFile languageFile = JsonSerializer.Deserialize<LanguageFile>(File.ReadAllText(Path.Combine(dir, "Language.json")), options);
+        if (languageFile != null && languageFile.placeSuffixes != null)
+        {
+            for (int i = 0; i < languageFile.placeSuffixes.Count; i++)
+            {
+                PlaceSuffixDef suffix = languageFile.placeSuffixes[i];
+                if (suffix != null && !string.IsNullOrEmpty(suffix.semantic) && !string.IsNullOrEmpty(suffix.word))
+                {
+                    language.placeSuffixes.Add(new PlaceSuffixDef { semantic = suffix.semantic, word = suffix.word });
+                }
+            }
+        }
         NameFormatsFile wrapper = JsonSerializer.Deserialize<NameFormatsFile>(File.ReadAllText(Path.Combine(dir, "NameFormats.json")), options);
         if (wrapper != null && wrapper.formats != null)
         {

@@ -90,7 +90,7 @@ namespace MyriadCreation.Tests.EditMode
             LanguageDef lang = LoadLaethis();
             Assert.IsNotNull(lang.lexicon);
             Assert.GreaterOrEqual(lang.lexicon.Count, 30, "Lexicon.csv 应加载进 LanguageDef.lexicon");
-            Assert.AreEqual(2, lang.nameFormats.Count, "Laethis 应有 2 个主姓名格式");
+            Assert.AreEqual(4, lang.nameFormats.Count, "Laethis 应有 2 个人名格式 + 聚落格式 + 物产格式");
 
             foreach (NameFormatDef format in lang.nameFormats)
             {
@@ -1067,6 +1067,39 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual("毛", c.lastName);
             var legacy = new CharacterData { firstName = "John", lastName = "Smith" };
             Assert.AreEqual("John Smith", legacy.fullName, "D210：默认仍保持名 姓 旧式");
+        }
+
+        [Test]
+        public void GoodsNaming_AllGoodsConcepts_GenerateValidNames_WithOptionalOrigin()
+        {
+            LanguageDef lang = LoadLaethis();
+            int count = 0;
+            foreach (SemanticConceptDef def in SemanticConceptCatalog.GetByScope(NamingScopes.Goods))
+            {
+                string name = GoodsNaming.Generate(lang, def.conceptId, new Random(123), out var errors);
+                CollectionAssert.IsEmpty(errors, def.conceptId + " 物产名应合法：" + string.Join("; ", errors));
+                Assert.IsFalse(string.IsNullOrEmpty(name), def.conceptId + " 应生成非空物产名");
+                string withOrigin = GoodsNaming.Generate(lang, def.conceptId, new Random(123), out errors, "Vaelhold");
+                CollectionAssert.IsEmpty(errors, def.conceptId + " 带产地物产名应合法：" + string.Join("; ", errors));
+                Assert.AreEqual(name + " Vaelhold", withOrigin, "D211：物产名=词库词形+可选产地");
+                count++;
+            }
+            Assert.AreEqual(53, count, "D211：goods 53 个可命名概念全部可生成物产名");
+            Assert.AreEqual(string.Empty, GoodsNaming.Generate(lang, "nature.landform.mountain", new Random(1), out var badErrors),
+                "D211：不在 goods 命名空间的概念不能生成物产名");
+            Assert.IsNotEmpty(badErrors);
+        }
+
+        [Test]
+        public void SettlementFormat_GeneratesViaSemanticScopeAndPlaceSuffix()
+        {
+            LanguageDef lang = LoadLaethis();
+            var ctx = new NameGrammarContext { language = lang, placeSuffixSemantic = "home" };
+            string first = NameGrammar.Generate(NamingScopes.Settlement, lang, ctx, new Random(2026), out var errors);
+            string second = NameGrammar.Generate(NamingScopes.Settlement, lang, ctx, new Random(2026), out errors);
+            CollectionAssert.IsEmpty(errors);
+            Assert.AreEqual(first, second, "D211：同 seed 聚落名应确定性一致");
+            Assert.IsTrue(first.EndsWith("stead"), "D211：聚落名应拼上语境指定的地点后缀词，实际：" + first);
         }
     }
 }

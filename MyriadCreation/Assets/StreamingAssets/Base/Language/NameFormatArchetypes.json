@@ -636,6 +636,58 @@
           ]
         }
       ]
+    },
+    {
+      "archetypeId": "settlement.lexeme_suffix",
+      "scope": "settlement",
+      "label": "地名语素+地点后缀式",
+      "description": "聚落名：从 settlement 命名空间的语义词位取一个词干（地形或地方物产词，按 nameWeight 加权），再拼该语言的地点后缀词（home/city/port/fort/region 等）；后缀语义由上下文提供，格式本身不绑定具体语言词形。",
+      "slots": [
+        {
+          "role": "item",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "scope"
+          ]
+        },
+        {
+          "role": "epithet",
+          "required": false,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "place"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "goods.lexeme_origin",
+      "scope": "goods",
+      "label": "物产词位+可选产地/限定式",
+      "description": "物产名：核心词取当前物产语义概念的词形（goods:primary，不绑定某个货物），可选再接产地/限定词（goods:origin，如产地聚落名或品质词）。",
+      "slots": [
+        {
+          "role": "item",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "goods"
+          ]
+        },
+        {
+          "role": "epithet",
+          "required": false,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "goods"
+          ]
+        }
+      ]
     }
   ]
 }
