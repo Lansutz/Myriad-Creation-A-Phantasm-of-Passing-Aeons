@@ -124,7 +124,10 @@ public static class NameGrammar
 		return errors;
 	}
 
-	/// <summary>取词来源（pool:xxx / lexicon:conceptId / kin:xxx）是否可用。</summary>
+	/// <summary>
+	/// 取词来源（pool:xxx / lexicon:conceptId / kin:xxx / compound:a+b+...）是否可用。
+	/// compound 把多段来源拼成一个复合语素串（双词干名、神名式祈愿名、行辈字+名等），段间不加分隔符，最多 4 段且不可嵌套。
+	/// </summary>
 	public static bool ValidateSource(string source, LanguageDef language, out string error)
 	{
 		error = null;
@@ -145,6 +148,26 @@ public static class NameGrammar
 		{
 			error = "source 参数为空 " + source;
 			return false;
+		}
+		if (kind == "compound")
+		{
+			List<string> parts;
+			string splitError;
+			if (!SplitCompound(arg, out parts, out splitError))
+			{
+				error = splitError + " " + source;
+				return false;
+			}
+			for (int i = 0; i < parts.Count; i++)
+			{
+				string partError;
+				if (!ValidateSource(parts[i], language, out partError))
+				{
+					error = "compound 第 " + (i + 1) + " 段：" + partError;
+					return false;
+				}
+			}
+			return true;
 		}
 		if (kind == "pool")
 		{
@@ -277,16 +300,17 @@ public static class NameGrammar
 			{
 				errors.Add(valueError);
 			}
-			if (slot.role == NameSlotRoles.Given)
+			if (slot.role == NameSlotRoles.Given || slot.role == NameSlotRoles.Generation)
 			{
+				// 避讳作用于整个个人名（含行辈字，如汉语通字）；同辈重名只约束 given
 				if (!string.IsNullOrEmpty(ctx.tabooCharacters) && SharesCharacter(value, ctx.tabooCharacters))
 				{
 					errors.Add("名「" + value + "」含避讳字");
 				}
-				if (ctx.siblingGivenNames != null && ctx.siblingGivenNames.Contains(value))
-				{
-					errors.Add("名「" + value + "」与同辈同名");
-				}
+			}
+			if (slot.role == NameSlotRoles.Given && ctx.siblingGivenNames != null && ctx.siblingGivenNames.Contains(value))
+			{
+				errors.Add("名「" + value + "」与同辈同名");
 			}
 		}
 		string given = FirstValue(roles, values, NameSlotRoles.Given);
@@ -349,6 +373,26 @@ public static class NameGrammar
 		int colon = source.IndexOf(':');
 		string kind = colon > 0 ? source.Substring(0, colon) : source;
 		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		if (kind == "compound")
+		{
+			List<string> parts;
+			string splitError;
+			if (!SplitCompound(arg, out parts, out splitError))
+			{
+				return string.Empty;
+			}
+			StringBuilder sb = new StringBuilder();
+			for (int i = 0; i < parts.Count; i++)
+			{
+				string piece = PickValue(new NameSlotDef { source = parts[i] }, ctx, rng);
+				if (string.IsNullOrEmpty(piece))
+				{
+					return string.Empty;
+				}
+				sb.Append(piece);
+			}
+			return sb.ToString();
+		}
 		if (kind == "pool")
 		{
 			if (arg == "given")
@@ -425,6 +469,22 @@ public static class NameGrammar
 		int colon = source.IndexOf(':');
 		string kind = colon > 0 ? source.Substring(0, colon) : source;
 		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		if (kind == "compound")
+		{
+			List<string> parts;
+			string splitError;
+			if (!SplitCompound(arg, out parts, out splitError))
+			{
+				error = splitError + " " + source;
+				return false;
+			}
+			if (!CompoundMatches(parts, 0, value, 0, ctx))
+			{
+				error = "取值「" + value + "」无法按 " + source + " 的语素顺序拆分";
+				return false;
+			}
+			return true;
+		}
 		if (kind == "pool")
 		{
 			List<string> pool = null;
@@ -507,6 +567,68 @@ public static class NameGrammar
 			return false;
 		}
 		error = "未知 source 类型 " + source;
+		return false;
+	}
+
+	/// <summary>复合语素来源允许的最大段数：双词干已够用，4 段覆盖「神名+祈愿动词+修饰」这类长句名。</summary>
+	private const int MaxCompoundParts = 4;
+
+	/// <summary>把 compound 冒号后的参数拆成各语素来源（以 + 分隔）；至少 2 段、至多 4 段，且不允许嵌套 compound。</summary>
+	private static bool SplitCompound(string arg, out List<string> parts, out string error)
+	{
+		parts = new List<string>();
+		error = null;
+		if (string.IsNullOrEmpty(arg))
+		{
+			error = "compound 参数为空";
+			return false;
+		}
+		string[] raw = arg.Split('+');
+		if (raw.Length < 2)
+		{
+			error = "compound 至少需要两个语素";
+			return false;
+		}
+		if (raw.Length > MaxCompoundParts)
+		{
+			error = "compound 最多 " + MaxCompoundParts + " 个语素";
+			return false;
+		}
+		for (int i = 0; i < raw.Length; i++)
+		{
+			string part = raw[i] == null ? string.Empty : raw[i].Trim();
+			if (part.Length == 0)
+			{
+				error = "compound 第 " + (i + 1) + " 段为空";
+				return false;
+			}
+			if (part.StartsWith("compound:", StringComparison.Ordinal))
+			{
+				error = "compound 不允许嵌套 compound";
+				return false;
+			}
+			parts.Add(part);
+		}
+		return true;
+	}
+
+	/// <summary>校验一个复合串能否按顺序切分为各语素来源的合法取值（递归枚举切分点）。</summary>
+	private static bool CompoundMatches(List<string> parts, int index, string value, int offset, NameGrammarContext ctx)
+	{
+		if (index == parts.Count - 1)
+		{
+			string tail = value.Substring(offset);
+			return tail.Length > 0 && ValidateSlotValue(new NameSlotDef { source = parts[index] }, tail, ctx, out _);
+		}
+		for (int end = offset + 1; end < value.Length; end++)
+		{
+			string segment = value.Substring(offset, end - offset);
+			if (ValidateSlotValue(new NameSlotDef { source = parts[index] }, segment, ctx, out _)
+				&& CompoundMatches(parts, index + 1, value, end, ctx))
+			{
+				return true;
+			}
+		}
 		return false;
 	}
 

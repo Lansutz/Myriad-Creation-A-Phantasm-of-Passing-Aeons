@@ -349,7 +349,7 @@
 - 继续外提可编辑表（政体/阶层门槛等）；UI 文案走 Localization JSON；`RealmData` 可变字段逐步私有化；`DnaData` 仅保留旧档迁移；法律 Host 运行逻辑按需再拆。
 - 所有新增阈值带 `source/TODO_M05`。
 
-  **语言—命名—语义（D203/D204，见 `NAMING_SEMANTICS_SYSTEM.md`）**：`Language/SemanticConcepts.json`（131 个概念，63 个进入 person/dynasty/settlement/polity/goods 命名空间，锚点对 `Goods.json` 与 `PlaceNameGenerator` 地貌键）、`Language/<语言>/Lexicon.csv`、`NameFormats.json` 与 `NameGrammar` 校验/生成已落地；D204 已把 `CharacterManager.GenerateName`（经 `PersonNaming`，`NamingSeed/NamingDay` 由 `GameWorld` 注入，旧词池兜底）与 `PlaceNameGenerator`（词库地貌词、`nameWeight` 加权、`GenerateFromLanguage`，两处聚落创建优先组名、`FounderCity` 兜底）接入真实消费者；`AnchorGenerator`、`EpithetCatalog`、`goods` 域物产命名、音系派生与其他语言仍未切。
+  **语言—命名—语义（D203/D204/D205，见 `NAMING_SEMANTICS_SYSTEM.md`）**：`Language/SemanticConcepts.json`（150 个概念，89 个进入 person/dynasty/settlement/polity/goods 命名空间；锚点对 `Goods.json`、`PlaceNameGenerator` 地貌键、`Epithets.json`、`Titles.json`、`Traits.json`、`Religions.json` 的真实 id，D205 扩锚并新增 18 个品质/称号/图腾兽/神名要素/祈使动词概念）、`Language/<语言>/Lexicon.csv`、`NameFormats.json` 与 `NameGrammar` 校验/生成已落地，D205 补 `compound:` 复合语素来源（双词干/神名句子式/祈愿式/行辈字+复合名）与 `generation` 避讳、17 组文明 19 样本类型学验证库；D204 已把 `CharacterManager.GenerateName`（经 `PersonNaming`，`NamingSeed/NamingDay` 由 `GameWorld` 注入，旧词池兜底）与 `PlaceNameGenerator`（词库地貌词、`nameWeight` 加权、`GenerateFromLanguage`，两处聚落创建优先组名、`FounderCity` 兜底）接入真实消费者；`AnchorGenerator`、人物名未改走 compound、`goods` 域物产命名、affix/音系派生（-iin/-sson/-ović/Kosename）、宗教神祇名单与其他语言仍未切。
 
 ### 9.5 顺序与并行
 

@@ -1,0 +1,47 @@
+# v35 执行轨迹（只追加）
+
+[2026-12-27T08:10:00+08:00] command=write D205 slice sources: NameGrammar.cs (compound source: SplitCompound/CompoundMatches/MaxCompoundParts, ValidateSource/PickValue/ValidateSlotValue dispatch, taboo check extended to generation slot), SemanticConceptDef.cs + NameSlotDef.cs docs, SemanticConcepts.json (+18 concepts, 8 re-anchored: 131→150 total, 63→89 nameable), verifier/v33+Program.cs + verifier/v34+Program.cs (content counts 150/89/53/20/37/11/16 + epithet/title/trait/religion anchor-id checks), new verifier/v35 (NamingTypologyCoreCheck: compound checks + 17 civilization groups / 19 samples), NamingGrammarTests.cs (+2 tests, total 17)
+result=slice_written; product_files=NameGrammar.cs,NameSlotDef.cs,SemanticConceptDef.cs,SemanticConcepts.json,verifier/v33/Program.cs,verifier/v34/Program.cs,verifier/v35/*,NamingGrammarTests.cs
+exit_code=0
+
+[2026-12-27T08:20:00+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run --project verifier/v33/NamingGrammarCoreCheck.csproj -c Debug && dotnet run --project verifier/v34/NamingConsumersCoreCheck.csproj -c Debug (after count/anchor assertion sync)
+NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2376 wiring=107
+NAMING_CONSUMERS_CORE_CHECK_OK assertions=3875 wiring=120
+exit_code=0
+
+[2026-12-27T08:28:00+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run --project verifier/v35/NamingTypologyCoreCheck.csproj -c Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 3730: compound given Glor+Rik composes Glorik
+exit_code=1
+
+[2026-12-27T08:30:00+08:00] command=fix test expectation to the literal concatenation GlorRik (Glor + Rik, no case folding) and rerun v35 Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 3840: roman_tria_nomina: format validates :: 槽位 0 语言缺少 given 词池
+exit_code=1
+
+[2026-12-27T08:33:00+08:00] command=sample languages using pool:given need both male and female pools (ValidateSource requires both lists); TypologyLanguage gained femaleNames and the roman/arabic/mongol/ethiopian/tamil/akan/norse samples got their female pool; rerun v35 Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 3878: generation character colliding with a taboo character is rejected
+exit_code=1
+
+[2026-12-27T08:36:00+08:00] command=real gap fix in NameGrammar.ValidatePersonName: tabooCharacters now covers the generation slot as well (a generation character is part of the personal name); sibling duplicate check still given-only; rerun v35 Debug
+PACK_ANIMAL_MANIFEST_CORE_CHECK_FAILED ASSERT 3953: Unity EditMode tests cover compound sources and the typology samples
+exit_code=1
+
+[2026-12-27T08:40:00+08:00] command=add EditMode tests CompoundSource_JoinsSegmentsAndValidatesDecomposition + TypologySamples_CoverAncientAndModernNameStructures (NamingGrammarTests now 17 tests); rerun v35 Debug and Release
+Debug: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4109 wiring=125
+Release: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4109 wiring=125
+exit_code=0
+
+[2026-12-27T08:44:00+08:00] command=rerun all 33 historical csproj from v31 runs log 33-project block, Debug, PROJECT_ROOT/SAVE_SRC/GAMEWORLD_SRC(GameWorld.Core.cs)/ECONOMY_SRC, 4 parallel workers
+result=33_of_33_ok
+exit_code=0
+
+[2026-12-27T08:48:00+08:00] command=env PROJECT_ROOT SAVE_SRC GAMEWORLD_SRC ECONOMY_SRC dotnet run -c Debug for verifier/v28, verifier/v31, verifier/v32, verifier/v33, verifier/v34
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84; PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91; PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99; NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2376 wiring=107; NAMING_CONSUMERS_CORE_CHECK_OK assertions=3875 wiring=120
+exit_code=0
+
+[2026-12-27T08:50:00+08:00] command=python3 verifier/v1/verify_a2.py
+A2_VERIFY_OK files=15 asmdefs=19 guids=1565; A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+exit_code=0
+
+[2026-12-27T08:51:00+08:00] summary=D205_CORE_VERIFIERS_OK historical_regressions=38 (33 historical csproj + v28/v31/v32/v33/v34), failures=0 v35_debug=4109+125 v35_release=4109+125 v33=2376+107 v34=3875+120 v28=609+84 v31=679+91 v32=749+99 a2_guids=1565
+bounds=no independent reviewer sign-off; no real Unity COMPILE_OK; no EditMode/PlayMode; no full-world save roundtrip; no WebGL/browser/release acceptance; no affix/derivation suffix mechanism (Mongol -iin and Tamil initial borrowed from the following slot separator in samples); Kosename clipping not modelled; Religions.json still ships no deity list (divine element anchored to religionId only); CharacterManager/PlaceNameGenerator not switched to compound formats; Laethis NameFormats/Lexicon unchanged; AnchorGenerator still legacy hardcoded; goods-scope naming still has no consumer; D202/D203/D204 remain unaccepted
+exit_code=0

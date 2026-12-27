@@ -131,3 +131,52 @@
 - **-port**：古英语 `port`「港口、市镇」（拉丁 portus 借词），与既有 `CityNames.csv` 的 Vaelport 一致。置信度：中高（通用拉丁借词，未单列专条）。
 
 **用途**：D204 给 Laethis `Language.json` 的 `placeSuffixes` 选取 city→hold、port→port、fort→wick、region→mark、home→stead，使 `PlaceNameGenerator.GenerateFromLanguage` 能拼出与 `CityNames.csv` 同风格的地名（如 Vaelhold、Bramwick、Thornstead、Laemorport）。
+
+## 17. 姓名类型学：结构类型与古今文明样本（D205 补记）
+
+**结论**：人名并非只有「词池里抽一个词」一种形态。按成分数量（单名 / 双成分 / 多成分链）与成分功能（个人名、亲属来源、氏族、籍贯、称号、绰号）以及构造方式（原形 / 复合双词干 / 神名句子式与祈愿式 / 派生与缩短 / 历法日名 / 父名属格）两条轴看，古今文明基本都能落在同一套「角色槽位 + 取词来源」模型里；D205 为此给 `NameSlotDef.source` 补了 `compound:<src1>+<src2>[+…]` 复合语素来源，并给 `SemanticConceptDef.anchorKind` 补了 `epithet` / `title` / `trait` / `religion` 四种真实内容锚点，让「品质 / 身份 / 祈使」类语义要素有落点可进名字（见 §18 的锚点对照表）。下列条目按「类型 → 文明 → 出处」归纳，**只作证据，不下设计结论**。
+
+### 17.1 复合（dithematic）与单干（monothematic）
+
+- **古希腊**：个人名分男性 / 女性、神名式（theophoric）与非神名式、单纯名与复合双词干名（如 Theo-dōros「神 + 予」）、派生与缩短（hypocoristic）。来源：Ancient Greek Personal Names Part I（https://pdfs.semanticscholar.org/faee/d5fcbd17b4da76af84d5ed126cd298dabb00.pdf）。置信度：中高。
+- **安纳托利亚（赫梯/卢维）**：单干名、双干名（zweistämmig）、短名（Kurzname）、句子名（Satzname）、昵称（Kosename）与 Lallnamen 并存。来源：https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/anatolian-names/AA6E4A540ADAE192357EC3A93CEAAB25。置信度：中（书章级）。
+- **古伊朗**：前伊斯兰伊朗人名分单干与双干复合；复合名常由神名 / 名词词干 + 第二成分构成（如 Mithridates = Miθra + dāta「米特拉所予」）。来源：Iranica, Personal Names Iranian I（https://www.iranicaonline.org/articles/personal-names-iranian-i/）。置信度：中高。
+- **日耳曼 / 古英语**：dithematic（Æþelræd = æþele「高贵」+ rǣd「谋略」；Ælfred = ælf「精灵」+ rǣd）、monothematic、byname（绰号，后梗化为姓）、Kosename（缩短昵称）。来源：Jena 姓名学讲义（https://www.gw.uni-jena.de/phifakmedia/fakultaet/einrichtungen/institute/institut-fuer-germanistische-sprachwissenschaft/fotos-barbara/handout-onomastik-bis-personennamen-2019.pdf）· http://www.shturl.cc/30f404447b27356cb86f181e1842e2f7 · Kosename 条目 http://www.shturl.cc/529554bf008642d8e9ebae0a76fec85c。置信度：中高。
+- **凯尔特**：双词干复合名（Vercingetorix = ver-「上」+ cingeto-「战士」+ rix「王」；rix「王」是高频第二成分）。来源：http://www.shturl.cc/e7c9775326ae144a3420e3dc9038e008。置信度：中。
+
+### 17.2 神名式、句子式与祈愿式（theophoric / sentence / wish names）
+
+- **阿卡德 / 巴比伦**：男性名大量为「神名 + 谓语」的句子名与祈愿式（Nabû-iddin「那布赐予」、Nabû-bullissu「愿那布满他寿」、Šarru-lū-dari「愿王永存」）；女性名亦同型。来源：Babylonian Male Names（https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/babylonian-male-names/37528A72037F1E962F009A5201FBAB7F；PDF https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/37528A72037F1E962F009A5201FBAB7F/9781009291088c2_37-57.pdf/babylonian-male-names.pdf）· Babylonian Female Names（https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/babylonian-names/8FE6DC4D45F3962E918F2E8A62029250）· 社会层面（https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/social-aspects-of-babylonian-names/D7AB94F4D0B32FA2AF4852D1B4BE3983）。置信度：中高。
+- **苏美尔**：同样有神名式与句子式（城名/神名 + 动词或名词成分）。来源：Sumerian Names（https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/sumerian-names/A356A257436DF85A7C88152CAA36A143）。置信度：中。
+- **古埃及**：常见「神名 + 生命/概念」复合（Tut-ankh-Amun「阿蒙的生命之像」；Ramesses「拉所生」）；王名亦由神名 + 秩序概念构成（Maat-ka-Re）。来源：https://escholarship.org/content/qt42v9x6xp/qt42v9x6xp_noSplash_a633ca823fa216888113cc3a100b92c5.pdf · https://www.metmuseum.org/art/collection/search/549724。置信度：中。
+- **希伯来**：神名要素前缀（Yeho- / El-）与动词构成句子名（Yeho-natan「雅威赐予」）；父名以 ben/bat 引出。来源：https://biblicalhebrew.org/theophoric-names-in-the-hebrew-bible-divine-elements-in-human-identity.aspx · http://www.shturl.cc/70d9bcbe50728a2fdb7a864ca556a109 · 神名式总览 http://www.shturl.cc/c38c185311a185d635271d4f09ef4245。置信度：中高。
+- **斯拉夫**：Bogdan = bog「神」+ dan「给予」；亦常见「统治/神圣」义素复合（Vladislav 等）。属通行斯拉夫姓名学常识，本轮未单列新 URL，置信度：中。
+- **泰米尔与周边**：神名式亦见于达罗毗荼诸语（如 Murugan 等神名用作人名），本轮取材以父名首字母制样本为主。置信度：低中（仅作结构佐证）。
+
+### 17.3 多成分制、父名制与姓制
+
+- **古罗马**：tria nomina（praenomen + nomen gentilicium + cognomen）+ 可选 filiation（如 `M. f.`）+ tribus；cognomen 后渐固定为家族姓。来源：Salway, JRS 1994（https://discovery.ucl.ac.uk/id/eprint/114213/1/SalwayJRS1994.pdf）· https://www.diva-portal.org/smash/get/diva2:1514294/FULLTEXT01.pdf。置信度：高。
+- **阿拉伯**：ism + nasab（ibn/bint 父名链）+ nisba（籍贯 / 族属）+ laqab（尊号）。来源：http://www.shturl.cc/8f108dea2f3bf4266f2a6bff138b309c。置信度：中。
+- **父名制综述**：父名（patronymic）在两河流域、希腊、斯拉夫（-ovich/-ovna）、冰岛（-sson/-dóttir）、蒙古（属格 -iin/-yn 置于本名前，如 Tsakhiagiin Elbegdorj）、埃塞俄比亚（本名 + 父名，无姓）、泰米尔（父名首字母前置，如 `K. Duraisamy`）等语系/地区各有形态；有的作中间名、有的前置、有的带属格/派生词尾。来源：https://a.osmarks.net/content/wikipedia_en_all_maxi_2020-08/A/Patronymic · 蒙古 http://www.shturl.cc/07d789ada6c5dca1761e7b6d119471e6 · http://www.shturl.cc/a95a0e36852c67e100f4c6c8a1ce0310。置信度：中高（综述级）。
+- **汉语 / 朝鲜 / 日本**：姓在前，名中可嵌行辈字（同辈共用通字）；避讳约束讳名用字。来源：http://www.shturl.cc/51d0ca5f0ee965508a9fd2a6f04df276 · http://culture.people.com.cn/n/2014/0219/c172318-24400426.html · Leiden 避讳研究 https://scholarlypublications.universiteitleiden.nl/access/item:2962886/view · https://academicworks.cuny.edu/cgi/viewcontent.cgi?article=1039&context=bb_pubs。置信度：中高。
+- **诺斯 / 中世纪欧洲**：byname（绰号）固定为附加名，后梗化为姓（Thorstein rauði 一类）。见 §17.1 日耳曼条目。置信度：中。
+
+### 17.4 历法名与单名社会
+
+- **纳瓦特尔 / 玛雅**：260 天 tonalpohualli 历法日名（数字 + 20 日符，日符含动物/自然物，如狼、美洲虎、鹰）。来源：https://www.journals.uio.no/index.php/osla/article/download/318/443 · https://www.thearchaeologist.org/blog/100-mayan-names-and-their-profound-meanings。置信度：中。
+- **阿坎**：以出生日命名（Kwame、Ama 等日名单名）。来源：http://www.shturl.cc/0ee66daed62b4ae8fd3d71a90e55e6f4。置信度：中。
+
+## 18. 命名要素的模拟锚点对照（D205）
+
+D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实存在的表上（`SemanticConceptDef.anchorKind/anchorId`，verifier v33/v34/v35 逐条校验 id 存在）：
+
+| anchorKind | 锚点真源 | 现有条数 | 用作命名要素的概念 |
+|---|---|---|---|
+| `goods` | `Base/Goods/Goods.json` 的 `goodsId` | 62 | 53 个物产概念（D203 既有） |
+| `terrain` | `PlaceNameGenerator` 的 10 个地貌语义键 | 10 | 10 个地貌概念（D203 既有） |
+| `epithet` | `Base/Epithet/Epithets.json` 的 `id`（EpithetSystem 会赋予统治者） | 81 | 21 个概念：`quality.justice/great/glory/freedom/courage/mercy/patience/fortune/love/peace/holiness/beauty/protection/wisdom/poetry/piety`、`action.guard/fight/build`、`nature.animal.wolf/lion` |
+| `title` | `Base/Title/Titles.json` 的 `titleId` | 15 | 3 个概念：`society.roles.king/emperor/khagan` |
+| `trait` | `Base/Trait/Traits.json` 的 `traitId`（人物性格特质） | 108 | 1 个概念：`action.give` → `generous_2`（好施，作神名句子式里的「给予」） |
+| `religion` | `Base/Religion/Religions.json` 的 `religionId` | 45 | 1 个概念：`society.belief.divine`（神/神性，神名要素）→ `100` |
+
+**已知缺损（未修，记录在案）**：`FaithSystem.cs` 的运行时 `ReligionRuntimeData` 有 `deities`（`List<Deity>`）与 `chiefDeity` 字段，但 `Religions.json` 45 条内容**没有任何神祇名单**，所以神名要素目前只锚到「宗教」粒度（religionId），还落不到具体神名（宙斯/那布/雅威）。这是"内容缺损先于语义补全"的典型项，已登记在 `NAMING_SEMANTICS_SYSTEM.md` §6 后续清单，不在 D205 内伪造神名。

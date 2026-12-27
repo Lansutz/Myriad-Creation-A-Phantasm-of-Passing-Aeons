@@ -435,6 +435,32 @@
       "nameWeight": 3
     },
     {
+      "conceptId": "nature.animal.wolf",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "狼（图腾兽）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_wolf",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "nature.animal.lion",
+      "parentId": "nature.animal",
+      "semanticField": "nature",
+      "gloss": "狮（图腾兽）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_lion",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 4
+    },
+    {
       "conceptId": "nature.plant",
       "parentId": "nature",
       "semanticField": "nature",
@@ -1184,10 +1210,14 @@
       "parentId": "society.roles",
       "semanticField": "society",
       "gloss": "王",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "title",
+      "anchorId": "title_king",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "polity"
+      ],
+      "nameWeight": 7
     },
     {
       "conceptId": "society.roles.priest",
@@ -1238,6 +1268,57 @@
       "anchorId": "",
       "nameScopes": [],
       "nameWeight": 0
+    },
+    {
+      "conceptId": "society.roles.emperor",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "皇帝——最高世俗尊号",
+      "anchorKind": "title",
+      "anchorId": "title_emperor",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "polity"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "society.roles.khagan",
+      "parentId": "society.roles",
+      "semanticField": "society",
+      "gloss": "可汗/大汗——草原主权尊号",
+      "anchorKind": "title",
+      "anchorId": "title_khagan",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "polity"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "society.belief",
+      "parentId": "society",
+      "semanticField": "society",
+      "gloss": "信仰（分类节点，本身不具名）",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.divine",
+      "parentId": "society.belief",
+      "semanticField": "society",
+      "gloss": "神/神性——祈愿式神名的神名要素",
+      "anchorKind": "religion",
+      "anchorId": "100",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 8
     },
     {
       "conceptId": "kin.term",
@@ -1344,20 +1425,25 @@
       "parentId": "quality",
       "semanticField": "quality",
       "gloss": "自由",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_liberator",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 4
     },
     {
       "conceptId": "quality.glory",
       "parentId": "quality",
       "semanticField": "quality",
       "gloss": "荣耀",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_victorious",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 6
     },
     {
       "conceptId": "quality.fate",
@@ -1374,10 +1460,13 @@
       "parentId": "quality",
       "semanticField": "quality",
       "gloss": "正义",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_just",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 6
     },
     {
       "conceptId": "quality.new",
@@ -1404,10 +1493,14 @@
       "parentId": "quality",
       "semanticField": "quality",
       "gloss": "大",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_great",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "polity"
+      ],
+      "nameWeight": 6
     },
     {
       "conceptId": "quality.high",
@@ -1420,14 +1513,164 @@
       "nameWeight": 0
     },
     {
+      "conceptId": "quality.courage",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "勇气（勇敢者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_brave",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "quality.mercy",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "仁慈（仁慈者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_merciful",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.patience",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "忍耐（忍耐者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_patient",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "quality.fortune",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "幸运（幸运者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_fortunate",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.love",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "受爱戴（被爱者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_beloved",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.peace",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "和平（和平者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_peaceful",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.holiness",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "神圣（圣者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_saint",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.beauty",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "美（美男子/美人）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_handsome",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 4
+    },
+    {
+      "conceptId": "quality.protection",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "护佑（保护者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_protector",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.wisdom",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "智慧（学者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_scholar",
+      "nameScopes": [
+        "person",
+        "dynasty"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "quality.poetry",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "诗才（诗人）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_poet",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 3
+    },
+    {
+      "conceptId": "quality.piety",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "虔诚（虔诚者）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_pious",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 4
+    },
+    {
       "conceptId": "action.build",
       "parentId": "action",
       "semanticField": "action",
       "gloss": "建",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_builder",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 4
     },
     {
       "conceptId": "action.cross",
@@ -1444,10 +1687,12 @@
       "parentId": "action",
       "semanticField": "action",
       "gloss": "守",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_protector",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
     },
     {
       "conceptId": "action.dwell",
@@ -1464,10 +1709,24 @@
       "parentId": "action",
       "semanticField": "action",
       "gloss": "战",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
+      "anchorKind": "epithet",
+      "anchorId": "epithet_conqueror",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 5
+    },
+    {
+      "conceptId": "action.give",
+      "parentId": "action",
+      "semanticField": "action",
+      "gloss": "给予（好施）——祈愿式/神名祈使动词",
+      "anchorKind": "trait",
+      "anchorId": "generous_2",
+      "nameScopes": [
+        "person"
+      ],
+      "nameWeight": 6
     }
   ]
 }

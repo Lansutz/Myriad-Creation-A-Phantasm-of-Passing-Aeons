@@ -2398,7 +2398,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 131, "semantic inventory stays curated at 131 concepts, got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 150, "semantic inventory stays curated at 150 concepts, got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -2448,7 +2448,39 @@ internal static class Program
             }
         }
         string placeGeneratorSource = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Generation/PlaceNameGenerator.cs");
-        int nameableCount = 0, goodsAnchors = 0, terrainAnchors = 0;
+        var epithetIds = new HashSet<string>(StringComparer.Ordinal);
+        using (JsonDocument epithetDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(baseDir, "Epithet", "Epithets.json"))))
+        {
+            foreach (JsonElement entry in epithetDoc.RootElement.GetProperty("epithets").EnumerateArray())
+            {
+                epithetIds.Add(entry.GetProperty("id").GetString());
+            }
+        }
+        var titleIds = new HashSet<string>(StringComparer.Ordinal);
+        using (JsonDocument titleDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(baseDir, "Title", "Titles.json"))))
+        {
+            foreach (JsonElement entry in titleDoc.RootElement.GetProperty("titles").EnumerateArray())
+            {
+                titleIds.Add(entry.GetProperty("titleId").GetString());
+            }
+        }
+        var traitIds = new HashSet<string>(StringComparer.Ordinal);
+        using (JsonDocument traitDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(baseDir, "Trait", "Traits.json"))))
+        {
+            foreach (JsonElement entry in traitDoc.RootElement.GetProperty("traits").EnumerateArray())
+            {
+                traitIds.Add(entry.GetProperty("traitId").GetString());
+            }
+        }
+        var religionIds = new HashSet<string>(StringComparer.Ordinal);
+        using (JsonDocument religionDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(baseDir, "Religion", "Religions.json"))))
+        {
+            foreach (JsonElement entry in religionDoc.RootElement.GetProperty("religions").EnumerateArray())
+            {
+                religionIds.Add(entry.GetProperty("religionId").GetInt32().ToString());
+            }
+        }
+        int nameableCount = 0, goodsAnchors = 0, terrainAnchors = 0, epithetAnchors = 0, titleAnchors = 0, traitAnchors = 0, religionAnchors = 0;
         var scopeCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
         {
@@ -2467,6 +2499,26 @@ internal static class Program
                 Assert(placeGeneratorSource.Contains("\"" + def.anchorId + "\""), "terrain anchor is a real PlaceNameGenerator key: " + def.anchorId);
                 terrainAnchors++;
             }
+            else if (def.anchorKind == "epithet")
+            {
+                Assert(epithetIds.Contains(def.anchorId), "epithet anchor resolves to Epithets.json: " + def.conceptId);
+                epithetAnchors++;
+            }
+            else if (def.anchorKind == "title")
+            {
+                Assert(titleIds.Contains(def.anchorId), "title anchor resolves to Titles.json: " + def.conceptId);
+                titleAnchors++;
+            }
+            else if (def.anchorKind == "trait")
+            {
+                Assert(traitIds.Contains(def.anchorId), "trait anchor resolves to Traits.json: " + def.conceptId);
+                traitAnchors++;
+            }
+            else if (def.anchorKind == "religion")
+            {
+                Assert(religionIds.Contains(def.anchorId), "religion anchor resolves to Religions.json: " + def.conceptId);
+                religionAnchors++;
+            }
             else
             {
                 Assert(false, "unknown anchorKind: " + def.anchorKind + " @ " + def.conceptId);
@@ -2484,13 +2536,20 @@ internal static class Program
         }
         Assert(goodsAnchors == goodsIds.Count, "every goods entry has one anchored semantic concept: " + goodsAnchors + "/" + goodsIds.Count);
         Assert(terrainAnchors == 10, "all ten terrain suffix keys are anchored: " + terrainAnchors);
-        Assert(nameableCount == 63, "naming space stays curated at 63 concepts: " + nameableCount);
+        Assert(epithetAnchors == 21, "epithet anchors (quality/action/animal name elements): " + epithetAnchors);
+        Assert(titleAnchors == 3, "title anchors (rule roles): " + titleAnchors);
+        Assert(traitAnchors == 1, "trait anchor (give): " + traitAnchors);
+        Assert(religionAnchors == 1, "religion anchor (divine): " + religionAnchors);
+        Assert(nameableCount == 89, "naming space stays curated at 89 concepts: " + nameableCount);
         Assert(nameableCount * 10 < SemanticConceptCatalog.Count * 6, "naming space stays a minority of the catalog");
         Assert(ScopeCount(scopeCounts, NamingScopes.Goods) == 53, "goods scope: " + ScopeCount(scopeCounts, NamingScopes.Goods));
         Assert(ScopeCount(scopeCounts, NamingScopes.Settlement) == 20, "settlement scope");
-        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 11, "person scope");
-        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 7, "polity scope");
-        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 3, "dynasty scope");
+        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 37, "person scope: " + ScopeCount(scopeCounts, NamingScopes.Person));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 11, "polity scope: " + ScopeCount(scopeCounts, NamingScopes.Polity));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 16, "dynasty scope: " + ScopeCount(scopeCounts, NamingScopes.Dynasty));
+        Assert(SemanticConceptCatalog.IsNameable("quality.justice") && !SemanticConceptCatalog.IsNameable("quality.fate"), "epithet-anchored quality is nameable while unanchored fate stays conceptual");
+        Assert(SemanticConceptCatalog.IsNameable("society.roles.king") && SemanticConceptCatalog.IsNameable("society.belief.divine"), "title/religion anchored name elements are nameable");
+        Assert(SemanticConceptCatalog.Contains("society.belief") && !SemanticConceptCatalog.IsNameable("society.belief"), "belief is a category node, not a name element");
         Assert(SemanticConceptCatalog.GetByScope(NamingScopes.Goods).Count == 53, "scope index matches goods scope");
         Assert(SemanticConceptCatalog.IsNameable("economy.metal.gold") && !SemanticConceptCatalog.IsNameable("economy.metal.gold_ore"), "refined metal may be named, ore may not");
         Assert(SemanticConceptCatalog.Contains("economy.labor.slave") && !SemanticConceptCatalog.IsNameable("economy.labor.slave"), "slaves stay out of the naming space");
@@ -2554,7 +2613,9 @@ internal static class Program
         // ── 4. 词库来源：只有进入命名空间的概念词形才能进名字 ──
         string sourceError;
         Assert(NameGrammar.ValidateSource("lexicon:economy.metal.gold", lang, out sourceError), "anchored nameable concept may feed a name slot: " + sourceError);
-        Assert(!NameGrammar.ValidateSource("lexicon:quality.great", lang, out sourceError), "concept outside the naming space rejected as name source");
+        Assert(NameGrammar.ValidateSource("lexicon:quality.glory", lang, out sourceError), "epithet-anchored quality lexeme may feed a name slot: " + sourceError);
+        Assert(NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out sourceError), "title-anchored role lexeme may feed a name slot: " + sourceError);
+        Assert(!NameGrammar.ValidateSource("lexicon:quality.fate", lang, out sourceError), "concept outside the naming space rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:economy.labor.slave", lang, out sourceError), "slave rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:no.such.concept", lang, out sourceError), "unknown concept rejected as name source");
         Assert(!NameGrammar.ValidateSource("myth:zeus", lang, out sourceError), "unknown source kind rejected");

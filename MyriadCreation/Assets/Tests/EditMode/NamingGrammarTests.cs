@@ -423,5 +423,155 @@ namespace MyriadCreation.Tests.EditMode
             Assert.Greater(plain, desert, "nameWeight 应生效：plain(6) 应比 desert(2) 更常见");
             Assert.Greater(plain + desert, 0);
         }
+
+        [Test]
+        public void CompoundSource_JoinsSegmentsAndValidatesDecomposition()
+        {
+            LanguageDef lang = LoadLaethis();
+            string error;
+            Assert.IsTrue(NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:society.roles.king", lang, out error), error);
+            Assert.IsFalse(NameGrammar.ValidateSource("compound:lexicon:quality.glory", lang, out error), "单段 compound 应被拒");
+            Assert.IsFalse(NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:quality.fate", lang, out error), "未进命名空间的语素应被拒");
+            Assert.IsFalse(NameGrammar.ValidateSource("compound:compound:lexicon:quality.glory+lexicon:society.roles.king", lang, out error), "嵌套 compound 应被拒");
+
+            var format = new NameFormatDef
+            {
+                formatId = "test.person.compound",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "any",
+                separator = " ",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.glory+lexicon:society.roles.king", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, lang));
+            var ctx = new NameGrammarContext { isMale = true, language = lang, selfFamily = "Velsor" };
+            NameGrammarResult result = NameGrammar.GenerateParts(format, ctx, new Random(7));
+            CollectionAssert.IsEmpty(result.errors);
+            Assert.AreEqual("GlorRik", result.GetValue(NameSlotRoles.Given), "两段词形应直接相接");
+            Assert.AreEqual("GlorRik Velsor", result.display);
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(format, new List<string> { "given", "family" }, new List<string> { "GlorRik", "Velsor" }, ctx));
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(format, new List<string> { "given", "family" }, new List<string> { "RikGlor", "Velsor" }, ctx), "语素顺序颠倒应被拒");
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(format, new List<string> { "given", "family" }, new List<string> { "Glor", "Velsor" }, ctx), "只取半段词形应被拒");
+        }
+
+        [Test]
+        public void TypologySamples_CoverAncientAndModernNameStructures()
+        {
+            LoadLaethis(); // 载入语义概念目录，纳入命名空间的概念才可作语素
+
+            // 阿卡德/巴比伦：神名+祈愿动词的句子式名（Nabû-iddin）
+            var akkadianLang = new LanguageDef { languageId = "test_akkadian" };
+            akkadianLang.lexicon.Add(new LexemeDef("society.belief.divine", "Nab", "noun"));
+            akkadianLang.lexicon.Add(new LexemeDef("action.give", "iddin", "noun"));
+            var akkadian = new NameFormatDef
+            {
+                formatId = "test.akkadian",
+                languageId = akkadianLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:society.belief.divine+lexicon:action.give", separator = "" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(akkadian, akkadianLang));
+            var akkadianCtx = new NameGrammarContext { isMale = true, language = akkadianLang };
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(akkadian, new List<string> { "given" }, new List<string> { "Nabiddin" }, akkadianCtx));
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(akkadian, new List<string> { "given" }, new List<string> { "Nabid" }, akkadianCtx), "缺一段语素应被拒");
+            Assert.AreEqual("Nabiddin", NameGrammar.Generate(akkadian, akkadianCtx, new Random(3), out var akkadianErrors));
+            CollectionAssert.IsEmpty(akkadianErrors);
+
+            // 日耳曼：双词干名（Æþel-ræd）；凯尔特：战+王（Cingeto-rix）
+            var germanicLang = new LanguageDef { languageId = "test_germanic" };
+            germanicLang.lexicon.Add(new LexemeDef("quality.great", "Æþel", "adj"));
+            germanicLang.lexicon.Add(new LexemeDef("quality.wisdom", "ræd", "noun"));
+            var germanic = new NameFormatDef
+            {
+                formatId = "test.germanic",
+                languageId = germanicLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "any",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.great+lexicon:quality.wisdom", separator = "" },
+                },
+            };
+            var germanicCtx = new NameGrammarContext { isMale = true, language = germanicLang };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(germanic, germanicLang));
+            Assert.AreEqual("Æþelræd", NameGrammar.Generate(germanic, germanicCtx, new Random(1), out var germanicErrors));
+            CollectionAssert.IsEmpty(germanicErrors);
+
+            // 希伯来：神名+动词 + ben 父名
+            var hebrewLang = new LanguageDef { languageId = "test_hebrew" };
+            hebrewLang.lexicon.Add(new LexemeDef("society.belief.divine", "Yeho", "noun"));
+            hebrewLang.lexicon.Add(new LexemeDef("action.give", "natan", "noun"));
+            var hebrew = new NameFormatDef
+            {
+                formatId = "test.hebrew",
+                languageId = hebrewLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:society.belief.divine+lexicon:action.give", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", separator = " ben " },
+                },
+            };
+            var hebrewCtx = new NameGrammarContext { isMale = true, language = hebrewLang, fatherGiven = "David" };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(hebrew, hebrewLang));
+            Assert.AreEqual("Yehonatan ben David", NameGrammar.Generate(hebrew, hebrewCtx, new Random(1), out var hebrewErrors));
+            CollectionAssert.IsEmpty(hebrewErrors);
+
+            // 汉语：姓 + 行辈字 + 复合名；避讳同时约束行辈字
+            var chineseLang = new LanguageDef { languageId = "test_chinese_d205" };
+            chineseLang.familyNames.Add("王");
+            chineseLang.femaleNames.Add("秀兰");
+            chineseLang.lexicon.Add(new LexemeDef("quality.patience", "仁", "noun"));
+            chineseLang.lexicon.Add(new LexemeDef("quality.wisdom", "智", "noun"));
+            chineseLang.lexicon.Add(new LexemeDef("quality.courage", "勇", "noun"));
+            var chinese = new NameFormatDef
+            {
+                formatId = "test.chinese.generation",
+                languageId = chineseLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "any",
+                separator = "",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Generation, source = "lexicon:quality.patience", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.wisdom+lexicon:quality.courage", separator = "" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(chinese, chineseLang));
+            var chineseCtx = new NameGrammarContext { isMale = true, language = chineseLang };
+            Assert.AreEqual("王仁智勇", NameGrammar.Generate(chinese, chineseCtx, new Random(1), out var chineseErrors));
+            CollectionAssert.IsEmpty(chineseErrors);
+            var tabooCtx = new NameGrammarContext { isMale = true, language = chineseLang, tabooCharacters = "仁" };
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(chinese, new List<string> { "family", "generation", "given" }, new List<string> { "王", "仁", "智勇" }, tabooCtx), "避讳字不得出现在行辈字上");
+
+            // 纳瓦特尔/玛雅：历法日符单名（mononym）
+            var nahuatlLang = new LanguageDef { languageId = "test_nahuatl" };
+            nahuatlLang.lexicon.Add(new LexemeDef("nature.animal.wolf", "Cuetlachtli", "noun"));
+            var nahuatl = new NameFormatDef
+            {
+                formatId = "test.nahuatl",
+                languageId = nahuatlLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:nature.animal.wolf", separator = "" },
+                },
+            };
+            var nahuatlCtx = new NameGrammarContext { isMale = true, language = nahuatlLang };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(nahuatl, nahuatlLang));
+            Assert.AreEqual("Cuetlachtli", NameGrammar.Generate(nahuatl, nahuatlCtx, new Random(1), out var nahuatlErrors));
+            CollectionAssert.IsEmpty(nahuatlErrors);
+        }
     }
 }
