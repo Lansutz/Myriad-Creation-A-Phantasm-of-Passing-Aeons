@@ -831,5 +831,57 @@ namespace MyriadCreation.Tests.EditMode
             };
             CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(matronymic, lang), "本名+母名(+后缀)应落入母名式");
         }
+
+        [Test]
+        public void ReligionContext_GatesOfficeAndNatureTheophoricMorphemes()
+        {
+            LanguageDef lang = LoadLaethis();
+            string error;
+            Assert.IsTrue(NameGrammar.ValidateSource("compound:office:society.belief.office.cosmic.creator+lexicon:quality.glory", lang, out error),
+                "D209：神职叶子 + 可命名语素应可组成复合来源：" + error);
+            Assert.IsTrue(NameGrammar.ValidateSource("compound:nature:society.belief.nature.cosmic.light+lexicon:quality.great", lang, out error),
+                "D209：神格叶子 + 可命名语素应可组成复合来源：" + error);
+            Assert.IsFalse(NameGrammar.ValidateSource("office:society.belief.office.cosmic.creator", lang, out error),
+                "D209：office: 不允许脱离 compound 单独作槽位来源");
+            Assert.IsFalse(NameGrammar.ValidateSource("compound:office:society.belief.office.cosmic+lexicon:quality.glory", lang, out error),
+                "D209：分类节点不能作神职语素");
+            Assert.IsFalse(SemanticConceptCatalog.IsNameable("society.belief.office.cosmic.creator")
+                && SemanticConceptCatalog.IsNameable("society.belief.nature.cosmic.light"),
+                "D209：神职/神格仍不进入语义命名空间");
+
+            var officeFormat = new NameFormatDef
+            {
+                formatId = "test.d209.office",
+                archetypeId = "person.theophoric",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:office:society.belief.office.cosmic.creator+lexicon:quality.glory", separator = "" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(officeFormat, lang), "D209：带神职语素的复合名应符合神名祈愿式原型");
+            officeFormat.archetypeId = "person.compound_given";
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(officeFormat, lang), "D209：双词干式仍禁止神性语素（含 office:）");
+            officeFormat.archetypeId = "person.theophoric";
+
+            var ctx = new NameGrammarContext { isMale = true, language = lang };
+            PersonNaming.ApplyFaithContext(ctx, 100, "society.belief.office.cosmic.creator", "society.belief.nature.cosmic.light", "");
+            Assert.AreEqual(100, ctx.religionId);
+            Assert.AreEqual("AelGlor", NameGrammar.Generate(officeFormat, ctx, new Random(1), out var errors), "D209：主神神职契合时应生成神名式：" + string.Join(";", errors));
+            CollectionAssert.IsEmpty(errors);
+            string noContextName = NameGrammar.Generate(officeFormat, new NameGrammarContext { isMale = true, language = lang }, new Random(1), out var noContextErrors);
+            Assert.AreEqual(string.Empty, noContextName, "D209：没有宗教上下文时不得凭空生成神名");
+            Assert.IsNotEmpty(noContextErrors);
+            var wrongCtx = new NameGrammarContext
+            {
+                isMale = true, language = lang,
+                primaryOfficeConceptId = "society.belief.office.warfare.war_god",
+                primaryNatureConceptId = "society.belief.nature.cosmic.light",
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(officeFormat, new List<string> { "given" }, new List<string> { "AelGlor" }, wrongCtx),
+                "D209：宗教上下文神职不同则应拒绝该神名");
+        }
     }
 }

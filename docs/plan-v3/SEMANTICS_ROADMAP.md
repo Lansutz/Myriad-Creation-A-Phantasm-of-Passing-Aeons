@@ -2,11 +2,12 @@
 
 > 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
 
-## 已完成基线（截至 D208）
+## 已完成基线（截至 D209）
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
 - 姓名格式原型 14 条（按结构命名、来源放宽），类型学样本 30 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验。
-- 验证器 v33–v38 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150`。
+- 验证器 v33–v39 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150`；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`。
+- D209 已完成：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、Laethis 词库 41 行、命名空间仍 86）、原型兼容、样本 30→32、EditMode 增测试。
 
 ## D209 神职/神格进入姓名语法（宗教上下文 → theophoric 名称）
 

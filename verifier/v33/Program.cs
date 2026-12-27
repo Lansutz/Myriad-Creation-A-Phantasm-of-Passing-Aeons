@@ -2559,7 +2559,7 @@ internal static class Program
 
         // ── 3. Laethis：词库 → 姓名语法 ──
         LanguageDef lang = BuildLaethisLanguage(root);
-        Assert(lang.lexicon.Count == 35, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
+        Assert(lang.lexicon.Count == 41, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
         var lexemeForms = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (LexemeDef lexeme in lang.lexicon)
         {

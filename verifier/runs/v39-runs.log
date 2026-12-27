@@ -1,0 +1,39 @@
+=== D209 v39 运行轨迹（2026-12-27）
+
+# 1) 旧验证器 v33–v38 断言 Laethis Lexicon.csv 恰为 35 行 → 同步为 41 行（D209 增 6 个神职/神格词形）
+# 2) 旧验证器 v34–v38 文本断言 CharacterManager 旧签名 "private string GenerateName(int cultureId, int type)"
+#    与旧调用 "PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId)"
+#    → 同步为新签名（faithId = -1）与带 ctx 的调用
+# 3) 最终通过记录（本环境可定位 15 个 verifier 工程：v23–v28、v31–v39）
+
+=== Debug 全量（15 工程，xargs -P4） ===
+v23 IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+v24 TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+v25 CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+v26 WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+v27 LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+v28 PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+v31 PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+v32 PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3630 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5129 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5366 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6354 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=6920 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150
+v39 RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157
+
+=== Release 复跑（v33–v39） ===
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3630 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5129 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5366 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6354 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=6920 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150
+v39 RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157
+
+=== A2 ===
+A2_VERIFY_OK files=15 asmdefs=19 guids=1570
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+（未做：真实 Unity COMPILE_OK / EditMode / PlayMode、存档往返、WebGL）

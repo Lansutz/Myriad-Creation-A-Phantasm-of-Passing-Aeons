@@ -268,3 +268,21 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 - **宗教样本错误**：`Religions.json` 403 宗教名被误写——该宗教实为**道教**（张道陵—天师道—正一盟威之道；正一道/全真道为其后起的宗派）。D208 正名为「道教」、学派改为「天师道（正一盟威之道）」、创建者改为「张道陵」，并移除「黄老道」作为其身份标签。依据：道教史通行叙述（张道陵创天师道/五斗米道，后世分正一、全真）与 §21.1 的道教神谱来源；置信度：高。
 - **姓名类型学样本纠错**：① 古埃及 `Atenmaat` 不是可考的埃及人名类型，改为真实神名式 **Amenhotep**（Amen + hotep「阿蒙满足」，新王国常见王名/人名构式）；② 阿拉伯 `al-Hāšim` 是族名而非 nisba 形容词形式，改为 **al-Hāšimī**；③ 「纳瓦特尔/玛雅」混淆了两个文明，Cuetlachtli 是纳瓦特尔（阿兹特克）二十日符之一（狼），改为「纳瓦特尔（阿兹特克）」；④ 新增古诺斯母名式 **Loki Laufeyjarson**（Laufey + jarson，母名属格 + son，真实 attested 构式），与父名式形成对称。置信度：中高（构式与示例均来自常见神话/人名资料，具体拼写依通行拉丁转写）。
 - **格式普适化**：D207 的 14 条原型中有以文明命名的 id（dithematic、nasab_nisba、family_compound_given、given_family_two、family_generation_compound），且 given 槽不允许复合名、family 槽不允许亲属来源，导致「复合本名+家姓」「家姓+复合本名」不得不各自单列一条。D208 改为按结构命名（compound_given / given_lineage_nisba / family_given / family_generation_given / given_double_family），放宽来源形状（given 可接复合名、family 可承自父母、patronymic 可接复合名），新增 `person.given_matronymic`；14 条原型仍是「从样本抽象出的格式」，样本只是实例（v38 断言 30 个样本逐一落原型、14 条原型全被命中）。置信度：中高（类型学归类，不依赖单一文献）。
+
+## 22. 神名式姓名（theophoric names）的词素结构、宗教上下文与 office/nature 来源（D209，2026-12-27）
+
+### 22.1 学术依据：神名式姓名如何构成
+
+- **定义**：神名式姓名（theophoric name，希腊语 theophoros「带着神的」）是包含神名、神的称号或另一 divine element（神性语素）的人名，可表达陈述、祈愿或人与神的关系。它不是「信哪个教的证明」——名字里有某个神性语素不能单独推出持有者的信仰归属；结构必须在原语言里判定，不能凭表面相似推断（IL Archive「Theophoric name」：https://ilarchive.com/en/entities/theophoric-name；aiwiki「Theophoric names」：https://aiwiki.page/en/theophoric-names/；置信度：高）。
+- **古希腊（LGPN）**：牛津希腊人名词典项目把神名式列为最古老、最常见的一类希腊名：既有基于神名的形容词式（Apollonios / Dionysios / Demetrios），也有复合式——神名/神性语素在前，后接 -genes、-dotos/-doros（「给/赠」）、-philos（「被爱/爱」）、-kles（「名声」）、-phanes（「显现」）等；神名部分**从不后置**。除具体神名外还有「中性神名式」用泛称 theos（Theo-genes、Theo-doros、Theo-kles），新神传入也会进入名式（Isi-doros）。来源：LGPN, “The 'meanings' of names”（https://www.lgpn.ox.ac.uk/meanings-names）。置信度：高。
+- **阿卡德/巴比伦（Cambridge）**：Knut L. Tallqvist 统计 84 个神名可进入人名，但常用者少；典型类型 **DN-iddin**「某神已赐予」可替换为 Anu-iddin、Bēl-iddin、Ea-iddin、Nabû-iddin 等。选择哪个神作语素受个人偏好、地方习俗、历史趋势、社会身份影响；**通常男性会把家乡的主神/主女神写入名字**，也有按职业神、神阶或出生顺序选择的情形。来源：Cambridge Core, “Chapter 2 Babylonian Male Names”（https://core-cms.prod.aop.cambridge.org/core/services/aop-cambridge-core/content/view/37528A72037F1E962F009A5201FBAB7F/9781009291088c2_37-57.pdf/babylonian_male_names.pdf）。置信度：高。
+- **西北闪米特/希伯来**：神性语素主要是 ʾEl 与 YHWH 的缩短形式（前缀 Yeho-/Yo-，后缀 -yahu/-yah），可出现在祈使动词前（Yeho-natan「YHWH 已赐予」、Yeho-chanan）或后（Netan-yah、Zekhar-yah）；另有 Baal、Yam、Zedek 等或外族神名作语素（Wikipedia / Theophory in the Bible 等：http://www.shturl.cc/2b3f75a35e9895f4fcd57d84cf73c78f；https://www.marefa.org/Theophoric_name）。置信度：中高。
+- **古埃及与美索不达米亚长句名**：Amenhotep（Amen + hotep「阿蒙满足」）、Nabû-kudurri-uṣur（「那布，保护我的继承人」）等表明神名式可以是「神名 + 动词/祈愿式/属性」的多段结构（Wikipedia theophoric 条目与 aiwiki；置信度：中高）。
+- **对系统的含义**：神名式不是某一语言的专有格式，而是「神性语素 + 祈愿/属性/动词语素（可前置/后置）」的通用结构；神性语素可由泛称（theos / ilu / el）、神职、神格或具体神名充当。本系统不存具体神名（D206/D207），故用 **神职 `office:` / 神格 `nature:`** 作为神性语素，用语言词库提供其词形；选择哪个神作为语素由人物所属宗教的**主神神职/神格**决定（对应剑桥材料「通常取家乡主神」的观察）；不把神名写死进格式或代码。
+
+### 22.2 系统映射（D209 实际实现）
+
+- `NameGrammarContext` 增 `religionId`（信仰 id，默认 -1）与 `primaryOfficeConceptId`、`primaryNatureConceptId`、`patronageConceptId`；`PersonNaming.ApplyFaithContext` 写入；`CharacterManager.BuildNameContext` 从 `FaithResolver(faithId)` 的 `chiefDeityOffice` 与匹配的 `Deity` 条目取值；`GameWorld` 注入 `_characterManager.FaithResolver = GetFaithSystem`。
+- `NameGrammar` 增 `office:&lt;概念&gt;`、`nature:&lt;概念&gt;` 来源：必须是 `society.belief.office.*`/`society.belief.nature.*` 的**叶子**（不能分类节点、不能是已退役混合 id、不能进命名空间），**只允许出现在 `compound:` 段内**；生成/校验时要求该概念等于上下文中的主神神职/神格，否则拒绝（无上下文不得凭空造神名）；词形来自语言 `Lexicon.csv`（Laethis 增 6 行：creator→Ael、light→Lux、war_god→Bell、wisdom→Vid、healing→Med、fortune→Fel），这些概念仍不可命名（`IsNameable` 仍只 86，29.4%）。
+- `NameFormatArchetypeCatalog`：`office`/`nature` 段在语义上等价于「神性语素」——`person.theophoric` 的 `requiredConcepts`（`society.belief.divine`）由 office/nature 满足，`person.compound_given` 的 `forbiddenConcepts`（`society.belief.divine`）同样禁止 office/nature；`compoundSegmentKinds` 放宽纳入 office/nature，使 theophoric / given_patronymic 等带神性复合 given 的格式可命中。
+- 新增类型学样本 31–32：`d209_theophoric_office_creator_glory`（Ael+Glor）、`d209_theophoric_nature_light_great`（Lux+Mor），由真实 `Religions.json` 100（创造主神职 + 光明神格）上下文驱动；`PersonNaming`、`CharacterManager`、`GameWorld` 接线与 EditMode 测试同步。验证见 `verifier/v39/ACCEPTANCE.md`。

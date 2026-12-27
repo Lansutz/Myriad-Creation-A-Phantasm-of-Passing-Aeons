@@ -2563,7 +2563,7 @@ internal static class Program
 
         // ── 3. Laethis：词库 → 姓名语法 ──
         LanguageDef lang = BuildLaethisLanguage(root);
-        Assert(lang.lexicon.Count == 35, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
+        Assert(lang.lexicon.Count == 41, "Laethis Lexicon.csv rows: " + lang.lexicon.Count);
         var lexemeForms = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (LexemeDef lexeme in lang.lexicon)
         {
@@ -2960,9 +2960,9 @@ internal static class Program
         // ── 6. 真实消费者接线（文本断言） ──
         string characterManager = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/CharacterManager.cs");
         Assert(!characterManager.Contains("static string GenerateName"), "GenerateName is an instance method bound to world naming state");
-        string generateName = Between(characterManager, "private string GenerateName(int cultureId, int type)", "public void CreateInitialRulers");
+        string generateName = Between(characterManager, "private string GenerateName(int cultureId, int type, int faithId = -1)", "public void CreateInitialRulers");
         Assert(generateName.Contains("ContentResolvers.Languages.TryGet(value.data.languageId, out var language)")
-            && generateName.Contains("PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId)")
+            && generateName.Contains("PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId, ctx)")
             && generateName.Contains("if (text.Length > 0)")
             && generateName.Contains("return ContentQueries.GetRandomName(value, type);"),
             "character naming resolves culture→language→person names with legacy pool fallback"); _wiring++;

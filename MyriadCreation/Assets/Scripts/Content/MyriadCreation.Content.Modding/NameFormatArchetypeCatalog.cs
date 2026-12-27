@@ -181,10 +181,22 @@ public static class NameFormatArchetypeCatalog
 			{
 				return false;
 			}
+			return true;
 		}
-		else if (HasRequiredConcepts(slot))
+		if (kind == "office" || kind == "nature")
 		{
-			// 必需语义词只能由 lexicon 段满足
+			// D209：神职/神格语素在语义上属于「神性语素」：受 divine 的 required/forbidden 约束
+			if (Contains(slot.forbiddenConcepts, arg) || Contains(slot.forbiddenConcepts, "society.belief.divine"))
+			{
+				return false;
+			}
+			return !HasRequiredConcepts(slot)
+				|| Contains(slot.requiredConcepts, arg)
+				|| Contains(slot.requiredConcepts, "society.belief.divine");
+		}
+		if (HasRequiredConcepts(slot))
+		{
+			// 必需语义词只能由 lexicon / office / nature 段满足
 			return false;
 		}
 		return true;
@@ -229,6 +241,18 @@ public static class NameFormatArchetypeCatalog
 					return false;
 				}
 				if (Contains(slot.requiredConcepts, value))
+				{
+					requiredSatisfied = true;
+				}
+			}
+			else if (kind == "office" || kind == "nature")
+			{
+				// D209：office:/nature: 在格式原型中等价于神性语素
+				if (Contains(slot.forbiddenConcepts, value) || Contains(slot.forbiddenConcepts, "society.belief.divine"))
+				{
+					return false;
+				}
+				if (Contains(slot.requiredConcepts, value) || Contains(slot.requiredConcepts, "society.belief.divine"))
 				{
 					requiredSatisfied = true;
 				}

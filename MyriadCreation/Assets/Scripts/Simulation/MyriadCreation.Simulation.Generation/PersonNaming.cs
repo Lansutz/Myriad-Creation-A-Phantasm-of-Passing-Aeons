@@ -108,11 +108,33 @@ public static class PersonNaming
 	}
 
 	/// <summary>
+	/// D209：把人物所属信仰的命名上下文写入 ctx：religionId 记录信仰 id，主神神职/神格/主保分别落到对应字段。
+	/// 只有与主神神职/神格一致的 office:/nature: 语素才可进入名字；空串表示该信仰没有对应语义（如佛教、原始崇拜）。
+	/// </summary>
+	public static void ApplyFaithContext(NameGrammarContext ctx, int religionId, string officeConceptId, string natureConceptId, string patronageConceptId)
+	{
+		if (ctx == null)
+		{
+			return;
+		}
+		ctx.religionId = religionId;
+		ctx.primaryOfficeConceptId = officeConceptId ?? string.Empty;
+		ctx.primaryNatureConceptId = natureConceptId ?? string.Empty;
+		ctx.patronageConceptId = patronageConceptId ?? string.Empty;
+	}
+
+	/// <summary>
 	/// 人物取名消费者入口（CharacterManager.GenerateName 调用）：type 0=男名 1=女名 2=姓。
 	/// 由 (seed, day, entityId, type) 派生确定性随机经主格式生成，返回该角色应取的那一段（2 取 family 槽）；
 	/// 语言无可用人名格式、组合不合法或取不到该段时返回 ""，调用方回退旧词池。
 	/// </summary>
 	public static string GenerateNamePart(LanguageDef language, int type, int seed, int day, int entityId)
+	{
+		return GenerateNamePart(language, type, seed, day, entityId, new NameGrammarContext());
+	}
+
+	/// <summary>D209：带宗教上下文（由 ApplyFaithContext 填充）的取名入口；神名祈愿式主格式据此取主神神职/神格词形。</summary>
+	public static string GenerateNamePart(LanguageDef language, int type, int seed, int day, int entityId, NameGrammarContext ctx)
 	{
 		if (!HasPersonFormat(language))
 		{
@@ -120,7 +142,7 @@ public static class PersonNaming
 		}
 		Random rng = DeterministicRandom.Create(seed, day, entityId * 131 + type * 17 + 7);
 		bool isMale = type != 1;
-		if (!TryGenerate(language, isMale, new NameGrammarContext(), rng, out string given, out string family, out _))
+		if (!TryGenerate(language, isMale, ctx ?? new NameGrammarContext(), rng, out string given, out string family, out _))
 		{
 			return string.Empty;
 		}

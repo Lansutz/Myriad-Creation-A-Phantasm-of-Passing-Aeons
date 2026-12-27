@@ -1,7 +1,7 @@
-# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207 + D208）
+# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207 + D208 + D209）
 
-> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207、D208。
-> 状态：**核心验证器通过（verifier v33、v34、v35、v36、v37、v38），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
+> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207、D208、D209。
+> 状态：**核心验证器通过（verifier v33、v34、v35、v36、v37、v38、v39），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
 
 ## 0. 问题
 
@@ -21,9 +21,10 @@
 | 语言词库 | `Language/<语言>/Lexicon.csv` | `LexiconDef`（`LanguageDef.lexicon`，由 `ContentDefinitionIndex.PackLexicon` 载入） | 概念 → 该语言的词形（`conceptId,form,wordClass`） |
 | 姓名格式 | `Language/<语言>/NameFormats.json` | `NameFormatDef`/`NameSlotDef`（`LanguageDef.nameFormats`，由 `ContentDefinitionIndex.LoadNameFormats` 载入） | 槽位序列、取词来源、分隔符、性别、必填、重复上限 |
 | 姓名格式原型 | `Language/NameFormatArchetypes.json` | `NameFormatArchetypeDef`/`NameFormatArchetypeSlotDef` + 静态 `NameFormatArchetypeCatalog`（`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `archetypeId` 覆盖） | 从文明样本抽象出的可复用格式骨架（14 条，按结构命名、来源放宽面向普适；D207 建立、D208 普适化），`NameFormatDef.archetypeId` 指向它、`Matches` 逐槽核对、加载期告警（见 §5.7/§5.8） |
-| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206）；`ValidateFormat` 追加原型一致性校验（D207） |
+| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206）；`ValidateFormat` 追加原型一致性校验（D207）；`office:`/`nature:` 宗教语素来源（只允许在 compound 段内、须与宗教上下文主神神职/神格一致，D209） |
 | 头衔词形与称谓 | `Language/<语言>/Language.json` 的 `titleForms`/`titlePattern`；`Base/Title/Titles.json` 的 `titleName` | `TitleFormDef`（`LanguageDef.titleForms`）、`TitleNaming`（`Simulation.Generation`） | 语言对头衔的叫法（`titleId → word`）、统治者称谓拼装模式、通用称谓词兜底（D206，见 §5.6） |
 | 神格/神职/主保对象语义 | `Language/SemanticConcepts.json` 的 `society.belief.nature.*`（神格）/`society.belief.office.*`（神职）/`society.belief.patronage.*`（主保对象）；`Religion/Religions.json` 的 `faithType`/`chiefDeityOffice`/`deities` | `Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`、`ReligionDef.chiefDeityOffice/faithType`、`FaithSystem.chiefDeityOffice/type`（`GameWorld.Core` 复制）、`FaithType.Dualistic` | 神祇以神格/神职/主保语义概念 id 而非专名入库；神格与神职分属两支（D207 建立、D208 三分细化，见 §5.7/§5.8） |
+| 宗教命名上下文 | `Language/<语言>/Lexicon.csv`（新增神职/神格词形行） | `NameGrammarContext{religionId, primaryOfficeConceptId, primaryNatureConceptId, patronageConceptId}`、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld.Core` 注入 | 人物所属信仰的主神神职/神格进入姓名生成上下文（D209，见 §5.9） |
 
 依存方向：`Content.Modding`（概念/词位/格式定义 + 目录）← `Simulation.Generation`（`NameGrammar`）← 内容；`NameGrammar` 不依赖 Unity 状态，`Random` 同 seed 同结果（同 D203 验证器与 EditMode 测试）。
 
@@ -163,6 +164,15 @@
 - **学术依据**（research §21）：战争神职三分依据希腊 Ares（战神）/ Athena（军略）/ Enyo·Polemos（战争化身）/ Nike / Phobos·Deimos，罗马 Mars / Bellona / Victoria，北欧 Odin / Tyr / Freya，美索不达米亚 Ninurta / Nergal / Inanna，埃及 Sekhmet / Montu / Anhur，阿兹特克 Huitzilopochtli，印度 Kartikeya / Indra，中国关帝 / 玄天上帝 / 蚩尤，日本八幡等；主保对象依据天主教圣人主保（狄斯马斯—盗贼、克里斯托弗—行旅、尼古拉斯—商人/水手/孩童、犹达—绝望者、塞西莉亚—乐师等）与希腊 Hermes（盗贼/行旅/商人/信使）、Hephaestus（工匠）、Athena（城邑/学者）、Ganesha / Saraswati / Lakshmi、妈祖 / 文昌 / 关帝 / 城隍 / 土地等；神职/神格区分参见宗教类型学（Thompson 母题索引神祇分类、罗马 indigitamenta 职能神、道教神谱的职能分工）。
 - **验证**：`verifier/v38/SemanticOfficeRefineCoreCheck`（Debug／Release）`SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150`；v33 3612＋107、v34 5111＋120、v35 5348＋125、v36 6336＋140、v37 6902＋147；A2、EditMode、全量回归见 `verifier/runs/v38-runs.log`。
 
+## 5.9 神职/神格进入姓名语法（D209）
+
+- **宗教上下文**：`NameGrammarContext` 增 `religionId`（信仰 id，默认 -1）、`primaryOfficeConceptId`、`primaryNatureConceptId`、`patronageConceptId`；`PersonNaming.ApplyFaithContext` 写入；`CharacterManager.BuildNameContext` 从 `FaithResolver(faithId)` 的 `chiefDeityOffice` 与匹配的 `Deity` 条目解析；`GameWorld` 在创建角色管理器后注入 `_characterManager.FaithResolver = GetFaithSystem`；主要出生/建国/配偶/宫廷命名调用点把 faithId 传入 `GenerateName(cultureId, type, faithId)`。
+- **office:/nature: 语素**：`NameGrammar` 新增 `office:<概念>`、`nature:<概念>` 来源，只能放在 `compound:` 段内（单独作槽位来源会被拒）；必须是 `society.belief.office.*` / `society.belief.nature.*` 的叶子、不能是分类节点、不能是 D208 已退役的混合 id、不能是 `society.belief.divine` 之外的普通概念；校验与生成时须与上下文主神神职/神格一致，无上下文或缺语言词形一律拒绝；词形来自语言 `Lexicon.csv`（Laethis 增 6 行：creator=Ael、light=Lux、war_god=Bell、wisdom=Vid、healing=Med、fortune=Fel），这些概念 `IsNameable` 仍为 false，可命名仍 86（29.4%）。
+- **原型兼容**：`office`/`nature` 段在原型校验中等价于神性语素：`person.theophoric` 的 `requiredConcepts: society.belief.divine` 由其满足，`person.compound_given` 的 `forbiddenConcepts: society.belief.divine` 同样排斥；`NameFormatArchetypes.json` 的 `compoundSegmentKinds` 纳入 `office`/`nature`；14 条原型总数不变。
+- **样本与消费者**：新增 2 个类型学样本（共 32）——`d209_theophoric_office_creator_glory`（AelGlor）、`d209_theophoric_nature_light_great`（LuxMor）；用 `Religions.json` 100（创造主神职 + 光明神格）读取真实组合并生成神名；`PersonNaming.GenerateNamePart` 新增带 `NameGrammarContext` 的重载，旧无上下文重载保持兼容（纯神名式语言会返回空并回退旧池）；`CharacterManager` 通过 `FaithResolver` 接真实信仰，`GameWorld` 注入。
+- **学术依据**（research §22）：神名式姓名的结构与语素顺序（LGPN 希腊神名式：神名从不后置，后接 -genes/-dotos/-doros/-philos/-kles/-phanes，另有中性 theos 型；Cambridge《Babylonian Male Names》：DN-iddin 类型可替换诸神，通常取家乡主神，受地方习俗/职业/神阶影响；希伯来 Yeho-/El 语素；埃及 Amenhotep、巴比伦 Nabû-kudurri-uṣur 长句名）。由于系统不存神名（D206/D207），以 office/nature 语义概念充当神性语素，由宗教上下文决定选用哪一个。
+- **验证**：`verifier/v39/ReligionNamingCoreCheck`（Debug／Release）`RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`；v33 3630＋107、v34 5129＋120、v35 5366＋125、v36 6354＋140、v37 6920＋147、v38 7832＋150（全同步 Laethis 词库 41 行与 CharacterManager 新签名）；15 个验证器工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1570`；EditMode `NamingGrammarTests` +`ReligionContext_GatesOfficeAndNatureTheophoricMorphemes`。
+
 ## 6. 边界与后续
 
 已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
@@ -175,12 +185,14 @@
 
 已关闭（D208）：样本库修正（道教正名、古埃及/阿拉伯/纳瓦特尔样本纠错、古诺斯母名式样本）、格式原型普适化（按结构改名、来源放宽、14 条全命中）、神格/神职/主保对象三分与神职细化（神格 48 叶、神职 60 叶、主保 25 叶；战争之神/战神/军神分立）、`Deity` 三字段与 `Religions.json` 30 条改写、v38 验证器与 v33–v37 同步。
 
+已关闭（D209）：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、语言词库提供词形、不进命名空间）、原型兼容（office/nature 等价神性语素）、Laethis 6 个神职/神格词形、样本 30→32、`PersonNaming` 带上下文重载、v39 验证器与 v33–v38 同步。
+
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
 1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
 2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
 3. 音系/词形派生已补**后置后缀**（D206 `suffix`：-ович/-овна、-sson/-sdóttir、-ili、-ides、-iin、泰米尔 `.`）；**仍缺**：截短/改写型派生（Kosename 如 Алекс-андр→Саша、Æþelræd→Æþel）、变格基形（冰岛属格 `Eiríks-`、俄语 -ович 前的辅音处理）、性别化姓氏词尾。
-   3b. 神格/神职/主保语义已补（D207/D208：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`Religions.json` 24 条有主神职、佛教 4 + 原始崇拜空、民间信仰 6 条带主保）；**仍缺**：神职/神格语义进入姓名语法的来源（如 `office:`/`nature:` theophoric 语素，需先把宗教上下文接进 `NameGrammarContext`）、完整神祇群/节日/圣徒列表。
+   3b. 神格/神职/主保语义与姓名接线已完成（D207–D209：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`office:`/`nature:` 神名语素进入姓名语法并受宗教上下文约束）；**仍缺**：完整神祇群/节日/圣徒列表、`patronage` 在姓名/称谓中的消费者、`SaintDef` 主保字段。
 4. 人物名的家庭上下文：`AutoProcreate` 现在子代直接继承 `character.lastName`；`PersonNaming` 未给 `NameGrammarContext` 填父名/母名/避讳/同辈名，父称/母称类格式会因缺亲属值回退旧词池——要启用须先把亲属上下文接进来。
 5. `CharacterData.fullName` 的姓前格式表达（汉语/日语/韩语类）；王朝/政体/氏族命名。
 6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text;
 using MyriadCreation.Core.Data;
 using MyriadCreation.Simulation.Genetics;
@@ -40,6 +41,9 @@ public class CharacterManager
 	public int NamingSeed { get; set; }
 
 	public int NamingDay { get; set; }
+
+	/// <summary>D209：按 faithId 取教统运行态（GameWorld 注入），供命名时携带主神神职/神格上下文。</summary>
+	public System.Func<int, FaithSystem> FaithResolver { get; set; }
 
 	public void InitPrivateFaith(CharacterData c)
 	{
@@ -170,7 +174,7 @@ public class CharacterManager
 		GenomeInstance genome2 = character2.GetGenome(raceData2);
 		bool flag = Random.value < 0.5f;
 		GenomeInstance genomeInstance = DnaSystem.InheritGenome(genome, genome2, raceData ?? raceData2, flag, num);
-		string firstName = GenerateName(cultureId, (!flag) ? 1 : 0);
+		string firstName = GenerateName(cultureId, (!flag) ? 1 : 0, faithId);
 		CharacterData characterData = CreateCharacter(firstName, character.lastName, 0, flag, cultureId, raceId, faithId, CharacterRole.Commoner, null, fatherId, motherId, expressionRace, null, genomeInstance);
 		if (character.familyId >= 0)
 		{
@@ -1029,11 +1033,11 @@ public class CharacterManager
 	}
 
 	/// <summary>
-	/// 人物取名的唯一入口：type 0=男名 1=女名 2=姓。
+	/// 人物取名的唯一入口：type 0=男名 1=女名 2=姓；faithId 可选，用于宗教语素（office:/nature:）上下文。
 	/// 优先走语言的人名格式（PersonNaming → NameGrammar，按世界种子/当日/下一个角色 id 确定性取词）；
 	/// 语言没有可用人名格式或组合不合法时，回退到旧词池（ContentQueries.GetRandomName）。
 	/// </summary>
-	private string GenerateName(int cultureId, int type)
+	private string GenerateName(int cultureId, int type, int faithId = -1)
 	{
 		if (!ContentResolvers.Cultures.TryGet(cultureId, out var value))
 		{
@@ -1041,13 +1045,58 @@ public class CharacterManager
 		}
 		if (value != null && value.data != null && ContentResolvers.Languages.TryGet(value.data.languageId, out var language))
 		{
-			string text = PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId);
+			NameGrammarContext ctx = BuildNameContext(faithId);
+			string text = PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId, ctx);
 			if (text.Length > 0)
 			{
 				return text;
 			}
 		}
 		return ContentQueries.GetRandomName(value, type);
+	}
+
+	/// <summary>D209：把 faithId 对应的主神神职/神格/主保写进命名上下文；无信仰解析器时返回普通上下文。</summary>
+	private NameGrammarContext BuildNameContext(int faithId)
+	{
+		NameGrammarContext ctx = new NameGrammarContext();
+		if (faithId < 0 || FaithResolver == null)
+		{
+			return ctx;
+		}
+		FaithSystem faith = FaithResolver(faithId);
+		if (faith == null)
+		{
+			return ctx;
+		}
+		string office = faith.chiefDeityOffice ?? string.Empty;
+		string nature = string.Empty;
+		string patronage = string.Empty;
+		if (faith.deities != null && faith.deities.Count > 0)
+		{
+			int picked = -1;
+			if (office.Length > 0)
+			{
+				for (int i = 0; i < faith.deities.Count; i++)
+				{
+					Deity deity = faith.deities[i];
+					if (string.Equals(deity.officeConceptId, office, StringComparison.Ordinal))
+					{
+						picked = i;
+						break;
+					}
+				}
+			}
+			if (picked < 0)
+			{
+				picked = 0;
+				office = faith.deities[0].officeConceptId ?? office;
+			}
+			Deity primary = faith.deities[picked];
+			nature = primary.natureConceptId ?? string.Empty;
+			patronage = primary.patronageConceptId ?? string.Empty;
+		}
+		PersonNaming.ApplyFaithContext(ctx, faith.faithId, office, nature, patronage);
+		return ctx;
 	}
 
 	public void CreateInitialRulers(Dictionary<int, RealmData> realms, int currentYear)
@@ -1087,9 +1136,9 @@ public class CharacterManager
 		var rng = new System.Random(realm.realmId * 7919 + currentYear * 31 + 17);
 		bool male = rng.Next(2) == 0;
 		int age = 30 + rng.Next(21);
-		string familyName = GenerateName(cultureId, 2);
+		string familyName = GenerateName(cultureId, 2, faithId);
 		CharacterData leader = CreateCharacter(
-			GenerateName(cultureId, male ? 1 : 0), familyName, age, male,
+			GenerateName(cultureId, male ? 1 : 0, faithId), familyName, age, male,
 			cultureId, raceId, faithId, CharacterRole.Ruler);
 		if (leader == null) return null;
 		leader.realmId = realm.realmId;
@@ -1105,7 +1154,7 @@ public class CharacterManager
 		// 配偶是家庭单位的一部分，不是“开局三公职”；配偶不进入官职候选池。
 		int spouseAge = Mathf.Clamp(age + rng.Next(-6, 7), 18, 70);
 		CharacterData spouse = CreateCharacter(
-			GenerateName(cultureId, male ? 0 : 1), familyName, spouseAge, !male,
+			GenerateName(cultureId, male ? 0 : 1, faithId), familyName, spouseAge, !male,
 			cultureId, raceId, faithId, CharacterRole.Spouse);
 		if (spouse != null)
 		{
@@ -1136,7 +1185,7 @@ public class CharacterManager
 			bool male = rng.Next(2) == 0;
 			int age = 20 + rng.Next(36);
 			CharacterData notable = CreateCharacter(
-				GenerateName(cultureId, male ? 1 : 0), GenerateName(cultureId, 2), age, male,
+				GenerateName(cultureId, male ? 1 : 0, faithId), GenerateName(cultureId, 2, faithId), age, male,
 				cultureId, raceId, faithId, roles[i % roles.Length]);
 			if (notable == null) continue;
 			notable.realmId = realm.realmId;
@@ -1172,7 +1221,7 @@ public class CharacterManager
 			bool male = localRng.Next(2) == 0;
 			int age = 24 + localRng.Next(32);
 			CharacterData courtier = CreateCharacter(
-				GenerateName(cultureId, male ? 1 : 0), dynastyName, age, male,
+				GenerateName(cultureId, male ? 1 : 0, realm.stateReligionId), dynastyName, age, male,
 				cultureId, 0, realm.stateReligionId, roles[i]);
 			if (courtier == null) continue;
 			courtier.realmId = realm.realmId;

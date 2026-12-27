@@ -799,6 +799,8 @@ public partial class GameWorld : MonoBehaviour
 		_characterManager.Realms = realms;
 		_characterManager.NamingSeed = randomSeed;
 		_characterManager.NamingDay = currentDay;
+		// D209：人物命名携带所属信仰的主神神职/神格上下文（供 office:/nature: 神名语素使用）
+		_characterManager.FaithResolver = GetFaithSystem;
 		_thoughtManager = new ThoughtManager();
 		_disasterSystem = new DisasterSystem(tiles, mapWidth, mapHeight);
 		_diseaseSystem = new DiseaseSystem(tiles, _characterManager, mapWidth, mapHeight);

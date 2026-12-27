@@ -148,11 +148,20 @@ public static class NameGrammar
 	}
 
 	/// <summary>
-	/// 取词来源（pool:xxx / lexicon:conceptId / kin:xxx / title:titleId / compound:a+b+...）是否可用。
+	/// 取词来源（pool:xxx / lexicon:conceptId / kin:xxx / title:titleId / office:conceptId / nature:conceptId / compound:a+b+...）是否可用。
 	/// title 是「头衔变名字」的语素：取该语言 titleForms 里对应头衔的词形（如 Laethis 的 title_king → Rik）。
 	/// compound 把多段来源拼成一个复合语素串（双词干名、神名式祈愿名、行辈字+名等），段间不加分隔符，最多 4 段且不可嵌套。
 	/// </summary>
 	public static bool ValidateSource(string source, LanguageDef language, out string error)
+	{
+		return ValidateSourceInternal(source, language, false, out error);
+	}
+
+	/// <summary>
+	/// D209：office:&lt;概念&gt; / nature:&lt;概念&gt; 是宗教语素来源，只允许出现在 compound 段里。
+	/// 它们读语言词库为该神职/神格概念提供的词形；概念仍不进入语义目录的命名空间（可命名 86 不变）。
+	/// </summary>
+	private static bool ValidateSourceInternal(string source, LanguageDef language, bool inCompound, out string error)
 	{
 		error = null;
 		if (string.IsNullOrEmpty(source))
@@ -185,7 +194,7 @@ public static class NameGrammar
 			for (int i = 0; i < parts.Count; i++)
 			{
 				string partError;
-				if (!ValidateSource(parts[i], language, out partError))
+				if (!ValidateSourceInternal(parts[i], language, true, out partError))
 				{
 					error = "compound 第 " + (i + 1) + " 段：" + partError;
 					return false;
@@ -251,6 +260,44 @@ public static class NameGrammar
 					error = "语言词库缺少概念 " + arg;
 					return false;
 				}
+			}
+			return true;
+		}
+		if (kind == "office" || kind == "nature")
+		{
+			if (!inCompound)
+			{
+				error = "office/nature 来源只允许出现在 compound 复合语素中 " + source;
+				return false;
+			}
+			string prefix = kind == "office" ? "society.belief.office." : "society.belief.nature.";
+			if (!arg.StartsWith(prefix, StringComparison.Ordinal))
+			{
+				error = kind + " 语素必须是 " + prefix + "* 概念 " + arg;
+				return false;
+			}
+			if (SemanticConceptCatalog.IsLoaded)
+			{
+				if (!SemanticConceptCatalog.Contains(arg))
+				{
+					error = kind + " 概念不存在于语义目录 " + arg;
+					return false;
+				}
+				if (SemanticConceptCatalog.IsNameable(arg))
+				{
+					error = kind + " 概念不应进入命名空间 " + arg;
+					return false;
+				}
+				if (SemanticConceptCatalog.GetChildren(arg).Count > 0)
+				{
+					error = kind + " 语素不能是分类节点，必须是叶子 " + arg;
+					return false;
+				}
+			}
+			if (language != null && FindDeityForm(language, arg).Length == 0)
+			{
+				error = "语言词库缺少神职/神格词形 " + arg;
+				return false;
 			}
 			return true;
 		}
@@ -447,6 +494,14 @@ public static class NameGrammar
 			}
 			return string.Empty;
 		}
+		if (kind == "office" || kind == "nature")
+		{
+			if (!MatchesDeityContext(kind, arg, ctx))
+			{
+				return string.Empty;
+			}
+			return FindDeityForm(ctx.language, arg);
+		}
 		if (kind == "title")
 		{
 			return FindTitleWord(ctx.language, arg);
@@ -613,6 +668,26 @@ public static class NameGrammar
 			error = "语言词库缺少概念 " + arg;
 			return false;
 		}
+		if (kind == "office" || kind == "nature")
+		{
+			if (!MatchesDeityContext(kind, arg, ctx))
+			{
+				error = "当前宗教上下文没有" + (kind == "office" ? "主神神职 " : "主神神格 ") + arg;
+				return false;
+			}
+			string form = FindDeityForm(ctx.language, arg);
+			if (form.Length == 0)
+			{
+				error = "语言词库缺少神职/神格词形 " + arg;
+				return false;
+			}
+			if (form == value)
+			{
+				return true;
+			}
+			error = "取值「" + value + "」不是概念 " + arg + " 在该语言的词形（应为 " + form + "）";
+			return false;
+		}
 		if (kind == "title")
 		{
 			string word = FindTitleWord(ctx.language, arg);
@@ -776,6 +851,42 @@ public static class NameGrammar
 			return value ?? string.Empty;
 		}
 		return value + slot.suffix;
+	}
+
+	/// <summary>D209：当前宗教上下文是否持有该神职/神格（只有主神神职/神格可作名字语素）。</summary>
+	private static bool MatchesDeityContext(string kind, string conceptId, NameGrammarContext ctx)
+	{
+		if (ctx == null || string.IsNullOrEmpty(conceptId))
+		{
+			return false;
+		}
+		if (kind == "office")
+		{
+			return string.Equals(ctx.primaryOfficeConceptId, conceptId, StringComparison.Ordinal);
+		}
+		if (kind == "nature")
+		{
+			return string.Equals(ctx.primaryNatureConceptId, conceptId, StringComparison.Ordinal);
+		}
+		return false;
+	}
+
+	/// <summary>查语言词库为神职/神格概念提供的词形（这些概念不进入语义命名空间，但宗教语素要用）。</summary>
+	private static string FindDeityForm(LanguageDef language, string conceptId)
+	{
+		if (language == null || language.lexicon == null || string.IsNullOrEmpty(conceptId))
+		{
+			return string.Empty;
+		}
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme != null && lexeme.conceptId == conceptId)
+			{
+				return lexeme.form ?? string.Empty;
+			}
+		}
+		return string.Empty;
 	}
 
 	/// <summary>查该语言对某头衔的词形；语言没有该词形时返回空串。</summary>
