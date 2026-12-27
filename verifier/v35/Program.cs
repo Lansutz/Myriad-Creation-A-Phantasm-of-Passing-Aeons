@@ -2399,7 +2399,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 167, "semantic inventory 148 → 167 (D207 added 19 divine-office concepts), got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 293, "semantic inventory expanded to 293 (D208: 神格/神职 split + patronage refinement), got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)

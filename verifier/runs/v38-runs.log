@@ -1,0 +1,45 @@
+=== D208 v38 运行轨迹（2026-12-27）
+
+# 1) 首次接线：SemanticConcepts.json 新节点 parentId 误写 "society.belief."（带尾点）
+#    v38 检查 parent resolves 失败 → 修正为 "society.belief"
+
+# 2) 古埃及复合词形：样本按 "Amun"+"hotep" 生成 Amunhotep，与期望 Amenhotep 不符
+#    改 lexicon 词形为 "Amen" + "hotep"（神+知足/满足的真实构式）→ ValidateFormat 通过
+
+# 3) 古诺斯母名式：suffix "arson" 拆为 Laufeyj，基名不符
+#    改 suffix 为 "jarson" → Laufey + jarson = Laufeyjarson，通过
+
+# 4) C# Assert 中 out 链式变量 CS0165 → 预赋 null
+# 5) v38 自检源码时否定字符串命中自身 → 改检查实际样本字面量（LexemeOf(...)）
+# 6) EditMode NamingGrammarTests 的 given_matronymic 用例 suffix 统一为 jarson
+
+# ===== 以下为最终通过记录（本环境可定位到 14 个 verifier 工程：v23–v28、v31–v38） =====
+=== Debug 全量（14 工程，xargs -P4） ===
+v23 IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+v24 TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+v25 CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+v26 WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+v27 LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+v28 PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+v31 PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+v32 PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3612 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5111 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5348 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6336 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=6902 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150
+
+=== Release 复跑（v33–v38） ===
+v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3612 wiring=107
+v34 NAMING_CONSUMERS_CORE_CHECK_OK assertions=5111 wiring=120
+v35 NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5348 wiring=125
+v36 TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6336 wiring=140
+v37 NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=6902 wiring=147
+v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150
+
+=== A2 ===
+A2_VERIFY_OK files=15 asmdefs=19 guids=1570
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+（未做：真实 Unity COMPILE_OK / EditMode / PlayMode、存档往返、WebGL）

@@ -1,1890 +1,3150 @@
 {
-  "artifact": "myriad-creation.semantic-concepts",
-  "version": 1,
-  "concepts": [
-    {
-      "conceptId": "nature",
-      "parentId": "",
-      "semanticField": "nature",
-      "gloss": "自然（总领域）",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin",
-      "parentId": "",
-      "semanticField": "kin",
-      "gloss": "亲属",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society",
-      "parentId": "",
-      "semanticField": "society",
-      "gloss": "社会",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy",
-      "parentId": "",
-      "semanticField": "economy",
-      "gloss": "经济",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "polity",
-      "parentId": "",
-      "semanticField": "polity",
-      "gloss": "政治",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality",
-      "parentId": "",
-      "semanticField": "quality",
-      "gloss": "性质",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "action",
-      "parentId": "",
-      "semanticField": "action",
-      "gloss": "动作",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.landform",
-      "parentId": "nature",
-      "semanticField": "nature",
-      "gloss": "地貌",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.landform.mountain",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "山",
-      "anchorKind": "terrain",
-      "anchorId": "mountain",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 7
-    },
-    {
-      "conceptId": "nature.landform.plain",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "平原",
-      "anchorKind": "terrain",
-      "anchorId": "plain",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "nature.landform.cliff",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "崖",
-      "anchorKind": "terrain",
-      "anchorId": "cliff",
-      "nameScopes": [
-        "settlement"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.landform.valley",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "谷地",
-      "anchorKind": "terrain",
-      "anchorId": "valley",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "nature.landform.coast",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "海岸",
-      "anchorKind": "terrain",
-      "anchorId": "coast",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "nature.landform.river",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "河流",
-      "anchorKind": "terrain",
-      "anchorId": "river",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 7
-    },
-    {
-      "conceptId": "nature.landform.sea",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "海",
-      "anchorKind": "terrain",
-      "anchorId": "sea",
-      "nameScopes": [
-        "polity"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "nature.landform.hill",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "丘陵",
-      "anchorKind": "terrain",
-      "anchorId": "hill",
-      "nameScopes": [
-        "settlement"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "nature.landform.desert",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "荒漠",
-      "anchorKind": "terrain",
-      "anchorId": "desert",
-      "nameScopes": [
-        "settlement"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "nature.landform.highland",
-      "parentId": "nature.landform",
-      "semanticField": "nature",
-      "gloss": "高地",
-      "anchorKind": "terrain",
-      "anchorId": "highland",
-      "nameScopes": [
-        "settlement",
-        "polity"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "nature.water",
-      "parentId": "nature",
-      "semanticField": "nature",
-      "gloss": "水体",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.water.spring",
-      "parentId": "nature.water",
-      "semanticField": "nature",
-      "gloss": "泉",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.water.lake",
-      "parentId": "nature.water",
-      "semanticField": "nature",
-      "gloss": "湖",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.water.ford",
-      "parentId": "nature.water",
-      "semanticField": "nature",
-      "gloss": "渡口",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.water.waterfall",
-      "parentId": "nature.water",
-      "semanticField": "nature",
-      "gloss": "瀑布",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.weather",
-      "parentId": "nature",
-      "semanticField": "nature",
-      "gloss": "天象",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.weather.rain",
-      "parentId": "nature.weather",
-      "semanticField": "nature",
-      "gloss": "雨",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.weather.snow",
-      "parentId": "nature.weather",
-      "semanticField": "nature",
-      "gloss": "雪",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.weather.wind",
-      "parentId": "nature.weather",
-      "semanticField": "nature",
-      "gloss": "风",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.weather.thunder",
-      "parentId": "nature.weather",
-      "semanticField": "nature",
-      "gloss": "雷",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.animal",
-      "parentId": "nature",
-      "semanticField": "nature",
-      "gloss": "动物",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.animal.horse",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "马",
-      "anchorKind": "goods",
-      "anchorId": "20",
-      "nameScopes": [
-        "person",
-        "settlement",
-        "goods"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "nature.animal.cattle",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "牛",
-      "anchorKind": "goods",
-      "anchorId": "21",
-      "nameScopes": [
-        "person",
-        "settlement",
-        "goods"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "nature.animal.sheep",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "羊",
-      "anchorKind": "goods",
-      "anchorId": "22",
-      "nameScopes": [
-        "person",
-        "settlement",
-        "goods"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "nature.animal.camel",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "骆驼",
-      "anchorKind": "goods",
-      "anchorId": "23",
-      "nameScopes": [
-        "person",
-        "goods"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.animal.donkey",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "驴",
-      "anchorKind": "goods",
-      "anchorId": "24",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.animal.mule",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "骡",
-      "anchorKind": "goods",
-      "anchorId": "25",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "nature.animal.yak",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "牦牛",
-      "anchorKind": "goods",
-      "anchorId": "26",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.animal.reindeer",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "驯鹿",
-      "anchorKind": "goods",
-      "anchorId": "27",
-      "nameScopes": [
-        "person",
-        "goods"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.animal.alpaca",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "羊驼",
-      "anchorKind": "goods",
-      "anchorId": "28",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.animal.wolf",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "狼（图腾兽）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_wolf",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.animal.lion",
-      "parentId": "nature.animal",
-      "semanticField": "nature",
-      "gloss": "狮（图腾兽）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_lion",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.plant",
-      "parentId": "nature",
-      "semanticField": "nature",
-      "gloss": "植物",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "nature.plant.wheat",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "小麦",
-      "anchorKind": "goods",
-      "anchorId": "0",
-      "nameScopes": [
-        "goods",
-        "settlement"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.plant.rice",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "稻谷",
-      "anchorKind": "goods",
-      "anchorId": "10",
-      "nameScopes": [
-        "goods",
-        "settlement"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "nature.plant.cotton",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "棉花",
-      "anchorKind": "goods",
-      "anchorId": "11",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.millet",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "粟",
-      "anchorKind": "goods",
-      "anchorId": "15",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.broomcorn_millet",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "黍",
-      "anchorKind": "goods",
-      "anchorId": "16",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.barley",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "大麦",
-      "anchorKind": "goods",
-      "anchorId": "17",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.corn",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "玉米",
-      "anchorKind": "goods",
-      "anchorId": "18",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.potato",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "马铃薯",
-      "anchorKind": "goods",
-      "anchorId": "19",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "nature.plant.flax",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "亚麻",
-      "anchorKind": "goods",
-      "anchorId": "110",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "nature.plant.reed",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "芦苇",
-      "anchorKind": "goods",
-      "anchorId": "111",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "nature.plant.papyrus",
-      "parentId": "nature.plant",
-      "semanticField": "nature",
-      "gloss": "莎草",
-      "anchorKind": "goods",
-      "anchorId": "112",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.goods",
-      "parentId": "economy",
-      "semanticField": "economy",
-      "gloss": "物产",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.material",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "材料",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.material.stone",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "石料",
-      "anchorKind": "goods",
-      "anchorId": "40",
-      "nameScopes": [
-        "goods",
-        "settlement"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "economy.material.timber",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "原木",
-      "anchorKind": "goods",
-      "anchorId": "30",
-      "nameScopes": [
-        "goods",
-        "settlement"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "economy.material.worked_timber",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "加工木材",
-      "anchorKind": "goods",
-      "anchorId": "31",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.material.charcoal",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "木炭",
-      "anchorKind": "goods",
-      "anchorId": "14",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.material.leather",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "皮革",
-      "anchorKind": "goods",
-      "anchorId": "13",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.material.raw_hide",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "生皮",
-      "anchorKind": "goods",
-      "anchorId": "130",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.material.fur",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "毛皮",
-      "anchorKind": "goods",
-      "anchorId": "131",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.material.clay",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "黏土",
-      "anchorKind": "goods",
-      "anchorId": "140",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.material.pottery",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "陶器",
-      "anchorKind": "goods",
-      "anchorId": "141",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.material.lime",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "石灰",
-      "anchorKind": "goods",
-      "anchorId": "142",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.material.glass",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "玻璃",
-      "anchorKind": "goods",
-      "anchorId": "143",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "economy.material.fertilizer",
-      "parentId": "economy.material",
-      "semanticField": "economy",
-      "gloss": "化学肥料",
-      "anchorKind": "goods",
-      "anchorId": "144",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.metal",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "金属",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.metal.iron",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "铁",
-      "anchorKind": "goods",
-      "anchorId": "52",
-      "nameScopes": [
-        "person",
-        "goods"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "economy.metal.copper",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "铜",
-      "anchorKind": "goods",
-      "anchorId": "53",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "economy.metal.tin",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "锡",
-      "anchorKind": "goods",
-      "anchorId": "55",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.metal.bronze",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "青铜",
-      "anchorKind": "goods",
-      "anchorId": "56",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "economy.metal.steel",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "钢",
-      "anchorKind": "goods",
-      "anchorId": "57",
-      "nameScopes": [
-        "person",
-        "goods"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "economy.metal.lead",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "铅",
-      "anchorKind": "goods",
-      "anchorId": "59",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.metal.gold",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "金",
-      "anchorKind": "goods",
-      "anchorId": "60",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "settlement",
-        "goods"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "economy.metal.silver",
-      "parentId": "economy.metal",
-      "semanticField": "economy",
-      "gloss": "银",
-      "anchorKind": "goods",
-      "anchorId": "61",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "settlement",
-        "goods"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "economy.ore",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "矿石",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.iron_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "铁矿",
-      "anchorKind": "goods",
-      "anchorId": "50",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.copper_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "铜矿",
-      "anchorKind": "goods",
-      "anchorId": "51",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.tin_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "锡矿",
-      "anchorKind": "goods",
-      "anchorId": "54",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.lead_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "铅矿",
-      "anchorKind": "goods",
-      "anchorId": "58",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.gold_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "金矿",
-      "anchorKind": "goods",
-      "anchorId": "62",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.silver_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "银矿",
-      "anchorKind": "goods",
-      "anchorId": "63",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.ore.phosphate_ore",
-      "parentId": "economy.ore",
-      "semanticField": "economy",
-      "gloss": "磷矿",
-      "anchorKind": "goods",
-      "anchorId": "145",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.food",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "食物",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.food.meat",
-      "parentId": "economy.food",
-      "semanticField": "economy",
-      "gloss": "肉类",
-      "anchorKind": "goods",
-      "anchorId": "1",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.food.fish",
-      "parentId": "economy.food",
-      "semanticField": "economy",
-      "gloss": "鱼类",
-      "anchorKind": "goods",
-      "anchorId": "2",
-      "nameScopes": [
-        "goods",
-        "settlement"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "economy.food.salt",
-      "parentId": "economy.food",
-      "semanticField": "economy",
-      "gloss": "盐",
-      "anchorKind": "goods",
-      "anchorId": "3",
-      "nameScopes": [
-        "goods",
-        "settlement",
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "economy.food.flour",
-      "parentId": "economy.food",
-      "semanticField": "economy",
-      "gloss": "面粉",
-      "anchorKind": "goods",
-      "anchorId": "100",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.food.husked_rice",
-      "parentId": "economy.food",
-      "semanticField": "economy",
-      "gloss": "米",
-      "anchorKind": "goods",
-      "anchorId": "101",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.textile",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "织物",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.textile.cotton_cloth",
-      "parentId": "economy.textile",
-      "semanticField": "economy",
-      "gloss": "棉布",
-      "anchorKind": "goods",
-      "anchorId": "12",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.textile.silk",
-      "parentId": "economy.textile",
-      "semanticField": "economy",
-      "gloss": "丝绸",
-      "anchorKind": "goods",
-      "anchorId": "80",
-      "nameScopes": [
-        "goods",
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "economy.textile.linen",
-      "parentId": "economy.textile",
-      "semanticField": "economy",
-      "gloss": "麻布",
-      "anchorKind": "goods",
-      "anchorId": "120",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.textile.papyrus_paper",
-      "parentId": "economy.textile",
-      "semanticField": "economy",
-      "gloss": "莎草纸",
-      "anchorKind": "goods",
-      "anchorId": "121",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.textile.reed_mat",
-      "parentId": "economy.textile",
-      "semanticField": "economy",
-      "gloss": "苇席",
-      "anchorKind": "goods",
-      "anchorId": "122",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.luxury",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "奢侈品",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.luxury.spice",
-      "parentId": "economy.luxury",
-      "semanticField": "economy",
-      "gloss": "香料",
-      "anchorKind": "goods",
-      "anchorId": "81",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "economy.equipment",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "器物",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.equipment.weapon",
-      "parentId": "economy.equipment",
-      "semanticField": "economy",
-      "gloss": "武器",
-      "anchorKind": "goods",
-      "anchorId": "70",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "economy.equipment.armor",
-      "parentId": "economy.equipment",
-      "semanticField": "economy",
-      "gloss": "盔甲",
-      "anchorKind": "goods",
-      "anchorId": "71",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 2
-    },
-    {
-      "conceptId": "economy.equipment.iron_farm_tool",
-      "parentId": "economy.equipment",
-      "semanticField": "economy",
-      "gloss": "铁农具",
-      "anchorKind": "goods",
-      "anchorId": "72",
-      "nameScopes": [
-        "goods"
-      ],
-      "nameWeight": 1
-    },
-    {
-      "conceptId": "economy.labor",
-      "parentId": "economy.goods",
-      "semanticField": "economy",
-      "gloss": "劳动力",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "economy.labor.slave",
-      "parentId": "economy.labor",
-      "semanticField": "economy",
-      "gloss": "奴隶（贸易品，不作命名词源）",
-      "anchorKind": "goods",
-      "anchorId": "90",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles",
-      "parentId": "society",
-      "semanticField": "society",
-      "gloss": "身份角色",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.king",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "王——主权君主（纯概念：头衔由 Titles.json 承担，词形由语言 titleForms 提供；同名可作名字也可作头衔）",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.priest",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "祭司",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.smith",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "匠",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.farmer",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "农",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.freeman",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "自由民",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.people",
-      "parentId": "society",
-      "semanticField": "society",
-      "gloss": "民",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief",
-      "parentId": "society",
-      "semanticField": "society",
-      "gloss": "信仰（分类节点，本身不具名）",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.divine",
-      "parentId": "society.belief",
-      "semanticField": "society",
-      "gloss": "神/神性——祈愿式神名的神名要素（不作某位神祇的专名；神祇身份由 society.belief.office.* 神格概念承担）",
-      "anchorKind": "religion",
-      "anchorId": "100",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 8
-    },
-    {
-      "conceptId": "society.belief.office",
-      "parentId": "society.belief",
-      "semanticField": "society",
-      "gloss": "神职/神格（分类节点，本身不具名；神祇以神格而不以专名入库）",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.creator",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "创世/造物——造物主神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.sovereign",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "至高主权——至上神/万有之主神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.lawgiver",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "立法/律法——授律立约神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.judge",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "审判/正义——裁断善恶神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.savior",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "救赎/救度——拯救者神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.wisdom",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "智慧——智慧神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.light",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "光明——光明/善界神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.time",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "时间——无限时间神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.fate",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "命运——命数神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.storm",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "风暴/雷雨——天象神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.sun",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "太阳——日神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.sea",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "水/海洋——海川神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.war",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "战争/胜利——战神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.fertility",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "丰产/生育——地母/谷神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.death",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "死亡/冥界——冥神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.healing",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "医疗——医神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.craft",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "匠艺/锻火——匠神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "society.belief.office.fire",
-      "parentId": "society.belief.office",
-      "semanticField": "society",
-      "gloss": "火——火神格",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term",
-      "parentId": "kin",
-      "semanticField": "kin",
-      "gloss": "亲属称谓",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.father",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "父",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.mother",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "母",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.son",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "子",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.daughter",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "女",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.brother",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "兄弟",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "kin.term.sister",
-      "parentId": "kin.term",
-      "semanticField": "kin",
-      "gloss": "姐妹",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "polity.realm",
-      "parentId": "polity",
-      "semanticField": "polity",
-      "gloss": "境域",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "polity.law",
-      "parentId": "polity",
-      "semanticField": "polity",
-      "gloss": "法",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "polity.crown",
-      "parentId": "polity",
-      "semanticField": "polity",
-      "gloss": "王权",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality.freedom",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "自由",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_liberator",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "quality.glory",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "荣耀",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_victorious",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "quality.fate",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "命运",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality.justice",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "正义",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_just",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "quality.new",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "新",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality.old",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "古",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality.great",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "大",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_great",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "polity"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "quality.high",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "高",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "quality.courage",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "勇气（勇敢者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_brave",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "quality.mercy",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "仁慈（仁慈者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_merciful",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.patience",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "忍耐（忍耐者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_patient",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "quality.fortune",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "幸运（幸运者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_fortunate",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.love",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "受爱戴（被爱者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_beloved",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.peace",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "和平（和平者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_peaceful",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.holiness",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "神圣（圣者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_saint",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.beauty",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "美（美男子/美人）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_handsome",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "quality.protection",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "护佑（保护者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_protector",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.wisdom",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "智慧（学者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_scholar",
-      "nameScopes": [
-        "person",
-        "dynasty"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "quality.poetry",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "诗才（诗人）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_poet",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 3
-    },
-    {
-      "conceptId": "quality.piety",
-      "parentId": "quality",
-      "semanticField": "quality",
-      "gloss": "虔诚（虔诚者）",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_pious",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "action.build",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "建",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_builder",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 4
-    },
-    {
-      "conceptId": "action.cross",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "渡",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "action.guard",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "守",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_protector",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "action.dwell",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "居",
-      "anchorKind": "",
-      "anchorId": "",
-      "nameScopes": [],
-      "nameWeight": 0
-    },
-    {
-      "conceptId": "action.fight",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "战",
-      "anchorKind": "epithet",
-      "anchorId": "epithet_conqueror",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 5
-    },
-    {
-      "conceptId": "action.give",
-      "parentId": "action",
-      "semanticField": "action",
-      "gloss": "给予（好施）——祈愿式/神名祈使动词",
-      "anchorKind": "trait",
-      "anchorId": "generous_2",
-      "nameScopes": [
-        "person"
-      ],
-      "nameWeight": 6
-    }
-  ]
+ "artifact": "myriad-creation.semantic-concepts",
+ "version": 1,
+ "concepts": [
+  {
+   "conceptId": "nature",
+   "parentId": "",
+   "semanticField": "nature",
+   "gloss": "自然（总领域）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin",
+   "parentId": "",
+   "semanticField": "kin",
+   "gloss": "亲属",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society",
+   "parentId": "",
+   "semanticField": "society",
+   "gloss": "社会",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy",
+   "parentId": "",
+   "semanticField": "economy",
+   "gloss": "经济",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "polity",
+   "parentId": "",
+   "semanticField": "polity",
+   "gloss": "政治",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality",
+   "parentId": "",
+   "semanticField": "quality",
+   "gloss": "性质",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "action",
+   "parentId": "",
+   "semanticField": "action",
+   "gloss": "动作",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.landform",
+   "parentId": "nature",
+   "semanticField": "nature",
+   "gloss": "地貌",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.landform.mountain",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "山",
+   "anchorKind": "terrain",
+   "anchorId": "mountain",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 7
+  },
+  {
+   "conceptId": "nature.landform.plain",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "平原",
+   "anchorKind": "terrain",
+   "anchorId": "plain",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "nature.landform.cliff",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "崖",
+   "anchorKind": "terrain",
+   "anchorId": "cliff",
+   "nameScopes": [
+    "settlement"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.landform.valley",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "谷地",
+   "anchorKind": "terrain",
+   "anchorId": "valley",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "nature.landform.coast",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "海岸",
+   "anchorKind": "terrain",
+   "anchorId": "coast",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "nature.landform.river",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "河流",
+   "anchorKind": "terrain",
+   "anchorId": "river",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 7
+  },
+  {
+   "conceptId": "nature.landform.sea",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "海",
+   "anchorKind": "terrain",
+   "anchorId": "sea",
+   "nameScopes": [
+    "polity"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "nature.landform.hill",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "丘陵",
+   "anchorKind": "terrain",
+   "anchorId": "hill",
+   "nameScopes": [
+    "settlement"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "nature.landform.desert",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "荒漠",
+   "anchorKind": "terrain",
+   "anchorId": "desert",
+   "nameScopes": [
+    "settlement"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "nature.landform.highland",
+   "parentId": "nature.landform",
+   "semanticField": "nature",
+   "gloss": "高地",
+   "anchorKind": "terrain",
+   "anchorId": "highland",
+   "nameScopes": [
+    "settlement",
+    "polity"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "nature.water",
+   "parentId": "nature",
+   "semanticField": "nature",
+   "gloss": "水体",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.water.spring",
+   "parentId": "nature.water",
+   "semanticField": "nature",
+   "gloss": "泉",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.water.lake",
+   "parentId": "nature.water",
+   "semanticField": "nature",
+   "gloss": "湖",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.water.ford",
+   "parentId": "nature.water",
+   "semanticField": "nature",
+   "gloss": "渡口",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.water.waterfall",
+   "parentId": "nature.water",
+   "semanticField": "nature",
+   "gloss": "瀑布",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.weather",
+   "parentId": "nature",
+   "semanticField": "nature",
+   "gloss": "天象",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.weather.rain",
+   "parentId": "nature.weather",
+   "semanticField": "nature",
+   "gloss": "雨",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.weather.snow",
+   "parentId": "nature.weather",
+   "semanticField": "nature",
+   "gloss": "雪",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.weather.wind",
+   "parentId": "nature.weather",
+   "semanticField": "nature",
+   "gloss": "风",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.weather.thunder",
+   "parentId": "nature.weather",
+   "semanticField": "nature",
+   "gloss": "雷",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.animal",
+   "parentId": "nature",
+   "semanticField": "nature",
+   "gloss": "动物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.animal.horse",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "马",
+   "anchorKind": "goods",
+   "anchorId": "20",
+   "nameScopes": [
+    "person",
+    "settlement",
+    "goods"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "nature.animal.cattle",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "牛",
+   "anchorKind": "goods",
+   "anchorId": "21",
+   "nameScopes": [
+    "person",
+    "settlement",
+    "goods"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "nature.animal.sheep",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "羊",
+   "anchorKind": "goods",
+   "anchorId": "22",
+   "nameScopes": [
+    "person",
+    "settlement",
+    "goods"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "nature.animal.camel",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "骆驼",
+   "anchorKind": "goods",
+   "anchorId": "23",
+   "nameScopes": [
+    "person",
+    "goods"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.animal.donkey",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "驴",
+   "anchorKind": "goods",
+   "anchorId": "24",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.animal.mule",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "骡",
+   "anchorKind": "goods",
+   "anchorId": "25",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "nature.animal.yak",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "牦牛",
+   "anchorKind": "goods",
+   "anchorId": "26",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.animal.reindeer",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "驯鹿",
+   "anchorKind": "goods",
+   "anchorId": "27",
+   "nameScopes": [
+    "person",
+    "goods"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.animal.alpaca",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "羊驼",
+   "anchorKind": "goods",
+   "anchorId": "28",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.animal.wolf",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "狼（图腾兽）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_wolf",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.animal.lion",
+   "parentId": "nature.animal",
+   "semanticField": "nature",
+   "gloss": "狮（图腾兽）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_lion",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.plant",
+   "parentId": "nature",
+   "semanticField": "nature",
+   "gloss": "植物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "nature.plant.wheat",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "小麦",
+   "anchorKind": "goods",
+   "anchorId": "0",
+   "nameScopes": [
+    "goods",
+    "settlement"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.plant.rice",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "稻谷",
+   "anchorKind": "goods",
+   "anchorId": "10",
+   "nameScopes": [
+    "goods",
+    "settlement"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "nature.plant.cotton",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "棉花",
+   "anchorKind": "goods",
+   "anchorId": "11",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.millet",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "粟",
+   "anchorKind": "goods",
+   "anchorId": "15",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.broomcorn_millet",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "黍",
+   "anchorKind": "goods",
+   "anchorId": "16",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.barley",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "大麦",
+   "anchorKind": "goods",
+   "anchorId": "17",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.corn",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "玉米",
+   "anchorKind": "goods",
+   "anchorId": "18",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.potato",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "马铃薯",
+   "anchorKind": "goods",
+   "anchorId": "19",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "nature.plant.flax",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "亚麻",
+   "anchorKind": "goods",
+   "anchorId": "110",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "nature.plant.reed",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "芦苇",
+   "anchorKind": "goods",
+   "anchorId": "111",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "nature.plant.papyrus",
+   "parentId": "nature.plant",
+   "semanticField": "nature",
+   "gloss": "莎草",
+   "anchorKind": "goods",
+   "anchorId": "112",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.goods",
+   "parentId": "economy",
+   "semanticField": "economy",
+   "gloss": "物产",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.material",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "材料",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.material.stone",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "石料",
+   "anchorKind": "goods",
+   "anchorId": "40",
+   "nameScopes": [
+    "goods",
+    "settlement"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "economy.material.timber",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "原木",
+   "anchorKind": "goods",
+   "anchorId": "30",
+   "nameScopes": [
+    "goods",
+    "settlement"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "economy.material.worked_timber",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "加工木材",
+   "anchorKind": "goods",
+   "anchorId": "31",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.material.charcoal",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "木炭",
+   "anchorKind": "goods",
+   "anchorId": "14",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.material.leather",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "皮革",
+   "anchorKind": "goods",
+   "anchorId": "13",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.material.raw_hide",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "生皮",
+   "anchorKind": "goods",
+   "anchorId": "130",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.material.fur",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "毛皮",
+   "anchorKind": "goods",
+   "anchorId": "131",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.material.clay",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "黏土",
+   "anchorKind": "goods",
+   "anchorId": "140",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.material.pottery",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "陶器",
+   "anchorKind": "goods",
+   "anchorId": "141",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.material.lime",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "石灰",
+   "anchorKind": "goods",
+   "anchorId": "142",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.material.glass",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "玻璃",
+   "anchorKind": "goods",
+   "anchorId": "143",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "economy.material.fertilizer",
+   "parentId": "economy.material",
+   "semanticField": "economy",
+   "gloss": "化学肥料",
+   "anchorKind": "goods",
+   "anchorId": "144",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.metal",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "金属",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.metal.iron",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "铁",
+   "anchorKind": "goods",
+   "anchorId": "52",
+   "nameScopes": [
+    "person",
+    "goods"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "economy.metal.copper",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "铜",
+   "anchorKind": "goods",
+   "anchorId": "53",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "economy.metal.tin",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "锡",
+   "anchorKind": "goods",
+   "anchorId": "55",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.metal.bronze",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "青铜",
+   "anchorKind": "goods",
+   "anchorId": "56",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "economy.metal.steel",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "钢",
+   "anchorKind": "goods",
+   "anchorId": "57",
+   "nameScopes": [
+    "person",
+    "goods"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "economy.metal.lead",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "铅",
+   "anchorKind": "goods",
+   "anchorId": "59",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.metal.gold",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "金",
+   "anchorKind": "goods",
+   "anchorId": "60",
+   "nameScopes": [
+    "person",
+    "dynasty",
+    "settlement",
+    "goods"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "economy.metal.silver",
+   "parentId": "economy.metal",
+   "semanticField": "economy",
+   "gloss": "银",
+   "anchorKind": "goods",
+   "anchorId": "61",
+   "nameScopes": [
+    "person",
+    "dynasty",
+    "settlement",
+    "goods"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "economy.ore",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "矿石",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.iron_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "铁矿",
+   "anchorKind": "goods",
+   "anchorId": "50",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.copper_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "铜矿",
+   "anchorKind": "goods",
+   "anchorId": "51",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.tin_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "锡矿",
+   "anchorKind": "goods",
+   "anchorId": "54",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.lead_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "铅矿",
+   "anchorKind": "goods",
+   "anchorId": "58",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.gold_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "金矿",
+   "anchorKind": "goods",
+   "anchorId": "62",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.silver_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "银矿",
+   "anchorKind": "goods",
+   "anchorId": "63",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.ore.phosphate_ore",
+   "parentId": "economy.ore",
+   "semanticField": "economy",
+   "gloss": "磷矿",
+   "anchorKind": "goods",
+   "anchorId": "145",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.food",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "食物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.food.meat",
+   "parentId": "economy.food",
+   "semanticField": "economy",
+   "gloss": "肉类",
+   "anchorKind": "goods",
+   "anchorId": "1",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.food.fish",
+   "parentId": "economy.food",
+   "semanticField": "economy",
+   "gloss": "鱼类",
+   "anchorKind": "goods",
+   "anchorId": "2",
+   "nameScopes": [
+    "goods",
+    "settlement"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "economy.food.salt",
+   "parentId": "economy.food",
+   "semanticField": "economy",
+   "gloss": "盐",
+   "anchorKind": "goods",
+   "anchorId": "3",
+   "nameScopes": [
+    "goods",
+    "settlement",
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "economy.food.flour",
+   "parentId": "economy.food",
+   "semanticField": "economy",
+   "gloss": "面粉",
+   "anchorKind": "goods",
+   "anchorId": "100",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.food.husked_rice",
+   "parentId": "economy.food",
+   "semanticField": "economy",
+   "gloss": "米",
+   "anchorKind": "goods",
+   "anchorId": "101",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.textile",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "织物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.textile.cotton_cloth",
+   "parentId": "economy.textile",
+   "semanticField": "economy",
+   "gloss": "棉布",
+   "anchorKind": "goods",
+   "anchorId": "12",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.textile.silk",
+   "parentId": "economy.textile",
+   "semanticField": "economy",
+   "gloss": "丝绸",
+   "anchorKind": "goods",
+   "anchorId": "80",
+   "nameScopes": [
+    "goods",
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "economy.textile.linen",
+   "parentId": "economy.textile",
+   "semanticField": "economy",
+   "gloss": "麻布",
+   "anchorKind": "goods",
+   "anchorId": "120",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.textile.papyrus_paper",
+   "parentId": "economy.textile",
+   "semanticField": "economy",
+   "gloss": "莎草纸",
+   "anchorKind": "goods",
+   "anchorId": "121",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.textile.reed_mat",
+   "parentId": "economy.textile",
+   "semanticField": "economy",
+   "gloss": "苇席",
+   "anchorKind": "goods",
+   "anchorId": "122",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.luxury",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "奢侈品",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.luxury.spice",
+   "parentId": "economy.luxury",
+   "semanticField": "economy",
+   "gloss": "香料",
+   "anchorKind": "goods",
+   "anchorId": "81",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "economy.equipment",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "器物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.equipment.weapon",
+   "parentId": "economy.equipment",
+   "semanticField": "economy",
+   "gloss": "武器",
+   "anchorKind": "goods",
+   "anchorId": "70",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "economy.equipment.armor",
+   "parentId": "economy.equipment",
+   "semanticField": "economy",
+   "gloss": "盔甲",
+   "anchorKind": "goods",
+   "anchorId": "71",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 2
+  },
+  {
+   "conceptId": "economy.equipment.iron_farm_tool",
+   "parentId": "economy.equipment",
+   "semanticField": "economy",
+   "gloss": "铁农具",
+   "anchorKind": "goods",
+   "anchorId": "72",
+   "nameScopes": [
+    "goods"
+   ],
+   "nameWeight": 1
+  },
+  {
+   "conceptId": "economy.labor",
+   "parentId": "economy.goods",
+   "semanticField": "economy",
+   "gloss": "劳动力",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "economy.labor.slave",
+   "parentId": "economy.labor",
+   "semanticField": "economy",
+   "gloss": "奴隶（贸易品，不作命名词源）",
+   "anchorKind": "goods",
+   "anchorId": "90",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles",
+   "parentId": "society",
+   "semanticField": "society",
+   "gloss": "身份角色",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles.king",
+   "parentId": "society.roles",
+   "semanticField": "society",
+   "gloss": "王——主权君主（纯概念：头衔由 Titles.json 承担，词形由语言 titleForms 提供；同名可作名字也可作头衔）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles.priest",
+   "parentId": "society.roles",
+   "semanticField": "society",
+   "gloss": "祭司",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles.smith",
+   "parentId": "society.roles",
+   "semanticField": "society",
+   "gloss": "匠",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles.farmer",
+   "parentId": "society.roles",
+   "semanticField": "society",
+   "gloss": "农",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.roles.freeman",
+   "parentId": "society.roles",
+   "semanticField": "society",
+   "gloss": "自由民",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.people",
+   "parentId": "society",
+   "semanticField": "society",
+   "gloss": "民",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief",
+   "parentId": "society",
+   "semanticField": "society",
+   "gloss": "信仰（分类节点，本身不具名）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.divine",
+   "parentId": "society.belief",
+   "semanticField": "society",
+   "gloss": "神/神性——祈愿式神名的神名要素（不作某位神祇的专名；神祇的神职见 society.belief.office.*，神格见 society.belief.nature.*，主保对象见 society.belief.patronage.*）",
+   "anchorKind": "religion",
+   "anchorId": "100",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 8
+  },
+  {
+   "conceptId": "society.belief.office",
+   "parentId": "society.belief",
+   "semanticField": "society",
+   "gloss": "神职（分类节点，不具名）——神在宇宙与人间承担的职务/职能（与『神格』society.belief.nature.* 相区别）；例：造物主、战神、军神、战争之神、医神、城隍",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term",
+   "parentId": "kin",
+   "semanticField": "kin",
+   "gloss": "亲属称谓",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.father",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "父",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.mother",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "母",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.son",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "子",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.daughter",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "女",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.brother",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "兄弟",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "kin.term.sister",
+   "parentId": "kin.term",
+   "semanticField": "kin",
+   "gloss": "姐妹",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "polity.realm",
+   "parentId": "polity",
+   "semanticField": "polity",
+   "gloss": "境域",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "polity.law",
+   "parentId": "polity",
+   "semanticField": "polity",
+   "gloss": "法",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "polity.crown",
+   "parentId": "polity",
+   "semanticField": "polity",
+   "gloss": "王权",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality.freedom",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "自由",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_liberator",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "quality.glory",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "荣耀",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_victorious",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "quality.fate",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "命运",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality.justice",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "正义",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_just",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "quality.new",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "新",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality.old",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "古",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality.great",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "大",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_great",
+   "nameScopes": [
+    "person",
+    "dynasty",
+    "polity"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "quality.high",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "高",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "quality.courage",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "勇气（勇敢者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_brave",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "quality.mercy",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "仁慈（仁慈者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_merciful",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.patience",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "忍耐（忍耐者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_patient",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "quality.fortune",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "幸运（幸运者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_fortunate",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.love",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "受爱戴（被爱者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_beloved",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.peace",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "和平（和平者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_peaceful",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.holiness",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "神圣（圣者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_saint",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.beauty",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "美（美男子/美人）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_handsome",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "quality.protection",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "护佑（保护者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_protector",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.wisdom",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "智慧（学者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_scholar",
+   "nameScopes": [
+    "person",
+    "dynasty"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "quality.poetry",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "诗才（诗人）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_poet",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 3
+  },
+  {
+   "conceptId": "quality.piety",
+   "parentId": "quality",
+   "semanticField": "quality",
+   "gloss": "虔诚（虔诚者）",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_pious",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "action.build",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "建",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_builder",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 4
+  },
+  {
+   "conceptId": "action.cross",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "渡",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "action.guard",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "守",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_protector",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "action.dwell",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "居",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "action.fight",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "战",
+   "anchorKind": "epithet",
+   "anchorId": "epithet_conqueror",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 5
+  },
+  {
+   "conceptId": "action.give",
+   "parentId": "action",
+   "semanticField": "action",
+   "gloss": "给予（好施）——祈愿式/神名祈使动词",
+   "anchorKind": "trait",
+   "anchorId": "generous_2",
+   "nameScopes": [
+    "person"
+   ],
+   "nameWeight": 6
+  },
+  {
+   "conceptId": "society.belief.nature",
+   "parentId": "society.belief",
+   "semanticField": "society",
+   "gloss": "神格（分类节点，不具名）——神之所是/所体现的神圣本原（与承担职能的『神职』society.belief.office.* 相区别）；例：光明、智慧、太阳、死亡",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic",
+   "parentId": "society.belief.nature",
+   "semanticField": "society",
+   "gloss": "宇宙本原神格（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.primordial",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "原初/本源——创世前的本原状态（道体、原初之水、混沌之始）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.light",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "光明——光、白昼、善界之明",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.darkness",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "黑暗——幽暗、夜之暗面",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.time",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "时间——时序与恒常流逝",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.fate",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "命运——命数、宿命、天意",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.truth",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "真理——真实不妄、永恒之理",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.order",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "秩序——宇宙秩序、天理、法度之本",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.chaos",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "混沌/无序——原初混乱、失序与解体",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.cosmic.void",
+   "parentId": "society.belief.nature.cosmic",
+   "semanticField": "society",
+   "gloss": "虚空——空无、深渊、寂灭",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral",
+   "parentId": "society.belief.nature",
+   "semanticField": "society",
+   "gloss": "天象气象神格（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.sky",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "天空/天——穹苍、天穹",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.sun",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "太阳——日轮与光热",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.moon",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "月亮——月轮、盈亏与夜明",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.star",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "星辰——星宿与天象",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.dawn",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "黎明/晨光——破晓与新生之始",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.night",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "夜——夜幕与幽暗之时",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.storm",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "风暴——狂风暴雨、天气之怒",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.thunder",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "雷——雷霆之声与威势",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.lightning",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "闪电——电光与天火",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.rain",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "雨——降水、甘霖",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.wind",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "风——气流与四方之风",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.cloud",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "云——云雾、天候之兆",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.astral.fire",
+   "parentId": "society.belief.nature.astral",
+   "semanticField": "society",
+   "gloss": "火——火焰、热与焚烧",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth",
+   "parentId": "society.belief.nature",
+   "semanticField": "society",
+   "gloss": "大地山海神格（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.earth",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "大地——承载万物的大地/地母",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.mountain",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "山岳——山岭、高地与山岳灵性",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.sea",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "海洋——大海与深水",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.river",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "河流——江河与流水",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.lake",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "湖泊——湖泊与静水",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.spring",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "泉/水源——泉水与活水之源",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.forest",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "森林——林木与荒野",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.desert",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "荒漠——沙碛与荒芜之地",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.earth.underworld",
+   "parentId": "society.belief.nature.earth",
+   "semanticField": "society",
+   "gloss": "冥界/地下世界——地下的亡者之境",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life",
+   "parentId": "society.belief.nature",
+   "semanticField": "society",
+   "gloss": "生命情性神格（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.life",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "生命——生机、寿数与生长",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.death",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "死亡——死灭、朽坏与终局",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.fertility",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "丰产/生殖——万物孳生、五谷丰登与子嗣繁衍",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.healing",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "医治/康复——疗伤祛病、恢复康健",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.plague",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "瘟疫/疫病——疫疠、病祟与灾疾",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.love",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "爱/情欲——爱慕、情欲与结合",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.beauty",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "美——容貌、和谐与光彩",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.wisdom",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "智慧——知识、洞察与明智",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.compassion",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "慈悲/怜悯——仁慈、宽恕与救苦之心",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.justice",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "正义/公平——公义、公道与赏善罚恶之心",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.dream",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "梦——睡梦、幻象与预兆",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.memory",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "记忆——追忆、遗忘与传承",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.madness",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "疯狂/狂乱——癫狂、迷乱与战狂",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.craft",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "工巧/技艺——造物之巧、手艺与技术之本",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.strength",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "力量/武勇——气力、勇毅与刚强",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.serenity",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "安宁/寂静——平和、宁静与止息",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.nature.life.fortune",
+   "parentId": "society.belief.nature.life",
+   "semanticField": "society",
+   "gloss": "福运/时运——运气、福祸与财禄之运",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic",
+   "parentId": "society.belief.office",
+   "semanticField": "society",
+   "gloss": "宇宙治理神职（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.creator",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "造物/创世主——开创天地、造作万物与人类",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.sovereign",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "至高主权——众神之王/至上神/万有之主",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.lawgiver",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "立法/授律/立约——颁授律法、订立圣约",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.judge",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "审判/裁断——裁断善恶、审理亡魂与人间",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.savior",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "救赎/救度——拯救众生、救苦救难",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.sustainer",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "维系/护世——维持宇宙与万有的运行",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.destroyer",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "毁灭/终结——劫灭、毁世与终结旧秩序",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.messenger",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "神使/传令——传递神谕、往来神人之间",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.scribe",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "记命/天书吏——记录功过、命运与生死簿",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.cosmic.guardian",
+   "parentId": "society.belief.office.cosmic",
+   "semanticField": "society",
+   "gloss": "护法/守护——护持圣约、门户与宇宙边界",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare",
+   "parentId": "society.belief.office",
+   "semanticField": "society",
+   "gloss": "战争军事神职（分类）——同属战争领域但职能不同：战争之神=战争本体的拟人化，战神=主宰战事胜负的武神，军神=军队/军人的守护神",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.war_itself",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "战争之神（战争本体）——战争本身的人格化/拟人化，司掌战争之狂乱与破坏（如 Polemos、Enyo 的战争化身面、Bellona；不等于「战神」或「军神」）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.war_god",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "战神——主宰战事、赐予战阵胜负的武神（如 Ares、Tyr、蚩尤）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.army_god",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "军神——军队、军人与军伍的守护神（护佑军团、军纪与士兵，如罗马 Mars 对军团/国家军队的护佑、Huitzilopochtli 对墨西加战士的护佑）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.victory",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "胜利之神——赐予战胜与凯歌（如 Nike、Victoria）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.strategy",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "军略/谋略之神——运筹兵略、战术与智谋（如 Athena 的军事谋略面）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.valor",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "勇气/武勇之神——临阵胆气、个人武艺与豪勇",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.terror",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "恐惧/溃败之神——临阵恐惧、惊骇与溃逃（如 Phobos、Deimos）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.slaughter",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "屠杀/破坏之神——战场屠戮与毁灭（如 Enyo 的破坏面）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.duel",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "决斗/勇士之神——单挑、比武与勇士的守护",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.warfare.border",
+   "parentId": "society.belief.office.warfare",
+   "semanticField": "society",
+   "gloss": "边防/关隘之神——守土安边、关塞与边疆护佑",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial",
+   "parentId": "society.belief.office",
+   "semanticField": "society",
+   "gloss": "天象气象神职（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.thunder",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "雷神——司雷霆、行雷伐恶",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.rain",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "雨神——司雨水、布雨润物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.wind",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "风神——司风向与风候",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.storm",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "风暴/天气之神——司风暴云雨与天候",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.sun",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "日神——驾御日轮、司太阳运行",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.moon",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "月神——司月轮盈亏与月夜",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.star",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "星神——司星辰、星宿与星命",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.sea",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "海神——主宰海洋、航路与水域",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.river",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "河神——司江河、治水与河患",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.fire",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "火神——掌火、炉火与天火",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.dawn",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "晨光/黎明之神——司破晓与晨光",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.time",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "时序之神——司历法、四时与昼夜更替",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.celestial.fate",
+   "parentId": "society.belief.office.celestial",
+   "semanticField": "society",
+   "gloss": "命运之神——掌命数、注定与神谕",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life",
+   "parentId": "society.belief.office",
+   "semanticField": "society",
+   "gloss": "生命民生神职（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.fertility",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "丰产/生育之神——司万物孳生、五谷丰登与人口繁衍",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.childbirth",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "助产/产妇守护神——司分娩、护佑产妇与新生儿",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.agriculture",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "农业/谷物之神——司耕作、农时与五谷",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.livestock",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "畜牧之神——司牧养、牲畜与牧场",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.hunting",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "狩猎之神——司渔猎、山林与追捕",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.healing",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "医神/健康之神——司疗愈、医药与祛病",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.plague",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "瘟神/疫病之神——司瘟疫、疫病与灾疾（亦主驱逐瘟疫）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.death",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "死神——司死亡、收取与埋葬亡者",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.psychopomp",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "引魂/渡亡之神——引导亡魂往生冥界",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.underworld_judge",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "冥府判官——在冥界裁断亡魂功过",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.love",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "爱神——司爱情、情欲与结合",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.marriage",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "婚姻之神——司婚配、婚礼与家庭缔结",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.children",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "儿童守护神——护佑孩童、诞生与成长",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.hearth",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "灶神/家宅火神——一家一户的炉灶与家宅守护",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.life.door",
+   "parentId": "society.belief.office.life",
+   "semanticField": "society",
+   "gloss": "门神——门户、城门与出入的守护",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society",
+   "parentId": "society.belief.office",
+   "semanticField": "society",
+   "gloss": "社会工艺神职（分类）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.craft",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "匠艺/百工之神——司百工技艺与造物",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.smith",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "锻冶/铁匠之神——司金属冶炼与锻造",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.trade",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "商业/市神——司商贸、市集与契约买卖",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.wealth",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "财富/财神——司财货、富裕与积蓄",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.knowledge",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "学问/文神——司知识、学业与文运",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.writing",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "文字/书写之神——司文字、书记与文书",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.poetry",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "诗艺/诗歌之神——司诗歌、吟咏与歌谣",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.music",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "音乐之神——司乐律、乐器与歌舞",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.city_guardian",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "城隍/城邑守护神——护佑城邑、城池与一方城民（如城隍、tutelary god of a city）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.local_land",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "土地/地方神——庇佑一方水土、乡里与地界（如土地公、genius loci）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.mountain",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "山神——司山岳、山林与登山",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.office.society.road",
+   "parentId": "society.belief.office.society",
+   "semanticField": "society",
+   "gloss": "道路/行旅守护神——护佑道路、关津与行旅安全",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage",
+   "parentId": "society.belief",
+   "semanticField": "society",
+   "gloss": "主保对象（分类节点，不具名）——神祇/圣人对特定人群、行业、境遇或地方的护佑对象（patronage）；与神职「做什么」不同，它回答「护佑谁」。并非所有文明/宗教都发展出主保观念（常见于天主教圣人、希腊罗马神祇、印度教神祇与东亚民间信仰）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.thieves",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "盗贼/窃贼——盗贼、匪徒与隐秘行当（如希腊 Hermes、天主教圣狄斯马斯/圣尼古拉斯的主保对象）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.travelers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "行旅/旅人——远行者、旅人与朝圣者（如 Hermes、圣克里斯托弗）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.merchants",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "商人/商贾——商贩、行商与买卖人（如 Hermes、圣尼古拉斯、Ganesha）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.sailors",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "水手/航海者——海员、船夫与渡海者（如圣尼古拉斯、妈祖）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.fishermen",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "渔民——捕鱼者与水上作业者",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.scholars",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "学者/学生——学子、读书人与应试者（如雅典娜、Saraswati、文昌帝君、菅原道真）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.craftsmen",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "工匠/百工——匠人、手艺人与行业公会（如 Hephaestus、Ptah）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.farmers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "农夫——耕作者与农人（如圣伊西多尔）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.soldiers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "士兵/军人——兵卒、武士与武人（如圣乔治、关帝、八幡神）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.healers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "医者/病人——医师、药师与病患（如 Asclepius、圣路加）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.lovers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "恋人/情侣——爱侣、相思者与求婚者（如 Aphrodite、圣瓦伦丁）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.children",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "孩童——儿童、孤儿与学生（如圣尼古拉斯）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.women_childbirth",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "产妇/孕妇——临盆妇女与难产者（如圣玛加利大）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.dead",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "亡者/冥途——亡魂、送葬者与需要引渡者（如 Hermes Psychopompos）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.prisoners",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "囚徒/蒙冤者——囚犯、被俘者与受冤之人（如圣狄斯马斯）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.lost_causes",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "绝望者/难成之事——走投无路者、绝症患者与不可能办成之事（如圣犹达）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.gamblers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "赌徒/赌戏——博戏者与赌运",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.miners",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "矿工——采矿者与井下作业者",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.hunters",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "猎人——狩猎者与山林行走者（如 Artemis/Diana）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.musicians",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "乐师/艺人——乐工、歌者与伶人（如圣塞西莉亚）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.poets",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "诗人/文士——诗人、作者与修辞家",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.messengers",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "信使/传信者——信差、驿使与传令者（如 Hermes）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.exiles",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "流亡者/异乡人——流亡者、难民与寄居者",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.household",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "家宅/家庭——一家一户、住宅与灶火（如 Hestia、灶君、Lares）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  },
+  {
+   "conceptId": "society.belief.patronage.city",
+   "parentId": "society.belief.patronage",
+   "semanticField": "society",
+   "gloss": "城邑——城市、城堡与城民（如雅典娜、城隍）",
+   "anchorKind": "",
+   "anchorId": "",
+   "nameScopes": [],
+   "nameWeight": 0
+  }
+ ]
 }

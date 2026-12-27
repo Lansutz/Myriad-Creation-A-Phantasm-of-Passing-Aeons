@@ -1585,7 +1585,7 @@ public partial class GameWorld : MonoBehaviour
 				}
 				faithSystem.virtues.AddRange(value.virtues);
 				faithSystem.sins.AddRange(value.sins);
-				// D207：信仰类型与神格名单（不再存神名）由 ReligionDef 进运行态；非神论信仰（佛教）与 mana 型（原始崇拜）刻意留空。
+				// D207：信仰类型与神祇名单（不再存神名）由 ReligionDef 进运行态；D208：条目区分神职(officeConceptId)/神格(natureConceptId)/主保对象(patronageConceptId)，非神论信仰（佛教）与 mana 型（原始崇拜）刻意留空。
 				faithSystem.type = value.faithType;
 				faithSystem.chiefDeityOffice = value.chiefDeityOffice ?? "";
 				if (value.deities != null && value.deities.Count > 0)

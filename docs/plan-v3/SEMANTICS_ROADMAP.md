@@ -1,0 +1,44 @@
+# 语义—命名后续路线图（D208 后，2026-12-27）
+
+> 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
+
+## 已完成基线（截至 D208）
+
+- 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
+- 姓名格式原型 14 条（按结构命名、来源放宽），类型学样本 30 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验。
+- 验证器 v33–v38 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150`。
+
+## D209 神职/神格进入姓名语法（宗教上下文 → theophoric 名称）
+
+- **目标**：让祈愿式神名可引用真实宗教语义，而不是只用一个泛化的 `society.belief.divine`。
+- **设计**：`NameGrammarContext` 增加 `religionId` / `primaryOfficeConceptId` / `primaryNatureConceptId` / `patronageConceptId`；`NameGrammar` 新增 `office:<conceptId>` 与 `nature:<conceptId>` 两种来源（只接受 `society.belief.office.*` / `society.belief.nature.*` 叶子，且只允许出现在 `given` 槽的 compound 段内，不扩张全局命名空间比例）；语言词库允许为神职/神格概念提供词形（`Lexeme.csv` 增行，但 `SemanticConceptCatalog.IsNameable` 仍只认 86 个锚定词）；`NameFormatArchetypeCatalog` 为 `person.theophoric` 增加 `requiredConcepts` 允许 `office:`/`nature:` 的形式；`PersonNaming` 从 `CharacterData`/`FaithSystem` 传入宗教上下文；EditMode 与 v39 新增：某宗教主神职+神格组合可生成合法神名、未持有该宗教时拒绝、非神职概念被拒、命名空间比例不变。
+- **验收**：v39 通过，v33–v38 同步，30 个样本改用至少 2 个真实神职/神格神名式样本；docs/research 补 §22（语言词形依据：来自宗教史的神名构词类型，如希腊 Theo-、希伯来 Yeho-、阿卡德 Nabû-、埃及 Amen-/Ptah-）。
+
+## D210 家庭上下文、派生姓名与姓前显示
+
+- **目标**：让父称/母称格式真正有亲属值可用，补齐 D206 遗留的「截短/改写型派生」「变格基形」「性别化姓氏词尾」，以及 `CharacterData.fullName` 的姓前式显示。
+- **设计**：`PersonNaming`/`AutoProcreate` 给 `NameGrammarContext` 填 `fatherGiven/motherGiven/fatherFamily/motherFamily` 与避讳字、同辈字；新增 `NameSlotDef.derivation` 枚举（none/suffix/truncate/apocope/root，先做 `suffix` 已有 + `root` 去词尾变格 + `truncate` 昵称型）；`CharacterData.fullName` 增加 `displayOrder` 或按语言格式 `compose` 输出显示名（不改存储字段）；新增样本：冰岛属格基形、俄语父称前置、汉语姓前显示、俄语昵称（Саша 型，不硬编码，用 lexicon 的 `nicknameForms`）；v39/v40 对应断言，更新 Laethis `NameFormats` 若有新槽位。
+- **边界**：不把昵称词表写死在代码；`Lexicon.csv` 增 `alternateForms` 列必须向后兼容旧三列（缺列回退空）。
+
+## D211 非人物命名消费者：AnchorGenerator 与物产命名
+
+- **目标**：清掉 `AnchorGenerator.GenerateName` 的硬编码名，把 `goods` 53 个可命名概念接上真实消费者（库存货品专名/产地名），王朝/政体/氏族命名走同一套 `NameGrammar`。
+- **设计**：先读 `AnchorGenerator` 与 v2/v3/v4 旧测试的期望，改为 `NameGrammar.Generate(scope, rng, ctx)` + `SemanticConceptCatalog.GetByScope`；物产名 = 词库词形 + 可选产地/品质后缀（`NameFormats.json` 增 `goods` scope 格式与 archetype `goods.*`——若需要新增原型，先做消费者再补原型，避免无消费者的抽象）；v41 验证器覆盖「旧硬编码名不再出现」「每类 goods 概念可生成合法名字」「Mod 覆盖原型文件后告警」。
+- **风险**：旧测试可能依赖硬编码名字，需按测试语义更新期望而非放宽断言。
+
+## D212 其余语言、其余头衔词形与 Mod/存档
+
+- **目标**：把 Laethis 之外至少 2 个语言包做成真数据（如古典语/海岛语），补全 15 个头衔的 `titleForms` 与 14 个近义词位；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略文档（旧中文占位名与旧池名原样保留，不重命名）。
+- **验收**：v42 验证器；每个语言包必须有 `NameFormats.json` 至少 1 个 person 格式 + archetype 校验通过；Mod 合并 schema 文档进 `docs/`。
+
+## D213 真实 Unity / 发布验收与独立复核
+
+- **目标**：COMPILE_OK、EditMode、PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核；把 D202–D212 的「未验收」逐条关闭或明确延期。
+- **前置**：D209–D212 全部 core verifier 全绿，工作区干净并已推送。
+
+## 执行顺序与理由
+
+1. D209 先做：用户当前主题（神格/神职细化）刚把语义底座准备好，立刻接上姓名语法消费者，避免语义库成为「只有数据没有消费者」。
+2. D210 次之：家庭上下文是父称/母称格式能被真实角色生成器使用的前提，直接影响 D209 的 theophoric 人口名生成。
+3. D211 再做：物产与地名消费者面大、旧测试牵涉多，放在命名语法稳定后。
+4. D212/D213 最后：其他语言与 Mod 兼容依赖语法与数据结构稳定；Unity/发布验收必须作为收口批次单独跑。

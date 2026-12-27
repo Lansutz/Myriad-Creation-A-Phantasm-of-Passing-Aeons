@@ -207,7 +207,7 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 - **伊斯兰教三派（逊尼、什叶、哈瓦利吉）**：安拉（Allah，独一造物主）。置信度：高。
 - **佛教三系（上座部、大乘、金刚乘）**：内容自带 `worldview = 无神论/非神论`；**刻意留空** `chiefDeity`/`deities` 并在 verifier 中钉死为「非神论信仰保持空神祇名单」，不造佛菩萨为「神」。置信度：高（与内容一致）。
 - **华夏祭祀体系 / 儒教**：昊天上帝（郊祀至上神、天命所系）——华夏祭祀与儒教国家祀典的核心神格。置信度：中高。
-- **仙教（黄老道）**：太上老君（东汉黄老道将老子神格化为太上老君、大道化身与教祖）。来源：Stanford Encyclopedia of Philosophy, Religious Daoism §2.5 The Divinization of Laozi（https://plato.stanford.edu/archives/win2016/entries/daoism-religion/）· 中国宗教学术网 姜生文（http://iwr.cssn.cn/yjly/djyj/lw/201205/t20120523_3112228.html）· 香港青松观《老子即後世道教所尊崇的太上老君》（https://www.daoist.org/BookSearch(test)/list012/624.pdf）。置信度：中高。
+- **道教（黄老道）**：太上老君（东汉黄老道将老子神格化为太上老君、大道化身与教祖）。来源：Stanford Encyclopedia of Philosophy, Religious Daoism §2.5 The Divinization of Laozi（https://plato.stanford.edu/archives/win2016/entries/daoism-religion/）· 中国宗教学术网 姜生文（http://iwr.cssn.cn/yjly/djyj/lw/201205/t20120523_3112228.html）· 香港青松观《老子即後世道教所尊崇的太上老君》（https://www.daoist.org/BookSearch(test)/list012/624.pdf）。置信度：中高。
 - **祆教正统派 / 马兹达克派**：阿胡拉·马兹达（Ahura Mazda，智慧与光明之主，symbol「圣火」）；**祖尔万派**：祖尔万（Zurvān，时间之神）。置信度：中高。
 - **摩尼教（根 religion）**：明尊（Father of Greatness，汉文摩尼教文献译「明尊/明父/无上光明佛」，中古波斯文亦称 Zurwān）。来源：Encyclopaedia Iranica, Manicheism ii. The Manichean Pantheon（https://iranicaonline.org/articles/manicheism-ii-the-manichean-pantheon）· Wikipedia Father of Greatness（http://www.shturl.cc/152f5e12dcf6f67cd4837db16e183dee）。置信度：中高。
 - **原始崇拜 / 民间信仰**：`worldview = mana（非人格化超自然力）`、`isFolkDefault` 底层崇拜；**刻意留空**（mana 型无人格主神；民间信仰无单一经典神格）。置信度：中（设计判断）。
@@ -236,5 +236,35 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 
 ### 20.4 设计归约与内容改动
 
-- **去神名**：`Deity` 改为 `{ officeConceptId, importance }` 两字段；`ReligionDef` 以 `chiefDeityOffice`（神格概念 id）替代 `chiefDeity`，新增 `faithType`（承接既有 `FaithType` 枚举，并补 `Dualistic`）；`FaithSystem.chiefDeityOffice` 由 `GameWorld.Core` 复制，`faithSystem.type = value.faithType`。`Religions.json` 30 个 nodeType 0/1 条目改写为神格名单：基督教 12 条 → creator 1.0 + savior 0.8；伊斯兰 4 条 → creator 1.0 + sovereign 0.8 + lawgiver 0.6；佛教 4 条与原始崇拜/民间信仰 2 条 → 空名单；华夏祭祀/儒教 2 条 → sovereign 1.0；仙教 → creator 1.0 + savior 0.8；祆教/马兹达克 → wisdom 1.0 + light 0.8（+creator 0.6 仅正统根/正统派）；祖尔万派 → time 1.0 + fate 0.6；摩尼教 → light 1.0 + sovereign 0.7。`faithType`：基督教/伊斯兰 Monotheistic、佛教 Atheistic、华夏/儒教 Henotheistic、仙教 Polytheistic、祆教/祖尔万/马兹达克/摩尼 Dualistic、原始崇拜 Animistic、民间信仰 Polytheistic。
+- **去神名**：`Deity` 改为 `{ officeConceptId, importance }` 两字段；`ReligionDef` 以 `chiefDeityOffice`（神格概念 id）替代 `chiefDeity`，新增 `faithType`（承接既有 `FaithType` 枚举，并补 `Dualistic`）；`FaithSystem.chiefDeityOffice` 由 `GameWorld.Core` 复制，`faithSystem.type = value.faithType`。`Religions.json` 30 个 nodeType 0/1 条目改写为神格名单：基督教 12 条 → creator 1.0 + savior 0.8；伊斯兰 4 条 → creator 1.0 + sovereign 0.8 + lawgiver 0.6；佛教 4 条与原始崇拜/民间信仰 2 条 → 空名单；华夏祭祀/儒教 2 条 → sovereign 1.0；道教 → creator 1.0 + savior 0.8；祆教/马兹达克 → wisdom 1.0 + light 0.8（+creator 0.6 仅正统根/正统派）；祖尔万派 → time 1.0 + fate 0.6；摩尼教 → light 1.0 + sovereign 0.7。`faithType`：基督教/伊斯兰 Monotheistic、佛教 Atheistic、华夏/儒教 Henotheistic、道教 Polytheistic、祆教/祖尔万/马兹达克/摩尼 Dualistic、原始崇拜 Animistic、民间信仰 Polytheistic。
 - **命名空间不受影响**：神格概念全部 `nameScopes=[] / nameWeight=0 / 无锚点`（不具名）；语义目录 148→167（+19：`society.belief.office` 分类 + 18 神格），可命名仍 86（86×10 < 167×6），锚点分布不变。`society.belief.divine` 仍是唯一的祈愿式神名要素（`religion:100`），其 gloss 注明「神祇身份由神格概念承担」。
+
+## 21. 神格/神职/主保对象的区分与神职细化（D208，2026-12-27）
+
+### 21.1 概念区分：神格（nature）≠ 神职（office）≠ 主保对象（patronage）
+
+- **神格（nature）= 神之所是/所体现的神圣本原**（如光明、智慧、太阳、时间、命运、风暴、火、海洋、丰饶、死亡、医疗）。D207 把「创世/主权/立法/审判/救赎」这类职能与「智慧/光明/太阳」这类本原混装在同一个 `society.belief.office` 分支里，是本轮修正的起点。
+- **神职（office）= 神在宇宙/人间承担的职务与职能**（如造物主、至上神、审判者、战神、军神、战争之神、医神、城隍）。D208 把该支按职能领域分为 cosmic / warfare / celestial / life / society 五类共 60 个叶子概念。
+- **主保对象（patronage）= 神/圣人所护佑的特定人群、行业、境遇或地方**（ thieves、travelers、merchants、sailors、scholars… ），与「做什么」的神职分开，回答「护佑谁」。并非所有文明/宗教都发展出主保观念：它最典型地见于天主教圣人传统与希腊-罗马、印度教、东亚民间信仰；原始崇拜（mana 型）与非神论宗教（佛教）不需要它——所以 `Deity.patronageConceptId` 允许留空，`Religions.json` 里也只有民间信仰样本的 6 条条目带主保对象。
+- **区分依据（类型学）**：罗马宗教的 `indigitamenta` 显示罗马人把神的权能细分到具体职能与动作（如 Ceres/Tellus 周围十二位分管农事环节的小神；Di indigetes 是「其职能限于完成某一特定行为」的众多神灵），见 Delhi University《Ancient Roman Religion》读本（https://ir.duls.du.ac.in/server/api/core/bitstreams/bccad012-5bcd-486f-9563-8635f2061ad2/content）与西班牙语维基「Di indigetes」（http://www.shturl.cc/6cadb576c01e983251299590b0ccd465）；中国民间信仰的「官僚模式」把灶神—土地—城隍编排成有明确职掌与上级的阴间/人间官僚（武雅士《神、鬼与祖先》介绍，中国社科院社会学所 PDF：http://www.sociology2010.cass.cn/webpic/web/sociology/upload/2010/11/d20101101144628375.pdf；城隍的守护神/司法神双重职能见维基「城隍」：http://www.shturl.cc/07e3d35f4f94b60d60566b87fbc4a031）；道教神谱本身即按职能分列日月星辰、雷公、门神、灶君、财神、土地、城隍、药王、瘟神、蚕神、关帝、妈祖等（青松观《道教的神灵崇拜与中华文化》：https://www.daoist.org/BookSearch(test)/list014/r3-045.pdf）。置信度：高（概念区分）；中（具体归类）。
+
+### 21.2 战争神职三分：战争之神（war_itself）≠ 战神（war_god）≠ 军神（army_god）
+
+- 用户指出「战神、军神和战争之神是不一样的概念」。检索结果支持在战争领域按「本体的拟人化 / 战事胜负的主宰 / 军队军人的守护」再分：
+  - **战争之神（战争本体）**：希腊 Enyo 被诗人用作「war」本身，是「战场的流血与毁灭」之力（https://vectree.io/c/enyo）；Enyo 是「战争与破坏女神」，与代表军略的 Athena 不同（https://mitologicus.com/griega/enyo/）；罗马 Bellona 是 war 的女神（http://www.shturl.cc/85365bf6487303000b185f1d2aecc6c4）。
+  - **战神**：Ares 代表战争的暴烈、血腥、屠杀与混乱（https://www.historyextra.com/period/general-history/war-gods-goddesses-deities/），却仍被算作「希腊主要战神」（List of war deities：https://a.osmarks.net/content/wikipedia_en_all_maxi_2020-08/A/List_of_war_deities）；北欧 Tyr、中国蚩尤、罗马 Mars 往往被后世归为「战神」。
+  - **军神（军队/军人守护）**：罗马 Mars 同时是军团与罗马国家军队的守护神（同 List of war deities 与西语维基「Religión en la Antigua Roma」：http://www.shturl.cc/8851683158a0d792fa306d47245b7719）；阿兹特克 Huitzilopochtli 护佑墨西加战士；埃及 Montu 是「战争、勇武与太阳」神，Sekhmet 司战争、瘟疫与沙漠（http://www.shturl.cc/3dac332782cb70b44d84d41e96dc5da8）；美索不达米亚 Ninurta 是 warrior god、Nergal 司战争/火/冥界/瘟疫（http://www.shturl.cc/e62f5ed6b8a33792613cfdbefce02c8f，https://a.osmarks.net/content/wikipedia_en_all_maxi_2020-08/A/List_of_war_deities）。中国关帝、玄天上帝、日本八幡作为武神/军神传统归入同组类比（置信度：中）。
+- 同一检索也支持把战争神职继续细化为：胜利（Nike/Victoria）、军略（Athena 的战略面）、勇气/武勇（Virtus/Nerio，http://www.shturl.cc/85365bf6487303000b185f1d2aecc6c4）、恐惧/溃败（Phobos、Deimos，见 Enyo 条所述 Aeschylus《七雄攻忒拜》誓词）、屠杀/破坏（Enyo 的破坏面）、决斗/勇士、边防/关隘。D208 的 `office.warfare` 10 叶即据此设立，并在 gloss 里写明「战争之神 ≠ 战神 ≠ 军神」。置信度：中高。
+
+### 21.3 主保对象（patronage）：跨文化依据
+
+- **天主教圣人主保**：维基「List of patron saints by occupation and activity」（http://www.shturl.cc/c8a69ee7f9901f3cb1f412911967e026）与 Catholic Collectibles 列表（https://www.catholic-collectibles.com/pasali.html）；圣狄斯马斯（Dismas）是囚徒与盗贼的主保（https://en-academic.com/dic.nsf/enwiki/3028425）；圣尼古拉斯是水手、商人、孩童、学生、悔改盗贼等的主保（维基：http://www.shturl.cc/dbf155da66cf3ce58d571d46ed1e8b13；https://sacredtrek.org/saints.html）；圣克里斯托弗主保行旅（同列表）；圣乔治主保士兵；圣路加主保医师/艺术家；圣瓦伦丁主保恋人；圣犹达主保绝望者与难成之事；圣塞西莉亚主保乐师；圣伊西多尔主保农夫（均见上述列表页）。置信度：高（存在性与主保对象对应），中（具体到某地某行业的变体）。
+- **希腊-罗马**：Hermes 是商人、盗贼、行旅、信使与亡魂引路者的保护神（RIT 论文：https://www.rit.edu/croatia/sites/rit.edu.croatia/files/docs/2_kuhala_(RIThink).pdf；维基：http://www.shturl.cc/48924cde77b61818aa71f9e0883841b0；World History Encyclopedia：https://www.worldhistory.org/trans/es/1-11103/hermes/）。Hephaestus 之于工匠、Athena 之于城邑与学者、Artemis/Diana 之于猎人、Asclepius 之于医者、Aphrodite 之于恋人，属于同类 patron 现象（前两项与 §21.1 来源重叠，后几项为一般神话手册常识，置信度：中）。
+- **南亚与东亚**：Ganesha、Saraswati、Lakshmi 分别主保开端/商贸/学子与财富（一般印度教常识，置信度：中）；中国道教/民间信仰中妈祖主保航海、文昌帝君主文学业、关帝被商人/武人共祀、城隍主保城邑、土地主保乡里、灶君主保家宅（青松观 PDF 与武雅士 PDF，见 §21.1；财神见抖音百科「道教俗神」：https://m.baike.com/wiki/%E9%81%93%E6%95%99%E4%BF%97%E7%A5%9E/458255，置信度：中高）。
+- **边界**：主保对象并非所有文明都有，因此语义目录里它单独成支、条目字段可选；`Religions.json` 仅在民间信仰样本中写入 6 条带 patronage 的条目（城隍—city、妈祖—sailors、财神—merchants、土地—farmers、文昌—scholars、灶君—household），不向佛教、原始崇拜或一神教强行填主保。
+
+### 21.4 样本库修正与格式普适化
+
+- **宗教样本错误**：`Religions.json` 403 宗教名被误写——该宗教实为**道教**（张道陵—天师道—正一盟威之道；正一道/全真道为其后起的宗派）。D208 正名为「道教」、学派改为「天师道（正一盟威之道）」、创建者改为「张道陵」，并移除「黄老道」作为其身份标签。依据：道教史通行叙述（张道陵创天师道/五斗米道，后世分正一、全真）与 §21.1 的道教神谱来源；置信度：高。
+- **姓名类型学样本纠错**：① 古埃及 `Atenmaat` 不是可考的埃及人名类型，改为真实神名式 **Amenhotep**（Amen + hotep「阿蒙满足」，新王国常见王名/人名构式）；② 阿拉伯 `al-Hāšim` 是族名而非 nisba 形容词形式，改为 **al-Hāšimī**；③ 「纳瓦特尔/玛雅」混淆了两个文明，Cuetlachtli 是纳瓦特尔（阿兹特克）二十日符之一（狼），改为「纳瓦特尔（阿兹特克）」；④ 新增古诺斯母名式 **Loki Laufeyjarson**（Laufey + jarson，母名属格 + son，真实 attested 构式），与父名式形成对称。置信度：中高（构式与示例均来自常见神话/人名资料，具体拼写依通行拉丁转写）。
+- **格式普适化**：D207 的 14 条原型中有以文明命名的 id（dithematic、nasab_nisba、family_compound_given、given_family_two、family_generation_compound），且 given 槽不允许复合名、family 槽不允许亲属来源，导致「复合本名+家姓」「家姓+复合本名」不得不各自单列一条。D208 改为按结构命名（compound_given / given_lineage_nisba / family_given / family_generation_given / given_double_family），放宽来源形状（given 可接复合名、family 可承自父母、patronymic 可接复合名），新增 `person.given_matronymic`；14 条原型仍是「从样本抽象出的格式」，样本只是实例（v38 断言 30 个样本逐一落原型、14 条原型全被命中）。置信度：中高（类型学归类，不依赖单一文献）。

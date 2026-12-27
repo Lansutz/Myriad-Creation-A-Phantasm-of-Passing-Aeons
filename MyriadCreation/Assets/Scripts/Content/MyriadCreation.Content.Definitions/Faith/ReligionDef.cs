@@ -47,10 +47,10 @@ public class ReligionDef
 	/// <summary>信仰类型（D207 接线）：对齐 FaithSystem.type 的枚举；worldview 是自由文本描述，faithType 才是可判定的类型。</summary>
 	public FaithType faithType = FaithType.Polytheistic;
 
-	/// <summary>主神神格（D207，语义概念 id，society.belief.office.*）；非神论/非人格化信仰（佛教、mana 型原始崇拜）刻意留空。</summary>
+	/// <summary>主神神职（D207 起，语义概念 id，society.belief.office.*；D208 起只指神职、与神格 society.belief.nature.* 区分）；非神论/非人格化信仰（佛教、mana 型原始崇拜）及无单一主神的民间信仰刻意留空。</summary>
 	public string chiefDeityOffice = "";
 
-	/// <summary>神格名单（D207，按 importance 降序，首条与 chiefDeityOffice 一致；D206 的专名名单已退役）。</summary>
+	/// <summary>神祇名单（D207 起按 importance 降序；chiefDeityOffice 非空时首条 officeConceptId 与之一致；D208 起每条区分神职/神格/主保对象；D206 的专名名单已退役）。</summary>
 	public List<Deity> deities = new List<Deity>();
 
 	public List<string> virtues = new List<string>();

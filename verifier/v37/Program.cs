@@ -2401,7 +2401,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 167, "semantic inventory 148 → 167 (D207 added 19 divine-office concepts), got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 293, "semantic inventory 148 → 167 (D207) → 293 (D208: 神格/神职 split + patronage refinement), got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -3181,14 +3181,14 @@ internal static class Program
         Assert(NameGrammar.ValidatePersonName(akkadian, new List<string> { "given" }, new List<string> { "Nabid" },
             new NameGrammarContext { isMale = true, language = akkadianLang }).Count > 0, "a half-spelled theophoric sentence name is rejected");
 
-        // 2.2 古埃及：神名+真理秩序（Aten + maat，对应王名中的 Maat-ka-Re 传统）
+        // 2.2 古埃及：神名+祈愿语素（Amun + hotep＝「阿蒙满足」，对应 Amenhotep 等神名式王名）
         NameFormatDef egyptian = TypologyFormat("egyptian.throne.male", "egyptian_lang", "male", "",
-            TypologySlot(NameSlotRoles.Given, "compound:lexicon:society.belief.divine+lexicon:quality.justice", ""));
+            TypologySlot(NameSlotRoles.Given, "compound:lexicon:society.belief.divine+lexicon:quality.peace", ""));
         egyptian.archetypeId = "person.theophoric";
         LanguageDef egyptianLang = TypologyLanguage("egyptian_lang",
-            new[] { LexemeOf("society.belief.divine", "Aten"), LexemeOf("quality.justice", "maat") }, egyptian);
+            new[] { LexemeOf("society.belief.divine", "Amen"), LexemeOf("quality.peace", "hotep") }, egyptian);
         RunTypologySample("egyptian_theophoric", egyptian,
-            new NameGrammarContext { isMale = true, language = egyptianLang }, "Atenmaat", new[] { "given" }, new[] { "Atenmaat" });
+            new NameGrammarContext { isMale = true, language = egyptianLang }, "Amenhotep", new[] { "given" }, new[] { "Amenhotep" });
 
         // 2.3 古希腊：双词干名（Theo + doros，男女两式）
         NameFormatDef greekMale = TypologyFormat("greek.dithematic.male", "greek_lang", "male", "",
@@ -3224,7 +3224,7 @@ internal static class Program
         // 2.5 日耳曼：双词干名（Æþel + ræd）
         NameFormatDef germanic = TypologyFormat("germanic.dithematic.male", "germanic_lang", "male", "",
             TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.great+lexicon:quality.wisdom", ""));
-        germanic.archetypeId = "person.dithematic";
+        germanic.archetypeId = "person.compound_given";
         LanguageDef germanicLang = TypologyLanguage("germanic_lang",
             new[] { LexemeOf("quality.great", "Æþel"), LexemeOf("quality.wisdom", "ræd") }, germanic);
         RunTypologySample("germanic_dithematic", germanic,
@@ -3233,7 +3233,7 @@ internal static class Program
         // 2.6 凯尔特：双词干名（Cingeto + rix，对应 Vercingetorix 的「战+王」构式）——rix 由头衔词形供词（头衔变名字）
         NameFormatDef celtic = TypologyFormat("celtic.dithematic.male", "celtic_lang", "male", "",
             TypologySlot(NameSlotRoles.Given, "compound:lexicon:action.fight+title:title_king", ""));
-        celtic.archetypeId = "person.dithematic";
+        celtic.archetypeId = "person.compound_given";
         LanguageDef celticLang = TypologyLanguage("celtic_lang",
             new[] { LexemeOf("action.fight", "Cingeto") }, celtic,
             titleForms: new[] { new TitleFormDef { titleId = "title_king", word = "rix" } });
@@ -3280,19 +3280,19 @@ internal static class Program
             TypologySlot(NameSlotRoles.Given, "pool:given", "", true, "male"),
             TypologySlot(NameSlotRoles.Patronymic, "kin:father.given", " ibn "),
             TypologySlot(NameSlotRoles.Nisba, "pool:city", " al-"));
-        arabic.archetypeId = "person.nasab_nisba";
+        arabic.archetypeId = "person.given_lineage_nisba";
         LanguageDef arabicLang = TypologyLanguage("arabic_lang", null, arabic,
-            maleNames: new[] { "Muhammad" }, cityNames: new[] { "Hāšim" }, femaleNames: new[] { "Aisha" });
+            maleNames: new[] { "Muhammad" }, cityNames: new[] { "Hāšimī" }, femaleNames: new[] { "Aisha" });
         RunTypologySample("arabic_nasab_nisba", arabic,
-            new NameGrammarContext { isMale = true, language = arabicLang, fatherGiven = "Abdullah" }, "Muhammad ibn Abdullah al-Hāšim",
-            new[] { "given", "patronymic", "nisba" }, new[] { "Muhammad", "Abdullah", "Hāšim" });
+            new NameGrammarContext { isMale = true, language = arabicLang, fatherGiven = "Abdullah" }, "Muhammad ibn Abdullah al-Hāšimī",
+            new[] { "given", "patronymic", "nisba" }, new[] { "Muhammad", "Abdullah", "Hāšimī" });
 
         // 2.11 汉语：姓 + 行辈字（generation）+ 复合名（智+勇）
         NameFormatDef chinese = TypologyFormat("chinese.generation_compound", "chinese_lang", "any", "",
             TypologySlot(NameSlotRoles.Family, "pool:family", ""),
             TypologySlot(NameSlotRoles.Generation, "lexicon:quality.patience", ""),
             TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.wisdom+lexicon:quality.courage", ""));
-        chinese.archetypeId = "person.family_generation_compound";
+        chinese.archetypeId = "person.family_generation_given";
         LanguageDef chineseLang = TypologyLanguage("chinese_lang",
             new[] { LexemeOf("quality.patience", "仁"), LexemeOf("quality.wisdom", "智"), LexemeOf("quality.courage", "勇") }, chinese,
             familyNames: new[] { "王" });
@@ -3335,7 +3335,7 @@ internal static class Program
             new NameGrammarContext { isMale = true, language = tamilLang, fatherGiven = "K" }, "K. Duraisamy",
             new[] { "patronymic", "given" }, new[] { "K.", "Duraisamy" });
 
-        // 2.15 纳瓦特尔/玛雅：历法日符单名（mononym，取狼之日 Cuetlachtli）
+        // 2.15 纳瓦特尔（阿兹特克）：历法日符单名（mononym，取狼之日 Cuetlachtli）
         NameFormatDef nahuatl = TypologyFormat("nahuatl.calendar.male", "nahuatl_lang", "male", "",
             TypologySlot(NameSlotRoles.Given, "lexicon:nature.animal.wolf", "", true, "male"));
         nahuatl.archetypeId = "person.mononym";
@@ -3360,6 +3360,16 @@ internal static class Program
         RunTypologySample("norse_byname", norse,
             new NameGrammarContext { isMale = true, language = norseLang }, "Thorstein rauði",
             new[] { "given", "epithet" }, new[] { "Thorstein", "rauði" });
+
+        // 2.18 古诺斯（母名式）：本名 + 母名 + -jarson 后缀（如 Loki Laufeyjarson：Laufey + jarson）
+        NameFormatDef norseMatronymic = TypologyFormat("norse.matronymic", "norse_mat_lang", "male", " ",
+            TypologySlot(NameSlotRoles.Given, "pool:given", "", true, "male"),
+            TypologySlot(NameSlotRoles.Matronymic, "kin:mother.given", " ", true, "any", 1, "jarson"));
+        norseMatronymic.archetypeId = "person.given_matronymic";
+        LanguageDef norseMatLang = TypologyLanguage("norse_mat_lang", null, norseMatronymic, maleNames: new[] { "Loki" }, femaleNames: new[] { "Laufey" });
+        RunTypologySample("norse_matronymic", norseMatronymic,
+            new NameGrammarContext { isMale = true, language = norseMatLang, motherGiven = "Laufey" }, "Loki Laufeyjarson",
+            new[] { "given", "matronymic" }, new[] { "Loki", "Laufeyjarson" });
 
         Assert(_typologySamples >= 18, "typology library covers at least 18 ancient/modern name-structure samples, got " + _typologySamples);
 
@@ -3550,7 +3560,7 @@ internal static class Program
         NameFormatDef korean = TypologyFormat("korean.family_compound.male", "korean_lang", "male", "",
             TypologySlot(NameSlotRoles.Family, "pool:family", ""),
             TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.wisdom+lexicon:quality.courage", ""));
-        korean.archetypeId = "person.family_compound_given";
+        korean.archetypeId = "person.family_given";
         LanguageDef koreanLang = TypologyLanguage("korean_lang",
             new[] { LexemeOf("quality.wisdom", "敏"), LexemeOf("quality.courage", "俊") }, korean,
             maleNames: new[] { "敏俊" }, familyNames: new[] { "金" });
@@ -3573,38 +3583,43 @@ internal static class Program
             TypologySlot(NameSlotRoles.Given, "pool:given", "", true, "male"),
             TypologySlot(NameSlotRoles.Family, "kin:father.family", " "),
             TypologySlot(NameSlotRoles.Family, "kin:mother.family", " "));
-        spanish.archetypeId = "person.given_family_two";
+        spanish.archetypeId = "person.given_double_family";
         LanguageDef spanishLang = TypologyLanguage("spanish_lang", null, spanish, maleNames: new[] { "Juan" }, femaleNames: new[] { "María" });
         RunTypologySample("spanish_double_family", spanish,
             new NameGrammarContext { isMale = true, language = spanishLang, fatherFamily = "García", motherFamily = "López" }, "Juan García López",
             new[] { "given", "family", "family" }, new[] { "Juan", "García", "López" });
 
-        // ── 5. 宗教神祇缺口：D207 起以神职/神格（office 概念）取代专名，ReligionDef → FaithSystem 接线 ──
+        // ── 5. 宗教神祇：D208 起区分神职（office）/神格（nature）/主保对象（patronage），不再存专名；ReligionDef → FaithSystem 接线 ──
         string religionDefSrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/ReligionDef.cs");
         Assert(religionDefSrc.Contains("public string chiefDeityOffice") && religionDefSrc.Contains("public List<Deity> deities") && religionDefSrc.Contains("public FaithType faithType"),
             "ReligionDef declares chiefDeityOffice, deities and faithType"); _wiring++;
         string deitySrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/Deity.cs");
-        Assert(deitySrc.Contains("public string officeConceptId") && deitySrc.Contains("public float importance") && !deitySrc.Contains("public string name"),
-            "Deity is keyed by office concept id + importance, not by a proper name"); _wiring++;
+        Assert(deitySrc.Contains("public string officeConceptId") && deitySrc.Contains("public string natureConceptId")
+            && deitySrc.Contains("public string patronageConceptId") && deitySrc.Contains("public float importance") && !deitySrc.Contains("public string name"),
+            "Deity separates office (神职), nature (神格) and patronage (主保对象), and carries no proper name"); _wiring++;
         string faithTypeSrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/FaithType.cs");
         Assert(faithTypeSrc.Contains("Dualistic"), "FaithType carries Dualistic for dualist religions"); _wiring++;
         string gameWorldCore = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs");
         Assert(gameWorldCore.Contains("faithSystem.type = value.faithType") && gameWorldCore.Contains("faithSystem.chiefDeityOffice = value.chiefDeityOffice")
             && gameWorldCore.Contains("faithSystem.deities.AddRange(value.deities)"),
-            "GameWorld.Core copies faithType and deity offices into the runtime FaithSystem"); _wiring++;
+            "GameWorld.Core copies faithType and deity entries (office/nature/patronage) into the runtime FaithSystem"); _wiring++;
         string faithSystemSrc = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Faith/Runtime/FaithSystem.cs");
         Assert(faithSystemSrc.Contains("public List<Deity> deities") && faithSystemSrc.Contains("public string chiefDeityOffice") && !faithSystemSrc.Contains("public string chiefDeity;"),
             "FaithSystem keeps the office-based deity fields"); _wiring++;
 
         string religionsJson = Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Religion/Religions.json");
         Assert(!religionsJson.Contains("\"chiefDeity\"") && !religionsJson.Contains("\"domain\"") && !religionsJson.Contains("\"symbol\""),
-            "D207: Religions.json no longer stores proper deity names/domains/symbols");
+            "D206/D207: Religions.json no longer stores proper deity names/domains/symbols");
+        Assert(!religionsJson.Contains("仙教") && religionsJson.Contains("\"religionName\": \"道教\""),
+            "D208: the Daoist faith is named 道教 (the invented label 仙教 is removed)");
         Assert(!religionsJson.Contains("雅威") && !religionsJson.Contains("安拉") && !religionsJson.Contains("太上老君")
             && !religionsJson.Contains("阿胡拉·马兹达") && !religionsJson.Contains("明尊"),
-            "D207: invented/canonical deity names (YHWH/Allah/Lord Lao/Ahura Mazda/Father of Greatness) are out of the religion content (sect names such as 祖尔万派 and founder notes stay historical text)");
+            "D207: canonical deity names (YHWH/Allah/Lord Lao/Ahura Mazda/Father of Greatness) are out of the religion content (sect names such as 祖尔万派 and founder notes stay historical text)");
         var chiefOfficeByFaith = new Dictionary<int, string>();
         var faithTypeByFaith = new Dictionary<int, int>();
-        int withChiefOffice = 0, totalReligionEntries = 0, faithLayerEntries = 0;
+        var firstNatureByFaith = new Dictionary<int, string>();
+        var firstPatronageByFaith = new Dictionary<int, string>();
+        int withChiefOffice = 0, totalReligionEntries = 0, faithLayerEntries = 0, entriesWithDeities = 0, entriesWithPatronage = 0;
         using (JsonDocument religionDoc = JsonDocument.Parse(religionsJson))
         {
             foreach (JsonElement entry in religionDoc.RootElement.GetProperty("religions").EnumerateArray())
@@ -3617,43 +3632,76 @@ internal static class Program
                     continue;
                 }
                 Assert(entry.TryGetProperty("chiefDeityOffice", out _) && entry.TryGetProperty("deities", out _) && entry.TryGetProperty("faithType", out _),
-                    "D207: religion/faith entry declares chiefDeityOffice/deities/faithType: " + id);
+                    "D207/D208: religion/faith entry declares chiefDeityOffice/deities/faithType: " + id);
                 JsonElement ftEl = entry.GetProperty("faithType");
                 string chief = entry.GetProperty("chiefDeityOffice").GetString() ?? "";
                 JsonElement deities = entry.GetProperty("deities");
+                bool hasDeities = deities.GetArrayLength() > 0;
+                if (hasDeities)
+                {
+                    entriesWithDeities++;
+                }
                 if (chief.Length > 0)
                 {
                     withChiefOffice++;
-                    Assert(deities.GetArrayLength() >= 1, "theistic entry carries an office roster: " + id);
+                    Assert(hasDeities, "a faith with a chief office carries a deity roster: " + id);
                     string topOffice = deities[0].GetProperty("officeConceptId").GetString() ?? "";
                     Assert(topOffice == chief, "deity roster leads with the chief office: " + id);
                     Assert(Math.Abs(deities[0].GetProperty("importance").GetSingle() - 1f) < 0.001f, "chief office weighs 1.0: " + id);
-                    float previous = 1f;
-                    for (int i = 0; i < deities.GetArrayLength(); i++)
-                    {
-                        JsonElement deity = deities[i];
-                        int propertyCount = 0;
-                        foreach (JsonProperty property in deity.EnumerateObject())
-                        {
-                            propertyCount++;
-                            Assert(property.Name == "officeConceptId" || property.Name == "importance",
-                                "deity entry carries only officeConceptId + importance (no name/domain/symbol/festivals): " + id + "." + property.Name);
-                        }
-                        Assert(propertyCount == 2 && deity.TryGetProperty("officeConceptId", out _) && deity.TryGetProperty("importance", out _),
-                            "deity entry is exactly officeConceptId + importance: " + id);
-                        string office = deity.GetProperty("officeConceptId").GetString() ?? "";
-                        Assert(office.StartsWith("society.belief.office.", StringComparison.Ordinal) && SemanticConceptCatalog.Contains(office),
-                            "deity office resolves into the semantic catalog: " + id + " → " + office);
-                        Assert(!SemanticConceptCatalog.IsNameable(office), "divine-office concepts stay out of the naming space: " + office);
-                        float importance = deity.GetProperty("importance").GetSingle();
-                        Assert(importance > 0f && importance <= 1f + 0.0001f, "importance within (0,1]: " + id);
-                        Assert(importance <= previous + 0.0001f, "deity offices stay ordered by importance: " + id);
-                        previous = importance;
-                    }
+                }
+                else if (id == 601)
+                {
+                    Assert(hasDeities, "polytheistic folk religion carries a patron-bearing roster without a single chief: " + id);
                 }
                 else
                 {
-                    Assert(deities.GetArrayLength() == 0, "non-theistic / mana faiths keep an empty office roster: " + id);
+                    Assert(!hasDeities, "non-theistic / mana faiths keep an empty deity roster: " + id);
+                }
+                float previous = 2f;
+                for (int i = 0; i < deities.GetArrayLength(); i++)
+                {
+                    JsonElement deity = deities[i];
+                    int propertyCount = 0;
+                    foreach (JsonProperty property in deity.EnumerateObject())
+                    {
+                        propertyCount++;
+                        Assert(property.Name == "officeConceptId" || property.Name == "natureConceptId"
+                            || property.Name == "patronageConceptId" || property.Name == "importance",
+                            "deity entry carries only office/nature/patronage concept ids + importance (no name/domain/symbol/festivals): " + id + "." + property.Name);
+                    }
+                    Assert(deity.TryGetProperty("officeConceptId", out _) && deity.TryGetProperty("importance", out _),
+                        "deity entry declares officeConceptId + importance: " + id);
+                    string office = deity.GetProperty("officeConceptId").GetString() ?? "";
+                    Assert(office.StartsWith("society.belief.office.", StringComparison.Ordinal) && SemanticConceptCatalog.Contains(office),
+                        "deity office (神职) resolves into the semantic catalog: " + id + " → " + office);
+                    Assert(!SemanticConceptCatalog.IsNameable(office), "divine-office concepts stay out of the naming space: " + office);
+                    Assert(SemanticConceptCatalog.GetChildren(office).Count == 0, "deity office is a leaf concept: " + office);
+                    string nature = deity.TryGetProperty("natureConceptId", out JsonElement natureEl) ? (natureEl.GetString() ?? "") : "";
+                    if (nature.Length > 0)
+                    {
+                        Assert(nature.StartsWith("society.belief.nature.", StringComparison.Ordinal) && SemanticConceptCatalog.Contains(nature),
+                            "deity nature (神格) resolves into the semantic catalog: " + id + " → " + nature);
+                        Assert(!SemanticConceptCatalog.IsNameable(nature), "divine-nature concepts stay out of the naming space: " + nature);
+                        Assert(SemanticConceptCatalog.GetChildren(nature).Count == 0, "deity nature is a leaf concept: " + nature);
+                    }
+                    string patronage = deity.TryGetProperty("patronageConceptId", out JsonElement patronageEl) ? (patronageEl.GetString() ?? "") : "";
+                    if (patronage.Length > 0)
+                    {
+                        entriesWithPatronage++;
+                        Assert(patronage.StartsWith("society.belief.patronage.", StringComparison.Ordinal) && SemanticConceptCatalog.Contains(patronage),
+                            "deity patronage (主保对象) resolves into the semantic catalog: " + id + " → " + patronage);
+                        Assert(!SemanticConceptCatalog.IsNameable(patronage), "patronage concepts stay out of the naming space: " + patronage);
+                        Assert(SemanticConceptCatalog.GetChildren(patronage).Count == 0, "patronage concept is a leaf: " + patronage);
+                    }
+                    if (i == 0)
+                    {
+                        firstNatureByFaith[id] = nature;
+                        firstPatronageByFaith[id] = patronage;
+                    }
+                    float importance = deity.GetProperty("importance").GetSingle();
+                    Assert(importance > 0f && importance <= 1f + 0.0001f, "importance within (0,1]: " + id);
+                    Assert(importance <= previous + 0.0001f, "deity entries stay ordered by importance: " + id);
+                    previous = importance;
                 }
                 chiefOfficeByFaith[id] = chief;
                 faithTypeByFaith[id] = ftEl.GetInt32();
@@ -3666,18 +3714,26 @@ internal static class Program
         Assert(totalReligionEntries == 45, "religion library stays at 45 entries: " + totalReligionEntries);
         Assert(faithLayerEntries == 23 && chiefOfficeByFaith.Count == 30, "faith-level entries: " + faithLayerEntries + ", root+faith entries: " + chiefOfficeByFaith.Count);
         Assert(withChiefOffice == 24, "religion entries carrying a chief office (7 roots + 17 theistic faiths): " + withChiefOffice);
-        Assert(chiefOfficeByFaith[104] == "society.belief.office.creator" && chiefOfficeByFaith[105] == "society.belief.office.creator"
-            && chiefOfficeByFaith[102] == "society.belief.office.creator" && chiefOfficeByFaith[103] == "society.belief.office.creator"
-            && chiefOfficeByFaith[120] == "society.belief.office.creator", "Christian faiths share the creator office");
-        Assert(chiefOfficeByFaith[201] == "society.belief.office.creator" && chiefOfficeByFaith[202] == "society.belief.office.creator"
-            && chiefOfficeByFaith[203] == "society.belief.office.creator", "Islamic faiths share the creator office");
+        Assert(entriesWithDeities == 25 && entriesWithPatronage == 6, "D208: 24 chief-bearing entries + folk roster carry deity entries; the folk religion carries 6 patron-bearing entries");
+        Assert(chiefOfficeByFaith[104] == "society.belief.office.cosmic.creator" && chiefOfficeByFaith[105] == "society.belief.office.cosmic.creator"
+            && chiefOfficeByFaith[102] == "society.belief.office.cosmic.creator" && chiefOfficeByFaith[103] == "society.belief.office.cosmic.creator"
+            && chiefOfficeByFaith[120] == "society.belief.office.cosmic.creator", "Christian faiths share the creator office");
+        Assert(chiefOfficeByFaith[201] == "society.belief.office.cosmic.creator" && chiefOfficeByFaith[202] == "society.belief.office.cosmic.creator"
+            && chiefOfficeByFaith[203] == "society.belief.office.cosmic.creator", "Islamic faiths share the creator office");
         Assert(chiefOfficeByFaith[301] == "" && chiefOfficeByFaith[302] == "" && chiefOfficeByFaith[303] == "",
-            "Buddhist schools stay non-theistic (empty office roster by design)");
-        Assert(chiefOfficeByFaith[401] == "society.belief.office.sovereign" && chiefOfficeByFaith[403] == "society.belief.office.creator",
-            "Chinese faiths: sovereign office for Ruism, creator office for the immortal tradition");
-        Assert(chiefOfficeByFaith[501] == "society.belief.office.wisdom" && chiefOfficeByFaith[503] == "society.belief.office.time"
-            && chiefOfficeByFaith[504] == "society.belief.office.wisdom", "Iranian faiths: wisdom (Lord Wisdom), time (Zurvan), wisdom (Mazdakism)");
+            "Buddhist schools stay non-theistic (empty deity roster by design)");
+        Assert(chiefOfficeByFaith[401] == "society.belief.office.cosmic.sovereign" && chiefOfficeByFaith[403] == "society.belief.office.cosmic.creator",
+            "Chinese faiths: sovereign office for Ruism, creator office for Daoism (道教)");
+        Assert(chiefOfficeByFaith[501] == "society.belief.office.cosmic.creator" && chiefOfficeByFaith[503] == "society.belief.office.celestial.time"
+            && chiefOfficeByFaith[504] == "society.belief.office.cosmic.creator" && chiefOfficeByFaith[505] == "society.belief.office.cosmic.sovereign",
+            "Iranian faiths: creator (Ahura Mazda / Mazdakism), time (Zurvan), sovereign (Manichaean Father of Greatness)");
         Assert(chiefOfficeByFaith[601] == "", "generic folk religion holds no single canonical office");
+        Assert(firstNatureByFaith[104] == "society.belief.nature.cosmic.light" && firstNatureByFaith[401] == "society.belief.nature.astral.sky"
+            && firstNatureByFaith[403] == "society.belief.nature.cosmic.primordial" && firstNatureByFaith[501] == "society.belief.nature.life.wisdom"
+            && firstNatureByFaith[503] == "society.belief.nature.cosmic.time" && firstNatureByFaith[505] == "society.belief.nature.cosmic.light",
+            "D208: each faith's primary office is paired with a distinct nature (神格), not conflated with it");
+        Assert(firstPatronageByFaith[601] == "society.belief.patronage.city" && firstNatureByFaith[601] != "",
+            "D208: folk religion's city guardian carries a patronage target (主保对象)");
         Assert(faithTypeByFaith[104] == (int)FaithType.Monotheistic && faithTypeByFaith[201] == (int)FaithType.Monotheistic
             && faithTypeByFaith[301] == (int)FaithType.Atheistic && faithTypeByFaith[401] == (int)FaithType.Henotheistic
             && faithTypeByFaith[403] == (int)FaithType.Polytheistic && faithTypeByFaith[501] == (int)FaithType.Dualistic
@@ -3715,11 +3771,15 @@ internal static class Program
 
         // ── 1. 格式原型库：抽象格式而非文明名单；每条原型都有真实样本落到它上面 ──
         Assert(NameFormatArchetypeCatalog.Count == 14, "D207: archetype library ships 14 abstract person formats, got " + NameFormatArchetypeCatalog.Count);
-        Assert(NameFormatArchetypeCatalog.Contains("person.mononym") && NameFormatArchetypeCatalog.Contains("person.dithematic")
-            && NameFormatArchetypeCatalog.Contains("person.theophoric") && NameFormatArchetypeCatalog.Contains("person.given_patronymic")
-            && NameFormatArchetypeCatalog.Contains("person.given_family") && NameFormatArchetypeCatalog.Contains("person.family_generation_compound")
-            && NameFormatArchetypeCatalog.Contains("person.nasab_nisba") && NameFormatArchetypeCatalog.Contains("person.given_family_two"),
-            "key abstract formats exist (mononym / dithematic / theophoric / patronymic / given_family / generation compound / nasab / double family)");
+        foreach (string id in new[] { "person.mononym", "person.compound_given", "person.theophoric", "person.given_patronymic", "person.patronymic_given",
+            "person.given_patronymic_family", "person.given_lineage_nisba", "person.given_family", "person.family_given", "person.family_generation_given",
+            "person.given_family_epithet", "person.given_nickname", "person.given_double_family", "person.given_matronymic" })
+        {
+            Assert(NameFormatArchetypeCatalog.Contains(id), "abstract format exists: " + id);
+        }
+        Assert(!NameFormatArchetypeCatalog.Contains("person.dithematic") && !NameFormatArchetypeCatalog.Contains("person.nasab_nisba")
+            && !NameFormatArchetypeCatalog.Contains("person.family_compound_given") && !NameFormatArchetypeCatalog.Contains("person.given_family_two"),
+            "culture-bound archetype ids are gone (formats are now named by structure, not by one civilization)");
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (NameFormatArchetypeDef archetype in NameFormatArchetypeCatalog.All)
         {
@@ -3775,10 +3835,10 @@ internal static class Program
             TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.great+lexicon:quality.glory", ""));
         compoundNoDivine.archetypeId = "person.theophoric";
         Assert(NameGrammar.ValidateFormat(compoundNoDivine, laethis).Count > 0, "a compound without the divine morpheme is rejected as theophoric");
-        compoundNoDivine.archetypeId = "person.dithematic";
-        Assert(NameGrammar.ValidateFormat(compoundNoDivine, laethis).Count == 0, "the same compound conforms to dithematic");
+        compoundNoDivine.archetypeId = "person.compound_given";
+        Assert(NameGrammar.ValidateFormat(compoundNoDivine, laethis).Count == 0, "the same compound conforms to compound_given");
         compoundNoDivine.slots[0].suffix = "ric";
-        Assert(NameGrammar.ValidateFormat(compoundNoDivine, laethis).Count > 0, "dithematic archetype does not allow a derivational suffix");
+        Assert(NameGrammar.ValidateFormat(compoundNoDivine, laethis).Count > 0, "compound_given archetype does not allow a derivational suffix");
 
         NameFormatDef hybrid = TypologyFormat("neg.hybrid", laethis.languageId, "male", " ",
             TypologySlot(NameSlotRoles.Given, "pool:given", ""),
@@ -3791,22 +3851,30 @@ internal static class Program
         // ── 3. 神职/神格语义：office 概念入语义目录（非具名、不进命名空间） ──
         Assert(SemanticConceptCatalog.Contains("society.belief.office") && !SemanticConceptCatalog.IsNameable("society.belief.office"),
             "society.belief.office is a pure category node");
-        List<SemanticConceptDef> offices = SemanticConceptCatalog.GetChildren("society.belief.office");
-        Assert(offices.Count == 18, "D207: 18 divine-office concepts under society.belief.office, got " + offices.Count);
-        foreach (SemanticConceptDef office in offices)
+        List<SemanticConceptDef> officeCategories = SemanticConceptCatalog.GetChildren("society.belief.office");
+        Assert(officeCategories.Count == 5, "D208: society.belief.office has five branch categories (cosmic/warfare/celestial/life/society), got " + officeCategories.Count);
+        int officeNodeCount = 0;
+        foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
         {
-            Assert(office.conceptId.StartsWith("society.belief.office.", StringComparison.Ordinal), "office id prefix: " + office.conceptId);
-            Assert(office.parentId == "society.belief.office" && office.semanticField == "society", "office hierarchy + field: " + office.conceptId);
-            Assert(!string.IsNullOrEmpty(office.gloss), "office carries a gloss: " + office.conceptId);
-            Assert(office.nameScopes != null && office.nameScopes.Count == 0 && office.nameWeight == 0 && !office.HasAnchor,
-                "office is a semantic concept, not a name element: " + office.conceptId);
+            if (!def.conceptId.StartsWith("society.belief.office.", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            officeNodeCount++;
+            Assert(def.semanticField == "society" && !string.IsNullOrEmpty(def.gloss), "office node carries gloss + field: " + def.conceptId);
+            Assert(def.nameScopes != null && def.nameScopes.Count == 0 && def.nameWeight == 0 && !def.HasAnchor,
+                "office is a semantic concept, not a name element: " + def.conceptId);
         }
-        Assert(SemanticConceptCatalog.Contains("society.belief.office.creator") && SemanticConceptCatalog.Contains("society.belief.office.sovereign")
-            && SemanticConceptCatalog.Contains("society.belief.office.wisdom") && SemanticConceptCatalog.Contains("society.belief.office.light")
-            && SemanticConceptCatalog.Contains("society.belief.office.time") && SemanticConceptCatalog.Contains("society.belief.office.savior")
-            && SemanticConceptCatalog.Contains("society.belief.office.lawgiver") && SemanticConceptCatalog.Contains("society.belief.office.fate"),
-            "the office vocabulary used by the religion content exists");
-        Assert(SemanticConceptCatalog.Count == 167, "semantic catalog 148 → 167 (D207 added 19 office nodes), got " + SemanticConceptCatalog.Count);
+        Assert(officeNodeCount == 65, "D208: office branch holds 65 nodes below the category (5 categories + 60 leaves), got " + officeNodeCount);
+        Assert(SemanticConceptCatalog.Contains("society.belief.office.cosmic.creator") && SemanticConceptCatalog.Contains("society.belief.office.cosmic.sovereign")
+            && SemanticConceptCatalog.Contains("society.belief.office.warfare.war_itself") && SemanticConceptCatalog.Contains("society.belief.office.warfare.war_god")
+            && SemanticConceptCatalog.Contains("society.belief.office.warfare.army_god") && SemanticConceptCatalog.Contains("society.belief.office.celestial.time")
+            && SemanticConceptCatalog.Contains("society.belief.office.life.psychopomp") && SemanticConceptCatalog.Contains("society.belief.office.society.city_guardian"),
+            "the fine-grained office vocabulary used by the religion content exists");
+        Assert(SemanticConceptCatalog.Contains("society.belief.nature.cosmic.light") && SemanticConceptCatalog.Contains("society.belief.nature.life.wisdom")
+            && SemanticConceptCatalog.Contains("society.belief.patronage.thieves") && SemanticConceptCatalog.Contains("society.belief.nature"),
+            "D208 adds separate nature (神格) and patronage (主保对象) branches");
+        Assert(SemanticConceptCatalog.Count == 293, "semantic catalog expanded to 293 (D208: 神格/神职 split + patronage refinement), got " + SemanticConceptCatalog.Count);
         Assert(SemanticConceptCatalog.GetByScope(NamingScopes.Person).Count == 34, "naming space unchanged (person 34)");
         int nameable = 0;
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -3836,7 +3904,7 @@ internal static class Program
         Assert(Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Language/Laethis/NameFormats.json").Contains("\"archetypeId\": \"person.given_family\""),
             "Laethis formats reference the given_family archetype"); _wiring++;
         string archetypesJson = Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Language/NameFormatArchetypes.json");
-        Assert(archetypesJson.Contains("person.theophoric") && archetypesJson.Contains("society.belief.divine") && archetypesJson.Contains("person.nasab_nisba"),
+        Assert(archetypesJson.Contains("person.theophoric") && archetypesJson.Contains("society.belief.divine") && archetypesJson.Contains("person.given_lineage_nisba"),
             "archetype JSON carries the abstract formats and the divine-morpheme constraint"); _wiring++;
         string namingTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs");
         Assert(namingTests.Contains("FormatArchetypes_MatchLaethisFormatsAndRejectMismatches"), "Unity EditMode tests cover the archetype library"); _wiring++;

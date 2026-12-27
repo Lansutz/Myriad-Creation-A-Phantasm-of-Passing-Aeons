@@ -706,9 +706,13 @@ namespace MyriadCreation.Tests.EditMode
         {
             LanguageDef lang = LoadLaethis();
             Assert.IsTrue(NameFormatArchetypeCatalog.IsLoaded, "格式原型目录应随内容加载");
-            Assert.AreEqual(14, NameFormatArchetypeCatalog.Count, "格式原型库应有 14 条抽象原型（D207）");
+            Assert.AreEqual(14, NameFormatArchetypeCatalog.Count, "格式原型库应有 14 条抽象原型（D208 起按结构命名、面向普适）");
             Assert.IsTrue(NameFormatArchetypeCatalog.Contains("person.given_family"), "应含「本名+家姓式」原型");
             Assert.IsTrue(NameFormatArchetypeCatalog.Contains("person.theophoric"), "应含「神名祈愿式」原型");
+            Assert.IsTrue(NameFormatArchetypeCatalog.Contains("person.given_matronymic") && NameFormatArchetypeCatalog.Contains("person.given_double_family")
+                && NameFormatArchetypeCatalog.Contains("person.given_lineage_nisba") && NameFormatArchetypeCatalog.Contains("person.family_generation_given"), "应含母名式/双家姓式/世系籍贯式/行辈谱名式等通用原型");
+            Assert.IsFalse(NameFormatArchetypeCatalog.Contains("person.dithematic") || NameFormatArchetypeCatalog.Contains("person.nasab_nisba")
+                || NameFormatArchetypeCatalog.Contains("person.family_compound_given") || NameFormatArchetypeCatalog.Contains("person.given_family_two"), "不应保留以单一文明命名的旧原型 id");
 
             // Laethis 的两个主格式标注了 person.given_family 且与原型一致
             foreach (NameFormatDef format in lang.nameFormats)
@@ -765,14 +769,14 @@ namespace MyriadCreation.Tests.EditMode
                 },
             };
             Assert.IsNotEmpty(NameGrammar.ValidateFormat(noDivine, lang), "不含神名语素的复合名不得标作神名祈愿式");
-            noDivine.archetypeId = "person.dithematic";
+            noDivine.archetypeId = "person.compound_given";
             CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(noDivine, lang), "不含神名语素的复合名应落在双词干式");
 
             // 负例 4：双词干式不允许派生后缀；单名式允许
             var suffixed = new NameFormatDef
             {
-                formatId = "test.dithematic_suffix",
-                archetypeId = "person.dithematic",
+                formatId = "test.compound_given_suffix",
+                archetypeId = "person.compound_given",
                 languageId = lang.languageId,
                 scope = NamingScopes.Person,
                 gender = "male",
@@ -781,7 +785,7 @@ namespace MyriadCreation.Tests.EditMode
                     new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.great+lexicon:quality.glory", separator = "", suffix = "ric" },
                 },
             };
-            Assert.IsNotEmpty(NameGrammar.ValidateFormat(suffixed, lang), "双词干式原型不允许派生后缀");
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(suffixed, lang), "复合本名式原型不允许派生后缀");
             var mononym = new NameFormatDef
             {
                 formatId = "test.mononym",
@@ -795,6 +799,37 @@ namespace MyriadCreation.Tests.EditMode
                 },
             };
             CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(mononym, lang), "单名式允许语义词位与派生后缀");
+
+            // 负例 5（D208 普适性）：复合本名 + 家姓 与 姓 + 复合本名 都应收进「本名+家姓式 / 家姓前置式」，
+            // 而不是各自绑死某个文明的专用原型；带母名的格式应落在母名式。
+            var compoundAndFamily = new NameFormatDef
+            {
+                formatId = "test.compound_family",
+                archetypeId = "person.given_family",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.great+lexicon:quality.glory", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "kin:father.family", separator = " " },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(compoundAndFamily, lang), "复合本名+家姓应落入通用的本名+家姓式");
+            var matronymic = new NameFormatDef
+            {
+                formatId = "test.matronymic",
+                archetypeId = "person.given_matronymic",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Matronymic, source = "kin:mother.given", separator = " ", suffix = "arson" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(matronymic, lang), "本名+母名(+后缀)应落入母名式");
         }
     }
 }

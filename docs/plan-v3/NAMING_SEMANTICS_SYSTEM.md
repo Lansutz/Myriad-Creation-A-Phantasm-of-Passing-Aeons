@@ -1,7 +1,7 @@
-# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207）
+# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207 + D208）
 
-> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207。
-> 状态：**核心验证器通过（verifier v33、v34、v35、v36、v37），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
+> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207、D208。
+> 状态：**核心验证器通过（verifier v33、v34、v35、v36、v37、v38），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
 
 ## 0. 问题
 
@@ -20,10 +20,10 @@
 | 语义概念目录 | `Language/SemanticConcepts.json` | `SemanticConceptCatalog`（静态，`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `conceptId` 覆盖） | 概念 id、语义场层级（`parentId`）、模拟锚点、命名空间白名单、权重 |
 | 语言词库 | `Language/<语言>/Lexicon.csv` | `LexiconDef`（`LanguageDef.lexicon`，由 `ContentDefinitionIndex.PackLexicon` 载入） | 概念 → 该语言的词形（`conceptId,form,wordClass`） |
 | 姓名格式 | `Language/<语言>/NameFormats.json` | `NameFormatDef`/`NameSlotDef`（`LanguageDef.nameFormats`，由 `ContentDefinitionIndex.LoadNameFormats` 载入） | 槽位序列、取词来源、分隔符、性别、必填、重复上限 |
-| 姓名格式原型 | `Language/NameFormatArchetypes.json` | `NameFormatArchetypeDef`/`NameFormatArchetypeSlotDef` + 静态 `NameFormatArchetypeCatalog`（`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `archetypeId` 覆盖） | 从文明样本抽象出的可复用格式骨架（14 条），`NameFormatDef.archetypeId` 指向它、`Matches` 逐槽核对、加载期告警（D207，见 §5.7） |
+| 姓名格式原型 | `Language/NameFormatArchetypes.json` | `NameFormatArchetypeDef`/`NameFormatArchetypeSlotDef` + 静态 `NameFormatArchetypeCatalog`（`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `archetypeId` 覆盖） | 从文明样本抽象出的可复用格式骨架（14 条，按结构命名、来源放宽面向普适；D207 建立、D208 普适化），`NameFormatDef.archetypeId` 指向它、`Matches` 逐槽核对、加载期告警（见 §5.7/§5.8） |
 | 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206）；`ValidateFormat` 追加原型一致性校验（D207） |
 | 头衔词形与称谓 | `Language/<语言>/Language.json` 的 `titleForms`/`titlePattern`；`Base/Title/Titles.json` 的 `titleName` | `TitleFormDef`（`LanguageDef.titleForms`）、`TitleNaming`（`Simulation.Generation`） | 语言对头衔的叫法（`titleId → word`）、统治者称谓拼装模式、通用称谓词兜底（D206，见 §5.6） |
-| 神职/神格语义 | `Language/SemanticConcepts.json` 的 `society.belief.office.*`；`Religion/Religions.json` 的 `faithType`/`chiefDeityOffice`/`deities` | `Deity{officeConceptId, importance}`、`ReligionDef.chiefDeityOffice/faithType`、`FaithSystem.chiefDeityOffice/type`（`GameWorld.Core` 复制）、`FaithType.Dualistic` | 神祇以神格概念 id 而非专名入库；信仰类型枚举首次被内容赋值（D207，见 §5.7） |
+| 神格/神职/主保对象语义 | `Language/SemanticConcepts.json` 的 `society.belief.nature.*`（神格）/`society.belief.office.*`（神职）/`society.belief.patronage.*`（主保对象）；`Religion/Religions.json` 的 `faithType`/`chiefDeityOffice`/`deities` | `Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`、`ReligionDef.chiefDeityOffice/faithType`、`FaithSystem.chiefDeityOffice/type`（`GameWorld.Core` 复制）、`FaithType.Dualistic` | 神祇以神格/神职/主保语义概念 id 而非专名入库；神格与神职分属两支（D207 建立、D208 三分细化，见 §5.7/§5.8） |
 
 依存方向：`Content.Modding`（概念/词位/格式定义 + 目录）← `Simulation.Generation`（`NameGrammar`）← 内容；`NameGrammar` 不依赖 Unity 状态，`Random` 同 seed 同结果（同 D203 验证器与 EditMode 测试）。
 
@@ -46,7 +46,7 @@
 1. 每个概念有 `semanticField` 与 `gloss`；`parentId` 必须可解析；层级无环；顶层根恰好是 7 个语义场。
 2. **进入命名空间 ⇔ 有模拟锚点 + 声明 `nameScopes` + 权重 1..10**；不具名概念权重必须为 0。
 3. 锚点必须对得上真实游戏内容：`goods` 锚点必须是 `Goods.json` 现存 `goodsId`；`terrain` 锚点必须是 `PlaceNameGenerator` 现存地貌键；`epithet`/`trait`/`religion` 锚点必须分别是 `Epithets.json`（`id`）、`Traits.json`（`traitId`）、`Religions.json`（`religionId`）的现存 id（D205 起，verifier v33–v36 全量断言）；**目录中不得出现 `title` 锚点**（D206）。
-4. **命名空间不过于繁荣**：167 个概念里 86 个进入命名空间（< 60%，86×10 < 167×6），五个域分别：`goods` 53、`settlement` 20、`person` 34、`polity` 8、`dynasty` 13（一个概念可属多域，故域计数之和 > 86）。锚点分布：`goods` 62、`terrain` 10、`epithet` 21、`trait` 1、`religion` 1（D206 删称号概念 2 个、撤 king 锚点后 148/86；D207 增 19 个神职/神格概念——分类节点 `society.belief.office` + 18 个 `office.*`，全部不具名、无锚点，目录 148→167、可命名仍 86）。
+4. **命名空间不过于繁荣**：293 个概念里 86 个进入命名空间（< 60%，86×10 < 293×6），五个域分别：`goods` 53、`settlement` 20、`person` 34、`polity` 8、`dynasty` 13（一个概念可属多域，故域计数之和 > 86）。锚点分布：`goods` 62、`terrain` 10、`epithet` 21、`trait` 1、`religion` 1（D206 删称号概念 2 个、撤 king 锚点后 148/86；D207 增 19 个 office 节点后 167/86；D208 拆分为神格 53、神职 66、主保对象 26 节点并细化，目录 167→293、可命名仍 86）。
 5. 反面清单（有锚点但**刻意不具名**）：`economy.labor.slave`（奴隶是贸易品）、`economy.material.fertilizer`（化学肥料）、7 个矿石（`economy.ore.*`）。仍是纯概念（无锚点、不具名）的有：`kin.term.*`、`society.roles.priest/smith/farmer/freeman`、`society.people`、`society.belief`（分类节点）、`polity.*`、`quality.fate/new/old/high`、`action.cross/dwell` 等——语义系统有词汇，但没有命名空间。
 
 当前 62 条物产**全部**各有 1 个 `goods` 锚点概念（53 条可具名 + 9 条只作锚点不具名）；10 个地貌键全部有 `terrain` 锚点概念且全部可具名（聚落/政体命名）。D205 引入、D206 校正后的可命名概念（对照表见 research 文档 §18 与 §19.2）：品质 12 个（courage/mercy/patience/fortune/love/peace/holiness/beauty/protection/wisdom/poetry/piety）、既有 quality.justice/great/glory/freedom、图腾兽 2 个（wolf/lion）、神名要素 `society.belief.divine`（religion:100）、祈使动词 `action.give`（trait generous_2）、既有 action.guard/fight/build。曾经的称号概念 `society.roles.emperor/khagan` 已删除、`society.roles.king` 已回归纯概念（D206：头衔不属语义目录，见 §5.6）。
@@ -141,14 +141,27 @@
 - **头衔变名字**：`LanguageDef.titleForms`（`titleId → word`）+ `NameGrammar` 的 `title:<titleId>` 来源；凯尔特样本 `Cingetorix` 的 `rix` 改由 `title:title_king` 供词；Laethis `title_king → Rik` 可作 `<given>` 生成「Rik Velsor」或复合「GlorRik」（verifier v36 / EditMode 实测）。
 - **称谓数据驱动**：`Titles.json` 增 `titleName`（15 条）；`TitleNaming.ComposeRulerTitle(baseName, titleId, canonicalWord, language)` —— 语言有词形用词形（默认模式 `{base} {title}`）、语言有 `titlePattern` 用模式（Laethis `{title} {base}` →「Rik 拉希斯人」）、否则退回 `titleName` + `{base}之{title}`（保持「拉希斯人之王」）。`RealmTitleEvolution.GetRulerTitleDisplay` 删除按 `titleId` 硬编码中文词的 switch，文化→语言经 `ContentRegistry.Cultures` + `ContentResolvers.Languages` 解析（与 `CharacterManager` 同路径）。
 - **派生后缀 `suffix`**：`NameSlotDef.suffix` 接在槽位取值末尾，随值保存/显示；校验先剥离再走该槽 `source`；格式校验拒绝 >12 字符或含空白的后缀。样本：俄语男 `Antonovich`/女 `Antonovna`、冰岛男 `Eriksson`/女 `Eriksdóttir`、赫梯籍属 `Hattus+ili`=`Hattusili`（地名槽 + 后缀）、希腊父称形容词 `Xanthipp+ides`=`Xanthippides`、蒙古 `Tsakhiagiin`、泰米尔 `K.`；另有 Laethis 词库词 + 后缀（`quality.great` `Mor` + `ric` = `Morric`）验证后缀对词库来源同样生效。新增东亚样本：日本「源頼朝」（姓+名连写）、朝鲜「金敏俊」（姓 + 语义语素复合名）。
-- **神祇名单缺口已补**：`ReligionDef` 增 `chiefDeity`/`deities`（`List<Deity>`），`GameWorld.Core` 建 faith 运行态时复制进 `FaithSystem.chiefDeity/deities`；`Religions.json` 7 个根 religion 与 23 个 faith 节点补主神（基督教各系→雅威、伊斯兰三派→安拉、儒教→昊天上帝、仙教→太上老君、祆教正统/马兹达克→阿胡拉·马兹达、祖尔万派→祖尔万、摩尼教→明尊；佛教三系与原始崇拜/民间信仰按非神论/mana 刻意留空，verifier 断言其神祇名单为空）；依据与置信度见 research §19.3。
+- **神祇名单缺口已补**：`ReligionDef` 增 `chiefDeity`/`deities`（`List<Deity>`），`GameWorld.Core` 建 faith 运行态时复制进 `FaithSystem.chiefDeity/deities`；`Religions.json` 7 个根 religion 与 23 个 faith 节点补主神（基督教各系→雅威、伊斯兰三派→安拉、儒教→昊天上帝、道教→太上老君、祆教正统/马兹达克→阿胡拉·马兹达、祖尔万派→祖尔万、摩尼教→明尊；佛教三系与原始崇拜/民间信仰按非神论/mana 刻意留空，verifier 断言其神祇名单为空）；依据与置信度见 research §19.3。
 - **验证**：`verifier/v36/TitleAffixDeityCoreCheck`（Debug/Release，D206 时）`TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=4339 wiring=138`（D207 同步后 4886＋140）；v33 断言 2376→2347、v34 3875→3846、v35 4109→4083（内容计数 150/89/53/20/37/11/16 改为 148/86/53/20/34/8/13，title 锚点改为负面断言，`lexicon:society.roles.king` 正例改负例）；v36 类型学样本计数 19→28；EditMode `NamingGrammarTests` 17→20 项（+`SuffixSource_AppendsDerivationAndValidatesBase`、`TitleSource_UsesLanguageTitleFormsAsNameElement`、`TitleNaming_ComposesRulerTitleFromLanguageForms`）。
 
-## 5.7 姓名格式原型库与神职/神格语义（D207）
+## 5.7 姓名格式原型库与神职/神格语义（D207，D208 已修订——见 §5.8）
 
 - **样本 → 格式**：D205/D206 的 22 组文明 28 个样本只是实例；D207 将其抽象为 14 条 `NameFormatArchetypes.json` 原型（单名式 / 双词干复合式 / 神名祈愿式 / 本名+父名式 / 父名前置式 / 本名+父称+家姓式 / 世系链+籍贯式 / 本名+家姓式 / 姓前式 / 姓前+复合名式 / 姓+行辈字+复合名式 / 三名式 / 本名+绰号式 / 双家姓式），每条槽位规定角色、必填、重复上限、后缀许可、允许的来源种类/词池/亲属参数、复合段数与各段来源、必含/禁含语义概念。`NameFormatArchetypeCatalog.Matches` 逐槽核对；`NameFormatDef.archetypeId` 声明所落原型（Laethis 两个主格式标 `person.given_family`）；`NameGrammar.ValidateFormat` 在目录已加载时追加「未知原型 / 不符原型」错误；`ContentRegistry` 初始化/重置原型目录，并在加载期核对各语言格式、对不一致者 `Debug.LogWarning`（`WarnNameFormatArchetypes`）。v37 中每个类型学样本都必须声明原型并通过一致性核对，并断言「14 条原型每条至少被 1 个样本实例化」；新增西班牙双家姓样本（29 个样本）。负例：顺序倒置、未知原型、无神名语素标成神名祈愿式、双词干加后缀、四槽混合格式无原型可落。
 - **神职/神格取代神名**：盘点现有宗教系统（`ReligionDef` / `FaithSystem` / `Deity` / `SaintDef` / `Doctrines.json` 61 选项 7 pillar / `FaithType` 7 值此前从未被内容赋值 / `worldview` 自由文本）。语义目录新增 `society.belief.office`（分类）与 18 个神格概念（不具名、无锚点、不进命名空间；目录 148→167，可命名仍 86，86×10 < 167×6）。`Deity` 改为 `{officeConceptId, importance}`；`ReligionDef` 以 `chiefDeityOffice` 替代 `chiefDeity`、新增 `faithType`；`FaithSystem.chiefDeityOffice` 与 `type = value.faithType` 由 `GameWorld.Core` 复制；`FaithType` 增 `Dualistic`。`Religions.json` 30 个 nodeType 0/1 条目改写为神格名单与 faithType（24 条有主神格、6 条刻意空：佛教 4 + 原始崇拜 + 民间信仰），不再含专名字段（`name/domain/symbol/festivals` 全部退役；仅宗教名/学派描述里的历史人名「祖尔万派」「天极信仰——昊天上帝」作为既有历史文本保留）。
 - **验证**：`verifier/v37/NamingArchetypeOfficeCoreCheck`（Debug／Release）`NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=5344 wiring=147`；v33 2498＋107、v34 3997＋120、v35 4234＋125、v36 4886＋140（均同步语义计数 167 与神格制宗教断言）；41 个工程（33 历史 + v28/v31–v37）Debug 全过；A2 `files=15 asmdefs=19 guids=1570`（+2 `.cs.meta` +1 原型 JSON `.meta`）；EditMode `NamingGrammarTests` 20→21 项（+`FormatArchetypes_MatchLaethisFormatsAndRejectMismatches`）。
+
+## 5.8 样本修正、格式普适化与神格/神职/主保三分（D208）
+
+- **样本库修正**：`Religions.json` 403 宗教名正名为「道教」（张道陵、天师道）；类型学样本 4 处修正：古埃及由不存在的 Atenmaat 改为真实神名式 **Amenhotep**（Amen + hotep，「阿蒙满足」）；阿拉伯 nisba 改为形容词形式 **al-Hāšimī**；「纳瓦特尔/玛雅」更正为「纳瓦特尔（阿兹特克）」；新增古诺斯母名式样本 **Loki Laufeyjarson**（Laufey + jarson），类型学样本 29→30。
+- **格式普适化**：原型 id 改按结构命名（`person.compound_given`、`person.given_lineage_nisba`、`person.family_given` 合并原 `family_compound_given`、`person.family_generation_given`、`person.given_double_family`，新增 `person.given_matronymic`）；槽位来源放宽为通用形状（given 可接复合名、family 可承自父母、patronymic 可接复合名），14 条原型全部由样本实例化且不再绑定单一文明。Laethis 仍标 `person.given_family`。
+- **神格 / 神职 / 主保三分**：语义目录 167→293（可命名仍 86；锚点与域计数不变）：
+  - `society.belief.nature` 神格（4 类 48 叶：cosmic 9 / astral 13 / earth 9 / life 17）——神之所是/所体现的神圣本原（光明、智慧、太阳、死亡、风暴、火……）。
+  - `society.belief.office` 神职（5 类 60 叶：cosmic 10 / warfare 10 / celestial 13 / life 15 / society 12）——神承担的职务职能。战争领域拆为 `warfare.war_itself` 战争之神（战争本体拟人化）、`warfare.war_god` 战神（主宰战事胜负）、`warfare.army_god` 军神（军队军人守护），另有 victory/strategy/valor/terror/slaughter/duel/border；并补 sustainer/destroyer/messenger/scribe/guardian、childbirth/agriculture/livestock/hunting/psychopomp/underworld_judge/marriage/hearth/door、craft/smith/trade/wealth/knowledge/writing/poetry/music/city_guardian/local_land/mountain/road 等。
+  - `society.belief.patronage` 主保对象（25 叶：thieves/travelers/merchants/sailors/fishermen/scholars/craftsmen/farmers/soldiers/healers/lovers/children/women_childbirth/dead/prisoners/lost_causes/gamblers/miners/hunters/musicians/poets/messengers/exiles/household/city）——与神职不同，回答「护佑谁」。
+  - 旧混用 id `office.wisdom/light/time/fate/storm/sun/sea/war/fertility/death/healing/craft/fire` 全部退役（属性迁至 nature，war 拆细）。
+- **数据与接线**：`Deity` 改为 `{officeConceptId, natureConceptId, patronageConceptId, importance}`；`ReligionDef.chiefDeityOffice` 只指神职；`FaithSystem` 随 `deities` 携带三字段；`Religions.json` 30 条 nodeType 0/1 条目全部改写（24 条有主神职、5 条空：佛教 4 + 原始崇拜；民间信仰 601 无单一主神，6 条带主保对象——城隍/妈祖/财神/土地/文昌/灶君各配 office + nature + patronage）；403 正名道教。
+- **学术依据**（research §21）：战争神职三分依据希腊 Ares（战神）/ Athena（军略）/ Enyo·Polemos（战争化身）/ Nike / Phobos·Deimos，罗马 Mars / Bellona / Victoria，北欧 Odin / Tyr / Freya，美索不达米亚 Ninurta / Nergal / Inanna，埃及 Sekhmet / Montu / Anhur，阿兹特克 Huitzilopochtli，印度 Kartikeya / Indra，中国关帝 / 玄天上帝 / 蚩尤，日本八幡等；主保对象依据天主教圣人主保（狄斯马斯—盗贼、克里斯托弗—行旅、尼古拉斯—商人/水手/孩童、犹达—绝望者、塞西莉亚—乐师等）与希腊 Hermes（盗贼/行旅/商人/信使）、Hephaestus（工匠）、Athena（城邑/学者）、Ganesha / Saraswati / Lakshmi、妈祖 / 文昌 / 关帝 / 城隍 / 土地等；神职/神格区分参见宗教类型学（Thompson 母题索引神祇分类、罗马 indigitamenta 职能神、道教神谱的职能分工）。
+- **验证**：`verifier/v38/SemanticOfficeRefineCoreCheck`（Debug／Release）`SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7814 wiring=150`；v33 3612＋107、v34 5111＋120、v35 5348＋125、v36 6336＋140、v37 6902＋147；A2、EditMode、全量回归见 `verifier/runs/v38-runs.log`。
 
 ## 6. 边界与后续
 
@@ -160,12 +173,14 @@
 
 已关闭（D207）：姓名格式原型库（14 条抽象原型 + `archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 核对 + `ContentRegistry` 加载期告警 + Laethis 标注 + 西班牙双家姓样本 29 个）、神职/神格语义（`society.belief.office.*` 18 个非具名神格；`Deity{officeConceptId,importance}`、`ReligionDef.chiefDeityOffice/faithType`、`FaithSystem.chiefDeityOffice/type`、`FaithType.Dualistic`；`Religions.json` 30 条神格名单、去神名）。
 
+已关闭（D208）：样本库修正（道教正名、古埃及/阿拉伯/纳瓦特尔样本纠错、古诺斯母名式样本）、格式原型普适化（按结构改名、来源放宽、14 条全命中）、神格/神职/主保对象三分与神职细化（神格 48 叶、神职 60 叶、主保 25 叶；战争之神/战神/军神分立）、`Deity` 三字段与 `Religions.json` 30 条改写、v38 验证器与 v33–v37 同步。
+
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
 1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
 2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
 3. 音系/词形派生已补**后置后缀**（D206 `suffix`：-ович/-овна、-sson/-sdóttir、-ili、-ides、-iin、泰米尔 `.`）；**仍缺**：截短/改写型派生（Kosename 如 Алекс-андр→Саша、Æþelræd→Æþel）、变格基形（冰岛属格 `Eiríks-`、俄语 -ович 前的辅音处理）、性别化姓氏词尾。
-   3b. 神职/神格语义已补（D207：`society.belief.office.*` 18 神格、`Deity{officeConceptId,importance}`、`faithType` 接线、`Religions.json` 24 条有主神格/6 条刻意空）；**仍缺**：神格/神名进入姓名语法的来源（如 `deity.office:` theophoric 语素，需先把宗教上下文接进 `NameGrammarContext`）、完整神祇群/节日/圣徒。
+   3b. 神格/神职/主保语义已补（D207/D208：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`Religions.json` 24 条有主神职、佛教 4 + 原始崇拜空、民间信仰 6 条带主保）；**仍缺**：神职/神格语义进入姓名语法的来源（如 `office:`/`nature:` theophoric 语素，需先把宗教上下文接进 `NameGrammarContext`）、完整神祇群/节日/圣徒列表。
 4. 人物名的家庭上下文：`AutoProcreate` 现在子代直接继承 `character.lastName`；`PersonNaming` 未给 `NameGrammarContext` 填父名/母名/避讳/同辈名，父称/母称类格式会因缺亲属值回退旧词池——要启用须先把亲属上下文接进来。
 5. `CharacterData.fullName` 的姓前格式表达（汉语/日语/韩语类）；王朝/政体/氏族命名。
 6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。

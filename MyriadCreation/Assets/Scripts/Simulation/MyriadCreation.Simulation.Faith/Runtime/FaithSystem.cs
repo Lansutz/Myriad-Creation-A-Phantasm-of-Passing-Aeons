@@ -31,7 +31,7 @@ public class FaithSystem
 
 	public List<Deity> deities = new List<Deity>();
 
-	/// <summary>主神神格（语义概念 id，society.belief.office.*）；D207 起由 ReligionDef.chiefDeityOffice 复制而来。</summary>
+	/// <summary>主神神职（语义概念 id，society.belief.office.*）；D207 起由 ReligionDef.chiefDeityOffice 复制而来；D208 起该字段只指神职，神格随 deities 的 natureConceptId 携带。</summary>
 	public string chiefDeityOffice;
 
 	public List<Doctrine> doctrines = new List<Doctrine>();
