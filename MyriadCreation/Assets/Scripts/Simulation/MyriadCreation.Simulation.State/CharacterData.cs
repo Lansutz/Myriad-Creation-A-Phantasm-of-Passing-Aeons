@@ -254,7 +254,34 @@ public class CharacterData
 
 	public int commandedArmyId = -1;
 
-	public string fullName => firstName + " " + lastName;
+	/// <summary>D210：完整名显示顺序是否姓前式（由 CharacterManager 按语言人名格式写入；旧存档缺省 false = 名 姓）。</summary>
+	public bool nameFamilyFirst;
+
+	/// <summary>D210：姓前式/姓后式显示时的分隔符（语言格式的 separator；旧存档缺失时按空串处理姓前式、名姓仍用空格）。</summary>
+	public string nameDisplaySeparator = " ";
+
+	/// <summary>完整名显示串：不改存储的 firstName/lastName，仅按显示顺序拼装（D210 姓前式如汉语/日语）。</summary>
+	public string fullName
+	{
+		get
+		{
+			string given = firstName ?? string.Empty;
+			string family = lastName ?? string.Empty;
+			if (given.Length == 0)
+			{
+				return family;
+			}
+			if (family.Length == 0)
+			{
+				return given;
+			}
+			if (nameFamilyFirst)
+			{
+				return family + (nameDisplaySeparator ?? string.Empty) + given;
+			}
+			return given + " " + family;
+		}
+	}
 
 	public bool isAlive => deathDay < 0;
 

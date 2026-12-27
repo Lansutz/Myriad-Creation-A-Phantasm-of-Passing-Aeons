@@ -1,12 +1,13 @@
-# 语义—命名后续路线图（D208 后，2026-12-27）
+# 语义—命名后续路线图（D210 后，2026-12-27）
 
 > 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
 
-## 已完成基线（截至 D209）
+## 已完成基线（截至 D210）
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
-- 姓名格式原型 14 条（按结构命名、来源放宽），类型学样本 30 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验。
-- 验证器 v33–v39 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150`；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`。
+- 姓名格式原型 14 条（按结构命名、来源放宽），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验。
+- 验证器 v33–v40 通过；v38 `SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7832 wiring=150`；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8002 wiring=165`。
+- D210 已完成：家庭上下文（父母名姓、同辈已用名、姓继承/父称姓生成）、派生方式 `none/suffix/root/truncate` + `LexemeDef.alternateForms`（`Lexicon.csv` 第 4 列后向兼容）、姓前式显示（`GetDisplayStyle` + `CharacterData.fullName`）、样本 32→36（冰岛属格基形 Jónsson、俄语家庭父称、汉语姓前、俄语昵称 Саша）。
 - D209 已完成：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、Laethis 词库 41 行、命名空间仍 86）、原型兼容、样本 30→32、EditMode 增测试。
 
 ## D209 神职/神格进入姓名语法（宗教上下文 → theophoric 名称）
@@ -15,7 +16,7 @@
 - **设计**：`NameGrammarContext` 增加 `religionId` / `primaryOfficeConceptId` / `primaryNatureConceptId` / `patronageConceptId`；`NameGrammar` 新增 `office:<conceptId>` 与 `nature:<conceptId>` 两种来源（只接受 `society.belief.office.*` / `society.belief.nature.*` 叶子，且只允许出现在 `given` 槽的 compound 段内，不扩张全局命名空间比例）；语言词库允许为神职/神格概念提供词形（`Lexeme.csv` 增行，但 `SemanticConceptCatalog.IsNameable` 仍只认 86 个锚定词）；`NameFormatArchetypeCatalog` 为 `person.theophoric` 增加 `requiredConcepts` 允许 `office:`/`nature:` 的形式；`PersonNaming` 从 `CharacterData`/`FaithSystem` 传入宗教上下文；EditMode 与 v39 新增：某宗教主神职+神格组合可生成合法神名、未持有该宗教时拒绝、非神职概念被拒、命名空间比例不变。
 - **验收**：v39 通过，v33–v38 同步，30 个样本改用至少 2 个真实神职/神格神名式样本；docs/research 补 §22（语言词形依据：来自宗教史的神名构词类型，如希腊 Theo-、希伯来 Yeho-、阿卡德 Nabû-、埃及 Amen-/Ptah-）。
 
-## D210 家庭上下文、派生姓名与姓前显示
+## D210 家庭上下文、派生姓名与姓前显示【已完成】
 
 - **目标**：让父称/母称格式真正有亲属值可用，补齐 D206 遗留的「截短/改写型派生」「变格基形」「性别化姓氏词尾」，以及 `CharacterData.fullName` 的姓前式显示。
 - **设计**：`PersonNaming`/`AutoProcreate` 给 `NameGrammarContext` 填 `fatherGiven/motherGiven/fatherFamily/motherFamily` 与避讳字、同辈字；新增 `NameSlotDef.derivation` 枚举（none/suffix/truncate/apocope/root，先做 `suffix` 已有 + `root` 去词尾变格 + `truncate` 昵称型）；`CharacterData.fullName` 增加 `displayOrder` 或按语言格式 `compose` 输出显示名（不改存储字段）；新增样本：冰岛属格基形、俄语父称前置、汉语姓前显示、俄语昵称（Саша 型，不硬编码，用 lexicon 的 `nicknameForms`）；v39/v40 对应断言，更新 Laethis `NameFormats` 若有新槽位。

@@ -29,5 +29,45 @@ public class NameSlotDef
 
 	/// <summary>派生后缀（-sson/-dóttir、-ovich/-ovna、-ili、-ides、-iin 等）：接在槽位取值末尾，随值一起显示与校验。</summary>
 	public string suffix = "";
+
+	/// <summary>
+	/// 派生方式（D210，取值见 NameDerivations）：none / suffix / root / truncate。
+	/// 空串或 none 时保持 D206 行为：suffix 非空即按 suffix 处理（旧数据向后兼容）。
+	/// </summary>
+	public string derivation = NameDerivations.None;
+}
+
+/// <summary>D210：姓名槽位派生方式的枚举式常量（以字符串存 JSON，避免 Unity JsonUtility 的枚举数值化问题）。</summary>
+public static class NameDerivations
+{
+	public const string None = "none";
+
+	/// <summary>在来源取值后接 slot.suffix（-sson/-ovich 等）。</summary>
+	public const string Suffix = "suffix";
+
+	/// <summary>去词尾变格：把词位在 alternateForms 里的屈折/变格形还原为词库基形；来源不是词位时按词位表匹配，未命中则原样。</summary>
+	public const string Root = "root";
+
+	/// <summary>取自词位 alternateForms 的替代/昵称形（如 Александр → Саша）；无替代形时生成失败，不在代码里硬切。</summary>
+	public const string Truncate = "truncate";
+
+	public static bool IsValid(string value)
+	{
+		return string.IsNullOrEmpty(value) || value == None || value == Suffix || value == Root || value == Truncate;
+	}
+
+	/// <summary>把空串归一为 none；显式写了 suffix 的旧数据仍按 suffix 派生。</summary>
+	public static string Effective(string derivation, string suffix)
+	{
+		if (string.IsNullOrEmpty(derivation))
+		{
+			return string.IsNullOrEmpty(suffix) ? None : Suffix;
+		}
+		if (derivation == None && !string.IsNullOrEmpty(suffix))
+		{
+			return Suffix;
+		}
+		return derivation;
+	}
 }
 }

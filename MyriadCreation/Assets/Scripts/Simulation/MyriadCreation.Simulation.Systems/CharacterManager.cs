@@ -174,8 +174,10 @@ public class CharacterManager
 		GenomeInstance genome2 = character2.GetGenome(raceData2);
 		bool flag = Random.value < 0.5f;
 		GenomeInstance genomeInstance = DnaSystem.InheritGenome(genome, genome2, raceData ?? raceData2, flag, num);
-		string firstName = GenerateName(cultureId, (!flag) ? 1 : 0, faithId);
-		CharacterData characterData = CreateCharacter(firstName, character.lastName, 0, flag, cultureId, raceId, faithId, CharacterRole.Commoner, null, fatherId, motherId, expressionRace, null, genomeInstance);
+		// D210：出生取名带父/母与同辈上下文；姓可走格式（如父称姓），生成失败时继承父亲姓。
+		string firstName = GenerateName(cultureId, (!flag) ? 1 : 0, faithId, fatherId, motherId, character.lastName, null);
+		string familyName = GenerateName(cultureId, 2, faithId, fatherId, motherId, character.lastName, character.lastName);
+		CharacterData characterData = CreateCharacter(firstName, familyName, 0, flag, cultureId, raceId, faithId, CharacterRole.Commoner, null, fatherId, motherId, expressionRace, null, genomeInstance);
 		if (character.familyId >= 0)
 		{
 			characterData.familyId = character.familyId;
@@ -864,6 +866,8 @@ public class CharacterManager
 			dna = null,
 			genome = childGenome
 		};
+		// D210：完整名显示顺序按语言主格式设置（姓前式语言如汉语/日语）；存储字段不变。
+		ApplyDisplayNameStyle(characterData3, cultureId, isMale);
 		RaceData raceData = expressionRace ?? ResolveRace(raceId);
 		SpeciesPhysiology.ApplyToRace(raceData);
 		DnaExpression expr = (characterData3.dnaExpression = DnaSystem.ComputeExpression(childGenome, raceData));
@@ -1097,6 +1101,88 @@ public class CharacterManager
 		}
 		PersonNaming.ApplyFaithContext(ctx, faith.faithId, office, nature, patronage);
 		return ctx;
+	}
+
+	/// <summary>
+	/// D210：带家庭上下文的取名入口（出生/婚育调用）。保留旧签名不动，供不涉及亲属的旧调用点继续使用；
+	/// 有 fallbackName 时（如新生儿继承父姓）格式生成失败即回退该值，否则沿用旧词池。
+	/// </summary>
+	private string GenerateName(int cultureId, int type, int faithId, int fatherId, int motherId, string selfFamily, string fallbackName)
+	{
+		if (!ContentResolvers.Cultures.TryGet(cultureId, out var value))
+		{
+			return fallbackName ?? "无名";
+		}
+		if (value != null && value.data != null && ContentResolvers.Languages.TryGet(value.data.languageId, out var language))
+		{
+			NameGrammarContext ctx = BuildNameContext(faithId, fatherId, motherId, selfFamily);
+			string text = PersonNaming.GenerateNamePart(language, type, NamingSeed, NamingDay, _nextCharacterId, ctx);
+			if (text.Length > 0)
+			{
+				return text;
+			}
+		}
+		if (fallbackName != null)
+		{
+			return fallbackName;
+		}
+		return ContentQueries.GetRandomName(value, type);
+	}
+
+	/// <summary>D210：把父母名/姓、继承家族名与同辈已用名写入命名上下文；缺父/母时对应字段留空。</summary>
+	private NameGrammarContext BuildNameContext(int faithId, int fatherId, int motherId, string selfFamily)
+	{
+		NameGrammarContext ctx = BuildNameContext(faithId);
+		CharacterData father = fatherId >= 0 ? GetCharacter(fatherId) : null;
+		CharacterData mother = motherId >= 0 ? GetCharacter(motherId) : null;
+		var siblings = new List<string>();
+		foreach (CharacterData existing in _characters.Values)
+		{
+			if (existing == null)
+			{
+				continue;
+			}
+			if ((fatherId >= 0 && existing.fatherId == fatherId) || (motherId >= 0 && existing.motherId == motherId))
+			{
+				if (!string.IsNullOrEmpty(existing.firstName))
+				{
+					siblings.Add(existing.firstName);
+				}
+			}
+		}
+		string inheritedFamily = selfFamily;
+		if (string.IsNullOrEmpty(inheritedFamily))
+		{
+			inheritedFamily = father != null ? father.lastName : (mother != null ? mother.lastName : string.Empty);
+		}
+		PersonNaming.ApplyFamilyContext(ctx,
+			father != null ? father.firstName : string.Empty,
+			mother != null ? mother.firstName : string.Empty,
+			father != null ? father.lastName : string.Empty,
+			mother != null ? mother.lastName : string.Empty,
+			inheritedFamily,
+			siblings);
+		return ctx;
+	}
+
+	/// <summary>D210：按文化→语言的主格式把显示顺序（姓前/姓后）与分隔符写到人物上；不改 firstName/lastName。</summary>
+	private void ApplyDisplayNameStyle(CharacterData character, int cultureId, bool isMale)
+	{
+		if (character == null || !ContentResolvers.Cultures.TryGet(cultureId, out var value))
+		{
+			return;
+		}
+		if (value == null || value.data == null || !ContentResolvers.Languages.TryGet(value.data.languageId, out var language))
+		{
+			return;
+		}
+		bool familyFirst;
+		string separator;
+		if (PersonNaming.GetDisplayStyle(language, isMale, out familyFirst, out separator))
+		{
+			character.nameFamilyFirst = familyFirst;
+			character.nameDisplaySeparator = separator;
+		}
 	}
 
 	public void CreateInitialRulers(Dictionary<int, RealmData> realms, int currentYear)

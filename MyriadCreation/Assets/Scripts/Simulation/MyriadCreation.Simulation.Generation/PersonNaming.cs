@@ -124,6 +124,71 @@ public static class PersonNaming
 	}
 
 	/// <summary>
+	/// D210：把家庭上下文写入 ctx：父/母名与姓、本人/继承家族名、同辈已用名（去重、跳过空串）。
+	/// 父称/母称（kin:*）格式据此取真实亲属值；同辈名用于避免同一家庭内重名。
+	/// </summary>
+	public static void ApplyFamilyContext(NameGrammarContext ctx, string fatherGiven, string motherGiven, string fatherFamily, string motherFamily, string selfFamily, IList<string> siblingGivenNames)
+	{
+		if (ctx == null)
+		{
+			return;
+		}
+		ctx.fatherGiven = fatherGiven ?? string.Empty;
+		ctx.motherGiven = motherGiven ?? string.Empty;
+		ctx.fatherFamily = fatherFamily ?? string.Empty;
+		ctx.motherFamily = motherFamily ?? string.Empty;
+		ctx.selfFamily = selfFamily ?? string.Empty;
+		ctx.siblingGivenNames.Clear();
+		if (siblingGivenNames != null)
+		{
+			for (int i = 0; i < siblingGivenNames.Count; i++)
+			{
+				string sibling = siblingGivenNames[i];
+				if (!string.IsNullOrEmpty(sibling) && !ctx.siblingGivenNames.Contains(sibling))
+				{
+					ctx.siblingGivenNames.Add(sibling);
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// D210：按语言的主人名格式决定完整名的显示顺序与分隔符：family 槽在 given 槽之前 = 姓前式（如汉语/日语）。
+	/// 语言无可用人名格式时返回 false，调用方保持旧式「名 姓」。不改存储字段，只供 CharacterData.fullName 读取。
+	/// </summary>
+	public static bool GetDisplayStyle(LanguageDef language, bool isMale, out bool familyFirst, out string separator)
+	{
+		familyFirst = false;
+		separator = " ";
+		NameFormatDef format = FindPrimaryFormat(language, isMale);
+		if (format == null || format.slots == null)
+		{
+			return false;
+		}
+		int givenIndex = -1;
+		int familyIndex = -1;
+		for (int i = 0; i < format.slots.Count; i++)
+		{
+			NameSlotDef slot = format.slots[i];
+			if (slot == null)
+			{
+				continue;
+			}
+			if (slot.role == NameSlotRoles.Given && givenIndex < 0)
+			{
+				givenIndex = i;
+			}
+			if (slot.role == NameSlotRoles.Family && familyIndex < 0)
+			{
+				familyIndex = i;
+			}
+		}
+		familyFirst = familyIndex >= 0 && givenIndex >= 0 && familyIndex < givenIndex;
+		separator = format.separator ?? " ";
+		return true;
+	}
+
+	/// <summary>
 	/// 人物取名消费者入口（CharacterManager.GenerateName 调用）：type 0=男名 1=女名 2=姓。
 	/// 由 (seed, day, entityId, type) 派生确定性随机经主格式生成，返回该角色应取的那一段（2 取 family 槽）；
 	/// 语言无可用人名格式、组合不合法或取不到该段时返回 ""，调用方回退旧词池。
@@ -142,7 +207,15 @@ public static class PersonNaming
 		}
 		Random rng = DeterministicRandom.Create(seed, day, entityId * 131 + type * 17 + 7);
 		bool isMale = type != 1;
-		if (!TryGenerate(language, isMale, ctx ?? new NameGrammarContext(), rng, out string given, out string family, out _))
+		// D210：同辈重名/避讳/宗教上下文不满足时，同一 rng 继续尝试有限次数；稳定失败才返回空交回旧词池。
+		string given = string.Empty;
+		string family = string.Empty;
+		bool ok = false;
+		for (int attempt = 0; attempt < 8 && !ok; attempt++)
+		{
+			ok = TryGenerate(language, isMale, ctx ?? new NameGrammarContext(), rng, out given, out family, out _);
+		}
+		if (!ok)
 		{
 			return string.Empty;
 		}

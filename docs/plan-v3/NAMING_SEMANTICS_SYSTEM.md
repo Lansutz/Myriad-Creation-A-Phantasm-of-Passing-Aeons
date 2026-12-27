@@ -1,6 +1,6 @@
-# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207 + D208 + D209）
+# 语言—命名—语义系统（D203 + D204 + D205 + D206 + D207 + D208 + D209 + D210）
 
-> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207、D208、D209。
+> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206、D207、D208、D209、D210。
 > 状态：**核心验证器通过（verifier v33、v34、v35、v36、v37、v38、v39），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
 
 ## 0. 问题
@@ -21,10 +21,11 @@
 | 语言词库 | `Language/<语言>/Lexicon.csv` | `LexiconDef`（`LanguageDef.lexicon`，由 `ContentDefinitionIndex.PackLexicon` 载入） | 概念 → 该语言的词形（`conceptId,form,wordClass`） |
 | 姓名格式 | `Language/<语言>/NameFormats.json` | `NameFormatDef`/`NameSlotDef`（`LanguageDef.nameFormats`，由 `ContentDefinitionIndex.LoadNameFormats` 载入） | 槽位序列、取词来源、分隔符、性别、必填、重复上限 |
 | 姓名格式原型 | `Language/NameFormatArchetypes.json` | `NameFormatArchetypeDef`/`NameFormatArchetypeSlotDef` + 静态 `NameFormatArchetypeCatalog`（`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `archetypeId` 覆盖） | 从文明样本抽象出的可复用格式骨架（14 条，按结构命名、来源放宽面向普适；D207 建立、D208 普适化），`NameFormatDef.archetypeId` 指向它、`Matches` 逐槽核对、加载期告警（见 §5.7/§5.8） |
-| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206）；`ValidateFormat` 追加原型一致性校验（D207）；`office:`/`nature:` 宗教语素来源（只允许在 compound 段内、须与宗教上下文主神神职/神格一致，D209） |
+| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206）；`ValidateFormat` 追加原型一致性校验（D207）；`office:`/`nature:` 宗教语素来源（只允许在 compound 段内、须与宗教上下文主神神职/神格一致，D209）；`derivation` 派生方式 none/suffix/root/truncate（D210） |
 | 头衔词形与称谓 | `Language/<语言>/Language.json` 的 `titleForms`/`titlePattern`；`Base/Title/Titles.json` 的 `titleName` | `TitleFormDef`（`LanguageDef.titleForms`）、`TitleNaming`（`Simulation.Generation`） | 语言对头衔的叫法（`titleId → word`）、统治者称谓拼装模式、通用称谓词兜底（D206，见 §5.6） |
 | 神格/神职/主保对象语义 | `Language/SemanticConcepts.json` 的 `society.belief.nature.*`（神格）/`society.belief.office.*`（神职）/`society.belief.patronage.*`（主保对象）；`Religion/Religions.json` 的 `faithType`/`chiefDeityOffice`/`deities` | `Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`、`ReligionDef.chiefDeityOffice/faithType`、`FaithSystem.chiefDeityOffice/type`（`GameWorld.Core` 复制）、`FaithType.Dualistic` | 神祇以神格/神职/主保语义概念 id 而非专名入库；神格与神职分属两支（D207 建立、D208 三分细化，见 §5.7/§5.8） |
 | 宗教命名上下文 | `Language/<语言>/Lexicon.csv`（新增神职/神格词形行） | `NameGrammarContext{religionId, primaryOfficeConceptId, primaryNatureConceptId, patronageConceptId}`、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld.Core` 注入 | 人物所属信仰的主神神职/神格进入姓名生成上下文（D209，见 §5.9） |
+| 家庭上下文与派生姓名 | `Lexicon.csv` 第 4 列 `alternateForms`（可省）、`NameFormats.json` 槽位 `derivation` | `NameSlotDef.derivation`/`NameDerivations`、`NameGrammar.ApplyDerivation/NormalizeRoot/AlternateFormsFor`、`PersonNaming.ApplyFamilyContext/GetDisplayStyle`、`CharacterManager` 出生取名与 `CharacterData.fullName` 显示顺序 | 父/母名姓、同辈名进入命名；词位替代形支撑昵称与属格基形；姓前式显示不改存储字段（D210，见 §5.10） |
 
 依存方向：`Content.Modding`（概念/词位/格式定义 + 目录）← `Simulation.Generation`（`NameGrammar`）← 内容；`NameGrammar` 不依赖 Unity 状态，`Random` 同 seed 同结果（同 D203 验证器与 EditMode 测试）。
 
@@ -173,6 +174,16 @@
 - **学术依据**（research §22）：神名式姓名的结构与语素顺序（LGPN 希腊神名式：神名从不后置，后接 -genes/-dotos/-doros/-philos/-kles/-phanes，另有中性 theos 型；Cambridge《Babylonian Male Names》：DN-iddin 类型可替换诸神，通常取家乡主神，受地方习俗/职业/神阶影响；希伯来 Yeho-/El 语素；埃及 Amenhotep、巴比伦 Nabû-kudurri-uṣur 长句名）。由于系统不存神名（D206/D207），以 office/nature 语义概念充当神性语素，由宗教上下文决定选用哪一个。
 - **验证**：`verifier/v39/ReligionNamingCoreCheck`（Debug／Release）`RELIGION_NAMING_CORE_CHECK_OK assertions=7903 wiring=157`；v33 3630＋107、v34 5129＋120、v35 5366＋125、v36 6354＋140、v37 6920＋147、v38 7832＋150（全同步 Laethis 词库 41 行与 CharacterManager 新签名）；15 个验证器工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1570`；EditMode `NamingGrammarTests` +`ReligionContext_GatesOfficeAndNatureTheophoricMorphemes`。
 
+## 5.10 家庭上下文、派生姓名与姓前显示（D210）
+
+- **家庭上下文**：`NameGrammarContext` 原有的 `fatherGiven/motherGiven/fatherFamily/motherFamily/selfFamily/clanName/siblingGivenNames` 由 `PersonNaming.ApplyFamilyContext` 统一写入；`CharacterManager` 新增 `GenerateName(cultureId, type, faithId, fatherId, motherId, selfFamily, fallbackName)` 与 `BuildNameContext(faithId, fatherId, motherId, selfFamily)`，在 `Procreate` 出生时为名与姓都传入真实父母与同辈已用名；旧三参签名保留不动供建国/初始统治者等无亲属调用点使用。新生儿姓氏优先走语言格式（如父称姓），格式失败回退父亲姓；旧 `pool:family` 格式经 `selfFamily` 继续继承父姓，不破坏既有家族延续。`PersonNaming.GenerateNamePart` 在同辈重名/避讳/宗教上下文不满足时按同一确定性 rng 最多尝试 8 次，稳定失败才返回空交回旧词池。
+- **派生方式**：`NameSlotDef.derivation` 为字符串枚举（`NameDerivations`：`none` / `suffix` / `root` / `truncate`），空串或 `none` 且 `suffix` 非空时按旧行为当作 `suffix`（向后兼容）。`suffix` 接后缀；`root` 去词尾变格——来源值等于某词位 `alternateForms` 中的屈折形时还原为词库基形，未命中则原样；`truncate` 取该词位 `alternateForms` 中的替代/昵称形（多个按 rng 选，无替代形则生成失败，不在代码里硬切）。`root`/`truncate` 不接受 `compound:` 整体；`suffix` 必须提供非空后缀。生成与校验共用同一套派生逻辑（`ApplyDerivation`/`DeriveCoreOutputs`）。
+- **词位替代形**：`LexemeDef.alternateForms` 为 `List<string>`，`ContentDefinitionIndex.PackLexicon` 解析 `Lexicon.csv` 第 4 列（`|` 分隔，多个可空）；旧三列 CSV 与旧三参构造保持有效。Laethis 词库仅补表头 `conceptId,form,wordClass,alternateForms`，41 条正文不变；替代形由各语言按词法自行登记（如 `Александр → Саша`、`Jón → Jóns`），不写死昵称表。
+- **姓前式显示**：`PersonNaming.GetDisplayStyle` 按语言主人名格式判断 `family` 槽是否在 `given` 槽前并取格式 `separator`；`CharacterManager.CreateCharacter` 将结果写入 `CharacterData.nameFamilyFirst` 与 `nameDisplaySeparator`；`CharacterData.fullName` 据此拼装 `姓+分隔+名`。`firstName/lastName` 存储字段不改；旧存档缺省（false）仍为「名 姓」。
+- **样本**：类型学样本 32→36，新增 `icelandic_genitive_stem`（Jón→Jóns + son→Jónsson）、`russian_family_context_patronymic`（真实父母上下文 → Ivan Antonovich Petrov）、`chinese_surname_first`（姓前式格式与显示风格）、`russian_nickname_truncate`（Александр→Саша）。边界样本覆盖未知派生、suffix 缺后缀、compound 整体派生、无替代形失败、root 还原 Jóns→Jón、root 拒绝未还原形、truncate 拒绝基形、同辈重名重试耗尽。
+- **学术依据**（research §23）：冰岛国家登记处/Ísland.is 属格父称；Cornell/Elon.io 俄语父称与正式顺序；Wiktionary/Slavic name suffixes 的 Саша 型非规则昵称；IFLA/Liverpool/UCSD 的汉语姓前式。
+- **验证**：`verifier/v40/FamilyDerivationCoreCheck`（Debug／Release）`FAMILY_DERIVATION_CORE_CHECK_OK assertions=8002 wiring=165`；v33–v39 同步保持全过（3630＋107 / 5129＋120 / 5366＋125 / 6354＋140 / 6920＋147 / 7832＋150 / 7903＋157）；16 个验证器工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1570`；EditMode `NamingGrammarTests` 新增 `DerivedNameSlots_SupportRootAndTruncate_FromLexiconAlternateForms`、`FamilyContext_FeedsPatronymic_AndSiblingNamesAreAvoided`、`DisplayStyle_AndFullName_RespectSurnameFirstLanguages`。
+
 ## 6. 边界与后续
 
 已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
@@ -187,13 +198,15 @@
 
 已关闭（D209）：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、语言词库提供词形、不进命名空间）、原型兼容（office/nature 等价神性语素）、Laethis 6 个神职/神格词形、样本 30→32、`PersonNaming` 带上下文重载、v39 验证器与 v33–v38 同步。
 
+已关闭（D210）：家庭上下文（`PersonNaming.ApplyFamilyContext`、`CharacterManager` 出生取名新重载 + 同辈/父母数据、新生儿姓氏走格式并可回退父姓）、派生方式 `none/suffix/root/truncate`（`NameSlotDef.derivation` + `NameDerivations` + `NameGrammar` 生成/校验共用）、`LexemeDef.alternateForms` 与 `Lexicon.csv` 第 4 列后向兼容解析、`PersonNaming.GetDisplayStyle` 与 `CharacterData.fullName` 姓前式显示、类型学样本 32→36、v40 验证器与 v33–v39 同步。
+
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
 1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
 2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
-3. 音系/词形派生已补**后置后缀**（D206 `suffix`：-ович/-овна、-sson/-sdóttir、-ili、-ides、-iin、泰米尔 `.`）；**仍缺**：截短/改写型派生（Kosename 如 Алекс-андр→Саша、Æþelræd→Æþel）、变格基形（冰岛属格 `Eiríks-`、俄语 -ович 前的辅音处理）、性别化姓氏词尾。
+3. 音系/词形派生已补**后置后缀**（D206 `suffix`）与 **D210 的替代形/去词尾变格**（`alternateForms` + `truncate`/`root`：Александр→Саша、Jón→Jóns→Jónsson、Jóns→Jón）；**仍缺**：无词位替代形时的规则型截短、俄语 -ович 前的辅音交替、性别化姓氏词尾（Petrov/Petrova 类）自动派生。
    3b. 神格/神职/主保语义与姓名接线已完成（D207–D209：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`office:`/`nature:` 神名语素进入姓名语法并受宗教上下文约束）；**仍缺**：完整神祇群/节日/圣徒列表、`patronage` 在姓名/称谓中的消费者、`SaintDef` 主保字段。
-4. 人物名的家庭上下文：`AutoProcreate` 现在子代直接继承 `character.lastName`；`PersonNaming` 未给 `NameGrammarContext` 填父名/母名/避讳/同辈名，父称/母称类格式会因缺亲属值回退旧词池——要启用须先把亲属上下文接进来。
-5. `CharacterData.fullName` 的姓前格式表达（汉语/日语/韩语类）；王朝/政体/氏族命名。
+4. 人物名的家庭上下文：D210 已由 `Procreate` 把父/母名姓与同辈已用名写入上下文，父称/母称/继承家姓/父称姓可消费；**仍缺**：命名避讳字的真实内容来源（`LanguageDef`/文化暂无避讳表，`tabooCharacters` 只能由调用方显式提供）。
+5. `CharacterData.fullName` 已支持按语言主格式姓前显示（D210，`nameFamilyFirst`/`nameDisplaySeparator`，不改存储字段）；**仍缺**：王朝/政体/氏族命名、`goods` 物产命名。
 6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
 7. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。

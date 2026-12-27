@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.Generation;
+using MyriadCreation.Simulation.State;
 using UnityEngine;
 
 namespace MyriadCreation.Tests.EditMode
@@ -882,6 +883,190 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsNotEmpty(NameGrammar.ValidatePersonName(officeFormat, new List<string> { "given" }, new List<string> { "AelGlor" }, wrongCtx),
                 "D209：宗教上下文神职不同则应拒绝该神名");
+        }
+
+        [Test]
+        public void DerivedNameSlots_SupportRootAndTruncate_FromLexiconAlternateForms()
+        {
+            var lang = new LanguageDef { languageId = "d210_ru" };
+            lang.maleNames.Add("Иван");
+            lang.femaleNames.Add("Ольга");
+            lang.familyNames.Add("Петров");
+            lang.lexicon.Add(new LexemeDef("action.guard", "Александр", "noun", new List<string> { "Саша", "Шура" }));
+            lang.lexicon.Add(new LexemeDef("quality.protection", "Jón", "noun", new List<string> { "Jóns" }));
+
+            // D210 1：俄语式昵称——truncate 取 alternateForms（Саша 型），不硬编码任何昵称表。
+            var nickname = new NameFormatDef
+            {
+                formatId = "test.d210.nickname",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                primary = true,
+                separator = " ",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:action.guard", derivation = NameDerivations.Truncate, separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(nickname, lang), "D210：truncate 派生格式应合法");
+            var nickCtx = new NameGrammarContext { isMale = true, language = lang, selfFamily = "Петров" };
+            string nick = NameGrammar.Generate(nickname, nickCtx, new Random(1), out var nickErrors);
+            CollectionAssert.IsEmpty(nickErrors);
+            string nickGiven = nick.Split(' ')[0];
+            Assert.IsTrue(nickGiven == "Саша" || nickGiven == "Шура", "D210：truncate 应取词位替代形，实得 " + nick);
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(nickname, new List<string> { "given", "family" }, new List<string> { nickGiven, "Петров" }, nickCtx),
+                "D210：替代形应通过校验");
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(nickname, new List<string> { "given", "family" }, new List<string> { "Александр", "Петров" }, nickCtx),
+                "D210：truncate 槽位不接受词库基形");
+
+            // D210 2：冰岛属格基形——父亲名 Jón 的属格替代形 Jóns + son → Jónsson。
+            var icelandic = new NameFormatDef
+            {
+                formatId = "test.d210.icelandic",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                primary = true,
+                separator = " ",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", derivation = NameDerivations.Truncate, suffix = "son", separator = " " },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(icelandic, lang), "D210：属格替代形 + 后缀格式应合法");
+            var iceCtx = new NameGrammarContext { isMale = true, language = lang, fatherGiven = "Jón" };
+            Assert.AreEqual("Иван Jónsson", NameGrammar.Generate(icelandic, iceCtx, new Random(3), out var iceErrors), "D210：Jón→Jóns+sson");
+            CollectionAssert.IsEmpty(iceErrors);
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(icelandic, new List<string> { "given", "patronymic" }, new List<string> { "Иван", "Jónsson" }, iceCtx), "D210：Jónsson 应通过");
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(icelandic, new List<string> { "given", "patronymic" }, new List<string> { "Иван", "Jónsson" }, new NameGrammarContext { isMale = true, language = lang, fatherGiven = "Erik" }),
+                "D210：父名不符时应拒绝 Jónsson");
+
+            // D210 3：root 去词尾变格——把属格形 Jóns 还原为词库基形 Jón。
+            var rootFormat = new NameFormatDef
+            {
+                formatId = "test.d210.root",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "any",
+                primary = true,
+                separator = "",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "kin:father.given", derivation = NameDerivations.Root, separator = "" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(rootFormat, lang), "D210：root 派生格式应合法");
+            var rootCtx = new NameGrammarContext { isMale = true, language = lang, fatherGiven = "Jóns" };
+            Assert.AreEqual("Jón", NameGrammar.Generate(rootFormat, rootCtx, new Random(1), out var rootErrors), "D210：root 应还原词库基形");
+            CollectionAssert.IsEmpty(rootErrors);
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(rootFormat, new List<string> { "given" }, new List<string> { "Jón" }, rootCtx), "D210：还原后的基形应通过");
+
+            // D210 4：边界——未知派生方式、suffix 缺后缀、compound 不可用 root/truncate、无替代形生成失败。
+            var badDerivation = new NameFormatDef
+            {
+                formatId = "test.d210.bad", languageId = lang.languageId, scope = NamingScopes.Person, gender = "any",
+                slots = new List<NameSlotDef> { new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", derivation = "magic" } },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(badDerivation, lang), "D210：未知 derivation 应被拒");
+            var suffixMissing = new NameFormatDef
+            {
+                formatId = "test.d210.suffix", languageId = lang.languageId, scope = NamingScopes.Person, gender = "any",
+                slots = new List<NameSlotDef> { new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", derivation = NameDerivations.Suffix } },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(suffixMissing, lang), "D210：suffix 派生缺后缀应被拒");
+            var compoundDerived = new NameFormatDef
+            {
+                formatId = "test.d210.compound", languageId = lang.languageId, scope = NamingScopes.Person, gender = "any",
+                slots = new List<NameSlotDef> { new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.protection+lexicon:action.guard", derivation = NameDerivations.Truncate } },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(compoundDerived, lang), "D210：compound 整体不接受 root/truncate");
+            lang.lexicon.Add(new LexemeDef("quality.glory", "Glor", "noun"));
+            var noAlt = new NameFormatDef
+            {
+                formatId = "test.d210.noalt", languageId = lang.languageId, scope = NamingScopes.Person, gender = "any",
+                slots = new List<NameSlotDef> { new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:quality.glory", derivation = NameDerivations.Truncate } },
+            };
+            NameGrammar.Generate(noAlt, new NameGrammarContext { isMale = true, language = lang }, new Random(1), out var noAltErrors);
+            Assert.IsNotEmpty(noAltErrors, "D210：词位没有 alternateForms 时 truncate 应失败而非硬切");
+        }
+
+        [Test]
+        public void FamilyContext_FeedsPatronymic_AndSiblingNamesAreAvoided()
+        {
+            var ctx = new NameGrammarContext();
+            PersonNaming.ApplyFamilyContext(ctx, "Anton", "Olga", "Petrov", "Petrova", "Petrov", new[] { "Ivan", "", "Ivan", "Boris" });
+            Assert.AreEqual("Anton", ctx.fatherGiven);
+            Assert.AreEqual("Olga", ctx.motherGiven);
+            Assert.AreEqual("Petrov", ctx.fatherFamily);
+            Assert.AreEqual("Petrova", ctx.motherFamily);
+            Assert.AreEqual("Petrov", ctx.selfFamily);
+            CollectionAssert.AreEqual(new[] { "Ivan", "Boris" }, ctx.siblingGivenNames, "D210：同辈名去重且跳过空串");
+
+            var lang = new LanguageDef { languageId = "d210_family" };
+            lang.maleNames.Add("Ivan");
+            lang.femaleNames.Add("Olga");
+            lang.familyNames.Add("Petrov");
+            lang.lexicon.Add(new LexemeDef("quality.protection", "Jón", "noun", new List<string> { "Jóns" }));
+            var format = new NameFormatDef
+            {
+                formatId = "test.d210.family",
+                archetypeId = "person.given_patronymic_family",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                primary = true,
+                separator = " ",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", suffix = "ovich", derivation = NameDerivations.Suffix, separator = " " },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "kin:father.family", separator = " " },
+                },
+            };
+            lang.nameFormats.Add(format);
+            ctx.language = lang;
+            ctx.isMale = true;
+            ctx.siblingGivenNames.Clear();
+            string generated = NameGrammar.Generate(format, ctx, new Random(2), out var errors);
+            Assert.AreEqual("Ivan Antonovich Petrov", generated, "D210：真实家庭上下文应喂给父称与家姓：" + string.Join(";", errors));
+            CollectionAssert.IsEmpty(errors);
+
+            // 同辈已用名：语言只有 Ivan 一个男名，同辈已有 Ivan 时重复尝试仍应失败，交回调用方。
+            var siblingCtx = new NameGrammarContext { isMale = true, language = lang, siblingGivenNames = new List<string> { "Ivan" } };
+            Assert.AreEqual(string.Empty, PersonNaming.GenerateNamePart(lang, 0, 7, 1, 5, siblingCtx), "D210：同辈重名应被拒绝并最终返回空");
+            Assert.AreEqual("Ivan", PersonNaming.GenerateNamePart(lang, 0, 7, 1, 5, new NameGrammarContext { isMale = true, language = lang }),
+                "D210：无同辈重名时同一入口应能正常取名");
+        }
+
+        [Test]
+        public void DisplayStyle_AndFullName_RespectSurnameFirstLanguages()
+        {
+            var zh = new LanguageDef { languageId = "d210_zh" };
+            zh.maleNames.Add("泽东");
+            zh.femaleNames.Add("慧");
+            zh.familyNames.Add("毛");
+            zh.nameFormats.Add(new NameFormatDef
+            {
+                formatId = "test.d210.zh", languageId = zh.languageId, scope = NamingScopes.Person, gender = "any", primary = true, separator = "",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                },
+            });
+            Assert.IsTrue(PersonNaming.GetDisplayStyle(zh, true, out bool familyFirst, out string separator), "D210：汉语式格式应给出显示风格");
+            Assert.IsTrue(familyFirst, "D210：family 槽在 given 前应判为姓前式");
+            Assert.AreEqual(string.Empty, separator, "D210：汉语式无分隔符");
+
+            var c = new CharacterData { firstName = "泽东", lastName = "毛", nameFamilyFirst = familyFirst, nameDisplaySeparator = separator };
+            Assert.AreEqual("毛泽东", c.fullName, "D210：fullName 应按姓前式拼装，不改存储字段");
+            Assert.AreEqual("泽东", c.firstName);
+            Assert.AreEqual("毛", c.lastName);
+            var legacy = new CharacterData { firstName = "John", lastName = "Smith" };
+            Assert.AreEqual("John Smith", legacy.fullName, "D210：默认仍保持名 姓 旧式");
         }
     }
 }

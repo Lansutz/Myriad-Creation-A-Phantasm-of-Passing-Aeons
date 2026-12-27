@@ -286,3 +286,24 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 - `NameGrammar` 增 `office:&lt;概念&gt;`、`nature:&lt;概念&gt;` 来源：必须是 `society.belief.office.*`/`society.belief.nature.*` 的**叶子**（不能分类节点、不能是已退役混合 id、不能进命名空间），**只允许出现在 `compound:` 段内**；生成/校验时要求该概念等于上下文中的主神神职/神格，否则拒绝（无上下文不得凭空造神名）；词形来自语言 `Lexicon.csv`（Laethis 增 6 行：creator→Ael、light→Lux、war_god→Bell、wisdom→Vid、healing→Med、fortune→Fel），这些概念仍不可命名（`IsNameable` 仍只 86，29.4%）。
 - `NameFormatArchetypeCatalog`：`office`/`nature` 段在语义上等价于「神性语素」——`person.theophoric` 的 `requiredConcepts`（`society.belief.divine`）由 office/nature 满足，`person.compound_given` 的 `forbiddenConcepts`（`society.belief.divine`）同样禁止 office/nature；`compoundSegmentKinds` 放宽纳入 office/nature，使 theophoric / given_patronymic 等带神性复合 given 的格式可命中。
 - 新增类型学样本 31–32：`d209_theophoric_office_creator_glory`（Ael+Glor）、`d209_theophoric_nature_light_great`（Lux+Mor），由真实 `Religions.json` 100（创造主神职 + 光明神格）上下文驱动；`PersonNaming`、`CharacterManager`、`GameWorld` 接线与 EditMode 测试同步。验证见 `verifier/v39/ACCEPTANCE.md`。
+
+## §23 D210 家庭上下文、派生姓名与姓前显示依据（2026-12-27）
+
+- **冰岛父称/母称的属格基形**：Þjóðskrá（冰岛国家登记处）《Appendix to certificates issued by Registers Iceland》明确：父/母名先变为属格（genitive），再加 `son`（子）或 `dóttir`（女）；例 `Jón → Jónsson / Jónsdóttir`、`Guðrún → Guðrúnarson / Guðrúnardóttir`。Ísland.is 与 Guide to Iceland 同述 `Jón → Jóns + son → Jónsson`（`Jóns` 的 `s` 与 `son` 共用一个 s）。因此系统把属格形放进词位 `alternateForms`，由 `truncate` 派生选取属格形、再接 `suffix=son/dóttir`，不在代码里硬写 `-s-` 规则。
+  - https://www.skra.is/library/Samnyttar-skrar-/Einstaklingar/thjodskra/fylgiskjal%20vottorda_Skjalenska.pdf
+  - https://island.is/en/name-giving/icelandic-naming-convention-surnames
+  - https://guidetoiceland.is/history-culture/icelandic-names-and-their-meanings
+- **俄语父称**：Cornell Russian 课程与 Elon.io 语法：父称来自父亲本名，男性 `-ович`、女性 `-овна`（硬辅音；`-евич/-евна` 用于 -й/软辅音），正式称谓顺序为「本名 + 父称 + 姓」，如 `Иван Петрович`。系统父称取 `kin:father.given` + `suffix`（男性 `ovich`、女性 `ovna`），并以真实父亲名喂给上下文。
+  - http://russian.cornell.edu/russian.web/courses/121/Leed_Less_1-8.pdf
+  - https://elon.io/grammar/russian/pragmatics/forms-of-address
+- **俄语昵称/指小形（Саша 型）**：Wiktionary 载 `Саша` 是 `Александр / Александра` 的截短加指小后缀（clipping + -ша）；Slavic name suffixes 与 Reedsy 列 `Александр → Саша / Шура`、`Иван → Ваня` 等，说明昵称形往往不能由统一截短规则推出，必须按词位逐个登记。系统的 `Lexicon.csv` 第 4 列 `alternateForms` 为每词位登记替代形（可多值，`|` 分隔），`truncate` 只从中选择；旧三列 CSV 缺列即空，保持兼容。
+  - http://www.shturl.cc/6b95858d835808ab626aeb3ccf6ea86b
+  - http://www.shturl.cc/aac5bf2159c01d7b38736dad2935078b
+  - https://reedsy.com/studio/generators/name/language-russian/
+- **root（去词尾变格）**：与 `alternateForms` 配对——若来源值等于某词位的替代/屈折形，`root` 还原为词库基形（如 `Jóns → Jón`）；未命中时原样返回，不做语言特定的硬编码词尾切割。这样同一份词位表同时支持「取替代形」（truncate）与「还原基形」（root）。
+- **汉语姓前式显示**：IFLA《Names of Persons - Chinese Names》与 Liverpool University Press《Indexing personal names》：汉语姓在前、名在后，姓多为单音节，名一至二字，通常不写分隔符（如 `毛泽东`）；UCSD Jordan 与 CUNY 文章同述。系统不改 `CharacterData.firstName/lastName` 的存储语义，只新增 `nameFamilyFirst` + `nameDisplaySeparator`，由 `PersonNaming.GetDisplayStyle` 按语言主格式槽位顺序给出，`fullName` 据此拼装；旧存档缺省仍为「名 姓」。
+  - https://cdn.ifla.org/files/assets/cataloguing/pubs/ifla_names_of_persons_chinese_names_2020.pdf
+  - https://www.liverpooluniversitypress.co.uk/doi/pdf/10.3828/indexer.2006.42?download=true:A<b>Chinese</b>
+  - https://pages.ucsd.edu/~dkjordan////chin//chin/ChNames.html
+  - https://academicworks.cuny.edu/cgi/viewcontent.cgi?article=1039&context=bb_pubs
+

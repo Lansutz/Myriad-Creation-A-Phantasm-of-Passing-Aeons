@@ -20,8 +20,8 @@
 | 文件 | 挂在哪 | 一句话 |
 |---|---|---|
 | `INTEGRATION_PLAN.md` | WP1–WP6 | 跨系统耦合矩阵 + 六问门禁 + 四轴 + 命名事件 |
-| `NAMING_SEMANTICS_SYSTEM.md` | P3.6 / S11（D203、D204、D205、D206、D207、D208、D209） | 语言—命名—语义：语义概念目录与命名空间白名单、语言词库、姓名格式与合法组合校验（含 compound 复合语素、suffix 派生后缀、title 头衔词形来源）、人物名与聚落名消费者接线、头衔↔名字双向桥（TitleNaming/RealmTitleEvolution）、姓名格式原型库（NameFormatArchetypes.json，样本→抽象格式）、神职/神格语义（society.belief.office.*，神祇以神格而非专名入库）、古今文明姓名类型学样本 |
-| `SEMANTICS_ROADMAP.md` | P3.6 / S11（D208 后规划） | 语义—命名后续路线图：D209 神职/神格进姓名语法（已完成）→ D210 家庭上下文/派生/姓前显示 → D211 AnchorGenerator/物产消费者 → D212 其余语言/Mod/存档 → D213 Unity 验收与独立复核 |
+| `NAMING_SEMANTICS_SYSTEM.md` | P3.6 / S11（D203–D210） | 语言—命名—语义：语义概念目录与命名空间白名单、语言词库、姓名格式与合法组合校验（含 compound 复合语素、suffix 派生后缀、title 头衔词形来源）、人物名与聚落名消费者接线、头衔↔名字双向桥（TitleNaming/RealmTitleEvolution）、姓名格式原型库（NameFormatArchetypes.json，样本→抽象格式）、神职/神格语义（society.belief.office.*，神祇以神格而非专名入库）、古今文明姓名类型学样本、家庭上下文与派生方式（root/truncate + alternateForms）、姓前式显示 |
+| `SEMANTICS_ROADMAP.md` | P3.6 / S11（D210 后规划） | 语义—命名后续路线图：D209 神职/神格进姓名语法（已完成）→ D210 家庭上下文/派生/姓前显示（已完成）→ D211 AnchorGenerator/物产消费者 → D212 其余语言/Mod/存档 → D213 Unity 验收与独立复核 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |
 | `CHARACTER_COUPLING.md` | WP1/WP4 | 人物互动收敛耦合：授权→代理→执行→结果→追责 |
 | `BELIEF_SYSTEM_MODEL.md` | WP2/WP3 | 信仰实体分层（family/religion/denomination/faith/lineage 等） |
@@ -40,7 +40,7 @@
 |---|---|---|
 | `plan-v3/audit/` | A–M 共 13 份域审计（逐条 `file:line`） | 状态矩阵的证据来源 |
 | `plan-v3/research/` | 宗教结构与核证（10 原型、8 条已核事实、19 条 URL、学术辨析） | RELIGION_V2 的证据来源 |
-| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（§1–§16 + D204 聚落地名后缀词补记 + D205 姓名类型学 §17 与命名要素锚点对照 §18 + D206 派生后缀/头衔↔名字/神祇名单依据 §19 + D207 格式原型/神职神格语义与 D206 依据复核 §20 + D209 神名式姓名结构与宗教上下文依据 §22，带 URL 与置信度，2026-12-27） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
+| `plan-v3/research/NAMING_SEMANTICS_FACTS.md` | 姓名格式与语义系统证据（§1–§16 + D204 聚落地名后缀词补记 + D205 姓名类型学 §17 与命名要素锚点对照 §18 + D206 派生后缀/头衔↔名字/神祇名单依据 §19 + D207 格式原型/神职神格语义与 D206 依据复核 §20 + D209 神名式姓名结构与宗教上下文依据 §22 + D210 家庭上下文/派生姓名/姓前显示依据 §23，带 URL 与置信度，2026-12-27） | NAMING_SEMANTICS_SYSTEM 的证据来源 |
 | `architecture/REFERENCE_GAMES_UNIFIED_PLAN.md` | 借鉴边界（Earth Simulator/civ-atlas/CK3/V3/EU4…） | 宪章 §6 引用 |
 
 ## 4. 归档（只读，**不要再引用**）

@@ -110,6 +110,24 @@ public static class NameGrammar
 					errors.Add("槽位 " + i + " suffix 不能含空白");
 				}
 			}
+			// D210：派生方式 none / suffix / root / truncate；suffix 派生必须有后缀，root/truncate 不接受 compound 整体。
+			if (!NameDerivations.IsValid(slot.derivation))
+			{
+				errors.Add("槽位 " + i + " 未知派生方式 " + slot.derivation);
+			}
+			else
+			{
+				string derivation = NameDerivations.Effective(slot.derivation, slot.suffix);
+				if (derivation == NameDerivations.Suffix && string.IsNullOrEmpty(slot.suffix))
+				{
+					errors.Add("槽位 " + i + " 派生方式 suffix 缺少 suffix 文本");
+				}
+				if ((derivation == NameDerivations.Root || derivation == NameDerivations.Truncate)
+					&& (slot.source ?? string.Empty).StartsWith("compound:", StringComparison.Ordinal))
+				{
+					errors.Add("槽位 " + i + " 派生方式 " + derivation + " 不能用于 compound 整体");
+				}
+			}
 			string sourceError;
 			if (!ValidateSource(slot.source, language, out sourceError))
 			{
@@ -430,7 +448,7 @@ public static class NameGrammar
 		for (int i = 0; i < format.slots.Count; i++)
 		{
 			NameSlotDef slot = format.slots[i];
-			string value = ApplySuffix(slot, PickValue(slot, ctx, rng));
+			string value = ApplyDerivation(slot, PickValue(slot, ctx, rng), ctx, rng);
 			if (string.IsNullOrEmpty(value) && slot.required)
 			{
 				result.errors.Add("无法为必填槽位取词：" + slot.role + " (" + slot.source + ")");
@@ -571,6 +589,29 @@ public static class NameGrammar
 		int colon = source.IndexOf(':');
 		string kind = colon > 0 ? source.Substring(0, colon) : source;
 		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		string derivation = NameDerivations.Effective(slot.derivation, slot.suffix);
+		if (derivation == NameDerivations.Root || derivation == NameDerivations.Truncate)
+		{
+			List<string> rawCandidates = CandidateRawValues(slot, ctx);
+			for (int i = 0; i < rawCandidates.Count; i++)
+			{
+				List<string> outputs = DeriveCoreOutputs(slot, rawCandidates[i], ctx);
+				for (int j = 0; j < outputs.Count; j++)
+				{
+					if (outputs[j] == value)
+					{
+						return true;
+					}
+				}
+			}
+			error = "取值「" + value + "」不符合槽位派生方式 " + derivation + "（" + source + "）";
+			return false;
+		}
+		if (derivation == NameDerivations.Suffix && string.IsNullOrEmpty(slotSuffix))
+		{
+			error = "派生方式 suffix 缺少后缀";
+			return false;
+		}
 		if (kind == "compound")
 		{
 			List<string> parts;
@@ -843,14 +884,225 @@ public static class NameGrammar
 		return false;
 	}
 
-	/// <summary>把派生后缀接到槽位取值末尾；取值为空时不接（缺失由必填检查报错）。</summary>
-	private static string ApplySuffix(NameSlotDef slot, string value)
+	/// <summary>
+	/// D210：按槽位派生方式把来源原值转成最终值：none 原样、suffix 接后缀、root 去词尾变格回基形、
+	/// truncate 取词位 alternateForms 中的替代/昵称形（多个时按 rng 选）。取不到替代形返回空，由必填检查报错。
+	/// </summary>
+	private static string ApplyDerivation(NameSlotDef slot, string raw, NameGrammarContext ctx, Random rng)
 	{
-		if (string.IsNullOrEmpty(value) || slot == null || string.IsNullOrEmpty(slot.suffix))
+		if (string.IsNullOrEmpty(raw) || slot == null)
+		{
+			return string.Empty;
+		}
+		string derivation = NameDerivations.Effective(slot.derivation, slot.suffix);
+		string core = raw;
+		if (derivation == NameDerivations.Root)
+		{
+			core = NormalizeRoot(ctx?.language, raw);
+		}
+		else if (derivation == NameDerivations.Truncate)
+		{
+			List<string> forms = AlternateFormsFor(slot, raw, ctx);
+			if (forms.Count == 0)
+			{
+				return string.Empty;
+			}
+			core = forms[(rng ?? new Random(0)).Next(forms.Count)];
+		}
+		if (string.IsNullOrEmpty(core))
+		{
+			return string.Empty;
+		}
+		return string.IsNullOrEmpty(slot.suffix) ? core : core + slot.suffix;
+	}
+
+	/// <summary>D210：root/truncate 派生在去后缀后的候选核心值（用于校验，不含 slot.suffix）。</summary>
+	private static List<string> DeriveCoreOutputs(NameSlotDef slot, string raw, NameGrammarContext ctx)
+	{
+		List<string> outputs = new List<string>();
+		if (string.IsNullOrEmpty(raw))
+		{
+			return outputs;
+		}
+		string derivation = NameDerivations.Effective(slot.derivation, slot.suffix);
+		if (derivation == NameDerivations.Root)
+		{
+			outputs.Add(NormalizeRoot(ctx?.language, raw));
+		}
+		else if (derivation == NameDerivations.Truncate)
+		{
+			outputs.AddRange(AlternateFormsFor(slot, raw, ctx));
+		}
+		else
+		{
+			outputs.Add(raw);
+		}
+		return outputs;
+	}
+
+	/// <summary>D210：列出某槽位在不做派生前可能取到的来源原值（仅用于 root/truncate 的校验）。</summary>
+	private static List<string> CandidateRawValues(NameSlotDef slot, NameGrammarContext ctx)
+	{
+		List<string> list = new List<string>();
+		if (slot == null)
+		{
+			return list;
+		}
+		string source = slot.source ?? string.Empty;
+		int colon = source.IndexOf(':');
+		string kind = colon > 0 ? source.Substring(0, colon) : source;
+		string arg = colon > 0 ? source.Substring(colon + 1) : string.Empty;
+		if (kind == "pool")
+		{
+			if (arg == "given")
+			{
+				AddNonEmpty(list, ctx?.isMale == true ? ctx?.language?.maleNames : ctx?.language?.femaleNames);
+			}
+			else if (arg == "family")
+			{
+				if (!string.IsNullOrEmpty(ctx?.selfFamily))
+				{
+					list.Add(ctx.selfFamily);
+				}
+				AddNonEmpty(list, ctx?.language?.familyNames);
+			}
+			else if (arg == "city")
+			{
+				AddNonEmpty(list, ctx?.language?.cityNames);
+			}
+		}
+		else if (kind == "kin")
+		{
+			string expected = null;
+			switch (arg)
+			{
+			case "father.given": expected = ctx?.fatherGiven; break;
+			case "mother.given": expected = ctx?.motherGiven; break;
+			case "father.family": expected = ctx?.fatherFamily; break;
+			case "mother.family": expected = ctx?.motherFamily; break;
+			case "self.family": expected = ctx?.selfFamily; break;
+			case "parent.clan": expected = ctx?.clanName; break;
+			}
+			if (!string.IsNullOrEmpty(expected))
+			{
+				list.Add(expected);
+			}
+		}
+		else if (kind == "lexicon")
+		{
+			if (ctx?.language?.lexicon != null)
+			{
+				for (int i = 0; i < ctx.language.lexicon.Count; i++)
+				{
+					LexemeDef lexeme = ctx.language.lexicon[i];
+					if (lexeme != null && lexeme.conceptId == arg && !string.IsNullOrEmpty(lexeme.form))
+					{
+						list.Add(lexeme.form);
+						break;
+					}
+				}
+			}
+		}
+		else if (kind == "office" || kind == "nature")
+		{
+			string form = FindDeityForm(ctx?.language, arg);
+			if (!string.IsNullOrEmpty(form))
+			{
+				list.Add(form);
+			}
+		}
+		else if (kind == "title")
+		{
+			string word = FindTitleWord(ctx?.language, arg);
+			if (!string.IsNullOrEmpty(word))
+			{
+				list.Add(word);
+			}
+		}
+		return list;
+	}
+
+	private static void AddNonEmpty(List<string> target, List<string> source)
+	{
+		if (target == null || source == null)
+		{
+			return;
+		}
+		for (int i = 0; i < source.Count; i++)
+		{
+			if (!string.IsNullOrEmpty(source[i]))
+			{
+				target.Add(source[i]);
+			}
+		}
+	}
+
+	/// <summary>D210：去词尾变格——在语言词库里查该值是否为某词位的替代/屈折形，是则还原为词库基形；未命中则原样返回。</summary>
+	private static string NormalizeRoot(LanguageDef language, string value)
+	{
+		if (language == null || language.lexicon == null || string.IsNullOrEmpty(value))
 		{
 			return value ?? string.Empty;
 		}
-		return value + slot.suffix;
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme == null)
+			{
+				continue;
+			}
+			if (lexeme.form == value)
+			{
+				return lexeme.form;
+			}
+			if (lexeme.alternateForms != null && lexeme.alternateForms.Contains(value))
+			{
+				return lexeme.form ?? value;
+			}
+		}
+		return value;
+	}
+
+	/// <summary>D210：取某来源原值对应的词位替代形列表（truncate/昵称形）；优先按槽位的 lexicon 概念定位，否则按词形/替代形反查。</summary>
+	private static List<string> AlternateFormsFor(NameSlotDef slot, string raw, NameGrammarContext ctx)
+	{
+		List<string> forms = new List<string>();
+		LanguageDef language = ctx?.language;
+		if (language == null || language.lexicon == null || string.IsNullOrEmpty(raw) || slot == null)
+		{
+			return forms;
+		}
+		string source = slot.source ?? string.Empty;
+		if (source.StartsWith("lexicon:", StringComparison.Ordinal))
+		{
+			string conceptId = source.Substring("lexicon:".Length);
+			for (int i = 0; i < language.lexicon.Count; i++)
+			{
+				LexemeDef lexeme = language.lexicon[i];
+				if (lexeme != null && lexeme.conceptId == conceptId)
+				{
+					AddNonEmpty(forms, lexeme.alternateForms);
+					return forms;
+				}
+			}
+		}
+		for (int i = 0; i < language.lexicon.Count; i++)
+		{
+			LexemeDef lexeme = language.lexicon[i];
+			if (lexeme == null)
+			{
+				continue;
+			}
+			if (lexeme.form == raw || (lexeme.alternateForms != null && lexeme.alternateForms.Contains(raw)))
+			{
+				AddNonEmpty(forms, lexeme.alternateForms);
+				if (forms.Count > 0)
+				{
+					return forms;
+				}
+			}
+		}
+		return forms;
 	}
 
 	/// <summary>D209：当前宗教上下文是否持有该神职/神格（只有主神神职/神格可作名字语素）。</summary>

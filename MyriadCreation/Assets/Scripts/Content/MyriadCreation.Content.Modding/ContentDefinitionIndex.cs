@@ -838,7 +838,8 @@ namespace MyriadCreation.Content.Modding
             }
         }
 
-        // Lexicon.csv：每行 conceptId,form,wordClass；首行可为表头（conceptId 开头），# 注释与空行跳过。
+        // Lexicon.csv：每行 conceptId,form,wordClass[,alternateForms]；首行可为表头（conceptId 开头），# 注释与空行跳过。
+        // D210：第 4 列 alternateForms 可省略（旧三列向后兼容），多个替代词形以 | 分隔（不能用逗号，除非加引号）。
         private static void PackLexicon(List<LexemeDef> target, string path)
         {
             if (!File.Exists(path)) return;
@@ -854,7 +855,17 @@ namespace MyriadCreation.Content.Modding
                 if (i == 0 && conceptId == "conceptId") continue;
                 if (conceptId.Length == 0 || form.Length == 0) continue;
                 string wordClass = parts.Length >= 3 ? parts[2].Trim() : "noun";
-                target.Add(new LexemeDef(conceptId, form, wordClass));
+                var lexeme = new LexemeDef(conceptId, form, wordClass);
+                if (parts.Length >= 4)
+                {
+                    string[] alternates = parts[3].Split('|');
+                    for (int j = 0; j < alternates.Length; j++)
+                    {
+                        string alternate = alternates[j].Trim();
+                        if (alternate.Length > 0) lexeme.alternateForms.Add(alternate);
+                    }
+                }
+                target.Add(lexeme);
             }
         }
     }
