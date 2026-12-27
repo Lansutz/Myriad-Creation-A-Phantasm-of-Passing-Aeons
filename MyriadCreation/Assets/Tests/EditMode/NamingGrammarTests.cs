@@ -1104,55 +1104,47 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
-        public void MultiLanguagePacks_LoadAndCompleteTitleForms()
+        public void AllTitleForms_CompleteForBaseLanguage()
         {
             SemanticConceptCatalog.Initialize(StreamingRoot);
             NameFormatArchetypeCatalog.Initialize(StreamingRoot);
             var index = new ContentDefinitionIndex();
             index.Initialize(StreamingRoot, ContentDefinitionIndex.InnovationFallbackGroups.Default);
-            Assert.AreEqual(3, index.Languages.Count, "D212：基础语言包应为 Laethis + Palimar + Solenne");
-
-            foreach (string id in new[] { "laethis_lang", "palimar_lang", "solenne_lang" })
-            {
-                LanguageDef lang;
-                Assert.IsTrue(index.Languages.TryGetValue(id, out lang), "缺少语言包 " + id);
-                Assert.AreEqual(15, lang.titleForms.Count, id + " 应包含 15 个头衔词形");
-                var titleIds = new HashSet<string>();
-                var titleWords = new HashSet<string>();
-                foreach (TitleFormDef form in lang.titleForms)
-                {
-                    Assert.IsFalse(string.IsNullOrEmpty(form.titleId), id + " 头衔 id 不得为空");
-                    Assert.IsFalse(string.IsNullOrEmpty(form.word), id + " 头衔词形不得为空：" + form.titleId);
-                    Assert.IsTrue(titleIds.Add(form.titleId), id + " 头衔 id 重复：" + form.titleId);
-                    Assert.IsTrue(titleWords.Add(form.word), id + " 头衔词形重复：" + form.word);
-                }
-                Assert.AreEqual(4, lang.nameFormats.Count, id + " 应包含 2 个人名 + 聚落 + 物产格式");
-                foreach (NameFormatDef format in lang.nameFormats)
-                {
-                    CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, lang), id + " 格式应合法：" + format.formatId);
-                }
-                Assert.IsTrue(PersonNaming.HasPersonFormat(lang), id + " 应有人名格式");
-                Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(lang, 0, 212, 1, 7)), id + " 男性取名应非空");
-                Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(lang, 1, 212, 1, 8)), id + " 女性取名应非空");
-                string goods = GoodsNaming.Generate(lang, "economy.metal.gold", new Random(212), out var goodsErrors);
-                CollectionAssert.IsEmpty(goodsErrors, id + " 物产命名应合法");
-                Assert.IsFalse(string.IsNullOrEmpty(goods), id + " 物产命名应非空");
-            }
+            Assert.AreEqual(1, index.Languages.Count, "D212：基础语言只保留核心设定语言 Laethis，不内置虚构语言包");
 
             LanguageDef laethis;
-            LanguageDef palimar;
-            LanguageDef solenne;
-            index.Languages.TryGetValue("laethis_lang", out laethis);
-            index.Languages.TryGetValue("palimar_lang", out palimar);
-            index.Languages.TryGetValue("solenne_lang", out solenne);
-            Assert.AreEqual("Rik X", TitleNaming.ComposeRulerTitle("X", "title_king", "王", laethis), "D212：Laethis 头衔前置式");
-            Assert.AreEqual("Ariki X", TitleNaming.ComposeRulerTitle("X", "title_king", "王", palimar), "D212：Palimar 头衔前置式");
-            Assert.AreEqual("X Imperator", TitleNaming.ComposeRulerTitle("X", "title_emperor", "皇帝", solenne), "D212：Solenne 基名前置式");
-            Assert.IsTrue(PersonNaming.GetDisplayStyle(solenne, true, out bool solenneFamilyFirst, out string solenneSeparator), "D212：Solenne 显示风格可解析");
-            Assert.IsTrue(solenneFamilyFirst, "D212：Solenne 采用姓前显示");
-            Assert.AreEqual(" ", solenneSeparator);
-            Assert.IsTrue(PersonNaming.GetDisplayStyle(palimar, true, out bool palimarFamilyFirst, out _), "D212：Palimar 显示风格可解析");
-            Assert.IsFalse(palimarFamilyFirst, "D212：Palimar 采用名先显示");
+            Assert.IsTrue(index.Languages.TryGetValue("laethis_lang", out laethis), "缺少语言包 laethis_lang");
+            Assert.AreEqual(15, laethis.titleForms.Count, "D212：Laethis 应补齐全部 15 个头衔词形");
+            var titleIds = new HashSet<string>();
+            var titleWords = new HashSet<string>();
+            foreach (TitleFormDef form in laethis.titleForms)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(form.titleId), "头衔 id 不得为空");
+                Assert.IsFalse(string.IsNullOrEmpty(form.word), "头衔词形不得为空：" + form.titleId);
+                Assert.IsTrue(titleIds.Add(form.titleId), "头衔 id 重复：" + form.titleId);
+                Assert.IsTrue(titleWords.Add(form.word), "头衔词形重复：" + form.word);
+            }
+            Assert.AreEqual(15, titleIds.Count, "D212：15 个头衔 id 各有一条词形");
+            Assert.AreEqual(4, laethis.nameFormats.Count, "Laethis 应包含 2 个人名 + 聚落 + 物产格式");
+            foreach (NameFormatDef format in laethis.nameFormats)
+            {
+                CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, laethis), "格式应合法：" + format.formatId);
+            }
+            Assert.AreEqual("Rik", TitleNaming.FindTitleWord(laethis, "title_king"), "D212：保留既有 king 词形 Rik");
+            Assert.AreEqual("Duk", TitleNaming.FindTitleWord(laethis, "title_duke"), "D212：补齐此前缺失的 duke 词形");
+            Assert.AreEqual("Rik X", TitleNaming.ComposeRulerTitle("X", "title_king", "王", laethis), "D212：头衔前置式拼装");
+            Assert.AreEqual("Duk X", TitleNaming.ComposeRulerTitle("X", "title_duke", "公爵", laethis), "D212：新补词形走同一模式");
+            Assert.AreEqual("王 X", TitleNaming.ComposeRulerTitle("X", "title_missing_form", "王", laethis), "D212：未知头衔回退规范词");
+
+            Assert.IsTrue(PersonNaming.HasPersonFormat(laethis), "Laethis 应有人名格式");
+            Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(laethis, 0, 212, 1, 7)), "男性取名应非空");
+            Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(laethis, 1, 212, 1, 8)), "女性取名应非空");
+            string goods = GoodsNaming.Generate(laethis, "economy.metal.gold", new Random(212), out var goodsErrors);
+            CollectionAssert.IsEmpty(goodsErrors, "物产命名应合法");
+            Assert.IsFalse(string.IsNullOrEmpty(goods), "物产命名应非空");
+            Assert.IsTrue(PersonNaming.GetDisplayStyle(laethis, true, out bool familyFirst, out string displaySeparator), "显示风格可解析");
+            Assert.IsFalse(familyFirst, "Laethis 采用名先显示");
+            Assert.AreEqual(" ", displaySeparator);
         }
 
         [Test]

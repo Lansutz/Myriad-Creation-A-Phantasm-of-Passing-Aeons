@@ -1,4 +1,4 @@
-# v42 Debug / Release 运行记录（D212）
+# v42 Debug / Release 运行记录（D212，含同日修订）
 
 日期：2026-12-27（Asia/Shanghai）
 环境：vm / .NET SDK；仓库根 `PROJECT_ROOT` 指向工作树；未运行真实 Unity。
@@ -13,7 +13,7 @@ v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
 v39 RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
 v40 FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
 v41 NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
-v42 MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions=9525 wiring=167
+v42 TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
 
 === Release（v33–v42） ===
 v33 NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
@@ -25,12 +25,13 @@ v38 SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
 v39 RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
 v40 FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
 v41 NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
-v42 MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions=9525 wiring=167
+v42 TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
 
-=== 修正轨迹 ===
-- v42 首次 Debug：`ASSERT 5109: language without a title form rejects that title source`——v42 复制 v41 时未同步 `title_duke` 负例，改为未知 id `title_missing_form` 后通过。
-- v35 Debug 首轮同样因 Laethis 已含 `title_duke` 词形而失败，改负例 id 后通过。
-- A2：A2_VERIFY_OK files=15 asmdefs=19 guids=1587
+=== 修订轨迹 ===
+- 初次提交曾新增虚构语言包 Palimar/Solenne；用户反馈「不需要这种内置语言包，内置语若要有须是现实语言且数据基本要全」。
+- 已移除两个虚构语言包及 16 个 `.meta`（GUID 1587→1571），基础只保留核心设定语言 Laethis；v42 断言 `Base/Language` 仅 1 个目录，改为 `TitleModSaveCoreCheck`。
+- v42 最终：TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168；v33–v41 Debug/Release 全过。
+- A2：A2_VERIFY_OK files=15 asmdefs=19 guids=1571
 - A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
 
 （未做：真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL、独立复核）

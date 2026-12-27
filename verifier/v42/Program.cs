@@ -61,14 +61,14 @@ internal static class Program
             ReligionContextNamingChecks();
             FamilyDerivationChecks();
             NonPersonNamingChecks();
-            MultiLanguageModSaveChecks();
+            TitleModSaveChecks();
             RunWiringChecks();
-            Console.WriteLine($"MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions={_assertions} wiring={_wiring}");
+            Console.WriteLine($"TITLE_MOD_SAVE_CORE_CHECK_OK assertions={_assertions} wiring={_wiring}");
             return 0;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_FAILED " + ex);
+            Console.Error.WriteLine("TITLE_MOD_SAVE_CORE_CHECK_FAILED " + ex);
             return 1;
         }
     }
@@ -4663,7 +4663,7 @@ internal static class Program
         NameFormatArchetypeCatalog.Reset();
     }
 
-    private static void MultiLanguageModSaveChecks()
+    private static void TitleModSaveChecks()
     {
         string root = Environment.GetEnvironmentVariable("PROJECT_ROOT") ?? Directory.GetCurrentDirectory();
         string streaming = Path.Combine(root, "MyriadCreation/Assets/StreamingAssets");
@@ -4673,11 +4673,8 @@ internal static class Program
         NameFormatArchetypeCatalog.Initialize(streaming);
 
         string[] languageDirs = Directory.GetDirectories(Path.Combine(streaming, "Base/Language"));
-        Assert(languageDirs.Length == 3, "D212: base ships exactly three language packs (Laethis + Palimar + Solenne), got " + languageDirs.Length);
-        foreach (string requiredDir in new[] { "Laethis", "Palimar", "Solenne" })
-        {
-            Assert(Directory.Exists(Path.Combine(streaming, "Base/Language", requiredDir)), "D212: language pack directory exists: " + requiredDir);
-        }
+        Assert(languageDirs.Length == 1 && Path.GetFileName(languageDirs[0]) == "Laethis",
+            "D212: base ships only the core setting language (Laethis); no fictional built-in language packs, got " + languageDirs.Length);
 
         List<string> titleIds = new List<string>();
         using (JsonDocument titleDoc = JsonDocument.Parse(Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Title/Titles.json")))
@@ -4691,88 +4688,68 @@ internal static class Program
         }
         Assert(titleIds.Count == 15, "D212: Titles.json still defines 15 titles, got " + titleIds.Count);
 
-        LanguageDef[] languages =
+        LanguageDef laethis = BuildLanguagePack(root, "Laethis", "laethis_lang");
+        Assert(laethis.lexicon.Count == 84, "D212: Laethis lexicon still covers the 84 shared concepts, rows=" + laethis.lexicon.Count);
+        HashSet<string> conceptIds = new HashSet<string>();
+        HashSet<string> lexiconForms = new HashSet<string>();
+        for (int i = 0; i < laethis.lexicon.Count; i++)
         {
-            BuildLanguagePack(root, "Laethis", "laethis_lang"),
-            BuildLanguagePack(root, "Palimar", "palimar_lang"),
-            BuildLanguagePack(root, "Solenne", "solenne_lang")
-        };
-        foreach (LanguageDef language in languages)
+            LexemeDef lexeme = laethis.lexicon[i];
+            Assert(SemanticConceptCatalog.Contains(lexeme.conceptId), "D212: lexicon concept exists: " + lexeme.conceptId);
+            Assert(conceptIds.Add(lexeme.conceptId), "D212: lexicon has one form per concept: " + lexeme.conceptId);
+            Assert(!string.IsNullOrEmpty(lexeme.form) && lexiconForms.Add(lexeme.form), "D212: lexicon forms are non-empty and unique: " + lexeme.form);
+        }
+        Assert(laethis.nameFormats.Count == 4, "D212: Laethis ships male + female + settlement + goods formats");
+        foreach (NameFormatDef format in laethis.nameFormats)
         {
-            Assert(language.lexicon.Count == 84, "D212: language pack lexicon covers the 84 shared concepts: " + language.languageId + " rows=" + language.lexicon.Count);
-            HashSet<string> conceptIds = new HashSet<string>();
-            HashSet<string> lexiconForms = new HashSet<string>();
-            for (int i = 0; i < language.lexicon.Count; i++)
-            {
-                LexemeDef lexeme = language.lexicon[i];
-                Assert(SemanticConceptCatalog.Contains(lexeme.conceptId), "D212: lexicon concept exists: " + language.languageId + " → " + lexeme.conceptId);
-                Assert(conceptIds.Add(lexeme.conceptId), "D212: lexicon has one form per concept: " + language.languageId + " → " + lexeme.conceptId);
-                Assert(!string.IsNullOrEmpty(lexeme.form) && lexiconForms.Add(lexeme.form), "D212: lexicon forms are non-empty and unique: " + language.languageId + " → " + lexeme.form);
-            }
-            Assert(language.nameFormats.Count == 4, "D212: each pack ships male + female + settlement + goods formats: " + language.languageId);
-            foreach (NameFormatDef format in language.nameFormats)
-            {
-                List<string> formatErrors = NameGrammar.ValidateFormat(format, language);
-                Assert(formatErrors.Count == 0, "D212: format validates: " + format.formatId + " :: " + string.Join("; ", formatErrors));
-                Assert(!string.IsNullOrEmpty(format.archetypeId) && NameFormatArchetypeCatalog.Matches(format.archetypeId, format),
-                    "D212: format conforms to a declared archetype: " + format.formatId + " → " + format.archetypeId);
-            }
-            Assert(language.titleForms != null && language.titleForms.Count == 15, "D212: language carries all 15 title forms: " + language.languageId + " got " + (language.titleForms == null ? 0 : language.titleForms.Count));
-            HashSet<string> titleIdsSeen = new HashSet<string>();
-            HashSet<string> titleWordsSeen = new HashSet<string>();
-            for (int i = 0; i < language.titleForms.Count; i++)
-            {
-                TitleFormDef form = language.titleForms[i];
-                Assert(form != null && titleIds.Contains(form.titleId), "D212: title form points to a real title: " + language.languageId + " → " + (form == null ? "<null>" : form.titleId));
-                Assert(titleIdsSeen.Add(form.titleId), "D212: title form id unique per language: " + language.languageId + " → " + form.titleId);
-                Assert(!string.IsNullOrEmpty(form.word) && form.word.Length <= 24 && form.word.IndexOfAny(new[] { ' ', '\t' }) < 0,
-                    "D212: title word is a single non-empty token: " + language.languageId + " → " + form.titleId + " = " + form.word);
-                Assert(titleWordsSeen.Add(form.word), "D212: title words are distinct within a language: " + language.languageId + " → " + form.word);
-                Assert(TitleNaming.FindTitleWord(language, form.titleId) == form.word, "D212: TitleNaming reads the language title form: " + language.languageId + " → " + form.titleId);
-            }
-            Assert(titleIdsSeen.Count == titleIds.Count, "D212: language covers every title id: " + language.languageId);
-            Assert(!string.IsNullOrEmpty(language.titlePattern) && language.titlePattern.Contains("{title}") && language.titlePattern.Contains("{base}"),
-                "D212: language declares a ruler title pattern with {title} and {base}: " + language.languageId);
-
-            foreach (SemanticConceptDef goods in SemanticConceptCatalog.GetByScope(NamingScopes.Goods))
-            {
-                List<string> errors;
-                string goodsName = GoodsNaming.Generate(language, goods.conceptId, new Random(212), out errors);
-                Assert(errors.Count == 0 && goodsName.Length > 0, "D212: goods concept names in " + language.languageId + ": " + goods.conceptId + " :: " + string.Join("; ", errors));
-            }
-            string homeWord = FindPlaceSuffix(language, "home");
-            Assert(!string.IsNullOrEmpty(homeWord), "D212: home place suffix present: " + language.languageId);
-            var settlementCtx = new NameGrammarContext { language = language, placeSuffixSemantic = "home" };
-            List<string> settlementErrors;
-            string settlement = NameGrammar.Generate(NamingScopes.Settlement, language, settlementCtx, new Random(212), out settlementErrors);
-            Assert(settlementErrors.Count == 0 && settlement.EndsWith(homeWord, StringComparison.Ordinal),
-                "D212: settlement names use the language place suffix: " + language.languageId + " → " + settlement + " :: " + string.Join("; ", settlementErrors));
-
-            Assert(PersonNaming.HasPersonFormat(language), "D212: language ships usable person formats: " + language.languageId);
-            string malePart = PersonNaming.GenerateNamePart(language, 0, 212, 1, 7);
-            string femalePart = PersonNaming.GenerateNamePart(language, 1, 212, 1, 8);
-            Assert(!string.IsNullOrEmpty(malePart) && !string.IsNullOrEmpty(femalePart), "D212: person naming consumer generates given names: " + language.languageId);
-            Assert(PersonNaming.GetDisplayStyle(language, true, out bool familyFirst, out string displaySeparator), "D212: display style resolves: " + language.languageId);
-            Assert(displaySeparator == " ", "D212: display separator is a single space: " + language.languageId);
-            if (language.languageId == "solenne_lang")
-            {
-                Assert(familyFirst, "D212: Solenne uses family-first display");
-            }
-            else
-            {
-                Assert(!familyFirst, "D212: Laethis/Palimar use given-first display: " + language.languageId);
-            }
+            List<string> formatErrors = NameGrammar.ValidateFormat(format, laethis);
+            Assert(formatErrors.Count == 0, "D212: format validates: " + format.formatId + " :: " + string.Join("; ", formatErrors));
+            Assert(!string.IsNullOrEmpty(format.archetypeId) && NameFormatArchetypeCatalog.Matches(format.archetypeId, format),
+                "D212: format conforms to a declared archetype: " + format.formatId + " → " + format.archetypeId);
         }
 
-        LanguageDef laethis = languages[0];
-        LanguageDef palimar = languages[1];
-        LanguageDef solenne = languages[2];
+        Assert(laethis.titleForms != null && laethis.titleForms.Count == 15, "D212: Laethis carries all 15 title forms, got " + (laethis.titleForms == null ? 0 : laethis.titleForms.Count));
+        HashSet<string> titleIdsSeen = new HashSet<string>();
+        HashSet<string> titleWordsSeen = new HashSet<string>();
+        for (int i = 0; i < laethis.titleForms.Count; i++)
+        {
+            TitleFormDef form = laethis.titleForms[i];
+            Assert(form != null && titleIds.Contains(form.titleId), "D212: title form points to a real title: " + (form == null ? "<null>" : form.titleId));
+            Assert(titleIdsSeen.Add(form.titleId), "D212: title form id unique: " + form.titleId);
+            Assert(!string.IsNullOrEmpty(form.word) && form.word.Length <= 24 && form.word.IndexOfAny(new[] { ' ', '\t' }) < 0,
+                "D212: title word is a single non-empty token: " + form.titleId + " = " + form.word);
+            Assert(titleWordsSeen.Add(form.word), "D212: title words are distinct: " + form.word);
+            Assert(TitleNaming.FindTitleWord(laethis, form.titleId) == form.word, "D212: TitleNaming reads the language title form: " + form.titleId);
+        }
+        Assert(titleIdsSeen.Count == titleIds.Count, "D212: Laethis covers every title id; missing=" + string.Join(",", titleIds.FindAll(id => !titleIdsSeen.Contains(id))));
+        Assert(!string.IsNullOrEmpty(laethis.titlePattern) && laethis.titlePattern.Contains("{title}") && laethis.titlePattern.Contains("{base}"),
+            "D212: Laethis declares a ruler title pattern with {title} and {base}");
+
+        foreach (SemanticConceptDef goods in SemanticConceptCatalog.GetByScope(NamingScopes.Goods))
+        {
+            List<string> errors;
+            string goodsName = GoodsNaming.Generate(laethis, goods.conceptId, new Random(212), out errors);
+            Assert(errors.Count == 0 && goodsName.Length > 0, "D212: goods concept names: " + goods.conceptId + " :: " + string.Join("; ", errors));
+        }
+        string homeWord = FindPlaceSuffix(laethis, "home");
+        Assert(!string.IsNullOrEmpty(homeWord), "D212: home place suffix present");
+        var settlementCtx = new NameGrammarContext { language = laethis, placeSuffixSemantic = "home" };
+        List<string> settlementErrors;
+        string settlement = NameGrammar.Generate(NamingScopes.Settlement, laethis, settlementCtx, new Random(212), out settlementErrors);
+        Assert(settlementErrors.Count == 0 && settlement.EndsWith(homeWord, StringComparison.Ordinal),
+            "D212: settlement names use the language place suffix: " + settlement + " :: " + string.Join("; ", settlementErrors));
+
+        Assert(PersonNaming.HasPersonFormat(laethis), "D212: Laethis ships usable person formats");
+        string malePart = PersonNaming.GenerateNamePart(laethis, 0, 212, 1, 7);
+        string femalePart = PersonNaming.GenerateNamePart(laethis, 1, 212, 1, 8);
+        Assert(!string.IsNullOrEmpty(malePart) && !string.IsNullOrEmpty(femalePart), "D212: person naming consumer generates given names");
+        Assert(PersonNaming.GetDisplayStyle(laethis, true, out bool familyFirst, out string displaySeparator), "D212: display style resolves");
+        Assert(!familyFirst && displaySeparator == " ", "D212: Laethis keeps given-first display with single space");
+
         Assert(TitleNaming.FindTitleWord(laethis, "title_king") == "Rik", "D212: Laethis keeps Rik for king");
-        Assert(TitleNaming.FindTitleWord(palimar, "title_king") == "Ariki", "D212: Palimar title word");
-        Assert(TitleNaming.FindTitleWord(solenne, "title_emperor") == "Imperator", "D212: Solenne title word");
+        Assert(TitleNaming.FindTitleWord(laethis, "title_duke") == "Duk", "D212: Laethis carries the previously missing title_duke form");
         Assert(TitleNaming.ComposeRulerTitle("X", "title_king", "王", laethis) == "Rik X", "D212: Laethis title pattern composes title-first");
-        Assert(TitleNaming.ComposeRulerTitle("X", "title_king", "王", palimar) == "Ariki X", "D212: Palimar title pattern composes title-first");
-        Assert(TitleNaming.ComposeRulerTitle("X", "title_emperor", "皇帝", solenne) == "X Imperator", "D212: Solenne title pattern composes base-first");
+        Assert(TitleNaming.ComposeRulerTitle("X", "title_duke", "公爵", laethis) == "Duk X", "D212: newly filled title form composes via pattern");
         Assert(TitleNaming.ComposeRulerTitle("X", "title_missing_form", "王", laethis) == "王 X", "D212: missing title form still falls back to canonical word with language pattern");
 
         // ── Mod 语义覆盖合并：临时拼 Base + Mods 两层，验证按 conceptId 覆盖与追加 ──
@@ -4822,9 +4799,12 @@ internal static class Program
         string modDoc = Read(root, "docs/plan-v3/MOD_SEMANTICS_MERGE.md");
         Assert(modDoc.Contains("examples/mods/Language/SemanticConcepts.json") && modDoc.Contains("conceptId") && modDoc.Contains("只有覆盖与追加"),
             "D212: semantic mod merge schema and example are documented");
+        string namingDoc = Read(root, "docs/plan-v3/NAMING_SEMANTICS_SYSTEM.md");
+        Assert(namingDoc.Contains("不内置虚构语言包") && namingDoc.Contains("现实语言"), "D212: built-in language policy (no fictional packs; real-world languages only) is documented");
         string namingTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs");
-        Assert(namingTests.Contains("MultiLanguagePacks_LoadAndCompleteTitleForms") && namingTests.Contains("ModSemanticOverlay_MergesByConceptId"),
-            "D212: EditMode tests cover language packs, title forms and semantic mod merge"); _wiring++;
+        Assert(namingTests.Contains("AllTitleForms_CompleteForBaseLanguage") && namingTests.Contains("ModSemanticOverlay_MergesByConceptId"),
+            "D212: EditMode tests cover complete title forms and semantic mod merge"); _wiring++;
+        Assert(!namingTests.Contains("MultiLanguagePacks_LoadAndCompleteTitleForms"), "D212: fictional multi-language pack test removed"); _wiring++;
 
         SemanticConceptCatalog.Reset();
         NameFormatArchetypeCatalog.Reset();

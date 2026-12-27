@@ -24,7 +24,7 @@
 
 ## 新生成与旧存档的边界
 
-- 新语言包（`Palimar`、`Solenne`）与补全的 `titleForms` 只影响之后生成的角色名、聚落名、物产名与头衔称谓。
+- 补全的 `titleForms` 只影响之后显示的头衔称谓；若未来加入现实语言包（本轮不内置虚构语言包），新语言的姓名/地名词形也只影响之后生成的角色名、聚落名与物产名。
 - `TitleNaming` 的统治者称谓是显示期拼装，不写回角色姓名；旧存档已有的姓名与头衔显示之间不会互相改写。
 - 语义目录被 Mod 覆盖或新增概念时同理：词形/权重只影响后续生成，不扫描、不重命名既有存档。
 
@@ -36,4 +36,4 @@
 
 ## 验证
 
-`verifier/v42/MultiLanguageModSaveCoreCheck` 的 `MultiLanguageModSaveChecks` 断言 `CharacterSaveData` 捕获/恢复 `nameFamilyFirst`、`nameDisplaySeparator` 与 `firstName/lastName`，并验证缺少显示字段（默认值）时仍能按旧式「名 姓」输出；真实旧存档往返与 Unity 读档验收仍归 D213。
+`verifier/v42/TitleModSaveCoreCheck` 的 `TitleModSaveChecks` 断言 `CharacterSaveData` 捕获/恢复 `nameFamilyFirst`、`nameDisplaySeparator` 与 `firstName/lastName`，并验证缺少显示字段（默认值）时仍能按旧式「名 姓」输出；真实旧存档往返与 Unity 读档验收仍归 D213。

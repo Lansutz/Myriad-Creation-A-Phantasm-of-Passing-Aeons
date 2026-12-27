@@ -308,9 +308,11 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
   - https://academicworks.cuny.edu/cgi/viewcontent.cgi?article=1039&context=bb_pubs
 
 
-## §24 D212 多语言包、头衔词形与 Mod 合并的设计依据（2026-12-27）
 
-- **姓名顺序不是某一语言的专利**：W3C《Personal names around the world》把「本名+父名/家姓」「姓前式（family name followed by given name）」与无分隔书写并列为跨语言结构（https://w3c.github.io/i18n-drafts/questions/qa-personal-names.en）；Wikipedia 的姓名顺序条目亦区分 Western given–family、Eastern family–given 与混合制（https://en.wikipedia.org/wiki/Personal_name、https://en.wikipedia.org/wiki/Given_name）。系统因此只要求语言格式声明槽位顺序，`PersonNaming.GetDisplayStyle` 依格式判姓前式，不在代码中按语言 id 写死。
-- **头衔词形由语言提供，而非语义概念**：D206 已撤销 title 锚点与皇帝/可汗语义概念；本批只给 `Titles.json` 的 15 个既有 `titleId` 在各语言 `titleForms` 中补语言词形，并保留 `{base}`/`{title}` 的 `titlePattern` 拼装模式。Palimar 采用头衔前置（`{title} {base}`），Solenne 采用基名前置（`{base} {title}`），Laethis 维持既有头衔前置；三者都只是格式数据，不新增系统概念。
-- **Palimar（海岛语）与 Solenne（古典语）是虚构语言内容，不是对现实语言的转写**：内容只取类型学上常见的音系/形态特征作为设计约束——Palimar 采用开音节（CV）为主的 2–3 音节词形，Solenne 采用闭音节与词尾屈折感的词形；两套词库各 84 个概念词位，覆盖与 Laethis 相同的 goods/settlement/person 语义集合，并各自带 20 男名、20 女名、20 家姓、15 城名、5 个地点后缀与 15 个头衔词形。它们是可运行的架空语言包，不宣称对应任何现实语系或真实词源。置信度：设计约定（非文献事实）。
+## §24 D212 头衔词形、旧档迁移与内置语言政策的设计依据（2026-12-27，同日修订）
+
+- **姓名顺序与头衔词形**：W3C《Personal names around the world》把「本名+父名/家姓」「姓前式（family name followed by given name）」与无分隔书写并列为跨语言结构（https://w3c.github.io/i18n-drafts/questions/qa-personal-names.en）；Wikipedia 姓名顺序条目亦区分 Western given–family、Eastern family–given 与混合制（https://en.wikipedia.org/wiki/Personal_name、https://en.wikipedia.org/wiki/Given_name）。系统因此只要求语言格式声明槽位顺序，`PersonNaming.GetDisplayStyle` 依格式判姓前式，不在代码中按语言 id 写死。
+- **头衔词形由语言提供，而非语义概念**：D206 已撤销 title 锚点与皇帝/可汗语义概念；本批只给 `Titles.json` 的 15 个既有 `titleId` 在 `Laethis/Language.json.titleForms` 补语言词形，并保留 `{base}`/`{title}` 的 `titlePattern` 拼装模式。不新增系统概念，不改 `TitleNaming` 逻辑。
+- **内置语言政策（用户指示）**：不内置虚构语言包；内置语若要有，必须是现实语言且数据基本要全（词库、姓名池、姓名格式、地名后缀、头衔词形等）。初次 D212 提交的虚构 `Palimar`/`Solenne` 已撤回；若未来做现实语言包，应另批查现实语言学资料建立完整数据集并接入文化，不在本轮伪造。
 - **Mod 合并语义**：`SemanticConceptCatalog.Initialize` 先读 Base 再读 Mods，同一 `conceptId` 后写覆盖、新 id 追加；JSON 读取失败只告警不中断其余内容。本批只补示例与验证，合并逻辑沿用既有实现，不改变命名空间白名单规则。
+- **旧档姓名**：`firstName/lastName` 为权威持久化字符串，显示顺序字段缺失按「名 姓」默认，不重命名、不按新语言或新语义目录回写；详见 `NAME_SAVE_MIGRATION.md`。

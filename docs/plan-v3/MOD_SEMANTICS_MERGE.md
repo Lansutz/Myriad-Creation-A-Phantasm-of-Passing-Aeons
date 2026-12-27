@@ -27,4 +27,4 @@
 
 ## 验证入口
 
-`verifier/v42/MultiLanguageModSaveCoreCheck` 的 `MultiLanguageModSaveChecks` 会在临时目录拼出 `Base` + `Mods` 两层结构，实跑一次 `SemanticConceptCatalog.Initialize`：断言概念数 293→294、`quality.great` 释义被覆盖、`quality.serenity` 可读取且不可具名、原 86 个可命名概念数量不变。示例文件不在 `StreamingAssets/Mods` 下，因此不会改变默认游戏内容。
+`verifier/v42/TitleModSaveCoreCheck` 的 `TitleModSaveChecks` 会在临时目录拼出 `Base` + `Mods` 两层结构，实跑一次 `SemanticConceptCatalog.Initialize`：断言概念数 293→294、`quality.great` 释义被覆盖、`quality.serenity` 可读取且不可具名、原 86 个可命名概念数量不变。示例文件不在 `StreamingAssets/Mods` 下，因此不会改变默认游戏内容。

@@ -6,8 +6,8 @@
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
 - 姓名格式原型 16 条（14 条 person + `settlement.lexeme_suffix` + `goods.lexeme_origin`），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验；Laethis 词库 84 条、格式 4 条（2 person + settlement + goods）。
-- 验证器 v33–v42 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v42 `MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions=9525 wiring=167`。
-- D212 已完成：新增 `Palimar`（`palimar_lang` 海岛语）与 `Solenne`（`solenne_lang` 古典语）两个真数据语言包（各 84 词位、4 格式、5 地点后缀、20/20/20/15 姓名地点池）；三语言 15 个头衔 `titleForms` 全部补齐（15×3=45 条，`{title}`/`{base}` 模式不变）；`CharacterSaveData` 持久化 `nameFamilyFirst/nameDisplaySeparator` 且旧档默认不重命名；`MOD_SEMANTICS_MERGE.md`、`NAME_SAVE_MIGRATION.md` 与语义合并示例；A2 1587。
+- 验证器 v33–v42 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v42 `TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168`。
+- D212 已完成（含用户反馈修订）：`Laethis` 15 个头衔 `titleForms` 全部补齐（保留 `Rik`，补 `Duk`/`Ardrik` 等；`{title}`/`{base}` 模式不变）；`CharacterSaveData` 持久化 `nameFamilyFirst/nameDisplaySeparator` 且旧档默认不重命名；`MOD_SEMANTICS_MERGE.md`、`NAME_SAVE_MIGRATION.md` 与语义合并示例。**不内置虚构语言包**：初次提交的 `Palimar`/`Solenne` 已删除，基础只保留核心设定语言 `Laethis`；若后续加入内置语，必须是现实语言并带较完整数据。A2 1571。
 - D211 已完成：`AnchorGenerator` 去硬编码并以注入解析器接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源与 `item` 角色；新增 `GoodsNaming` 及 `goods`/`settlement` 格式原型，`DynamicGoodsRegistry` 可选接入；Laethis 补 43 个 goods 词形（41→84）；原型目录 Mod 覆盖告警；A2 1571。
 - D210 已完成：家庭上下文（父母名姓、同辈已用名、姓继承/父称姓生成）、派生方式 `none/suffix/root/truncate` + `LexemeDef.alternateForms`（`Lexicon.csv` 第 4 列后向兼容）、姓前式显示（`GetDisplayStyle` + `CharacterData.fullName`）、样本 32→36（冰岛属格基形 Jónsson、俄语家庭父称、汉语姓前、俄语昵称 Саша）。
 - D209 已完成：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、Laethis 词库 41 行、命名空间仍 86）、原型兼容、样本 30→32、EditMode 增测试。
@@ -32,23 +32,23 @@
 - **设计**：先读 `AnchorGenerator` 与 v2/v3/v4 旧测试的期望，改为 `NameGrammar.Generate(scope, rng, ctx)` + `SemanticConceptCatalog.GetByScope`；物产名 = 词库词形 + 可选产地/品质后缀（`NameFormats.json` 增 `goods` scope 格式与 archetype `goods.*`——若需要新增原型，先做消费者再补原型，避免无消费者的抽象）；v41 验证器覆盖「旧硬编码名不再出现」「每类 goods 概念可生成合法名字」「Mod 覆盖原型文件后告警」。
 - **风险**：旧测试可能依赖硬编码名字，需按测试语义更新期望而非放宽断言。
 
-## D212 其余语言、其余头衔词形与 Mod/存档【已完成】
+## D212 头衔词形补全、Mod/存档与内置语言政策【已完成，含修订】
 
-> 完成记录（2026-12-27）：v42 Debug/Release 9525＋167；v33–v41 Debug/Release 全过；A2 1587；详见 `DECISIONS.md` D212 与 `verifier/v42/ACCEPTANCE.md`。
+> 完成记录（2026-12-27；用户反馈后同日修订）：v42 Debug/Release `8722` assertions / `168` wiring；v33–v41 Debug/Release 全过；A2 1571；详见 `DECISIONS.md` D212 与 `verifier/v42/ACCEPTANCE.md`。
 
-- **目标**：把 Laethis 之外至少 2 个语言包做成真数据（如古典语/海岛语），补全 15 个头衔的 `titleForms` 与 14 个近义词位；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略文档（旧中文占位名与旧池名原样保留，不重命名）。
-- **验收**：v42 验证器；每个语言包必须有 `NameFormats.json` 至少 1 个 person 格式 + archetype 校验通过；Mod 合并 schema 文档进 `docs/`。
-- **完成情况**：新增 2 个完整语言包（各含 2 个人名格式 + settlement + goods，共 4 格式，全部通过 archetype 校验）；15 个头衔词形补全；`docs/plan-v3/MOD_SEMANTICS_MERGE.md` 与 `docs/plan-v3/NAME_SAVE_MIGRATION.md` 已写；旧档显示字段持久化；v42 + v35–v41 同步 + EditMode 2 测试。未验收项（真实 Unity/存档往返/WebGL/独立复核）转 D213。
+- **目标**：补全 15 个头衔的 `titleForms`；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略文档（旧中文占位名与旧池名原样保留，不重命名）。
+- **内置语言政策（用户指示）**：不内置虚构语言包；内置语若要有，必须是现实语言且数据基本要全（词库/姓名池/格式/地名后缀/头衔词形等）。本轮初次尝试的虚构 `Palimar`/`Solenne` 已整体撤回，`Base/Language` 只保留核心设定语言 `Laethis`；未来现实语言包另批建设并须绑定文化/内容。
+- **验收**：v42 验证器；`Laethis` 15 个头衔词形一一对应 `Titles.json`、无重复词形，`TitleNaming` 拼装与缺词形回退通过；Mod 合并 schema 文档进 `docs/`；旧档显示字段持久化；EditMode 增 `AllTitleForms_CompleteForBaseLanguage`、`ModSemanticOverlay_MergesByConceptId`。
 
 ## D213 真实 Unity / 发布验收与独立复核
 
 - **目标**：COMPILE_OK、EditMode、PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核；把 D202–D212 的「未验收」逐条关闭或明确延期。
 - **前置**：D209–D212 全部 core verifier 全绿，工作区干净并已推送（已满足）。
-- **待收口**：两新语言包尚未绑定文化；Mod 合并无删除语法；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL 与独立复核。
+- **待收口**：Mod 合并无删除语法；未来现实语言包（若做）需另批建设完整数据集并绑定文化；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL 与独立复核。
 
 ## 执行顺序与理由
 
 1. D209 先做：用户当前主题（神格/神职细化）刚把语义底座准备好，立刻接上姓名语法消费者，避免语义库成为「只有数据没有消费者」。
 2. D210 次之：家庭上下文是父称/母称格式能被真实角色生成器使用的前提，直接影响 D209 的 theophoric 人口名生成。
 3. D211 再做：物产与地名消费者面大、旧测试牵涉多，放在命名语法稳定后。
-4. D212/D213 最后：其他语言与 Mod 兼容依赖语法与数据结构稳定；Unity/发布验收必须作为收口批次单独跑。
+4. D212/D213 最后：头衔词形、Mod 兼容与存档迁移依赖语法与数据结构稳定；Unity/发布验收必须作为收口批次单独跑。内置现实语言包不在本轮范围，若立项须另批按现实语言学资料建设。
