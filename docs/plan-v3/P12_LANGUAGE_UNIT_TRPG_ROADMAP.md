@@ -11,8 +11,8 @@
 ## 三轨排序与依赖
 
 - **D214 语言学引擎（已完成）**：先统一语言选择/回退/校验入口，后续兵种名、文化事件文本都能复用它。
-- **D215 兵种系统**：需要在 D214 的语言命名入口上补兵种名本地化，并优先处理「内容字段未消费、战斗仍靠散装随机」等硬缺口。
-- **D216 TRPG 掷点**：先落独立的掷点/区间概率核心，再依次接规划、事件、文化，最后评估是否回接战斗随机（不在 D215 前偷跑）。
+- **D216 TRPG 掷点（已完成核心与规划接线）**：按用户最新澄清优先于 D215，先落独立骰点/区间概率/角色拼点核心，再接科研突破、学习与密谋；文化/事件后续复用。
+- **D215 兵种系统（顺延，下一批）**：在 D214 语言命名入口与 D216 受控检定的基础上补兵种名本地化，并优先处理「内容字段未消费、战斗仍靠散装随机」等硬缺口。
 - 每批只做读码能证实、且存在真实消费者的改动；不为了「看起来完整」硬造数值表或专名库。
 
 ## D214 语言学系统自动化/可模组化内部引擎【核心验证通过，未验收】
@@ -41,20 +41,29 @@
 2. 决定是否拆成两片：**D215a 数据与命名**（字段补齐/Mod 按 unitId 合并、兵种名走 `LanguageEngine`、`terrainModifiers`/`cargoCapacity` 等有真实消费者的字段落地）与 **D215b 战斗/编制**（用 D216 前的受控随机或读取真实单位状态，避免先引入无源属性）。
 3. 验收思路：Units.json 全字段往返与 Mod 合并、所有兵种名可命名且确定性、地形/载重/补给至少有单一真实消费者；旧单位与存档字段兼容；不改 SaveVersion 除非确需且给出迁移。
 
-## D216 文化 / 规划 / 事件 TRPG 掷点与区间概率【待读码细化，未开始】
+## D216 文化 / 规划 / 事件 TRPG 掷点与区间概率【规划/科研/学习/密谋已接线，核心验证通过，未验收】
 
-### 已观察到的现状
+### 用户澄清后的范围（2026-12-27）
 
-- 人物已有七维 0–100 属性（`prowess/social/military/management/conspiracy/scholarship/charm`）与 `skills` 字典、`specialtyExperience[6]`；`skills` 目前主要在存档读写，模拟层尚无统一消费入口。
-- 规划：`PlanSystem` 按 `PlanType` 分派 executor；`ResearchPlanSystem.TryDailyBreakthrough` 用 `Random.value > CalculateBreakthroughChance(...)`，常量写在各计划系统里。
-- 事件：`GameEvent` 为 struct，`GameEventQueue` 为唯一待处理队列；事件模板/严重度选择尚未统一走属性/技能检定。文化演化系统（`CultureStageEvolutionSystem` 等）也有散装概率。
+优先完成 TRPG 拼点核心，主要是**角色之间的拼点**，并在规划大系统内贯通（科研、研究、学习、计谋等，只要事件可能涉及）；有的场景是单项检定，有的是多局/多人拼点；人物属性与技能要提供点数抽取区间和区间概率。文化演化与事件队列保留为同一引擎的后续消费者，不在本批硬接线。
 
-### 拟议核心（待读码后定稿）
+### 已实现
 
-- 新增独立的掷点/查表核心（暂名 `TabletopCheckEngine`，放 Simulation 层，纯数据、可单测）：输入为骰式（如 3d6/1d100）、属性/技能来源与修正、难度；输出为点数、总修正、命中区间、各结果档（大成功/成功/勉强成功/失败/大失败）的**区间与概率**。区间概率由骰式分布精确卷积得到，不用调用方手填「概率感」。
-- 人物侧提供统一适配：从 `CharacterData` 七维 + `skills` + 专长/状态修正抽取检查项，技能未登记时回退主属性并可解释；所有修正来源可追踪、可测试。
-- 接线顺序：先让 `ResearchPlanSystem` 的每日突破/研究推进改为可注入的检定（保留旧常量作为默认参数、可关闭对比）；再让 `PlanSystem` 通用执行阶段与事件队列的严重度/模板分支走同一检查；最后接文化演化/分裂/融合的判定。每处必须保留确定性 seed（由 world seed + day + entityId + checkId 派生），以便旧验证器复现。
-- 验收思路：纯核心对 1d20/3d6/1d100 的区间概率与解析分布误差有界、属性/技能单调影响概率、区间无重叠且和为 1、同 seed 确定；科研/计划/事件/文化至少各一条真实调用链（非仅新类自测）；旧验证器全绿；新增 verifier 与 EditMode 用例。
+- **纯检定核心（`Simulation.Planning`，无场景依赖）**：
+  - `TabletopDiceExpression`：解析 `NdM±K`（`d20` 等价 `1d20`，限制 1–100 枚、2–1000 面），`BuildDistribution` 逐点精确卷积；`TabletopDistribution` 提供单点/区间/累计概率。
+  - `TabletopCheckRules`：默认 1d20；属性以 50 为基准每 10 点 ±1；技能 0–100 每 10 点 +1；总修正夹取 [-10,10]；差值 ≥10 大成功，-5..-1 部分成功；默认拼点先胜 2 局。规则集中可配置，不在消费者里散落魔数。
+  - `TabletopCheckProfile` / `TabletopCheckEngine`：单人画像保留属性/技能/情境修正分解、点数范围与均值；单项检定输出 `critical_success/success/partial_success/failure` 四段**可达区间与精确概率**；`isSuccess` 只认成功与大成功。
+  - `TabletopContestEngine`：2 人到多方单轮、先胜 N 局系列赛；平局整轮重掷；精确计算每方严格胜率、平局率、归一胜率与系列赛胜率（状态 DP 使用 radix=winsNeeded+1 避免终局编码碰撞）；实战与概率使用同一分布。
+  - `CharacterCheckProfiles`：从 `CharacterData.GetEffectiveStats`（七维 + 特质/心疾修正）与 `skills[skillId]` 生成画像，支持 `Overall/Rule/Command`。
+- **统一入口与存档快照**：
+  - `PlanCheckSystem`（`GameWorld.PlanChecks` 懒加载）：RNG 由 `(world.randomSeed, world.currentDay, stable FNV-1a checkId, checkIndex)` 派生，不依赖共享随机状态；提供单项检定、角色拼点、概率查询与 `LastSingleCheck/LastContest`。
+  - `Plan/PlanSaveData/PlanSystem` 新增并持久化：`lastCheckId/lastCheckBand/lastCheckTotal/lastCheckTarget/lastCheckSuccessProbability/lastContestWinnerId/lastContestRounds/lastContestWinProbability`；旧档缺字段按默认值。
+- **真实消费者接线**：
+  - `ResearchPlanSystem.TryDailyBreakthrough`：原先 `Random.value > CalculateBreakthroughChance` 改为 1d1000 单项检定。`targetBucket = clamp(round(chance*1000), 1, 1000)` 保持旧每日突破概率；难度 `1001 - targetBucket + profile.modifier` 抵消画像修正，使成功区间精确落在 `[1001-targetBucket, 1000]`；属性/技能进入画像，研究技能 100 时旧公式 ×1.5；成功创建的计划记录检定快照。
+  - `ResearchPlanSystem.Learn`：单项 `Scholarship + study` 检定，难度 `7 + 2*(targetLevel-1) + costTier`（`researchCost` 按 100/500/2000 分四档 0–3）；失败不掌握。
+  - `IntriguePlanSystem.Execute`：军队戒备仍先判 `guarded`；无戒备时发起人 `Conspiracy + intrigue` 对目标 `Conspiracy + counter_intrigue` 做三局两胜拼点。发起人胜 `intrigue_success` 完成；败 `intrigue_exposed` 失败、发起人恶名 +15，并写编年史；计划记录拼点快照与发起方系列赛胜率。
+- **验收**：`verifier/v44/TabletopPlanCheck`（100 assertions / 9 wiring，Debug/Release）覆盖骰式解析、精确分布、四段区间概率、属性/技能修正夹取、对称/不等/三方概率、系列赛 DP、确定性、计划快照与接线断言；EditMode 新增 `TabletopPlanCheckTests`、`IntriguePlanTests` 按拼点终局更新；v33–v44 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1580`。
+- **边界**：文化演化与事件队列尚未接线（可直接复用同一引擎）；默认规则是通用基线尚未接入内容 JSON；D215 兵种系统顺延；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL、独立复核仍属 D213，EditMode 新测试尚未在 Unity 内实跑。
 
 ## D213 收口仍未完成
 

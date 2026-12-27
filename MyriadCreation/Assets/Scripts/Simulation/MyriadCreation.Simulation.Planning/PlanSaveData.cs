@@ -41,5 +41,15 @@ namespace MyriadCreation.Simulation.Planning
 
         public string resultCode = string.Empty;
         public string resultSummary = string.Empty;
+
+        // D216：最近一次 TRPG 检定/拼点快照；旧档缺字段时保持默认值。
+        public string lastCheckId = string.Empty;
+        public string lastCheckBand = string.Empty;
+        public int lastCheckTotal;
+        public int lastCheckTarget;
+        public float lastCheckSuccessProbability;
+        public string lastContestWinnerId = string.Empty;
+        public int lastContestRounds;
+        public float lastContestWinProbability;
     }
 }

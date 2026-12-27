@@ -336,7 +336,15 @@ public sealed class PlanSystem
 				waitConditionPollOnSchedule = plan.waitCondition.PollOnSchedule,
 				isWaiting = plan.isWaiting,
 				resultCode = plan.resultCode ?? string.Empty,
-				resultSummary = plan.resultSummary ?? string.Empty
+				resultSummary = plan.resultSummary ?? string.Empty,
+				lastCheckId = plan.lastCheckId ?? string.Empty,
+				lastCheckBand = plan.lastCheckBand ?? string.Empty,
+				lastCheckTotal = plan.lastCheckTotal,
+				lastCheckTarget = plan.lastCheckTarget,
+				lastCheckSuccessProbability = plan.lastCheckSuccessProbability,
+				lastContestWinnerId = plan.lastContestWinnerId ?? string.Empty,
+				lastContestRounds = plan.lastContestRounds,
+				lastContestWinProbability = plan.lastContestWinProbability
 			};
 			if (plan.participants != null) dto.participants.AddRange(plan.participants);
 			if (plan.requirements != null) dto.requirements.AddRange(plan.requirements);
@@ -374,7 +382,15 @@ public sealed class PlanSystem
 				currentActivity = dto.currentActivity ?? string.Empty,
 				isWaiting = dto.isWaiting,
 				resultCode = dto.resultCode ?? string.Empty,
-				resultSummary = dto.resultSummary ?? string.Empty
+				resultSummary = dto.resultSummary ?? string.Empty,
+				lastCheckId = dto.lastCheckId ?? string.Empty,
+				lastCheckBand = dto.lastCheckBand ?? string.Empty,
+				lastCheckTotal = dto.lastCheckTotal,
+				lastCheckTarget = dto.lastCheckTarget,
+				lastCheckSuccessProbability = dto.lastCheckSuccessProbability,
+				lastContestWinnerId = dto.lastContestWinnerId ?? string.Empty,
+				lastContestRounds = dto.lastContestRounds,
+				lastContestWinProbability = dto.lastContestWinProbability
 			};
 			if (dto.participants != null) plan.participants.AddRange(dto.participants);
 			if (dto.requirements != null) plan.requirements.AddRange(dto.requirements);

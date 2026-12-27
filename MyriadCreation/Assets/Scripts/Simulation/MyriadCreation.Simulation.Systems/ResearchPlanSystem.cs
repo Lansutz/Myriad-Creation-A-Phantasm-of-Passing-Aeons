@@ -6,7 +6,6 @@ using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.WorldState;
 using UnityEngine;
 using MyriadCreation.Content.Definitions;
-using Random = UnityEngine.Random;
 
 namespace MyriadCreation.Simulation.Systems
 {
@@ -168,8 +167,15 @@ public sealed class ResearchPlanSystem
 		{
 			return false;
 		}
-		float num2 = CalculateBreakthroughChance(character, num, deltaDays);
-		if (Random.value > num2)
+		float chance = CalculateBreakthroughChance(character, num, deltaDays);
+		int targetBucket = Mathf.Clamp(Mathf.RoundToInt(chance * 1000f), 1, 1000);
+		// 1d1000 保留旧有“每日突破概率”（每千分之一），属性/技能修正进入骰点画像；难度抵消修正，
+		// 使成功区间仍精确落在 [1001-targetBucket, 1000]，同时结果快照带区间概率。
+		TabletopDiceExpression dice = new TabletopDiceExpression(1, 1000, 0);
+		TabletopCheckProfile profile = _world.PlanChecks.BuildProfile(character, TabletopAttribute.Scholarship, PlanCheckSkills.Research, 0, dice);
+		TabletopCheckResult check = _world.PlanChecks.ResolveSingle(profile, 1001 - targetBucket + profile.modifier,
+			"research.breakthrough." + innovationDef.innovationId, character.characterId);
+		if (!check.isSuccess)
 		{
 			return false;
 		}
@@ -178,6 +184,7 @@ public sealed class ResearchPlanSystem
 		{
 			return false;
 		}
+		PlanCheckSystem.RecordSingleCheck(plan, check);
 		return StartResearchPlan(plan.planId);
 	}
 
@@ -254,7 +261,27 @@ public sealed class ResearchPlanSystem
 		{
 			return false;
 		}
+		InnovationDef innovation = _world.Innovations.GetInnovation(innovationId);
+		if (innovation == null)
+		{
+			return false;
+		}
+		// 学习是一次专业检定；失败不消耗知识，只表示本次学习未掌握。
+		TabletopCheckResult check = _world.PlanChecks.ResolveSingle(characterId, TabletopAttribute.Scholarship,
+			PlanCheckSkills.Study, CalculateStudyDifficulty(innovation, targetLevel),
+			"research.learn." + innovationId + "." + targetLevel, characterId);
+		if (!check.isSuccess)
+		{
+			return false;
+		}
 		return _knowledge.Learn(characterId, innovationId, targetLevel);
+	}
+
+	private static int CalculateStudyDifficulty(InnovationDef innovation, int targetLevel)
+	{
+		float cost = innovation != null ? Mathf.Max(1f, innovation.researchCost) : 100f;
+		int costTier = cost <= 100f ? 0 : (cost <= 500f ? 1 : (cost <= 2000f ? 2 : 3));
+		return 7 + Mathf.Max(0, targetLevel - 1) * 2 + costTier;
 	}
 
 	private float GetPracticeRelevance(int characterId, InnovationDef def)
@@ -273,7 +300,9 @@ public sealed class ResearchPlanSystem
 		character.GetEffectiveStats(out _, out _, out _, out _, out _, out float effScholarship, out _);
 		float num = Mathf.Clamp01(effScholarship / 100f);
 		float num2 = Mathf.Clamp01(((float)character.age - 15f) / 50f);
-		return Mathf.Clamp(0.0005f * (0.25f + relevance) * (0.5f + num * 0.008f * 10f) * (0.75f + num2 * 0.005f * 10f) * Mathf.Max(0.1f, deltaDays), 0f, 0.03f);
+		float skill = Mathf.Clamp(CharacterCheckProfiles.GetSkillValue(character, PlanCheckSkills.Research), 0f, 100f);
+		return Mathf.Clamp(0.0005f * (0.25f + relevance) * (0.5f + num * 0.008f * 10f)
+			* (0.75f + num2 * 0.005f * 10f) * (1f + skill / 200f) * Mathf.Max(0.1f, deltaDays), 0f, 0.03f);
 	}
 
 	private static float EstimateResearchDays(CharacterData character, InnovationDef innovation, float relevance)

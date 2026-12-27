@@ -55,6 +55,23 @@ public sealed class Plan
 
 	public string resultSummary = string.Empty;
 
+	/// <summary>最近一次角色检定/拼点的结果快照（D216）；没有检定过的计划保持空串。</summary>
+	public string lastCheckId = string.Empty;
+
+	public string lastCheckBand = string.Empty;
+
+	public int lastCheckTotal;
+
+	public int lastCheckTarget;
+
+	public float lastCheckSuccessProbability;
+
+	public string lastContestWinnerId = string.Empty;
+
+	public int lastContestRounds;
+
+	public float lastContestWinProbability;
+
 	public bool IsTerminal
 	{
 		get

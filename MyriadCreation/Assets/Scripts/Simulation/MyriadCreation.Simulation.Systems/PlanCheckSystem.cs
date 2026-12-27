@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using MyriadCreation.Core;
+using MyriadCreation.Simulation.Planning;
+using MyriadCreation.Simulation.State;
+using MyriadCreation.Simulation.WorldState;
+
+namespace MyriadCreation.Simulation.Systems
+{
+    /// <summary>一次角色拼点的输入描述；角色属性/技能解释仍由 CharacterCheckProfiles 统一负责。</summary>
+    [Serializable]
+    public sealed class CharacterContestRequest
+    {
+        public int characterId;
+        public TabletopAttribute attribute = TabletopAttribute.Overall;
+        public string skillId = string.Empty;
+        public int situationalModifier;
+        public string label = string.Empty;
+
+        public CharacterContestRequest()
+        {
+        }
+
+        public CharacterContestRequest(int characterId, TabletopAttribute attribute, string skillId = "", int situationalModifier = 0, string label = "")
+        {
+            this.characterId = characterId;
+            this.attribute = attribute;
+            this.skillId = skillId ?? string.Empty;
+            this.situationalModifier = situationalModifier;
+            this.label = label ?? string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 规划大系统的统一检定入口（D216）：所有计划执行器通过这里做单项检定或角色间拼点。
+    /// RNG 由“世界 seed + 当前日 + 稳定 checkId/checkIndex”派生，不依赖共享随机状态，便于复现与读档。
+    /// </summary>
+    public sealed class PlanCheckSystem
+    {
+        private readonly GameWorld _world;
+
+        public TabletopCheckRules Rules { get; set; } = TabletopCheckRules.CreateDefault();
+
+        public TabletopCheckResult LastSingleCheck { get; private set; }
+
+        public TabletopContestResult LastContest { get; private set; }
+
+        public PlanCheckSystem(GameWorld world)
+        {
+            _world = world ?? throw new ArgumentNullException(nameof(world));
+        }
+
+        public Random CreateRng(string checkId, int checkIndex = 0)
+        {
+            int seed = _world != null ? _world.randomSeed : 0;
+            int day = _world != null ? _world.currentDay : 0;
+            int salt = unchecked(StableHash(checkId ?? string.Empty) * 31 + checkIndex);
+            return DeterministicRandom.Create(seed, day, salt);
+        }
+
+        public TabletopCheckProfile BuildProfile(CharacterData character, TabletopAttribute attribute, string skillId = null,
+            int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
+        {
+            return CharacterCheckProfiles.Build(character, attribute, skillId, Rules, situationalModifier, diceOverride);
+        }
+
+        public TabletopCheckProfile BuildProfile(int characterId, TabletopAttribute attribute, string skillId = null,
+            int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
+        {
+            CharacterData character = _world?.Characters?.GetCharacter(characterId);
+            if (character == null)
+            {
+                return CharacterCheckProfiles.BuildFromValues(0f, 0f, Rules, situationalModifier, diceOverride);
+            }
+            return CharacterCheckProfiles.Build(character, attribute, skillId, Rules, situationalModifier, diceOverride);
+        }
+
+        public TabletopCheckResult ResolveSingle(int characterId, TabletopAttribute attribute, string skillId, int difficulty,
+            string checkId, int checkIndex = 0, int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
+        {
+            TabletopCheckProfile profile = BuildProfile(characterId, attribute, skillId, situationalModifier, diceOverride);
+            return ResolveSingle(profile, difficulty, checkId, checkIndex);
+        }
+
+        public TabletopCheckResult ResolveSingle(TabletopCheckProfile profile, int difficulty, string checkId, int checkIndex = 0)
+        {
+            if (profile == null) throw new ArgumentNullException(nameof(profile));
+            TabletopCheckResult result = TabletopCheckEngine.Resolve(profile, difficulty, CreateRng(checkId, checkIndex), Rules, checkId);
+            LastSingleCheck = result;
+            return result;
+        }
+
+        public TabletopContestResult ResolveCharacterContest(IReadOnlyList<CharacterContestRequest> requests, int winsNeeded,
+            string checkId, int checkIndex = 0)
+        {
+            if (requests == null) throw new ArgumentNullException(nameof(requests));
+            var contestants = new List<TabletopContestant>(requests.Count);
+            for (int i = 0; i < requests.Count; i++)
+            {
+                CharacterContestRequest request = requests[i];
+                if (request == null) throw new ArgumentException("requests contains null entry", nameof(requests));
+                CharacterData character = _world?.Characters?.GetCharacter(request.characterId);
+                TabletopCheckProfile profile = character != null
+                    ? CharacterCheckProfiles.Build(character, request.attribute, request.skillId, Rules, request.situationalModifier)
+                    : CharacterCheckProfiles.BuildFromValues(0f, 0f, Rules, request.situationalModifier);
+                string label = string.IsNullOrEmpty(request.label)
+                    ? (character != null && !string.IsNullOrEmpty(character.fullName) ? character.fullName : "character#" + request.characterId)
+                    : request.label;
+                contestants.Add(new TabletopContestant(request.characterId.ToString(), label, profile));
+            }
+            return ResolveContest(contestants, winsNeeded, checkId, checkIndex);
+        }
+
+        public TabletopContestResult ResolveContest(IReadOnlyList<TabletopContestant> contestants, int winsNeeded,
+            string checkId, int checkIndex = 0)
+        {
+            TabletopContestResult result = TabletopContestEngine.Resolve(contestants, winsNeeded, CreateRng(checkId, checkIndex), checkId);
+            LastContest = result;
+            return result;
+        }
+
+        public TabletopContestProbabilityResult CalculateProbabilities(IReadOnlyList<TabletopContestant> contestants, int winsNeeded = 1)
+        {
+            return TabletopContestEngine.CalculateProbabilities(contestants, winsNeeded);
+        }
+
+        /// <summary>把单项检定快照写入计划，供存档/UI/后续计划执行器读取。</summary>
+        public static void RecordSingleCheck(Plan plan, TabletopCheckResult result)
+        {
+            if (plan == null || result == null) return;
+            plan.lastCheckId = result.checkId ?? string.Empty;
+            plan.lastCheckBand = result.bandId ?? string.Empty;
+            plan.lastCheckTotal = result.total;
+            plan.lastCheckTarget = result.difficulty;
+            plan.lastCheckSuccessProbability = (float)result.successProbability;
+        }
+
+        /// <summary>把拼点快照写入计划，并记录发起方视角的系列赛胜率。</summary>
+        public static void RecordContest(Plan plan, TabletopContestResult result, int initiatorCharacterId)
+        {
+            if (plan == null || result == null) return;
+            plan.lastCheckId = result.contestId ?? string.Empty;
+            plan.lastCheckBand = "contest";
+            plan.lastCheckTotal = result.resolvedRounds;
+            plan.lastCheckTarget = result.winsNeeded;
+            plan.lastContestWinnerId = result.winnerContestantId ?? string.Empty;
+            plan.lastContestRounds = result.resolvedRounds;
+            plan.lastContestWinProbability = 0f;
+            string initiator = initiatorCharacterId.ToString();
+            if (result.contestantIds != null && result.seriesWinProbabilities != null)
+            {
+                for (int i = 0; i < result.contestantIds.Count && i < result.seriesWinProbabilities.Count; i++)
+                {
+                    if (result.contestantIds[i] == initiator)
+                    {
+                        plan.lastContestWinProbability = (float)result.seriesWinProbabilities[i];
+                        break;
+                    }
+                }
+            }
+            plan.lastCheckSuccessProbability = plan.lastContestWinProbability;
+        }
+
+        private static int StableHash(string text)
+        {
+            unchecked
+            {
+                const int offset = unchecked((int)2166136261u);
+                const int prime = 16777619;
+                int hash = offset;
+                for (int i = 0; i < text.Length; i++)
+                {
+                    hash ^= text[i];
+                    hash *= prime;
+                }
+                return hash;
+            }
+        }
+    }
+}

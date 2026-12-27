@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using MyriadCreation.Simulation.Planning;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.WorldState;
@@ -63,8 +64,28 @@ public sealed class IntriguePlanSystem
 			{
 				return PlanExecutionResult.Fail("guarded", "目标身边有军队戒备，密谋失败");
 			}
-			_world.GetChronicle()?.Add("intrigue_success", "一桩密谋在暗处收网", false, plan.ownerId);
-			return PlanExecutionResult.Complete("intrigue_success", "密谋");
+			CharacterData plotter = _world.Characters?.GetCharacter(plan.initiatorId);
+			if (plotter == null || !plotter.isAlive)
+			{
+				return PlanExecutionResult.Fail("plotter_dead", "发起人已死亡，密谋终止");
+			}
+			// 角色间拼点：发起人密谋 vs 目标反制密谋（多局系列赛，先胜 defaultContestWinsNeeded 局）。
+			var requests = new List<CharacterContestRequest>
+			{
+				new CharacterContestRequest(plotter.characterId, TabletopAttribute.Conspiracy, PlanCheckSkills.Intrigue, 0, plotter.fullName),
+				new CharacterContestRequest(target.characterId, TabletopAttribute.Conspiracy, PlanCheckSkills.CounterIntrigue, 0, target.fullName)
+			};
+			TabletopContestResult contest = _world.PlanChecks.ResolveCharacterContest(requests,
+				_world.PlanChecks.Rules.defaultContestWinsNeeded, "intrigue." + plan.planId, plan.createdDay);
+			PlanCheckSystem.RecordContest(plan, contest, plotter.characterId);
+			if (contest.winnerContestantId == plotter.characterId.ToString())
+			{
+				_world.GetChronicle()?.Add("intrigue_success", "一桩密谋在暗处收网", false, plan.ownerId);
+				return PlanExecutionResult.Complete("intrigue_success", "密谋");
+			}
+			plotter.ModifyNotoriety(15f);
+			_world.GetChronicle()?.Add("intrigue_exposed", "一桩密谋被目标识破", false, plan.ownerId);
+			return PlanExecutionResult.Fail("intrigue_exposed", "密谋被目标识破");
 		}
 		return PlanExecutionResult.Continue(step, "密谋");
 	}

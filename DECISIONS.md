@@ -1982,3 +1982,21 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **D. 边界与未做**：未新增内置现实语言包；`ConvertCandidatesToForagerCamps` 旧中文「采集营地」拼接未动（列入后续兵种/命名清理候选）；`DynamicGoodsRegistry` 尚未统一经引擎；Mod 合并无删除语法；未做 D215 兵种系统、D216 TRPG 掷点；真实 Unity/PlayMode/整世界存档/WebGL/独立复核仍属 D213。
 - **E. 验证器与测试**：新增 `verifier/v43/LanguageEngineCoreCheck`（Debug/Release `LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18`）：真实 Laethis 84 词位/4 格式/15 头衔/5 后缀零问题；画像/默认语言/精确与回退解析/文化绑定；聚落/人物/物产/头衔/通用域确定性生成；损坏语言诊断（无有效格式、词库与头衔重复）与四类生成回退；Mod 覆盖/追加逐项计数与合并后生成；接线与无文明硬编码断言；EditMode 新用例源码断言。`NamingGrammarTests` 增 `LanguageEngine_CompilesProfilesAndResolvesFallbacks`、`LanguageMerge_ModOverlayKeepsBaseAndUpsertsById`，TearDown 清理引擎；新增两个脚本 `.meta`。v33–v42 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1573`。轨迹见 `verifier/runs/v43-runs.log`、`verifier/v43/ACCEPTANCE.md`。
 - **F. 后续同步**：用户手写第②③项（兵种系统改进、文化/规划/事件 TRPG 掷点与人物属性/技能区间概率）写入 `docs/plan-v3/P12_LANGUAGE_UNIT_TRPG_ROADMAP.md` 与 `SYSTEM_MASTER_PLAN`，尚未实施；下一批先读码确认 D215 范围，再落 D216 掷点核心。
+
+## D216 规划大系统 TRPG 检定/拼点核心（2026-12-27，核心验证通过／未验收）
+
+- **目标与用户澄清**：按手写第③项，优先完成 TRPG 拼点核心；主要是**角色之间的拼点**，服务整个规划大系统（科研、研究、学习、计谋等），支持单项检定与多局/多人拼点；人物属性与技能提供点数抽取区间与区间概率。文化演化与事件队列后续复用同一引擎；D215 顺延。
+- **A. 纯核心（`Simulation.Planning`，无场景依赖）**：
+  - `TabletopDice.cs`：`TabletopDiceExpression` 解析 `NdM±K`（`d20` 等价 `1d20`，1–100 枚、2–1000 面），`BuildDistribution` 逐点精确卷积；`TabletopDistribution` 提供 `ProbabilityOf/Between/Below`。
+  - `TabletopCheckRules.cs`：可配置通用规则（默认 1d20；属性 50 基准每 10 点 ±1；技能 0–100 每 10 点 +1；总修正夹取 [-10,10]；差值 ≥10 大成功，-5..-1 部分成功；默认拼点先胜 2 局）。
+  - `TabletopCheck.cs`：`TabletopCheckProfile` 保留属性/技能/情境修正分解与点数范围/均值；`TabletopCheckEngine` 输出 `critical_success/success/partial_success/failure` 四段可达区间与精确概率；`isSuccess` 仅成功与大成功；`PlanCheckSkills` 集中已知技能 id。
+  - `TabletopContest.cs`：2 人到多方单轮与先胜 N 局系列赛；平局整轮重掷；精确计算每方严格胜率、平局率、归一胜率与系列赛胜率；状态 DP 使用 radix=winsNeeded+1 避免终局编码碰撞；`Resolve` 记录每轮掷骰、平局、已决局与胜者。
+  - `CharacterCheckProfiles.cs`：七维取 `CharacterData.GetEffectiveStats`（含特质/心疾），技能取 `skills[skillId]`；另支持 `Overall/Rule/Command` 合成能力与纯数值画像。
+- **B. 统一入口与计划存档**：`PlanCheckSystem`（`+ .meta`，`GameWorld.PlanChecks` 懒加载）以 `(world.randomSeed, world.currentDay, stable FNV-1a checkId, checkIndex)` 派生 RNG，提供单项检定/角色拼点/概率查询与 `LastSingleCheck/LastContest`。`Plan`/`PlanSaveData` 增并持久化 `lastCheckId/lastCheckBand/lastCheckTotal/lastCheckTarget/lastCheckSuccessProbability/lastContestWinnerId/lastContestRounds/lastContestWinProbability`；`PlanSystem` Capture/Restore 映射，旧档缺字段取默认值。
+- **C. 真实消费者接线**：
+  - 科研突破 `ResearchPlanSystem.TryDailyBreakthrough`：去除 `UnityEngine.Random.value`，改 1d1000 单项检定。`targetBucket = clamp(round(CalculateBreakthroughChance*1000), 1, 1000)` 保持旧每日突破概率；难度 `1001 - targetBucket + profile.modifier` 抵消画像修正；研究技能 100 时旧公式 ×1.5；成功后 `RecordSingleCheck(plan, check)`。
+  - 学习 `ResearchPlanSystem.Learn`：`Scholarship + study` 单项检定，难度 `7 + 2*(targetLevel-1) + costTier`（`researchCost` 100/500/2000 分四档 0–3）；失败不掌握。
+  - 密谋 `IntriguePlanSystem.Execute`：军队戒备仍先判 `guarded`；否则发起人 `Conspiracy + intrigue` 对目标 `Conspiracy + counter_intrigue` 做三局两胜拼点。胜 `intrigue_success` 完成；败 `intrigue_exposed` 失败，发起人 `ModifyNotoriety(15f)`，写编年史；`RecordContest(plan, contest, plotter.characterId)` 记录发起方系列赛胜率。
+- **D. 边界与未做**：文化演化/事件队列未接线；默认规则尚未内容 JSON 化；D215 兵种未开始；`IntriguePlanTests` 旧确定论断言改为终局断言（未在 Unity 实跑）；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL、独立复核仍属 D213。
+- **E. 验证器与测试**：新增 `verifier/v44/TabletopPlanCheck`（Debug/Release `TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9`），覆盖骰式解析/精确分布/四段区间概率/属性技能夹取/对称-不等-三方概率/系列赛 DP/确定性/快照/接线；EditMode 新增 `TabletopPlanCheckTests`，`IntriguePlanTests.Execute_UnguardedTargetCompletes` 改为终局断言；新增六个脚本与测试 `.meta`。v33–v44 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1580`。轨迹见 `verifier/runs/v44-runs.log`、`verifier/v44/ACCEPTANCE.md`。
+- **F. 后续**：D215 兵种系统按路线图先做读码缺口表；文化/事件接入时直接调用 `PlanCheckSystem` 并复用确定性种子规则。

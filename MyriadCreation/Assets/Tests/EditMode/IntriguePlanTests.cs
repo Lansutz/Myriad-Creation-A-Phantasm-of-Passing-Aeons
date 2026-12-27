@@ -96,7 +96,7 @@ namespace MyriadCreation.Tests.EditMode
         }
 
         [Test]
-        public void Execute_UnguardedTargetCompletes()
+        public void Execute_UnguardedTargetResolvesContestAndTerminates()
         {
             var world = NewWorld();
             PickTwoRealms(world, out RealmData plotterRealm, out RealmData targetRealm);
@@ -112,7 +112,14 @@ namespace MyriadCreation.Tests.EditMode
                 world.Plans.DailyTick(day + 1, 1f);
             }
 
-            Assert.AreEqual(PlanState.Completed, plan.state, "无军队戒备时密谋应在期限内完成");
+            Assert.IsTrue(plan.state == PlanState.Completed || plan.state == PlanState.Failed,
+                "无军队戒备时密谋应完成角色拼点并进入终局");
+            Assert.IsTrue(plan.resultCode == "intrigue_success" || plan.resultCode == "intrigue_exposed",
+                "无戒备终局只能是拼点成功或识破");
+            Assert.IsFalse(string.IsNullOrEmpty(plan.lastContestWinnerId), "密谋终局应记录拼点胜者");
+            Assert.Greater(plan.lastContestRounds, 0, "密谋终局应记录已决局数");
+            Assert.GreaterOrEqual(plan.lastContestWinProbability, 0f);
+            Assert.LessOrEqual(plan.lastContestWinProbability, 1f);
         }
 
         [Test]

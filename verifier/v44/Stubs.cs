@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+
+namespace MyriadCreation.Simulation.State
+{
+    public class CharacterData
+    {
+        public int characterId;
+        public string fullName = string.Empty;
+        public float prowess = 50f;
+        public float social = 50f;
+        public float military = 50f;
+        public float management = 50f;
+        public float conspiracy = 50f;
+        public float scholarship = 50f;
+        public float charm = 50f;
+        public float learningMod;
+        public float notoriety;
+        public Dictionary<string, float> skills = new Dictionary<string, float>();
+
+        public void GetEffectiveStats(out float prowess, out float social, out float military,
+            out float management, out float conspiracy, out float scholarship, out float charm)
+        {
+            prowess = this.prowess;
+            social = this.social;
+            military = this.military;
+            management = this.management;
+            conspiracy = this.conspiracy;
+            scholarship = this.scholarship + learningMod;
+            charm = this.charm;
+        }
+
+        public float CalculateOverallAbility()
+        {
+            GetEffectiveStats(out float prowess, out float social, out float military,
+                out float management, out float conspiracy, out float scholarship, out _);
+            return (prowess + social + military + management + conspiracy + scholarship) / 6f;
+        }
+
+        public float CalculateRuleAbility()
+        {
+            GetEffectiveStats(out _, out float social, out _, out float management,
+                out float conspiracy, out float scholarship, out _);
+            return management * 0.4f + social * 0.3f + conspiracy * 0.2f + scholarship * 0.1f;
+        }
+
+        public float CalculateCommandAbility()
+        {
+            GetEffectiveStats(out float prowess, out _, out float military, out _,
+                out float conspiracy, out float scholarship, out _);
+            return military * 0.6f + prowess * 0.2f + conspiracy * 0.1f + scholarship * 0.1f;
+        }
+
+        public void ModifyNotoriety(float delta)
+        {
+            notoriety += delta;
+            if (notoriety < 0f) notoriety = 0f;
+        }
+    }
+}
+
+namespace MyriadCreation.Simulation.WorldState
+{
+    public class CharacterManager
+    {
+        private readonly Dictionary<int, MyriadCreation.Simulation.State.CharacterData> _characters =
+            new Dictionary<int, MyriadCreation.Simulation.State.CharacterData>();
+
+        public void Add(MyriadCreation.Simulation.State.CharacterData character)
+        {
+            _characters[character.characterId] = character;
+        }
+
+        public MyriadCreation.Simulation.State.CharacterData GetCharacter(int characterId)
+        {
+            MyriadCreation.Simulation.State.CharacterData character;
+            _characters.TryGetValue(characterId, out character);
+            return character;
+        }
+    }
+
+    public class GameWorld
+    {
+        public int randomSeed = 42;
+        public int currentDay = 1;
+        public CharacterManager Characters = new CharacterManager();
+    }
+}
+
+namespace MyriadCreation.Simulation.Planning
+{
+    /// <summary>v44 只测试检定记录映射，不需要真实的 Plan 生命周期与存档依赖。</summary>
+    public sealed class Plan
+    {
+        public string lastCheckId = string.Empty;
+        public string lastCheckBand = string.Empty;
+        public int lastCheckTotal;
+        public int lastCheckTarget;
+        public float lastCheckSuccessProbability;
+        public string lastContestWinnerId = string.Empty;
+        public int lastContestRounds;
+        public float lastContestWinProbability;
+    }
+}

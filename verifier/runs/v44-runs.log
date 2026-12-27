@@ -1,0 +1,28 @@
+D216 / v44 run log (2026-12-27)
+
+- new code: Planning/{TabletopDice.cs,TabletopCheckRules.cs,TabletopCheck.cs,TabletopContest.cs,CharacterCheckProfiles.cs}, Systems/PlanCheckSystem.cs (+ all .meta)
+- changed consumers: ResearchPlanSystem.cs (breakthrough + learn), IntriguePlanSystem.cs (opposed series), Plan.cs/PlanSaveData.cs/PlanSystem.cs (check snapshot persistence), GameWorld.Core.cs (PlanChecks)
+- tests: EditMode/TabletopPlanCheckTests.cs (+meta), EditMode/IntriguePlanTests.cs updated to contest terminal semantics
+- v44 Debug: TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9
+- v44 Release: TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9
+- v33 Debug/Release: NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+- v34 Debug/Release: NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+- v35 Debug/Release: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+- v36 Debug/Release: TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+- v37 Debug/Release: NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+- v38 Debug/Release: SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+- v39 Debug/Release: RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+- v40 Debug/Release: FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+- v41 Debug/Release: NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+- v42 Debug/Release: TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
+- v43 Debug/Release: LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18
+- A2: A2_VERIFY_OK files=15 asmdefs=19 guids=1580
+- A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+During development fixed:
+- v44 initial test expected 2d6+3 P(<7)=6/36; actual 3/36 (raw 2,3), corrected assertion.
+- contest band overlap test checked ascending; bands are emitted high-to-low; corrected.
+- series DP state encoding used base winsNeeded causing terminal [N,0] and [0,1] collision (2^2 = 2); switched radix to winsNeeded+1; symmetric best-of-3 then returns 0.5.
+- missing-character profile expected modifier -10; 0 attribute maps to floor((0-50)/10) = -5 before clamping; corrected test.
+
+未验收：真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL、独立复核。

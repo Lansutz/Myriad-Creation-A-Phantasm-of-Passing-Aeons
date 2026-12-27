@@ -51,6 +51,8 @@ public partial class GameWorld : MonoBehaviour
 {
 	private PlanSystem _planSystem;
 
+	private PlanCheckSystem _planCheckSystem;
+
 	private ResearchPlanSystem _researchPlanSystem;
 
 	private ConstructionPlanSystem _constructionPlanSystem;
@@ -280,6 +282,9 @@ public partial class GameWorld : MonoBehaviour
 	private const int FaithFervorInterval = 30;
 
 	public PlanSystem Plans => _planSystem ?? (_planSystem = CreatePlanSystem());
+
+	/// <summary>规划大系统的统一 TRPG 检定/拼点入口（D216）；由各计划执行器复用。</summary>
+	public PlanCheckSystem PlanChecks => _planCheckSystem ?? (_planCheckSystem = new PlanCheckSystem(this));
 
 	public ResearchPlanSystem ResearchPlans => _researchPlanSystem ?? (_researchPlanSystem = CreateResearchPlanSystem());
 
