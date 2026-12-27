@@ -624,6 +624,13 @@ namespace MyriadCreation.Content.Modding
             PackCsv(def.cityNames, Path.Combine(dir, "CityNames.csv"));
             PackLexicon(def.lexicon, Path.Combine(dir, "Lexicon.csv"));
             LoadNameFormats(def.nameFormats, Path.Combine(dir, "NameFormats.json"));
+            // D214：同 languageId 的后续目录（Mods）按稳定 id 合并到已加载语言，而不是整包替换。
+            LanguageDef existing;
+            if (target.TryGet(def.languageId, out existing) && existing != null && !ReferenceEquals(existing, def))
+            {
+                LanguageMergeUtility.MergeInto(existing, def);
+                return;
+            }
             target.Set(def.languageId, def);
         }
 

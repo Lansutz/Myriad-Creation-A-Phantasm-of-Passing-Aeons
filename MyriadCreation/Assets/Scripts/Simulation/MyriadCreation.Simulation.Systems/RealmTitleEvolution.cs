@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using MyriadCreation.Simulation.Definitions;
 using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.State;
@@ -62,7 +62,12 @@ public static class RealmTitleEvolution
 			return null;
 		}
 		LanguageDef language;
-		return ContentResolvers.Languages.TryGet(pack.data.languageId, out language) ? language : null;
+		if (ContentResolvers.Languages.TryGet(pack.data.languageId, out language))
+		{
+			return language;
+		}
+		// D214：文化绑定的语言缺失时走语言引擎的统一回退（引擎未初始化时返回 null，行为与旧逻辑一致）。
+		return LanguageEngine.TryResolveOrFallback(pack.data.languageId, out language) ? language : null;
 	}
 }
 }

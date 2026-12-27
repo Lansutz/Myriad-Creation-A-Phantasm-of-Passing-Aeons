@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using MyriadCreation.Simulation.State;
@@ -11,6 +11,7 @@ using MyriadCreation.Content.Definitions;
 using Random = System.Random;
 
 using MyriadCreation.Content.Modding;
+using MyriadCreation.Simulation.Generation;
 namespace MyriadCreation.Simulation.ContentHost
 {
 public static class ContentRegistry
@@ -123,9 +124,22 @@ public static class ContentRegistry
 			SemanticConceptCatalog.Initialize(streamingAssetsPath);
 			NameFormatArchetypeCatalog.Initialize(streamingAssetsPath);
 			WarnNameFormatArchetypes();
+			InitializeLanguageEngine();
 			RecipeCatalog.Initialize(streamingAssetsPath);
 			IsInitialized = true;
 		}
+	}
+
+	/// <summary>D214：内容加载完成后自动编译语言引擎画像；问题逐条告警，默认语言与回退由引擎统一决定。</summary>
+	private static void InitializeLanguageEngine()
+	{
+		List<string> issues = LanguageEngine.Initialize(Languages.Values);
+		for (int i = 0; i < issues.Count; i++)
+		{
+			Debug.LogWarning((object)("[LanguageEngine] " + issues[i]));
+		}
+		string defaultId = LanguageEngine.DefaultLanguage != null ? LanguageEngine.DefaultLanguage.languageId : "<none>";
+		Debug.Log((object)$"[ContentRegistry] 语言引擎编译完成：{LanguageEngine.ProfileCount} 个语言，默认 {defaultId}，校验问题 {issues.Count} 条");
 	}
 
 	/// <summary>D207：加载期核对语言格式与其声明的格式原型；不一致只告警，不阻断加载（校验仍以 NameGrammar.ValidateFormat 为准）。</summary>
@@ -165,6 +179,7 @@ public static class ContentRegistry
 		Heritages.Clear();
 		Traditions.Clear();
 		Languages.Clear();
+		LanguageEngine.Reset();
 		EthnicGroups.Clear();
 		FamilyTraditions.Clear();
 		CharacterTemplates.Clear();

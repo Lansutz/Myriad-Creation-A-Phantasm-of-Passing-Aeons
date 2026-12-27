@@ -1,4 +1,4 @@
-# Verifier 索引
+﻿# Verifier 索引
 
 - 2026-12-06 v1：建立欠账盘点、A2 架构方向、回归门禁和真实引擎/发布边界；首轮版本，无前一版本。检查脚本与标准位于 v1/，所有执行轨迹位于 runs/。
 - 2026-12-06T02:52:31Z v2：在继承 v1 的基础上新增游戏设置／局内设置分层、世界存档持久化、聚落与区划容量真实约束、组织／行会空间承载、农场／庄园双形态及不引入平行体系的验收；执行轨迹追加至 runs/v2-runs.log。
@@ -46,3 +46,5 @@
 - 2026-12-27 v41：D211 验收——`AnchorGenerator` 去硬编码（无 `GenerateName` 与旧中文字面量、注入 `NameResolver`），`GameWorld` 以 `NameGrammar.Generate(NamingScopes.Settlement, ...)` + `DeterministicRandom` 生成聚落名；`NameGrammar` 新增 `scope:`/`goods:`/`place:` 来源、`Generate(scope,...)`、`item` 角色；新增 `GoodsNaming` 与 `goods`/`settlement` 原型（14→16），Laethis 词库 41→84、格式 2→4，`DynamicGoodsRegistry` 可选走物产命名，`NameFormatArchetypeCatalog` Mod 覆盖告警；Debug/Release `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；16 个工程 Debug 全过、A2 1571；轨迹见 runs/v41-runs.log。
 
 - 2026-12-27 v42：D212 验收（含用户反馈修订）——`Laethis` 15 个头衔 `titleForms` 与 `{base}`/`{title}` 模式（补齐此前缺的 14 个），`CharacterSaveData` 持久化 `nameFamilyFirst/nameDisplaySeparator` 且旧档默认不重命名（`docs/plan-v3/NAME_SAVE_MIGRATION.md`），语义 Mod 覆盖/追加示例与 schema（`MOD_SEMANTICS_MERGE.md` + `examples/mods/Language/SemanticConcepts.json`，临时 Base+Mods 实跑 293→294、86 可命名不变）；移除初次提交的两个虚构内置语言包，v42 断言基础只保留 Laethis；v35–v41 头衔缺词负例改 `title_missing_form`、`titleForms.Count` 1→15；Debug/Release `TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168`；v33–v41 同步全过、A2 1571；轨迹见 runs/v42-runs.log。
+
+- 2026-12-27 v43：D214 验收——`LanguageMergeUtility`（Mod 语言目录按稳定 id 覆盖/追加词库/格式/头衔/后缀、词池去重追加、空标量不覆盖）与 `LanguageEngine`（加载期自动编译语言画像、默认语言、文化语言与损坏语言回退、人物/聚落/物产/头衔统一生成入口），`ContentRegistry` 自动初始化，`CharacterManager`/`RealmTitleEvolution`/`GameWorld.Generation` 接入回退；Debug/Release `LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18`；v33–v42 回归、A2 1573 GUID。D215 兵种与 D216 TRPG 掷点只写入 `docs/plan-v3/P12_LANGUAGE_UNIT_TRPG_ROADMAP.md`，未实施。

@@ -1,0 +1,21 @@
+D214 / v43 run log (2026-12-27)
+
+- new files: LanguageMergeUtility.cs (+meta), LanguageEngine.cs (+meta); v43 LanguageEngineCoreCheck
+- v43 Debug: LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18
+- v43 Release: LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18
+- v42 Debug: TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
+- v42 Release: TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
+- v33–v41 Release: all pass (same assertion/wiring counts as Debug above)
+- v33: NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+- v34: NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+- v35: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+- v36: TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+- v37: NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+- v38: SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+- v39: RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+- v40: FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+- v41: NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+- A2: A2_VERIFY_OK files=15 asmdefs=19 guids=1573
+- A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+未验收：真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL、独立复核。

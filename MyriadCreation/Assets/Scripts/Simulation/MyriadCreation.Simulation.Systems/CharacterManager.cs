@@ -1056,6 +1056,20 @@ public class CharacterManager
 				return text;
 			}
 		}
+		else if (value != null && value.data != null)
+		{
+			// D214：文化声明的语言缺失时由语言引擎回退到默认语言，调用方不再逐一写回退分支。
+			LanguageDef fallbackLanguage;
+			if (LanguageEngine.TryResolveOrFallback(value.data.languageId, out fallbackLanguage))
+			{
+				NameGrammarContext ctx = BuildNameContext(faithId);
+				string text = PersonNaming.GenerateNamePart(fallbackLanguage, type, NamingSeed, NamingDay, _nextCharacterId, ctx);
+				if (text.Length > 0)
+				{
+					return text;
+				}
+			}
+		}
 		return ContentQueries.GetRandomName(value, type);
 	}
 
@@ -1120,6 +1134,20 @@ public class CharacterManager
 			if (text.Length > 0)
 			{
 				return text;
+			}
+		}
+		else if (value != null && value.data != null)
+		{
+			// D214：同上，家庭命名路径也在语言缺失时统一走引擎回退。
+			LanguageDef fallbackLanguage;
+			if (LanguageEngine.TryResolveOrFallback(value.data.languageId, out fallbackLanguage))
+			{
+				NameGrammarContext ctx = BuildNameContext(faithId, fatherId, motherId, selfFamily);
+				string text = PersonNaming.GenerateNamePart(fallbackLanguage, type, NamingSeed, NamingDay, _nextCharacterId, ctx);
+				if (text.Length > 0)
+				{
+					return text;
+				}
 			}
 		}
 		if (fallbackName != null)

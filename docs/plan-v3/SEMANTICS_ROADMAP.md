@@ -1,12 +1,14 @@
-# 语义—命名后续路线图（D212 后，2026-12-27）
+﻿# 语义—命名后续路线图（D214 后，2026-12-27）
 
 > 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
 
-## 已完成基线（截至 D212）
+## 已完成基线（截至 D214）
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
 - 姓名格式原型 16 条（14 条 person + `settlement.lexeme_suffix` + `goods.lexeme_origin`），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验；Laethis 词库 84 条、格式 4 条（2 person + settlement + goods）。
-- 验证器 v33–v42 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v42 `TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168`。
+- 验证器 v33–v43 通过；D214 语言引擎 v43 `LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18`；A2 1573 GUID（新增 `LanguageEngine`/`LanguageMergeUtility` 及 meta）；
+- D214 已完成：`LanguageMergeUtility.MergeInto` 按稳定 id 合并 Mod 语言目录（词库/格式/头衔/后缀覆盖，词池去重追加，空标量不覆盖）；`LanguageEngine` 加载期编译语言画像并统一默认语言、文化语言回退与人物/聚落/物产/头衔入口；`ContentRegistry` 自动初始化；`CharacterManager`/`RealmTitleEvolution`/`GameWorld.Generation` 接入回退；详见 `P12_LANGUAGE_UNIT_TRPG_ROADMAP.md`。
+- 验证器 v42 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v42 `TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168`。
 - D212 已完成（含用户反馈修订）：`Laethis` 15 个头衔 `titleForms` 全部补齐（保留 `Rik`，补 `Duk`/`Ardrik` 等；`{title}`/`{base}` 模式不变）；`CharacterSaveData` 持久化 `nameFamilyFirst/nameDisplaySeparator` 且旧档默认不重命名；`MOD_SEMANTICS_MERGE.md`、`NAME_SAVE_MIGRATION.md` 与语义合并示例。**不内置虚构语言包**：初次提交的 `Palimar`/`Solenne` 已删除，基础只保留核心设定语言 `Laethis`；若后续加入内置语，必须是现实语言并带较完整数据。A2 1571。
 - D211 已完成：`AnchorGenerator` 去硬编码并以注入解析器接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源与 `item` 角色；新增 `GoodsNaming` 及 `goods`/`settlement` 格式原型，`DynamicGoodsRegistry` 可选接入；Laethis 补 43 个 goods 词形（41→84）；原型目录 Mod 覆盖告警；A2 1571。
 - D210 已完成：家庭上下文（父母名姓、同辈已用名、姓继承/父称姓生成）、派生方式 `none/suffix/root/truncate` + `LexemeDef.alternateForms`（`Lexicon.csv` 第 4 列后向兼容）、姓前式显示（`GetDisplayStyle` + `CharacterData.fullName`）、样本 32→36（冰岛属格基形 Jónsson、俄语家庭父称、汉语姓前、俄语昵称 Саша）。
@@ -39,6 +41,13 @@
 - **目标**：补全 15 个头衔的 `titleForms`；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略文档（旧中文占位名与旧池名原样保留，不重命名）。
 - **内置语言政策（用户指示）**：不内置虚构语言包；内置语若要有，必须是现实语言且数据基本要全（词库/姓名池/格式/地名后缀/头衔词形等）。本轮初次尝试的虚构 `Palimar`/`Solenne` 已整体撤回，`Base/Language` 只保留核心设定语言 `Laethis`；未来现实语言包另批建设并须绑定文化/内容。
 - **验收**：v42 验证器；`Laethis` 15 个头衔词形一一对应 `Titles.json`、无重复词形，`TitleNaming` 拼装与缺词形回退通过；Mod 合并 schema 文档进 `docs/`；旧档显示字段持久化；EditMode 增 `AllTitleForms_CompleteForBaseLanguage`、`ModSemanticOverlay_MergesByConceptId`。
+
+## D214 语言学系统自动化/可模组化内部引擎【已完成，核心验证通过／未验收】
+
+> 完成记录（2026-12-27）：v43 Debug/Release `LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18`；v33–v42 Debug 全过（v42 Release 同步）；A2 1573；详见 `DECISIONS.md` D214、`verifier/v43/ACCEPTANCE.md` 与 `P12_LANGUAGE_UNIT_TRPG_ROADMAP.md`。
+
+- **目标**：按用户 2026-12-27 手写三项要求之一，把语言选择/加载/校验/回退收束为自动化、可模组化的内部引擎，同时不改既有命名语法与确定性种子链。
+- **验收**：Mod 语言目录同 `languageId` 时按稳定 id 覆盖/追加而不整包替换；`LanguageEngine.Initialize` 自动编译画像并报告问题；默认语言稳定；文化语言缺失/损坏语言自动回退；真实 Laethis 生成与 Mod 合并生成均通过；EditMode 增语言引擎与合并用例；v33–v42 全绿。
 
 ## D213 真实 Unity / 发布验收与独立复核
 

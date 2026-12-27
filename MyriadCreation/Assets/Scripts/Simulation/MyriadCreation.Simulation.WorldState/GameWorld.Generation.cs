@@ -601,6 +601,11 @@ public partial class GameWorld : MonoBehaviour
 
 	private static LanguageDef ResolveInitialNamingLanguage()
 	{
+		// D214：默认命名语言统一由 LanguageEngine 从已编译语言画像中选出；引擎未初始化时保留旧扫描兜底。
+		if (LanguageEngine.IsInitialized && LanguageEngine.DefaultLanguage != null)
+		{
+			return LanguageEngine.DefaultLanguage;
+		}
 		LanguageDef best = null;
 		foreach (LanguageDef language in ContentResolvers.Languages.All)
 		{

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
@@ -20,6 +20,7 @@ namespace MyriadCreation.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
+            LanguageEngine.Reset();
             SemanticConceptCatalog.Reset();
             NameFormatArchetypeCatalog.Reset();
         }
@@ -1180,6 +1181,98 @@ namespace MyriadCreation.Tests.EditMode
                     Directory.Delete(tempRoot, true);
                 }
             }
+        }
+
+        [Test]
+        public void LanguageEngine_CompilesProfilesAndResolvesFallbacks()
+        {
+            LanguageDef laethis = LoadLaethis();
+            List<string> issues = LanguageEngine.Initialize(new[] { laethis });
+            CollectionAssert.IsEmpty(issues, "Laethis 引擎校验不应有问题");
+            Assert.IsTrue(LanguageEngine.IsInitialized);
+            Assert.AreEqual(1, LanguageEngine.ProfileCount);
+            Assert.AreSame(laethis, LanguageEngine.DefaultLanguage, "唯一可用语言应成为默认语言");
+            LanguageProfile profile = LanguageEngine.GetProfile("laethis_lang");
+            Assert.IsNotNull(profile);
+            Assert.IsTrue(profile.IsUsable);
+            CollectionAssert.Contains(profile.SupportedScopes, NamingScopes.Person);
+            CollectionAssert.Contains(profile.SupportedScopes, NamingScopes.Settlement);
+            CollectionAssert.Contains(profile.SupportedScopes, NamingScopes.Goods);
+
+            bool usedFallback;
+            LanguageDef resolved = LanguageEngine.ResolveLanguageForCulture(7, id => id == 7 ? "laethis_lang" : null, out usedFallback);
+            Assert.AreSame(laethis, resolved);
+            Assert.IsFalse(usedFallback, "文化有语言绑定时不触发回退");
+            LanguageDef fallback = LanguageEngine.ResolveLanguageForCulture(99, id => id == 7 ? "laethis_lang" : null, out usedFallback);
+            Assert.AreSame(laethis, fallback);
+            Assert.IsTrue(usedFallback, "文化语言缺失时回退默认语言");
+
+            LanguageDef fromMissingId;
+            Assert.IsFalse(LanguageEngine.TryResolveLanguage("missing_lang", out fromMissingId));
+            Assert.IsTrue(LanguageEngine.TryResolveOrFallback("missing_lang", out fromMissingId));
+            Assert.AreSame(laethis, fromMissingId);
+            Assert.AreEqual("Rik X", LanguageEngine.ComposeTitle(null, "X", "title_king", "王"), "空语言经引擎回退默认语言");
+            string settlement = LanguageEngine.GenerateSettlement(laethis, "city", new Random(214), out var settlementErrors);
+            CollectionAssert.IsEmpty(settlementErrors);
+            Assert.IsTrue(settlement.EndsWith("hold"), "聚落名应使用 city 后缀 hold：" + settlement);
+            string given; string family;
+            Assert.IsTrue(LanguageEngine.TryGeneratePerson(laethis, true, new NameGrammarContext(), new Random(215), out given, out family, out var personErrors));
+            CollectionAssert.IsEmpty(personErrors);
+            Assert.IsNotEmpty(given);
+            string goods = LanguageEngine.GenerateGoods(laethis, "economy.metal.gold", new Random(1), out var goodsErrors);
+            CollectionAssert.IsEmpty(goodsErrors);
+            Assert.AreEqual("Aur", goods);
+        }
+
+        [Test]
+        public void LanguageMerge_ModOverlayKeepsBaseAndUpsertsById()
+        {
+            LanguageDef target = LoadLaethis();
+            int baseLexicon = target.lexicon.Count;
+            int baseFormats = target.nameFormats.Count;
+            int baseTitles = target.titleForms.Count;
+            int baseSuffixes = target.placeSuffixes.Count;
+            string baseFamily = target.familyId;
+            string basePattern = target.titlePattern;
+            string baseDuke = TitleNaming.FindTitleWord(target, "title_duke");
+
+            var overlay = new LanguageDef { languageId = "laethis_lang", glottocode = "mod-x", titlePattern = "" };
+            overlay.maleNames.Add("ModMale");
+            overlay.lexicon.Add(new LexemeDef("test.mod.only", "Modded", "noun"));
+            overlay.lexicon.Add(new LexemeDef("nature.landform.mountain", "KarnMod", "noun"));
+            overlay.titleForms.Add(new TitleFormDef { titleId = "title_king", word = "RikMod" });
+            overlay.placeSuffixes.Add(new PlaceSuffixDef { semantic = "city", word = "tun" });
+            LanguageMergeUtility.MergeInto(target, overlay);
+
+            Assert.AreEqual("mod-x", target.glottocode, "非空标量覆盖");
+            Assert.AreEqual(baseFamily, target.familyId, "空标量不覆盖");
+            Assert.AreEqual(basePattern, target.titlePattern, "空 titlePattern 不覆盖");
+            Assert.AreEqual(baseLexicon + 1, target.lexicon.Count, "词库按 conceptId 覆盖+追加");
+            Assert.AreEqual(baseFormats, target.nameFormats.Count, "格式按 formatId 覆盖");
+            Assert.AreEqual(baseTitles + 1, target.titleForms.Count, "头衔词形按 titleId 覆盖+追加");
+            Assert.AreEqual(baseSuffixes + 1, target.placeSuffixes.Count, "聚落后缀按 semantic 覆盖+追加");
+            Assert.AreEqual("RikMod", TitleNaming.FindTitleWord(target, "title_king"));
+            Assert.AreEqual(baseDuke, TitleNaming.FindTitleWord(target, "title_duke"));
+            Assert.AreEqual("tun", FindSuffixWord(target, "city"));
+            Assert.AreEqual("KarnMod", target.lexicon[0].form, "覆盖保持词位顺序");
+            Assert.AreEqual("Aur", LanguageEngine.GenerateGoods(target, "economy.metal.gold", new Random(1), out var goodsErrors));
+            CollectionAssert.IsEmpty(goodsErrors);
+
+            List<string> issues = LanguageEngine.Initialize(new[] { target });
+            CollectionAssert.IsEmpty(issues, "合并后的语言应通过引擎校验");
+            Assert.AreEqual("RikMod X", LanguageEngine.ComposeTitle(target, "X", "title_king", "王"));
+        }
+
+        private static string FindSuffixWord(LanguageDef language, string semantic)
+        {
+            foreach (PlaceSuffixDef suffix in language.placeSuffixes)
+            {
+                if (suffix.semantic == semantic)
+                {
+                    return suffix.word;
+                }
+            }
+            return null;
         }
     }
 }
