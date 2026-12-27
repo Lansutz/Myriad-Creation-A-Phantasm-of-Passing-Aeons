@@ -31,6 +31,10 @@ namespace MyriadCreation.Infrastructure.Save
         public int characterId;
         public string firstName = "";
         public string lastName = "";
+        /// <summary>D212：姓前式显示标记（D210 运行态字段）。旧档缺失时默认 false，保持「名 姓」原样显示且不改姓名。</summary>
+        public bool nameFamilyFirst;
+        /// <summary>D212：姓前式显示分隔符（空串 = 不加分隔）。旧档缺失时默认单空格。</summary>
+        public string nameDisplaySeparator = " ";
         public int age;
         public bool isMale;
         public int birthDay;
@@ -195,6 +199,8 @@ namespace MyriadCreation.Infrastructure.Save
                 characterId = c.characterId,
                 firstName = c.firstName ?? "",
                 lastName = c.lastName ?? "",
+                nameFamilyFirst = c.nameFamilyFirst,
+                nameDisplaySeparator = c.nameDisplaySeparator ?? " ",
                 age = c.age,
                 isMale = c.isMale,
                 birthDay = c.birthDay,
@@ -478,6 +484,8 @@ namespace MyriadCreation.Infrastructure.Save
                 characterId = characterId,
                 firstName = firstName ?? "",
                 lastName = lastName ?? "",
+                nameFamilyFirst = nameFamilyFirst,
+                nameDisplaySeparator = this.nameDisplaySeparator ?? " ",
                 age = age,
                 isMale = isMale,
                 birthDay = birthDay,

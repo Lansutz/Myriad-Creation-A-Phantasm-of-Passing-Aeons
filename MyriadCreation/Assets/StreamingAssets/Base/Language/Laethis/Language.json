@@ -31,8 +31,64 @@
   ],
   "titleForms": [
     {
+      "titleId": "title_emperor",
+      "word": "Ardrik"
+    },
+    {
       "titleId": "title_king",
       "word": "Rik"
+    },
+    {
+      "titleId": "title_vassal_king",
+      "word": "Nedrik"
+    },
+    {
+      "titleId": "title_khagan",
+      "word": "Khaan"
+    },
+    {
+      "titleId": "title_khan",
+      "word": "Klan"
+    },
+    {
+      "titleId": "title_basileus",
+      "word": "Vasil"
+    },
+    {
+      "titleId": "title_duke",
+      "word": "Duk"
+    },
+    {
+      "titleId": "title_marquis",
+      "word": "Markis"
+    },
+    {
+      "titleId": "title_count",
+      "word": "Komes"
+    },
+    {
+      "titleId": "title_baron",
+      "word": "Baron"
+    },
+    {
+      "titleId": "title_zhuhou",
+      "word": "Fyrst"
+    },
+    {
+      "titleId": "title_qingdafu",
+      "word": "Hersir"
+    },
+    {
+      "titleId": "title_prefect",
+      "word": "Stath"
+    },
+    {
+      "titleId": "title_magistrate",
+      "word": "Reeve"
+    },
+    {
+      "titleId": "title_gov_general",
+      "word": "Vogt"
     }
   ],
   "titlePattern": "{title} {base}"

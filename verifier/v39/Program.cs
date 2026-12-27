@@ -3142,7 +3142,7 @@ internal static class Program
         string sourceError;
         Assert(NameGrammar.ValidateSource("compound:lexicon:quality.glory+title:title_king", laethis, out sourceError),
             "compound of a Laethis lexeme and the Laethis title word validates: " + sourceError);
-        Assert(!NameGrammar.ValidateSource("title:title_duke", laethis, out sourceError), "language without a title form rejects that title source");
+        Assert(!NameGrammar.ValidateSource("title:title_missing_form", laethis, out sourceError), "language without a title form rejects that title source");
         Assert(NameGrammar.ValidateSource("title:title_king", laethis, out sourceError), "Laethis carries a title word (Rik) usable inside names: " + sourceError);
         Assert(NameGrammar.ValidateSource("compound:lexicon:quality.great+lexicon:quality.glory+lexicon:quality.freedom+lexicon:economy.metal.gold", laethis, out sourceError),
             "compound supports up to four segments: " + sourceError);
@@ -3434,11 +3434,11 @@ internal static class Program
 
         // ── 2. 语言词形 + 模式 → 统治者称谓（RealmTitleEvolution 消费 TitleNaming） ──
         Assert(TitleNaming.FindTitleWord(laethis, "title_king") == "Rik", "Laethis title_king word read from Language.json titleForms");
-        Assert(TitleNaming.FindTitleWord(laethis, "title_duke") == "", "missing title form yields empty string");
+        Assert(TitleNaming.FindTitleWord(laethis, "title_missing_form") == "", "missing title form yields empty string");
         Assert(laethis.titlePattern == "{title} {base}", "Laethis declares its ruler title pattern");
         Assert(TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", laethis) == "Rik 拉希斯人", "language form + pattern compose the ruler title");
         Assert(TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", null) == "拉希斯人之王", "no language falls back to canonical word + 之 pattern");
-        Assert(TitleNaming.ComposeRulerTitle("拉希斯", "title_duke", "公爵", laethis) == "公爵 拉希斯", "missing form falls back to canonical word, pattern still from language");
+        Assert(TitleNaming.ComposeRulerTitle("拉希斯", "title_missing_form", "公爵", laethis) == "公爵 拉希斯", "missing form falls back to canonical word, pattern still from language");
         var rexLang = new LanguageDef { languageId = "rex_lang" };
         rexLang.titleForms.Add(new TitleFormDef { titleId = "title_king", word = "Rex" });
         Assert(TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", rexLang) == "拉希斯人 Rex", "form without pattern falls back to '{base} {title}'");
@@ -3470,7 +3470,7 @@ internal static class Program
         // ── 3. 头衔变名字：title:<titleId> 源 ──
         string sourceError;
         Assert(NameGrammar.ValidateSource("title:title_king", laethis, out sourceError), "title source resolves against language titleForms: " + sourceError);
-        Assert(!NameGrammar.ValidateSource("title:title_duke", laethis, out sourceError), "title without a language form is rejected");
+        Assert(!NameGrammar.ValidateSource("title:title_missing_form", laethis, out sourceError), "title without a language form is rejected");
         NameFormatDef laethisTitleName = TypologyFormat("laethis.person.title_given", laethis.languageId, "male", " ",
             TypologySlot(NameSlotRoles.Given, "title:title_king", "", true, "male"),
             TypologySlot(NameSlotRoles.Family, "pool:family", " "));
@@ -3755,7 +3755,7 @@ internal static class Program
         Assert(namingTests.Contains("lexicon:society.roles.king\", lang, out error), \"D206")
             || namingTests.Contains("D206：头衔归 Titles.json"),
             "Unity EditMode tests pin the D206 decision that king is not a naming-space concept"); _wiring++;
-        Assert(laethis.titleForms != null && laethis.titleForms.Count == 1, "Laethis carries exactly one title form for now: " + (laethis.titleForms == null ? 0 : laethis.titleForms.Count));
+        Assert(laethis.titleForms != null && laethis.titleForms.Count == 15, "D212: Laethis carries all 15 title forms: " + (laethis.titleForms == null ? 0 : laethis.titleForms.Count));
         SemanticConceptCatalog.Reset();
         NameFormatArchetypeCatalog.Reset();
     }

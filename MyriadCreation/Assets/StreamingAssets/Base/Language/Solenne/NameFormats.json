@@ -1,0 +1,113 @@
+{
+  "languageId": "solenne_lang",
+  "formats": [
+    {
+      "formatId": "solenne.person.male",
+      "archetypeId": "person.family_given",
+      "languageId": "solenne_lang",
+      "scope": "person",
+      "gender": "male",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "family",
+          "source": "pool:family",
+          "required": true,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "given",
+          "source": "pool:given",
+          "required": true,
+          "separator": "",
+          "gender": "male",
+          "maxCount": 1
+        }
+      ]
+    },
+    {
+      "formatId": "solenne.person.female",
+      "archetypeId": "person.family_given",
+      "languageId": "solenne_lang",
+      "scope": "person",
+      "gender": "female",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "family",
+          "source": "pool:family",
+          "required": true,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "given",
+          "source": "pool:given",
+          "required": true,
+          "separator": "",
+          "gender": "female",
+          "maxCount": 1
+        }
+      ]
+    },
+    {
+      "formatId": "solenne.settlement.generic",
+      "archetypeId": "settlement.lexeme_suffix",
+      "languageId": "solenne_lang",
+      "scope": "settlement",
+      "gender": "any",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "item",
+          "source": "scope:settlement",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "epithet",
+          "source": "place:primary",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
+    },
+    {
+      "formatId": "solenne.goods.generic",
+      "archetypeId": "goods.lexeme_origin",
+      "languageId": "solenne_lang",
+      "scope": "goods",
+      "gender": "any",
+      "primary": true,
+      "separator": " ",
+      "slots": [
+        {
+          "role": "item",
+          "source": "goods:primary",
+          "required": true,
+          "separator": "",
+          "gender": "any",
+          "maxCount": 1
+        },
+        {
+          "role": "epithet",
+          "source": "goods:origin",
+          "required": false,
+          "separator": " ",
+          "gender": "any",
+          "maxCount": 1
+        }
+      ]
+    }
+  ]
+}

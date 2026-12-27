@@ -1,0 +1,95 @@
+{
+  "languageId": "solenne_lang",
+  "sampleWords": [
+    "urbs（城邑）",
+    "portus（海港）",
+    "castrum（堡垒）",
+    "marca（边区）",
+    "villa（家园）"
+  ],
+  "placeSuffixes": [
+    {
+      "semantic": "city",
+      "word": "polis"
+    },
+    {
+      "semantic": "port",
+      "word": "portus"
+    },
+    {
+      "semantic": "fort",
+      "word": "castrum"
+    },
+    {
+      "semantic": "region",
+      "word": "marca"
+    },
+    {
+      "semantic": "home",
+      "word": "villa"
+    }
+  ],
+  "titleForms": [
+    {
+      "titleId": "title_emperor",
+      "word": "Imperator"
+    },
+    {
+      "titleId": "title_king",
+      "word": "Rex"
+    },
+    {
+      "titleId": "title_vassal_king",
+      "word": "Subrex"
+    },
+    {
+      "titleId": "title_khagan",
+      "word": "Khaganus"
+    },
+    {
+      "titleId": "title_khan",
+      "word": "Khanus"
+    },
+    {
+      "titleId": "title_basileus",
+      "word": "Basileus"
+    },
+    {
+      "titleId": "title_duke",
+      "word": "Dux"
+    },
+    {
+      "titleId": "title_marquis",
+      "word": "Marchio"
+    },
+    {
+      "titleId": "title_count",
+      "word": "Comes"
+    },
+    {
+      "titleId": "title_baron",
+      "word": "Baro"
+    },
+    {
+      "titleId": "title_zhuhou",
+      "word": "Princeps"
+    },
+    {
+      "titleId": "title_qingdafu",
+      "word": "Patricius"
+    },
+    {
+      "titleId": "title_prefect",
+      "word": "Praefectus"
+    },
+    {
+      "titleId": "title_magistrate",
+      "word": "Magistratus"
+    },
+    {
+      "titleId": "title_gov_general",
+      "word": "Legatus"
+    }
+  ],
+  "titlePattern": "{base} {title}"
+}

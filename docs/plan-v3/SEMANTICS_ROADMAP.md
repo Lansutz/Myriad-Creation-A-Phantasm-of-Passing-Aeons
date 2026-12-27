@@ -1,12 +1,13 @@
-# 语义—命名后续路线图（D211 后，2026-12-27）
+# 语义—命名后续路线图（D212 后，2026-12-27）
 
 > 依据 `DESIGN_CHARTER.md`：原则 5 反抽象数值、原则 6 数据驱动；每批必须「读码 → 测试 → 实现 → 全绿 → DECISIONS/PROJECT → 提交推送」，不达全绿不开下一批。本文件是计划，不是已完成事实；每完成一批在 `DECISIONS.md` 记 D 编号后回填状态。
 
-## 已完成基线（截至 D211）
+## 已完成基线（截至 D212）
 
 - 语义目录 293 概念 / 86 可命名（29.4% < 60%）：神格 `society.belief.nature.*` 48 叶、神职 `society.belief.office.*` 60 叶、主保对象 `society.belief.patronage.*` 25 叶；`Deity{officeConceptId, natureConceptId, patronageConceptId, importance}`。
 - 姓名格式原型 16 条（14 条 person + `settlement.lexeme_suffix` + `goods.lexeme_origin`），类型学样本 36 个，`archetypeId` + `NameFormatArchetypeCatalog.Matches` + `ValidateFormat` 校验；Laethis 词库 84 条、格式 4 条（2 person + settlement + goods）。
-- 验证器 v33–v41 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`。
+- 验证器 v33–v42 通过；v39 `RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157`；v40 `FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165`；v41 `NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v42 `MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions=9525 wiring=167`。
+- D212 已完成：新增 `Palimar`（`palimar_lang` 海岛语）与 `Solenne`（`solenne_lang` 古典语）两个真数据语言包（各 84 词位、4 格式、5 地点后缀、20/20/20/15 姓名地点池）；三语言 15 个头衔 `titleForms` 全部补齐（15×3=45 条，`{title}`/`{base}` 模式不变）；`CharacterSaveData` 持久化 `nameFamilyFirst/nameDisplaySeparator` 且旧档默认不重命名；`MOD_SEMANTICS_MERGE.md`、`NAME_SAVE_MIGRATION.md` 与语义合并示例；A2 1587。
 - D211 已完成：`AnchorGenerator` 去硬编码并以注入解析器接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源与 `item` 角色；新增 `GoodsNaming` 及 `goods`/`settlement` 格式原型，`DynamicGoodsRegistry` 可选接入；Laethis 补 43 个 goods 词形（41→84）；原型目录 Mod 覆盖告警；A2 1571。
 - D210 已完成：家庭上下文（父母名姓、同辈已用名、姓继承/父称姓生成）、派生方式 `none/suffix/root/truncate` + `LexemeDef.alternateForms`（`Lexicon.csv` 第 4 列后向兼容）、姓前式显示（`GetDisplayStyle` + `CharacterData.fullName`）、样本 32→36（冰岛属格基形 Jónsson、俄语家庭父称、汉语姓前、俄语昵称 Саша）。
 - D209 已完成：宗教上下文（`NameGrammarContext` 四字段、`PersonNaming.ApplyFaithContext`、`CharacterManager.FaithResolver/BuildNameContext`、`GameWorld` 注入）、`office:`/`nature:` 神名语素（仅 compound、叶子、须匹配主神神职/神格、Laethis 词库 41 行、命名空间仍 86）、原型兼容、样本 30→32、EditMode 增测试。
@@ -31,15 +32,19 @@
 - **设计**：先读 `AnchorGenerator` 与 v2/v3/v4 旧测试的期望，改为 `NameGrammar.Generate(scope, rng, ctx)` + `SemanticConceptCatalog.GetByScope`；物产名 = 词库词形 + 可选产地/品质后缀（`NameFormats.json` 增 `goods` scope 格式与 archetype `goods.*`——若需要新增原型，先做消费者再补原型，避免无消费者的抽象）；v41 验证器覆盖「旧硬编码名不再出现」「每类 goods 概念可生成合法名字」「Mod 覆盖原型文件后告警」。
 - **风险**：旧测试可能依赖硬编码名字，需按测试语义更新期望而非放宽断言。
 
-## D212 其余语言、其余头衔词形与 Mod/存档
+## D212 其余语言、其余头衔词形与 Mod/存档【已完成】
+
+> 完成记录（2026-12-27）：v42 Debug/Release 9525＋167；v33–v41 Debug/Release 全过；A2 1587；详见 `DECISIONS.md` D212 与 `verifier/v42/ACCEPTANCE.md`。
 
 - **目标**：把 Laethis 之外至少 2 个语言包做成真数据（如古典语/海岛语），补全 15 个头衔的 `titleForms` 与 14 个近义词位；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略文档（旧中文占位名与旧池名原样保留，不重命名）。
 - **验收**：v42 验证器；每个语言包必须有 `NameFormats.json` 至少 1 个 person 格式 + archetype 校验通过；Mod 合并 schema 文档进 `docs/`。
+- **完成情况**：新增 2 个完整语言包（各含 2 个人名格式 + settlement + goods，共 4 格式，全部通过 archetype 校验）；15 个头衔词形补全；`docs/plan-v3/MOD_SEMANTICS_MERGE.md` 与 `docs/plan-v3/NAME_SAVE_MIGRATION.md` 已写；旧档显示字段持久化；v42 + v35–v41 同步 + EditMode 2 测试。未验收项（真实 Unity/存档往返/WebGL/独立复核）转 D213。
 
 ## D213 真实 Unity / 发布验收与独立复核
 
 - **目标**：COMPILE_OK、EditMode、PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核；把 D202–D212 的「未验收」逐条关闭或明确延期。
-- **前置**：D209–D212 全部 core verifier 全绿，工作区干净并已推送。
+- **前置**：D209–D212 全部 core verifier 全绿，工作区干净并已推送（已满足）。
+- **待收口**：两新语言包尚未绑定文化；Mod 合并无删除语法；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL 与独立复核。
 
 ## 执行顺序与理由
 

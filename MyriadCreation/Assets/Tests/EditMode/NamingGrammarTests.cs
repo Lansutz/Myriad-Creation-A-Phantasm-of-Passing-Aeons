@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.Generation;
@@ -1100,6 +1101,93 @@ namespace MyriadCreation.Tests.EditMode
             CollectionAssert.IsEmpty(errors);
             Assert.AreEqual(first, second, "D211：同 seed 聚落名应确定性一致");
             Assert.IsTrue(first.EndsWith("stead"), "D211：聚落名应拼上语境指定的地点后缀词，实际：" + first);
+        }
+
+        [Test]
+        public void MultiLanguagePacks_LoadAndCompleteTitleForms()
+        {
+            SemanticConceptCatalog.Initialize(StreamingRoot);
+            NameFormatArchetypeCatalog.Initialize(StreamingRoot);
+            var index = new ContentDefinitionIndex();
+            index.Initialize(StreamingRoot, ContentDefinitionIndex.InnovationFallbackGroups.Default);
+            Assert.AreEqual(3, index.Languages.Count, "D212：基础语言包应为 Laethis + Palimar + Solenne");
+
+            foreach (string id in new[] { "laethis_lang", "palimar_lang", "solenne_lang" })
+            {
+                LanguageDef lang;
+                Assert.IsTrue(index.Languages.TryGetValue(id, out lang), "缺少语言包 " + id);
+                Assert.AreEqual(15, lang.titleForms.Count, id + " 应包含 15 个头衔词形");
+                var titleIds = new HashSet<string>();
+                var titleWords = new HashSet<string>();
+                foreach (TitleFormDef form in lang.titleForms)
+                {
+                    Assert.IsFalse(string.IsNullOrEmpty(form.titleId), id + " 头衔 id 不得为空");
+                    Assert.IsFalse(string.IsNullOrEmpty(form.word), id + " 头衔词形不得为空：" + form.titleId);
+                    Assert.IsTrue(titleIds.Add(form.titleId), id + " 头衔 id 重复：" + form.titleId);
+                    Assert.IsTrue(titleWords.Add(form.word), id + " 头衔词形重复：" + form.word);
+                }
+                Assert.AreEqual(4, lang.nameFormats.Count, id + " 应包含 2 个人名 + 聚落 + 物产格式");
+                foreach (NameFormatDef format in lang.nameFormats)
+                {
+                    CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, lang), id + " 格式应合法：" + format.formatId);
+                }
+                Assert.IsTrue(PersonNaming.HasPersonFormat(lang), id + " 应有人名格式");
+                Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(lang, 0, 212, 1, 7)), id + " 男性取名应非空");
+                Assert.IsFalse(string.IsNullOrEmpty(PersonNaming.GenerateNamePart(lang, 1, 212, 1, 8)), id + " 女性取名应非空");
+                string goods = GoodsNaming.Generate(lang, "economy.metal.gold", new Random(212), out var goodsErrors);
+                CollectionAssert.IsEmpty(goodsErrors, id + " 物产命名应合法");
+                Assert.IsFalse(string.IsNullOrEmpty(goods), id + " 物产命名应非空");
+            }
+
+            LanguageDef laethis;
+            LanguageDef palimar;
+            LanguageDef solenne;
+            index.Languages.TryGetValue("laethis_lang", out laethis);
+            index.Languages.TryGetValue("palimar_lang", out palimar);
+            index.Languages.TryGetValue("solenne_lang", out solenne);
+            Assert.AreEqual("Rik X", TitleNaming.ComposeRulerTitle("X", "title_king", "王", laethis), "D212：Laethis 头衔前置式");
+            Assert.AreEqual("Ariki X", TitleNaming.ComposeRulerTitle("X", "title_king", "王", palimar), "D212：Palimar 头衔前置式");
+            Assert.AreEqual("X Imperator", TitleNaming.ComposeRulerTitle("X", "title_emperor", "皇帝", solenne), "D212：Solenne 基名前置式");
+            Assert.IsTrue(PersonNaming.GetDisplayStyle(solenne, true, out bool solenneFamilyFirst, out string solenneSeparator), "D212：Solenne 显示风格可解析");
+            Assert.IsTrue(solenneFamilyFirst, "D212：Solenne 采用姓前显示");
+            Assert.AreEqual(" ", solenneSeparator);
+            Assert.IsTrue(PersonNaming.GetDisplayStyle(palimar, true, out bool palimarFamilyFirst, out _), "D212：Palimar 显示风格可解析");
+            Assert.IsFalse(palimarFamilyFirst, "D212：Palimar 采用名先显示");
+        }
+
+        [Test]
+        public void ModSemanticOverlay_MergesByConceptId()
+        {
+            string tempRoot = Path.Combine(Path.GetTempPath(), "myriad_mod_test_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(tempRoot, "Base/Language"));
+                Directory.CreateDirectory(Path.Combine(tempRoot, "Mods/Language"));
+                File.Copy(Path.Combine(StreamingRoot, "Language", "SemanticConcepts.json"),
+                    Path.Combine(tempRoot, "Base/Language", "SemanticConcepts.json"));
+                string modJson = "{\"artifact\":\"myriad-creation.semantic-concepts-mod-example\",\"version\":1,\"concepts\":["
+                    + "{\"conceptId\":\"quality.great\",\"parentId\":\"quality\",\"semanticField\":\"quality\",\"gloss\":\"大（Mod 合并）\",\"anchorKind\":\"epithet\",\"anchorId\":\"epithet_great\",\"nameScopes\":[\"person\",\"dynasty\",\"polity\"],\"nameWeight\":6},"
+                    + "{\"conceptId\":\"quality.serenity\",\"parentId\":\"quality\",\"semanticField\":\"quality\",\"gloss\":\"宁静\",\"anchorKind\":\"\",\"anchorId\":\"\",\"nameScopes\":[],\"nameWeight\":0}]}";
+                File.WriteAllText(Path.Combine(tempRoot, "Mods/Language", "SemanticConcepts.json"), modJson);
+                SemanticConceptCatalog.Initialize(tempRoot);
+                Assert.AreEqual(294, SemanticConceptCatalog.Count, "D212：Mod 合并后保留 293 个基础概念并新增 1 个");
+                SemanticConceptDef great;
+                SemanticConceptDef serenity;
+                Assert.IsTrue(SemanticConceptCatalog.TryGet("quality.great", out great), "被覆盖概念应可读取");
+                StringAssert.Contains("Mod 合并", great.gloss, "D212：同 conceptId 的 Mod 条目应覆盖基础条目");
+                Assert.IsTrue(SemanticConceptCatalog.TryGet("quality.serenity", out serenity), "Mod 新增概念应可读取");
+                Assert.IsFalse(SemanticConceptCatalog.IsNameable("quality.serenity"), "D212：Mod 新增概念无锚点不得进入命名空间");
+                Assert.AreEqual(0, serenity.nameScopes.Count);
+                Assert.AreEqual(0, serenity.nameWeight);
+            }
+            finally
+            {
+                SemanticConceptCatalog.Reset();
+                if (Directory.Exists(tempRoot))
+                {
+                    Directory.Delete(tempRoot, true);
+                }
+            }
         }
     }
 }

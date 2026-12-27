@@ -3131,7 +3131,7 @@ internal static class Program
         string sourceError;
         Assert(NameGrammar.ValidateSource("compound:lexicon:quality.glory+title:title_king", laethis, out sourceError),
             "compound of a Laethis lexeme and the Laethis title word validates: " + sourceError);
-        Assert(!NameGrammar.ValidateSource("title:title_duke", laethis, out sourceError), "language without a title form rejects that title source");
+        Assert(!NameGrammar.ValidateSource("title:title_missing_form", laethis, out sourceError), "language without a title form rejects that title source");
         Assert(NameGrammar.ValidateSource("title:title_king", laethis, out sourceError), "Laethis carries a title word (Rik) usable inside names: " + sourceError);
         Assert(NameGrammar.ValidateSource("compound:lexicon:quality.great+lexicon:quality.glory+lexicon:quality.freedom+lexicon:economy.metal.gold", laethis, out sourceError),
             "compound supports up to four segments: " + sourceError);

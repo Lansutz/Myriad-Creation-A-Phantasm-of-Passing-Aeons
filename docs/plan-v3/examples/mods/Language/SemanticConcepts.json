@@ -1,0 +1,30 @@
+{
+  "artifact": "myriad-creation.semantic-concepts-mod-example",
+  "version": 1,
+  "concepts": [
+    {
+      "conceptId": "quality.great",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "大（Mod 合并示例：按 conceptId 覆盖基础条目的释义）",
+      "anchorKind": "epithet",
+      "anchorId": "epithet_great",
+      "nameScopes": [
+        "person",
+        "dynasty",
+        "polity"
+      ],
+      "nameWeight": 6
+    },
+    {
+      "conceptId": "quality.serenity",
+      "parentId": "quality",
+      "semanticField": "quality",
+      "gloss": "宁静（Mod 新增概念示例：无模拟锚点，不进入命名空间）",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    }
+  ]
+}

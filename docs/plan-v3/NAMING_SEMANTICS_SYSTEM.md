@@ -193,6 +193,14 @@
 - **内容与原型**：Laethis `Lexicon.csv` 41→84（补 43 个 goods 概念词形）；`NameFormats.json` 增 `laethis.settlement.generic`（`scope:settlement` + `place:primary`）与 `laethis.goods.generic`（`goods:primary` + 可选 `goods:origin`）；`NameFormatArchetypes.json` 增 `settlement.lexeme_suffix`、`goods.lexeme_origin`（14→16）；`NameFormatArchetypeCatalog` 对 Mod 覆盖同名原型 `Debug.LogWarning`。
 - **验证**：`verifier/v41/NonPersonNamingCoreCheck`（Debug／Release）`NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166`；v33–v40 同步全过；16 个工程 Debug 全过；A2 `files=15 asmdefs=19 guids=1571`；EditMode `NamingGrammarTests` 增 `GoodsNaming_AllGoodsConcepts_GenerateValidNames_WithOptionalOrigin`、`SettlementFormat_GeneratesViaSemanticScopeAndPlaceSuffix`。
 
+## 5.12 多语言包、头衔词形补全、Mod 语义合并与旧档姓名迁移（D212）
+
+- **两个真数据语言包**：新增 `Base/Language/Palimar/`（`palimar_lang`，海岛语）与 `Base/Language/Solenne/`（`solenne_lang`，古典语）。两包各含 `Language.json`、`NameFormats.json`、`Lexicon.csv`、男女名/家姓/城名 4 个池（20/20/20/15）、5 个地点后缀，并各自覆盖 84 个概念词位（含全部 53 个 goods 概念）。Palimar 采用开音节 2–3 音节词形，`person.given_family` 名先显示（`{title} {base}`）；Solenne 采用闭音节/词尾屈折感词形，`person.family_given` 姓前显示（`{base} {title}`）。两者均为虚构架空语言内容，不宣称对应现实语系；`languageId` 排在 `laethis_lang` 之后，不改变 D211 默认最小 id 的语言选择。
+- **15 个头衔词形**：Laethis / Palimar / Solenne 各补齐 `Titles.json` 的 15 个 `titleId` 对应 `titleForms`（每语言 15 条、唯一、无空白）。Laethis 保留 `Rik`；Palimar 如 `Ariki`、`Alinui`；Solenne 如 `Rex`、`Imperator`。`TitleNaming` 不改代码，继续按 `titlePattern` 拼装，缺词形时回退 `Titles.titleName` 与语言模式。
+- **旧存档姓名迁移**：`CharacterSaveData` 增 `nameFamilyFirst`（默认 false）与 `nameDisplaySeparator`（默认 `" "`），`FromCharacter`/`ToCharacter` 捕获和恢复；旧档缺字段按默认「名 姓」显示，`firstName/lastName` 原样保留，不重命名、不按新语言/新语义目录回写。旧中文占位名、旧池名、D211 `settlement_<anchorId>` 占位名均不改写。详见 `NAME_SAVE_MIGRATION.md`。
+- **Mod 语义合并**：`SemanticConceptCatalog.Initialize` 先读 Base 再读 Mods，同 `conceptId` 覆盖、新 id 追加；无删除/tombstone；命名空间白名单（真实锚点 + 非空 `nameScopes` + 1..10 权重）不可绕过；Mod 只影响后续生成，不改已存姓名。示例与协议见 `MOD_SEMANTICS_MERGE.md` 和 `examples/mods/Language/SemanticConcepts.json`。
+- **验证**：`verifier/v42/MultiLanguageModSaveCoreCheck`（Debug／Release）`MULTI_LANGUAGE_MOD_SAVE_CORE_CHECK_OK assertions=9525 wiring=167`；v33–v41 Debug／Release 全过；A2 `files=15 asmdefs=19 guids=1587`；EditMode `NamingGrammarTests` 增 `MultiLanguagePacks_LoadAndCompleteTitleForms`、`ModSemanticOverlay_MergesByConceptId`；v35–v41 的头衔负例同步改用未知 id `title_missing_form`、Laethis `titleForms.Count` 1→15。
+
 ## 6. 边界与后续
 
 已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
@@ -211,6 +219,8 @@
 
 已关闭（D211）：`AnchorGenerator` 去硬编码并注入 `NameResolver` 接 `NameGrammar.Generate(scope)`；`NameGrammar` 增 `scope:`/`goods:`/`place:` 来源、`Generate(scope,...)` 与 `item` 角色；新增 `GoodsNaming`、`goods`/`settlement` 格式与两条原型（14→16）；Laethis 词库补 43 个 goods 词形（41→84）、格式 2→4；`DynamicGoodsRegistry` 可选接入；原型目录 Mod 覆盖告警；v41 与 v33–v40 同步全过。
 
+已关闭（D212）：`Palimar`/`Solenne` 两个真数据语言包（各 84 词位、4 格式、15 城名/20 男名/20 女名/20 家姓、5 地点后缀）；三语言 15 个头衔 `titleForms` 与模式；`CharacterSaveData` 姓名显示字段持久化与 `NAME_SAVE_MIGRATION.md`；`MOD_SEMANTICS_MERGE.md` 与合并示例；v42、v35–v41 同步与 EditMode 2 测试。
+
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
 1. ~~`AnchorGenerator.GenerateName` 切到同一套语义命名~~（D211 已完成）；生成期按文化归属命名仍待后续（当前取语言 id 最小者）。
@@ -219,5 +229,5 @@
    3b. 神格/神职/主保语义与姓名接线已完成（D207–D209：神格 48 叶、神职 60 叶、主保 25 叶；`Deity{officeConceptId,natureConceptId,patronageConceptId,importance}`；`office:`/`nature:` 神名语素进入姓名语法并受宗教上下文约束）；**仍缺**：完整神祇群/节日/圣徒列表、`patronage` 在姓名/称谓中的消费者、`SaintDef` 主保字段。
 4. 人物名的家庭上下文：D210 已由 `Procreate` 把父/母名姓与同辈已用名写入上下文，父称/母称/继承家姓/父称姓可消费；**仍缺**：命名避讳字的真实内容来源（`LanguageDef`/文化暂无避讳表，`tabooCharacters` 只能由调用方显式提供）。
 5. `CharacterData.fullName` 已支持按语言主格式姓前显示（D210，`nameFamilyFirst`/`nameDisplaySeparator`，不改存储字段）；`goods` 物产命名已由 `GoodsNaming` 与 `DynamicGoodsRegistry` 可选路径提供（D211）；**仍缺**：王朝/政体/氏族命名、库存/市场专名展示与产地词真实来源。
-6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
+6. ~~其他语言、15 个头衔词形、Mod 语义合并样例、旧存档名字迁移策略~~（D212 已完成）：`Palimar`/`Solenne` 两语言包、三语言 15 头衔词形、`MOD_SEMANTICS_MERGE.md`、`NAME_SAVE_MIGRATION.md`。**仍缺**：语言包绑定文化（目前文化仍只有 Laethis）；Mod 删除/tombstone 语法；两新语言的真实文化/历史地方词扩充。
 7. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。
