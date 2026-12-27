@@ -214,3 +214,27 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 
 未做：其他神祇（天使、圣徒、善神群、佛菩萨、道教三清群）、节日表、神祇与神话结构、各语言对神名的词形；`society.belief.divine` 仍只锚 `religion:100`（唯一锚点未变），神名进入姓名语法（theophoric 用词）留待后续切片。
 
+## 20. 姓名格式原型库与神职/神格语义（D207，2026-12-27）
+
+### 20.1 从样本到抽象格式（原型库的设计依据）
+
+- 用户指出：D205/D206 的 22 组文明 28 个样本只是「样本库」，系统要的是从它们中间抽象出来、可供自生成与架空直接复用的**格式**。D207 把「槽位角色序列 + 来源形状 + 必填/重复/后缀许可 + 语义词约束」抽成 14 条 `NameFormatArchetypes.json` 原型（单名式、双词干复合式、神名祈愿式、本名+父名式、父名前置式、本名+父称+家姓式、世系链+籍贯式、本名+家姓式、姓前式、姓前+复合名式、姓+行辈字+复合名式、三名式、本名+绰号式、双家姓式），具体语言格式用 `archetypeId` 声明所落原型并由 `NameFormatArchetypeCatalog.Matches` 逐槽核对；样本退居「原型的实例」，v37 断言 14 条原型每条至少被 1 个样本实例化。
+- 原型的来源不是新造：它们是对既有 §17 类型学（单干/双词干、神名式/句子式/祈愿式、多成分制与父名制、历法名、绰号→姓）与 D206 后缀/头衔词形样本的归类；唯一新增样本是西班牙双家姓（`given + kin:father.family + kin:mother.family`，与 v33 合成格式一致），依据沿用 §17.3 的西葡双姓来源。置信度：中高（类型学归类，非单一文献定论）。
+
+### 20.2 神职/神格分类与宗教系统盘点
+
+- **D207 先盘点现有宗教系统**：`ReligionDef` 字段（religionId / religionName / 层级与传承 / nodeType / worldview / founder / orthodoxy / isFolkDefault / virtues / sins / headName / riteHeadName / communionName / isMainstreamTradition / liturgicalLanguage / scripturalLanguage / selectedDoctrines / orthodoxyTenets / orthodoxyExclusions / requiredInnovations / rites / riteFamily / school / color）；`FaithSystem` 运行态字段（type: FaithType / deities / chiefDeity / doctrines / rituals / taboos / orgType / highPriestCharacterId / virtues / sins / hierarchyTitles / fervor …）；`Deity` 结构（D206：name, domain, importance, symbol, festivals）；`SaintDef`（saintId / linkedCharacterId / saintName / domain / faithId / canonizationPiety）；`Doctrines.json` 61 个选项、7 个 pillar（ethics 18 / doctrine 16 / customs 9 / institution 6 / ritual 5 / experience 4 / material 3）；`FaithType` 枚举 7 值（Animistic / Polytheistic / Henotheistic / Monotheistic / Pantheistic / Atheistic / Cosmic）——**此前全仓无任何内容给它赋值**，`FaithSystem.type` 恒为默认 Polytheistic；`worldview` 是 10 种自由文本（一神 / 一神（合性论）/ 一神（二性论）/ 非神论 / 无神论/非神论 / 祭祀型 / 二元论 / 泛灵/多神 / mana / 空）。
+- **神职/神格的分类词汇**：比较宗教里的神祇类型学（至高神、天空/风暴/太阳神、地母/丰产、战神、智慧神、冥神、命运/时间…）可追溯至 Stith Thompson 母题索引的神祇分类（A100–A199 神祇通类、A210 天空神、A220 太阳神、A280–A287 天气/风暴/风/雷雨神、A310 冥界神、A401 地母…），Wikipedia「List of deities by classification」条整理了该索引框架（http://www.shturl.cc/3897848be4c96abb7325a764e2a2dfc3）；Gettysburg College 课程读本「Deity Types」列出跨文化的原型神格（supreme being / great goddess / thunder-god / dying god…，http://public.gettysburg.edu/~cfee/DIS/DIS-Vikings-in-Britain/Vikings-Complete-Course-Readings/GHK%2075-99;111-124;139-145.pdf）；Cambridge 论文亦把神祇按「宇宙大力的神 / 社会生活的神」两类归纳（https://www.cambridge.org/core/services/aop-cambridge-core/content/view/4F7160F6A8F7364BFB1E278B09E70C54/S0392192100305879a.pdf/adaptation_of_foreign_religious_influences_in_prespanish_mexico.pdf）。据此在语义目录 `society.belief.office` 下设立 18 个非具名神格概念：creator / sovereign / lawgiver / judge / savior / wisdom / light / time / fate / storm / sun / sea / war / fertility / death / healing / craft / fire。置信度：中（词汇表是类型学框架，不是「某神必属某格」的断言）。
+
+### 20.3 复核 D206 的神祇依据（用户要求「验证之前查的」）
+
+- **阿胡拉·马兹达 = 智慧之主**：Encyclopaedia Iranica「AṦA」条开篇即称 Gāθā 中的阿胡拉·马兹达为 “Lord Wisdom”（https://iranicaonline.org/articles/asa-means-truth-in-avestan）；哥廷根大学伊朗学页作 “the Wise Lord / Lord Wisdom” 并述其创世（https://www.uni-goettingen.de/de/164934.html）；Dhalla《History of Zoroastrianism》述其为创世主与智慧之主（https://avesta.org/dhalla/dhalla1.htm）。→ D207 神格：**wisdom（主）+ light + creator**。置信度：高。
+- **祖尔万 = 时间**：Encyclopaedia Iranica「ZURVAN」条：“ancient Zoroastrian deity of Time”（https://iranicaonline.org/articles/zurvan-deity）；「ZURVANISM」条指出其为 Avesta 中的抽象神祇，同时提醒「独立祖尔万教派」的证据多为晚期/间接、学界有争议（https://iranicaonline.org/articles/zurvanism）。内容里 503 祖尔万派是既有 school 节点（文案自带「时间神祖尔万」），神格取 **time（主）+ fate**；**该派定性存疑已在正文标注，不把「祖尔万派是独立宗教」写成定论**。置信度：中。
+- **昊天上帝 = 郊祀至上神**：中国宗教学术网论儒教祭祀制度（隋唐定名「昊天上帝」、至上神与「天命」主宰义，http://iwr.cssn.cn/yjly/rujiao/lw/200911/t20091110_3111441.html）；青松观《昊天上帝、天皇大帝和元始天尊》引《周礼·春官·大宗伯》「以禋祀祀昊天上帝」为祀典最高位（https://www.daoist.org/BookSearch(test)/list009/0170.pdf）；山东大学《汉代郊天礼中的「天帝」》述「天神之大者曰昊天上帝」（https://lhpqk.sdu.edu.cn/CN/PDF/10905）。→ 神格：**sovereign（至高主权/天命）**。置信度：高。
+- **明尊 = 光明之父 / 善界之主**：沿用 §19.3 的 Iranica Manicheism ii 与 Father of Greatness 条；「ZURVANISM」条并记「Father of Greatness 在中古波斯摩尼文献中有时亦称 Zurvan」，与「明尊有时与祖尔万相混」的既有认识一致。→ 神格：**light（主）+ sovereign**。置信度：中高。
+- **太上老君 / 基督教 / 伊斯兰 / 佛教非神论 / mana**：D206 依据（SEP Religious Daoism、姜生文、青松观 PDF）本轮未发现反证；本轮新增的映射是「神格」而非「神名」，太上老君的 creator + savior 是编者按「大道化身/教度」作的归格（置信度：中）。
+
+### 20.4 设计归约与内容改动
+
+- **去神名**：`Deity` 改为 `{ officeConceptId, importance }` 两字段；`ReligionDef` 以 `chiefDeityOffice`（神格概念 id）替代 `chiefDeity`，新增 `faithType`（承接既有 `FaithType` 枚举，并补 `Dualistic`）；`FaithSystem.chiefDeityOffice` 由 `GameWorld.Core` 复制，`faithSystem.type = value.faithType`。`Religions.json` 30 个 nodeType 0/1 条目改写为神格名单：基督教 12 条 → creator 1.0 + savior 0.8；伊斯兰 4 条 → creator 1.0 + sovereign 0.8 + lawgiver 0.6；佛教 4 条与原始崇拜/民间信仰 2 条 → 空名单；华夏祭祀/儒教 2 条 → sovereign 1.0；仙教 → creator 1.0 + savior 0.8；祆教/马兹达克 → wisdom 1.0 + light 0.8（+creator 0.6 仅正统根/正统派）；祖尔万派 → time 1.0 + fate 0.6；摩尼教 → light 1.0 + sovereign 0.7。`faithType`：基督教/伊斯兰 Monotheistic、佛教 Atheistic、华夏/儒教 Henotheistic、仙教 Polytheistic、祆教/祖尔万/马兹达克/摩尼 Dualistic、原始崇拜 Animistic、民间信仰 Polytheistic。
+- **命名空间不受影响**：神格概念全部 `nameScopes=[] / nameWeight=0 / 无锚点`（不具名）；语义目录 148→167（+19：`society.belief.office` 分类 + 18 神格），可命名仍 86（86×10 < 167×6），锚点分布不变。`society.belief.divine` 仍是唯一的祈愿式神名要素（`religion:100`），其 gloss 注明「神祇身份由神格概念承担」。

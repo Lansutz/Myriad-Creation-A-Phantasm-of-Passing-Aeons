@@ -132,6 +132,18 @@ public static class NameGrammar
 		{
 			errors.Add("人名格式必须恰好有一个 given 槽位（现有 " + givenSlots + "）");
 		}
+		// D207：声明了格式原型的，必须与原型目录一致（原型目录未加载时跳过，保持纯逻辑可测）。
+		if (!string.IsNullOrEmpty(format.archetypeId) && NameFormatArchetypeCatalog.IsLoaded)
+		{
+			if (!NameFormatArchetypeCatalog.Contains(format.archetypeId))
+			{
+				errors.Add("未知格式原型 " + format.archetypeId);
+			}
+			else if (!NameFormatArchetypeCatalog.Matches(format.archetypeId, format))
+			{
+				errors.Add("格式不符合原型 " + format.archetypeId);
+			}
+		}
 		return errors;
 	}
 

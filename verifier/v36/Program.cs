@@ -2400,7 +2400,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 148, "semantic inventory stays curated at 148 concepts (D206 dropped emperor/khagan), got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 167, "semantic inventory 148 → 167 (D207 added 19 divine-office concepts), got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -3529,19 +3529,33 @@ internal static class Program
         Assert(NameGrammar.ValidateFormat(blankSuffixFormat, suffixLang).Count > 0, "suffix containing whitespace is rejected at format validation");
         Assert(_typologySamples >= 28, "v36 typology library covers at least 28 samples including suffix-derived and East Asian formats, got " + _typologySamples);
 
-        // ── 5. 宗教神祇内容缺口：ReligionDef → FaithSystem 接线 + 各 faith 的主神 ──
+        // ── 5. 宗教神祇缺口：D207 起以神职/神格（office 概念）取代专名，ReligionDef → FaithSystem 接线 ──
         string religionDefSrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/ReligionDef.cs");
-        Assert(religionDefSrc.Contains("public string chiefDeity") && religionDefSrc.Contains("public List<Deity> deities"),
-            "ReligionDef declares chiefDeity and deities"); _wiring++;
+        Assert(religionDefSrc.Contains("public string chiefDeityOffice") && religionDefSrc.Contains("public List<Deity> deities") && religionDefSrc.Contains("public FaithType faithType"),
+            "ReligionDef declares chiefDeityOffice, deities and faithType"); _wiring++;
+        string deitySrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/Deity.cs");
+        Assert(deitySrc.Contains("public string officeConceptId") && deitySrc.Contains("public float importance") && !deitySrc.Contains("public string name"),
+            "Deity is keyed by office concept id + importance, not by a proper name"); _wiring++;
+        string faithTypeSrc = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Definitions/Faith/FaithType.cs");
+        Assert(faithTypeSrc.Contains("Dualistic"), "FaithType carries Dualistic for dualist religions"); _wiring++;
         string gameWorldCore = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.WorldState/GameWorld.Core.cs");
-        Assert(gameWorldCore.Contains("faithSystem.chiefDeity = value.chiefDeity") && gameWorldCore.Contains("faithSystem.deities.AddRange(value.deities)"),
-            "GameWorld.Core copies ReligionDef deity data into the runtime FaithSystem"); _wiring++;
+        Assert(gameWorldCore.Contains("faithSystem.type = value.faithType") && gameWorldCore.Contains("faithSystem.chiefDeityOffice = value.chiefDeityOffice")
+            && gameWorldCore.Contains("faithSystem.deities.AddRange(value.deities)"),
+            "GameWorld.Core copies faithType and deity offices into the runtime FaithSystem"); _wiring++;
         string faithSystemSrc = Read(root, "MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Faith/Runtime/FaithSystem.cs");
-        Assert(faithSystemSrc.Contains("public List<Deity> deities") && faithSystemSrc.Contains("public string chiefDeity"),
-            "FaithSystem keeps the deity fields"); _wiring++;
-        var chiefByFaith = new Dictionary<int, string>();
-        int withChief = 0, totalReligionEntries = 0;
-        using (JsonDocument religionDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(streaming, "Base", "Religion", "Religions.json"))))
+        Assert(faithSystemSrc.Contains("public List<Deity> deities") && faithSystemSrc.Contains("public string chiefDeityOffice") && !faithSystemSrc.Contains("public string chiefDeity;"),
+            "FaithSystem keeps the office-based deity fields"); _wiring++;
+
+        string religionsJson = Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Religion/Religions.json");
+        Assert(!religionsJson.Contains("\"chiefDeity\"") && !religionsJson.Contains("\"domain\"") && !religionsJson.Contains("\"symbol\""),
+            "D207: Religions.json no longer stores proper deity names/domains/symbols");
+        Assert(!religionsJson.Contains("雅威") && !religionsJson.Contains("安拉") && !religionsJson.Contains("太上老君")
+            && !religionsJson.Contains("阿胡拉·马兹达") && !religionsJson.Contains("明尊"),
+            "D207: invented/canonical deity names (YHWH/Allah/Lord Lao/Ahura Mazda/Father of Greatness) are out of the religion content (sect names such as 祖尔万派 and founder notes stay historical text)");
+        var chiefOfficeByFaith = new Dictionary<int, string>();
+        var faithTypeByFaith = new Dictionary<int, int>();
+        int withChiefOffice = 0, totalReligionEntries = 0, faithLayerEntries = 0;
+        using (JsonDocument religionDoc = JsonDocument.Parse(religionsJson))
         {
             foreach (JsonElement entry in religionDoc.RootElement.GetProperty("religions").EnumerateArray())
             {
@@ -3550,42 +3564,76 @@ internal static class Program
                 totalReligionEntries++;
                 if (nodeType != 0 && nodeType != 1)
                 {
-                    // 学派/宗派等非 faith 层节点不建运行态信仰，不要求神祇字段
                     continue;
                 }
-                Assert(entry.TryGetProperty("chiefDeity", out _) && entry.TryGetProperty("deities", out _),
-                    "D206: religion/faith entry declares chiefDeity/deities: " + id);
-                string chief = entry.GetProperty("chiefDeity").GetString() ?? "";
+                Assert(entry.TryGetProperty("chiefDeityOffice", out _) && entry.TryGetProperty("deities", out _) && entry.TryGetProperty("faithType", out _),
+                    "D207: religion/faith entry declares chiefDeityOffice/deities/faithType: " + id);
+                JsonElement ftEl = entry.GetProperty("faithType");
+                string chief = entry.GetProperty("chiefDeityOffice").GetString() ?? "";
                 JsonElement deities = entry.GetProperty("deities");
                 if (chief.Length > 0)
                 {
-                    withChief++;
-                    Assert(deities.GetArrayLength() >= 1 && deities[0].GetProperty("name").GetString() == chief,
-                        "deity roster leads with the chief deity: " + id);
-                    Assert(!string.IsNullOrEmpty(deities[0].GetProperty("domain").GetString()), "chief deity carries its domain: " + id);
+                    withChiefOffice++;
+                    Assert(deities.GetArrayLength() >= 1, "theistic entry carries an office roster: " + id);
+                    string topOffice = deities[0].GetProperty("officeConceptId").GetString() ?? "";
+                    Assert(topOffice == chief, "deity roster leads with the chief office: " + id);
+                    Assert(Math.Abs(deities[0].GetProperty("importance").GetSingle() - 1f) < 0.001f, "chief office weighs 1.0: " + id);
+                    float previous = 1f;
+                    for (int i = 0; i < deities.GetArrayLength(); i++)
+                    {
+                        JsonElement deity = deities[i];
+                        int propertyCount = 0;
+                        foreach (JsonProperty property in deity.EnumerateObject())
+                        {
+                            propertyCount++;
+                            Assert(property.Name == "officeConceptId" || property.Name == "importance",
+                                "deity entry carries only officeConceptId + importance (no name/domain/symbol/festivals): " + id + "." + property.Name);
+                        }
+                        Assert(propertyCount == 2 && deity.TryGetProperty("officeConceptId", out _) && deity.TryGetProperty("importance", out _),
+                            "deity entry is exactly officeConceptId + importance: " + id);
+                        string office = deity.GetProperty("officeConceptId").GetString() ?? "";
+                        Assert(office.StartsWith("society.belief.office.", StringComparison.Ordinal) && SemanticConceptCatalog.Contains(office),
+                            "deity office resolves into the semantic catalog: " + id + " → " + office);
+                        Assert(!SemanticConceptCatalog.IsNameable(office), "divine-office concepts stay out of the naming space: " + office);
+                        float importance = deity.GetProperty("importance").GetSingle();
+                        Assert(importance > 0f && importance <= 1f + 0.0001f, "importance within (0,1]: " + id);
+                        Assert(importance <= previous + 0.0001f, "deity offices stay ordered by importance: " + id);
+                        previous = importance;
+                    }
                 }
                 else
                 {
-                    Assert(deities.GetArrayLength() == 0, "non-theistic / mana faiths keep an empty deity roster: " + id);
+                    Assert(deities.GetArrayLength() == 0, "non-theistic / mana faiths keep an empty office roster: " + id);
                 }
+                chiefOfficeByFaith[id] = chief;
+                faithTypeByFaith[id] = ftEl.GetInt32();
                 if (nodeType == 1)
                 {
-                    chiefByFaith[id] = chief;
+                    faithLayerEntries++;
                 }
             }
         }
         Assert(totalReligionEntries == 45, "religion library stays at 45 entries: " + totalReligionEntries);
-        Assert(chiefByFaith.Count == 23, "faith-level entries: " + chiefByFaith.Count);
-        Assert(withChief == 24, "religion entries carrying a chief deity (7 roots + 17 theistic faiths): " + withChief);
-        Assert(chiefByFaith[104] == "雅威" && chiefByFaith[105] == "雅威" && chiefByFaith[102] == "雅威" && chiefByFaith[103] == "雅威" && chiefByFaith[120] == "雅威",
-            "Christian faiths share YHWH as chief deity");
-        Assert(chiefByFaith[201] == "安拉" && chiefByFaith[202] == "安拉" && chiefByFaith[203] == "安拉", "Islamic faiths share Allah as chief deity");
-        Assert(chiefByFaith[301] == "" && chiefByFaith[302] == "" && chiefByFaith[303] == "",
-            "Buddhist schools stay non-theistic (empty chief deity by design)");
-        Assert(chiefByFaith[401] == "昊天上帝" && chiefByFaith[403] == "太上老君", "Chinese faiths: Shangdi for Ruism, Lord Lao for the immortal tradition");
-        Assert(chiefByFaith[501] == "阿胡拉·马兹达" && chiefByFaith[503] == "祖尔万" && chiefByFaith[504] == "阿胡拉·马兹达",
-            "Iranian faiths: Ahura Mazda for orthodoxy and Mazdakism, Zurvan for Zurvanism");
-        Assert(chiefByFaith[601] == "", "generic folk religion holds no single canonical deity");
+        Assert(faithLayerEntries == 23 && chiefOfficeByFaith.Count == 30, "faith-level entries: " + faithLayerEntries + ", root+faith entries: " + chiefOfficeByFaith.Count);
+        Assert(withChiefOffice == 24, "religion entries carrying a chief office (7 roots + 17 theistic faiths): " + withChiefOffice);
+        Assert(chiefOfficeByFaith[104] == "society.belief.office.creator" && chiefOfficeByFaith[105] == "society.belief.office.creator"
+            && chiefOfficeByFaith[102] == "society.belief.office.creator" && chiefOfficeByFaith[103] == "society.belief.office.creator"
+            && chiefOfficeByFaith[120] == "society.belief.office.creator", "Christian faiths share the creator office");
+        Assert(chiefOfficeByFaith[201] == "society.belief.office.creator" && chiefOfficeByFaith[202] == "society.belief.office.creator"
+            && chiefOfficeByFaith[203] == "society.belief.office.creator", "Islamic faiths share the creator office");
+        Assert(chiefOfficeByFaith[301] == "" && chiefOfficeByFaith[302] == "" && chiefOfficeByFaith[303] == "",
+            "Buddhist schools stay non-theistic (empty office roster by design)");
+        Assert(chiefOfficeByFaith[401] == "society.belief.office.sovereign" && chiefOfficeByFaith[403] == "society.belief.office.creator",
+            "Chinese faiths: sovereign office for Ruism, creator office for the immortal tradition");
+        Assert(chiefOfficeByFaith[501] == "society.belief.office.wisdom" && chiefOfficeByFaith[503] == "society.belief.office.time"
+            && chiefOfficeByFaith[504] == "society.belief.office.wisdom", "Iranian faiths: wisdom (Lord Wisdom), time (Zurvan), wisdom (Mazdakism)");
+        Assert(chiefOfficeByFaith[601] == "", "generic folk religion holds no single canonical office");
+        Assert(faithTypeByFaith[104] == (int)FaithType.Monotheistic && faithTypeByFaith[201] == (int)FaithType.Monotheistic
+            && faithTypeByFaith[301] == (int)FaithType.Atheistic && faithTypeByFaith[401] == (int)FaithType.Henotheistic
+            && faithTypeByFaith[403] == (int)FaithType.Polytheistic && faithTypeByFaith[501] == (int)FaithType.Dualistic
+            && faithTypeByFaith[503] == (int)FaithType.Dualistic && faithTypeByFaith[505] == (int)FaithType.Dualistic
+            && faithTypeByFaith[600] == (int)FaithType.Animistic && faithTypeByFaith[601] == (int)FaithType.Polytheistic,
+            "faithType in content matches each religion's worldview (monotheistic/atheistic/henotheistic/polytheistic/dualistic/animistic)");
 
         // ── 6. 文档与 Unity 测试接线 ──
         string namingTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs");

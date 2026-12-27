@@ -3,6 +3,7 @@
   "formats": [
     {
       "formatId": "laethis.person.male",
+      "archetypeId": "person.given_family",
       "languageId": "laethis_lang",
       "scope": "person",
       "gender": "male",
@@ -29,6 +30,7 @@
     },
     {
       "formatId": "laethis.person.female",
+      "archetypeId": "person.given_family",
       "languageId": "laethis_lang",
       "scope": "person",
       "gender": "female",

@@ -15,16 +15,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "",
       "scripturalLanguage": "",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 101,
@@ -41,16 +43,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "希腊语",
       "scripturalLanguage": "希腊语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 104,
@@ -86,16 +90,18 @@
       ],
       "liturgicalLanguage": "拉丁语",
       "scripturalLanguage": "拉丁语（武加大）/希伯来语·希腊语[原典]",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 105,
@@ -131,16 +137,18 @@
       ],
       "liturgicalLanguage": "希腊语/教会斯拉夫语",
       "scripturalLanguage": "希腊语（七十士译本）",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 102,
@@ -157,16 +165,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "希腊语",
       "scripturalLanguage": "希腊语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 120,
@@ -199,16 +209,18 @@
       ],
       "liturgicalLanguage": "科普特语",
       "scripturalLanguage": "科普特语（圣经译本）",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 121,
@@ -241,16 +253,18 @@
       ],
       "liturgicalLanguage": "古典叙利亚语",
       "scripturalLanguage": "古典叙利亚语（别西大译本）",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 122,
@@ -276,16 +290,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "古典亚美尼亚语",
       "scripturalLanguage": "古典亚美尼亚语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 123,
@@ -311,16 +327,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "吉兹语",
       "scripturalLanguage": "吉兹语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 124,
@@ -346,16 +364,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "吉兹语",
       "scripturalLanguage": "吉兹语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 125,
@@ -381,16 +401,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "古典叙利亚语",
       "scripturalLanguage": "古典叙利亚语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 103,
@@ -415,16 +437,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "古典叙利亚语",
       "scripturalLanguage": "古典叙利亚语",
-      "chiefDeity": "雅威",
       "deities": [
         {
-          "name": "雅威",
-          "domain": "造物主、救赎",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 110,
@@ -537,16 +561,22 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "古典阿拉伯语",
       "scripturalLanguage": "古典阿拉伯语（古兰经——不可译）",
-      "chiefDeity": "安拉",
       "deities": [
         {
-          "name": "安拉",
-          "domain": "独一造物主",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.lawgiver",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 201,
@@ -574,16 +604,22 @@
       ],
       "liturgicalLanguage": "古典阿拉伯语",
       "scripturalLanguage": "古典阿拉伯语（古兰经——不可译）",
-      "chiefDeity": "安拉",
       "deities": [
         {
-          "name": "安拉",
-          "domain": "独一造物主",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.lawgiver",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 202,
@@ -611,16 +647,22 @@
       ],
       "liturgicalLanguage": "古典阿拉伯语",
       "scripturalLanguage": "古典阿拉伯语（古兰经——不可译）",
-      "chiefDeity": "安拉",
       "deities": [
         {
-          "name": "安拉",
-          "domain": "独一造物主",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.lawgiver",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 203,
@@ -637,16 +679,22 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "古典阿拉伯语",
       "scripturalLanguage": "古典阿拉伯语（古兰经——不可译）",
-      "chiefDeity": "安拉",
       "deities": [
         {
-          "name": "安拉",
-          "domain": "独一造物主",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.lawgiver",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 3,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 300,
@@ -663,8 +711,9 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "",
       "scripturalLanguage": "",
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 5,
+      "chiefDeityOffice": ""
     },
     {
       "religionId": 301,
@@ -690,8 +739,9 @@
       ],
       "liturgicalLanguage": "本地语言（仪式）",
       "scripturalLanguage": "巴利语（三藏）",
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 5,
+      "chiefDeityOffice": ""
     },
     {
       "religionId": 302,
@@ -718,8 +768,9 @@
       ],
       "liturgicalLanguage": "本地语言（仪式）",
       "scripturalLanguage": "梵语（大乘经）/汉语佛经[汉传]",
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 5,
+      "chiefDeityOffice": ""
     },
     {
       "religionId": 303,
@@ -741,8 +792,9 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "藏语",
       "scripturalLanguage": "藏语（译自梵语经典）",
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 5,
+      "chiefDeityOffice": ""
     },
     {
       "religionId": 304,
@@ -845,16 +897,14 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "",
       "scripturalLanguage": "",
-      "chiefDeity": "昊天上帝",
       "deities": [
         {
-          "name": "昊天上帝",
-          "domain": "天命与至上神",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 1.0
         }
-      ]
+      ],
+      "faithType": 2,
+      "chiefDeityOffice": "society.belief.office.sovereign"
     },
     {
       "religionId": 401,
@@ -884,16 +934,14 @@
       ],
       "liturgicalLanguage": "文言（祭祀祝辞）",
       "scripturalLanguage": "文言（五经——经典神圣化）",
-      "chiefDeity": "昊天上帝",
       "deities": [
         {
-          "name": "昊天上帝",
-          "domain": "天命与至上神",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 1.0
         }
-      ]
+      ],
+      "faithType": 2,
+      "chiefDeityOffice": "society.belief.office.sovereign"
     },
     {
       "religionId": 402,
@@ -939,16 +987,18 @@
       ],
       "liturgicalLanguage": "文言（斋醮）",
       "scripturalLanguage": "文言（道经）",
-      "chiefDeity": "太上老君",
       "deities": [
         {
-          "name": "太上老君",
-          "domain": "大道化身、教祖",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.savior",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 1,
+      "chiefDeityOffice": "society.belief.office.creator"
     },
     {
       "religionId": 404,
@@ -1012,16 +1062,22 @@
       ],
       "liturgicalLanguage": "阿维斯陀语",
       "scripturalLanguage": "阿维斯陀语（《阿维斯陀》）",
-      "chiefDeity": "阿胡拉·马兹达",
       "deities": [
         {
-          "name": "阿胡拉·马兹达",
-          "domain": "智慧与光明",
-          "importance": 1.0,
-          "symbol": "圣火",
-          "festivals": []
+          "officeConceptId": "society.belief.office.wisdom",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.light",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 7,
+      "chiefDeityOffice": "society.belief.office.wisdom"
     },
     {
       "religionId": 501,
@@ -1040,16 +1096,22 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "阿维斯陀语",
       "scripturalLanguage": "阿维斯陀语",
-      "chiefDeity": "阿胡拉·马兹达",
       "deities": [
         {
-          "name": "阿胡拉·马兹达",
-          "domain": "智慧与光明",
-          "importance": 1.0,
-          "symbol": "圣火",
-          "festivals": []
+          "officeConceptId": "society.belief.office.wisdom",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.light",
+          "importance": 0.8
+        },
+        {
+          "officeConceptId": "society.belief.office.creator",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 7,
+      "chiefDeityOffice": "society.belief.office.wisdom"
     },
     {
       "religionId": 502,
@@ -1085,16 +1147,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "阿维斯陀语",
       "scripturalLanguage": "阿维斯陀语",
-      "chiefDeity": "祖尔万",
       "deities": [
         {
-          "name": "祖尔万",
-          "domain": "无限时间",
-          "importance": 1.0,
-          "symbol": "",
-          "festivals": []
+          "officeConceptId": "society.belief.office.time",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.fate",
+          "importance": 0.6
         }
-      ]
+      ],
+      "faithType": 7,
+      "chiefDeityOffice": "society.belief.office.time"
     },
     {
       "religionId": 504,
@@ -1112,16 +1176,18 @@
       "selectedDoctrines": [],
       "liturgicalLanguage": "阿维斯陀语",
       "scripturalLanguage": "阿维斯陀语",
-      "chiefDeity": "阿胡拉·马兹达",
       "deities": [
         {
-          "name": "阿胡拉·马兹达",
-          "domain": "智慧与光明",
-          "importance": 1.0,
-          "symbol": "圣火",
-          "festivals": []
+          "officeConceptId": "society.belief.office.wisdom",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.light",
+          "importance": 0.8
         }
-      ]
+      ],
+      "faithType": 7,
+      "chiefDeityOffice": "society.belief.office.wisdom"
     },
     {
       "religionId": 505,
@@ -1146,16 +1212,18 @@
       ],
       "liturgicalLanguage": "叙利亚语",
       "scripturalLanguage": "叙利亚语/中古波斯语（摩尼经）",
-      "chiefDeity": "明尊",
       "deities": [
         {
-          "name": "明尊",
-          "domain": "光明之父、善界之主",
-          "importance": 1.0,
-          "symbol": "光明",
-          "festivals": []
+          "officeConceptId": "society.belief.office.light",
+          "importance": 1.0
+        },
+        {
+          "officeConceptId": "society.belief.office.sovereign",
+          "importance": 0.7
         }
-      ]
+      ],
+      "faithType": 7,
+      "chiefDeityOffice": "society.belief.office.light"
     },
     {
       "religionId": 600,
@@ -1175,8 +1243,9 @@
       "liturgicalLanguage": "",
       "scripturalLanguage": "",
       "isFolkDefault": false,
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 0,
+      "chiefDeityOffice": ""
     },
     {
       "religionId": 601,
@@ -1192,8 +1261,9 @@
       "liturgicalLanguage": "",
       "scripturalLanguage": "",
       "isFolkDefault": true,
-      "chiefDeity": "",
-      "deities": []
+      "deities": [],
+      "faithType": 1,
+      "chiefDeityOffice": ""
     }
   ]
 }

@@ -9,6 +9,12 @@ public class NameFormatDef
 {
 	public string formatId = string.Empty;
 
+	/// <summary>
+	/// 该格式所依据的抽象格式原型（D207，见 NameFormatArchetypeCatalog；空 = 未声明）。
+	/// 声明后，NameGrammar.ValidateFormat 会核对槽位序列与来源形状是否符合原型。
+	/// </summary>
+	public string archetypeId = string.Empty;
+
 	public string languageId = string.Empty;
 
 	/// <summary>命名域：person / dynasty / settlement / polity / goods（见 NamingScopes）。</summary>

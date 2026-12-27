@@ -19,11 +19,13 @@ namespace MyriadCreation.Tests.EditMode
         public void TearDown()
         {
             SemanticConceptCatalog.Reset();
+            NameFormatArchetypeCatalog.Reset();
         }
 
         private static LanguageDef LoadLaethis()
         {
             SemanticConceptCatalog.Initialize(StreamingRoot);
+            NameFormatArchetypeCatalog.Initialize(StreamingRoot);
             var index = new ContentDefinitionIndex();
             index.Initialize(StreamingRoot, ContentDefinitionIndex.InnovationFallbackGroups.Default);
             LanguageDef lang;
@@ -697,6 +699,102 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual("Rex of 拉希斯人", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", rexLang));
             var bareLang = new LanguageDef { languageId = "test_bare", titlePattern = "{base}·{title}" };
             Assert.AreEqual("拉希斯人·王", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", bareLang), "无词形时仍用通用称谓词");
+        }
+
+        [Test]
+        public void FormatArchetypes_MatchLaethisFormatsAndRejectMismatches()
+        {
+            LanguageDef lang = LoadLaethis();
+            Assert.IsTrue(NameFormatArchetypeCatalog.IsLoaded, "格式原型目录应随内容加载");
+            Assert.AreEqual(14, NameFormatArchetypeCatalog.Count, "格式原型库应有 14 条抽象原型（D207）");
+            Assert.IsTrue(NameFormatArchetypeCatalog.Contains("person.given_family"), "应含「本名+家姓式」原型");
+            Assert.IsTrue(NameFormatArchetypeCatalog.Contains("person.theophoric"), "应含「神名祈愿式」原型");
+
+            // Laethis 的两个主格式标注了 person.given_family 且与原型一致
+            foreach (NameFormatDef format in lang.nameFormats)
+            {
+                Assert.AreEqual("person.given_family", format.archetypeId, format.formatId + " 应标注格式原型");
+                Assert.IsTrue(NameFormatArchetypeCatalog.Matches(format.archetypeId, format), format.formatId + " 应符合所标原型");
+                CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, lang), format.formatId + " 应通过含原型核对的格式校验");
+            }
+
+            // 负例 1：槽位顺序与原型不符（家姓在前却标「本名+家姓式」）
+            var swapped = new NameFormatDef
+            {
+                formatId = "test.swapped",
+                archetypeId = "person.given_family",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(swapped, lang), "槽位顺序不符原型的格式应被拒");
+            Assert.IsTrue(NameFormatArchetypeCatalog.Matches("person.family_given", swapped), "同一格式应落在「姓前式」原型上");
+
+            // 负例 2：未知原型 id
+            var unknown = new NameFormatDef
+            {
+                formatId = "test.unknown_archetype",
+                archetypeId = "person.nonesuch",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
+                },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(unknown, lang), "未知原型 id 应被拒");
+
+            // 负例 3：神名祈愿式要求含 society.belief.divine；双词干式反而禁止神名语素
+            var noDivine = new NameFormatDef
+            {
+                formatId = "test.no_divine",
+                archetypeId = "person.theophoric",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.great+lexicon:quality.glory", separator = "" },
+                },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(noDivine, lang), "不含神名语素的复合名不得标作神名祈愿式");
+            noDivine.archetypeId = "person.dithematic";
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(noDivine, lang), "不含神名语素的复合名应落在双词干式");
+
+            // 负例 4：双词干式不允许派生后缀；单名式允许
+            var suffixed = new NameFormatDef
+            {
+                formatId = "test.dithematic_suffix",
+                archetypeId = "person.dithematic",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.great+lexicon:quality.glory", separator = "", suffix = "ric" },
+                },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(suffixed, lang), "双词干式原型不允许派生后缀");
+            var mononym = new NameFormatDef
+            {
+                formatId = "test.mononym",
+                archetypeId = "person.mononym",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:nature.landform.valley", separator = "", suffix = "ric" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(mononym, lang), "单名式允许语义词位与派生后缀");
         }
     }
 }

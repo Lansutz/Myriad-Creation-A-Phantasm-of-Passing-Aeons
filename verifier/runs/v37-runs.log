@@ -1,0 +1,136 @@
+=== D207 v37 运行轨迹（2026-12-27）
+# 1) 首次编译失败：v37 未把 FaithType.cs 纳入 Compile
+dotnet run --project verifier/v37/NamingArchetypeOfficeCoreCheck.csproj -c Debug
+  -> ReligionDef.cs: The type or namespace name 'FaithType' could not be found
+# 修正：v37 csproj 增 $(GAME_SRC)/Content/MyriadCreation.Content.Definitions/Faith/FaithType.cs
+
+# 2) 编译失败：NameFormatArchetypeCatalog 引用的 ContentPaths 缺 using MyriadCreation.Core
+  -> ContentPaths could not be found
+# 修正：NameFormatArchetypeCatalog.cs 补 using MyriadCreation.Core;
+
+# 3) 编译失败：Assert 辅助函数里的 out 变量在提前 return 分支未赋值
+  -> CS0177: The out parameter must be assigned before control leaves the current method
+# 修正：先赋默认值再返回
+
+# 4) 运行时失败：verifier 以环境变量定位产品源码，仅传 MSBuild 属性不够
+  -> DirectoryNotFoundException / 找不到 GameWorld.Core.cs
+# 修正：export PROJECT_ROOT/SAVE_SRC/GAMEWORLD_SRC/ECONOMY_SRC 后再 dotnet run
+
+# 5) 断言过严：Religions.json 既有历史文本含「昊天上帝」（400 founder）、「祖尔万」（503 religionName/school），
+#    而神名负面断言按整条 JSON 文本检索
+  -> ASSERT: D207: deity proper name must not appear
+# 修正：改为字段级断言（name/domain/symbol/festivals 字段不得存在；chiefDeityOffice/deities.officeConceptId 不得等于神名；旧字段名 chiefDeity 不得出现），历史文本允许保留
+
+# 6) 断言结构：根 religion 505（摩尼教）不在 GameWorld 建设的 faith 层（nodeType=1）字典里
+  -> ASSERT: unknown faith id 505
+# 修正：全部 nodeType 0/1 条目入字典并统计 faithLayerEntries == 30；有主神格 24 条、空 6 条（佛教 4 + 原始崇拜 600 + 民间信仰 601）
+
+# 7) 历史验证器同步：v33–v36 语义目录 148→167（断言消息与计数），csproj 增 NameFormatArchetypeDef.cs/NameFormatArchetypeCatalog.cs；
+#    v36 另加 FaithType.cs 并把宗教段替换为神格版（office 断言、faithLayerEntries）
+# 8) v37 通过（Debug）
+dotnet run --project verifier/v37/NamingArchetypeOfficeCoreCheck.csproj -c Debug -> NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=5344 wiring=147
+dotnet run --project verifier/v36/TitleAffixDeityCoreCheck.csproj -c Debug -> TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=4886 wiring=140
+dotnet run --project verifier/v35/NamingTypologyCoreCheck.csproj -c Debug -> NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4234 wiring=125
+dotnet run --project verifier/v34/NamingConsumersCoreCheck.csproj -c Debug -> NAMING_CONSUMERS_CORE_CHECK_OK assertions=3997 wiring=120
+dotnet run --project verifier/v33/NamingGrammarCoreCheck.csproj -c Debug -> NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2498 wiring=107
+
+# 9) Release 复跑（v33–v37）
+=== verifier/v33/NamingGrammarCoreCheck.csproj [Release]
+NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2498 wiring=107
+=== verifier/v34/NamingConsumersCoreCheck.csproj [Release]
+NAMING_CONSUMERS_CORE_CHECK_OK assertions=3997 wiring=120
+=== verifier/v35/NamingTypologyCoreCheck.csproj [Release]
+NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4234 wiring=125
+=== verifier/v36/TitleAffixDeityCoreCheck.csproj [Release]
+TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=4886 wiring=140
+=== verifier/v37/NamingArchetypeOfficeCoreCheck.csproj [Release]
+NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=5344 wiring=147
+
+# 10) A2 架构门禁
+python3 verifier/v1/verify_a2.py
+  -> A2_VERIFY_OK files=15 asmdefs=19 guids=1570
+  -> A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts
+
+# 11) 全量回归（41 个工程：33 项历史核心 + v28/v31/v32/v33/v34/v35/v36/v37，Debug，xargs -P4）
+=== verifier/v28/PackAnimalTransferCoreCheck.csproj [Debug]
+=== verifier/v31/PackAnimalProvisioningCoreCheck.csproj [Debug]
+=== verifier/v32/PackAnimalManifestCoreCheck.csproj [Debug]
+=== verifier/v33/NamingGrammarCoreCheck.csproj [Debug]
+PACK_ANIMAL_MANIFEST_CORE_CHECK_OK assertions=749 wiring=99
+=== verifier/v34/NamingConsumersCoreCheck.csproj [Debug]
+PACK_ANIMAL_TRANSFER_CORE_CHECK_OK assertions=609 wiring=84
+=== verifier/v35/NamingTypologyCoreCheck.csproj [Debug]
+NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=2498 wiring=107
+=== verifier/v36/TitleAffixDeityCoreCheck.csproj [Debug]
+PACK_ANIMAL_PROVISIONING_CORE_CHECK_OK assertions=679 wiring=91
+=== verifier/v10/NaturalSettlement/NaturalSettlementCoreCheck.csproj [Debug]
+NAMING_CONSUMERS_CORE_CHECK_OK assertions=3997 wiring=120
+=== verifier/v11/CaravanShelfLife/CaravanShelfLifeCoreCheck.csproj [Debug]
+NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4234 wiring=125
+=== verifier/v12/LedgerPersistence/LedgerPersistenceCoreCheck.csproj [Debug]
+NATURAL_SETTLEMENT_CORE_CHECK_OK assertions=63 wiring=18
+=== verifier/v13/PaperCurrency/PaperCurrencyCoreCheck.csproj [Debug]
+TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=4886 wiring=140
+=== verifier/v14/ProductionTransaction/ProductionTransactionCoreCheck.csproj [Debug]
+CARAVAN_SHELF_LIFE_CORE_CHECK_OK assertions=121 wiring=15
+=== verifier/v15/AgricultureCache/AgricultureCacheCoreCheck.csproj [Debug]
+PRODUCTION_TRANSACTION_CORE_CHECK_OK assertions=113 wiring=26
+=== verifier/v15/AgricultureClimate/AgricultureClimateCoreCheck.csproj [Debug]
+LEDGER_PERSISTENCE_CORE_CHECK_OK assertions=157 wiring=21
+=== verifier/v16/AgricultureAssets/AgricultureAssetsCoreCheck.csproj [Debug]
+PAPER_CURRENCY_CORE_CHECK_OK assertions=258 wiring=36
+=== verifier/v17/CaravanDestination/CaravanDestinationCoreCheck.csproj [Debug]
+AGRICULTURE_CACHE_CORE_CHECK_OK assertions=17 wiring=3
+=== verifier/v18/AgricultureTools/AgricultureToolsCoreCheck.csproj [Debug]
+AGRICULTURE_CLIMATE_CORE_CHECK_OK assertions=105 wiring=7
+=== verifier/v19/TradeRoutes/TradeRoutesCoreCheck.csproj [Debug]
+AGRICULTURE_ASSETS_CORE_CHECK_OK assertions=35 wiring=6
+=== verifier/v1/CampStorage/CampStorageCoreCheck.csproj [Debug]
+CARAVAN_DESTINATION_CORE_CHECK_OK assertions=295 wiring=40
+=== verifier/v1/EventQueue/EventQueueCoreCheck.csproj [Debug]
+AGRICULTURE_TOOLS_CORE_CHECK_OK assertions=72 wiring=12
+=== verifier/v1/MarketEmergence/MarketEmergenceCoreCheck.csproj [Debug]
+TRADE_ROUTES_CORE_CHECK_OK assertions=106 wiring=16
+=== verifier/v1/SavePolicy/SavePolicyCoreCheck.csproj [Debug]
+CAMP_STORAGE_CORE_CHECK_OK assertions=2215
+=== verifier/v1/SettlementWealth/SettlementWealthCoreCheck.csproj [Debug]
+EVENT_QUEUE_CORE_CHECK_OK assertions=30104 burst=30000 chain_batches=30 elapsed_ms=2 wiring=1
+=== verifier/v20/AgricultureTransport/AgricultureTransportCoreCheck.csproj [Debug]
+MARKET_EMERGENCE_CORE_CHECK_OK assertions=16 wiring=1
+=== verifier/v21/ThreeFieldInnovation/ThreeFieldInnovationCoreCheck.csproj [Debug]
+SAVE_POLICY_CORE_CHECK_OK assertions=655
+=== verifier/v22/DraftAnimalEconomy/DraftAnimalEconomyCoreCheck.csproj [Debug]
+SETTLEMENT_WEALTH_CORE_CHECK_OK assertions=18
+=== verifier/v23/IrrigationCanalsCoreCheck.csproj [Debug]
+AGRICULTURE_TRANSPORT_CORE_CHECK_OK assertions=147 wiring=23
+=== verifier/v24/TerracingCoreCheck.csproj [Debug]
+THREE_FIELD_INNOVATION_CORE_CHECK_OK assertions=164 wiring=26
+=== verifier/v25/ChemicalFertilizerCoreCheck.csproj [Debug]
+DRAFT_ANIMAL_ECONOMY_CORE_CHECK_OK assertions=231 wiring=35
+=== verifier/v26/WaterMillingCoreCheck.csproj [Debug]
+IRRIGATION_CANALS_CORE_CHECK_OK assertions=262 wiring=41
+=== verifier/v27/LivestockProductionCoreCheck.csproj [Debug]
+TERRACING_CORE_CHECK_OK assertions=295 wiring=46
+=== verifier/v2/WorldRulesCarriers/WorldRulesCarriersCoreCheck.csproj [Debug]
+CHEMICAL_FERTILIZER_CORE_CHECK_OK assertions=352 wiring=58
+=== verifier/v3/ForagerCamp/ForagerCampCoreCheck.csproj [Debug]
+WATER_MILLING_CORE_CHECK_OK assertions=415 wiring=67
+=== verifier/v3/GenerationBaseline/GenerationBaselineCoreCheck.csproj [Debug]
+LIVESTOCK_PRODUCTION_CORE_CHECK_OK assertions=508 wiring=79
+=== verifier/v4/GenerationReview/GenerationReviewCoreCheck.csproj [Debug]
+WORLD_RULES_CARRIERS_CORE_CHECK_OK assertions=63 wiring=10
+=== verifier/v5/ResearchConsistency/ResearchConsistencyCoreCheck.csproj [Debug]
+FORAGER_CAMP_CORE_CHECK_OK assertions=2214
+=== verifier/v6/StorageVerticalSlice/StorageVerticalSliceCoreCheck.csproj [Debug]
+FORAGER_GENERATION_CORE_CHECK_OK assertions=42 wiring=7
+=== verifier/v7/StorageReadModel/StorageReadModelCoreCheck.csproj [Debug]
+FORAGER_GENERATION_REVIEW_CHECK_OK assertions=64 wiring=10
+=== verifier/v8/AnnualClimate/AnnualClimateCoreCheck.csproj [Debug]
+RESEARCH_CONSISTENCY_CORE_CHECK_OK assertions=26 wiring=6
+=== verifier/v9/CoinageCaravan/CoinageCaravanCoreCheck.csproj [Debug]
+STORAGE_VERTICAL_SLICE_CORE_CHECK_OK assertions=168 wiring=9
+=== verifier/v37/NamingArchetypeOfficeCoreCheck.csproj [Debug]
+STORAGE_READ_MODEL_CORE_CHECK_OK assertions=175 wiring=13
+ANNUAL_CLIMATE_CORE_CHECK_OK assertions=1055 wiring=14
+COINAGE_CARAVAN_CORE_CHECK_OK assertions=81 wiring=12
+NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=5344 wiring=147

@@ -1279,7 +1279,7 @@
       "conceptId": "society.belief.divine",
       "parentId": "society.belief",
       "semanticField": "society",
-      "gloss": "神/神性——祈愿式神名的神名要素",
+      "gloss": "神/神性——祈愿式神名的神名要素（不作某位神祇的专名；神祇身份由 society.belief.office.* 神格概念承担）",
       "anchorKind": "religion",
       "anchorId": "100",
       "nameScopes": [
@@ -1287,6 +1287,196 @@
         "dynasty"
       ],
       "nameWeight": 8
+    },
+    {
+      "conceptId": "society.belief.office",
+      "parentId": "society.belief",
+      "semanticField": "society",
+      "gloss": "神职/神格（分类节点，本身不具名；神祇以神格而不以专名入库）",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.creator",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "创世/造物——造物主神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.sovereign",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "至高主权——至上神/万有之主神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.lawgiver",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "立法/律法——授律立约神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.judge",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "审判/正义——裁断善恶神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.savior",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "救赎/救度——拯救者神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.wisdom",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "智慧——智慧神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.light",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "光明——光明/善界神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.time",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "时间——无限时间神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.fate",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "命运——命数神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.storm",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "风暴/雷雨——天象神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.sun",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "太阳——日神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.sea",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "水/海洋——海川神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.war",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "战争/胜利——战神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.fertility",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "丰产/生育——地母/谷神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.death",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "死亡/冥界——冥神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.healing",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "医疗——医神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.craft",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "匠艺/锻火——匠神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
+    },
+    {
+      "conceptId": "society.belief.office.fire",
+      "parentId": "society.belief.office",
+      "semanticField": "society",
+      "gloss": "火——火神格",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
     },
     {
       "conceptId": "kin.term",

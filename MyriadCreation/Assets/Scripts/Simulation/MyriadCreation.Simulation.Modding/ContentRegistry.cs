@@ -121,9 +121,39 @@ public static class ContentRegistry
 			PropertyDefinitionCatalog.Initialize(streamingAssetsPath);
 			GoodsPropertyCatalog.Initialize(streamingAssetsPath);
 			SemanticConceptCatalog.Initialize(streamingAssetsPath);
+			NameFormatArchetypeCatalog.Initialize(streamingAssetsPath);
+			WarnNameFormatArchetypes();
 			RecipeCatalog.Initialize(streamingAssetsPath);
 			IsInitialized = true;
 		}
+	}
+
+	/// <summary>D207：加载期核对语言格式与其声明的格式原型；不一致只告警，不阻断加载（校验仍以 NameGrammar.ValidateFormat 为准）。</summary>
+	private static void WarnNameFormatArchetypes()
+	{
+		int linked = 0;
+		foreach (KeyValuePair<string, LanguageDef> pair in Languages)
+		{
+			LanguageDef language = pair.Value;
+			if (language == null || language.nameFormats == null)
+			{
+				continue;
+			}
+			for (int i = 0; i < language.nameFormats.Count; i++)
+			{
+				NameFormatDef format = language.nameFormats[i];
+				if (format == null || string.IsNullOrEmpty(format.archetypeId))
+				{
+					continue;
+				}
+				linked++;
+				if (!NameFormatArchetypeCatalog.Matches(format.archetypeId, format))
+				{
+					Debug.LogWarning((object)("[ContentRegistry] 姓名格式 `" + format.formatId + "` 与原型 `" + format.archetypeId + "` 不一致（或原型不存在）"));
+				}
+			}
+		}
+		Debug.Log((object)$"[ContentRegistry] 姓名格式原型校验：{linked} 个格式声明了原型（目录 {NameFormatArchetypeCatalog.Count} 条）");
 	}
 
 	public static void Reset()
@@ -152,6 +182,7 @@ public static class ContentRegistry
 		PropertyDefinitionCatalog.Reset();
 		GoodsPropertyCatalog.Reset();
 		SemanticConceptCatalog.Reset();
+		NameFormatArchetypeCatalog.Reset();
 		RecipeCatalog.Reset();
 		// Reset 之后立即重建默认内容，避免测试/调用方在 Reset 与 Initialize 之间看到空表。
 		Initialize();

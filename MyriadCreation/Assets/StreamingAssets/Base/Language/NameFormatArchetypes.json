@@ -1,0 +1,692 @@
+{
+  "artifact": "myriad-creation.name-format-archetypes",
+  "version": 1,
+  "archetypes": [
+    {
+      "archetypeId": "person.mononym",
+      "scope": "person",
+      "label": "单名式",
+      "description": "只有一个本名，无姓、无父名：可取本名词池/地名词池、语义词位或头衔词形，允许派生后缀（如地名+籍属后缀）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": true,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given",
+            "city"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.dithematic",
+      "scope": "person",
+      "label": "双词干复合式",
+      "description": "两个（至多四段）实义语素直接相接构成复合本名，语义取自品质/动作/头衔等，不含神名语素；神名语素见 person.theophoric。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "compound"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 2,
+          "compoundMaxSegments": 4,
+          "compoundSegmentKinds": [
+            "lexicon",
+            "title"
+          ],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.theophoric",
+      "scope": "person",
+      "label": "神名祈愿式",
+      "description": "复合本名中必须含神名语素（society.belief.divine），其余段为祈愿/护佑/品质语素（神赐、神佑一类）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "compound"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 2,
+          "compoundMaxSegments": 4,
+          "compoundSegmentKinds": [
+            "lexicon",
+            "title"
+          ],
+          "requiredConcepts": [
+            "society.belief.divine"
+          ],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_patronymic",
+      "scope": "person",
+      "label": "本名+父名式",
+      "description": "本名后接父名（可用后缀派生如 -sson/-sdóttir/-ides，或用分隔词如 ben/空格）；父名取父亲本名，必填。本名可为单名或复合名（如神名祈愿+父名）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title",
+            "compound"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 2,
+          "compoundMaxSegments": 4,
+          "compoundSegmentKinds": [
+            "lexicon",
+            "title"
+          ],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "patronymic",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": true,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "father.given"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.patronymic_given",
+      "scope": "person",
+      "label": "父名前置式",
+      "description": "父名（常带属格后缀或缩写点）置于本名之前：蒙古父名属格、泰米尔父名首字母均属此类。",
+      "slots": [
+        {
+          "role": "patronymic",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": true,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "father.given"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_patronymic_family",
+      "scope": "person",
+      "label": "本名+父称+家姓式",
+      "description": "本名 + 派生父称（-ovich/-ovna 等）+ 固定家姓，三槽皆必填。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "patronymic",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": true,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "father.given"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.nasab_nisba",
+      "scope": "person",
+      "label": "世系链+籍贯式",
+      "description": "本名 + 可重复的父名链（ibn/bint 一类）+ 籍贯/族属（nisba）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "patronymic",
+          "required": true,
+          "maxCount": 2,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "father.given"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "nisba",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon"
+          ],
+          "poolNames": [
+            "city"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_family",
+      "scope": "person",
+      "label": "本名+家姓式",
+      "description": "本名在前、固定家姓在后；本名可取词池/语素/头衔词形。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.family_given",
+      "scope": "person",
+      "label": "姓前式",
+      "description": "固定家姓在前、本名在后（东亚式，可无分隔）。",
+      "slots": [
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.family_compound_given",
+      "scope": "person",
+      "label": "姓前+复合名式",
+      "description": "家姓在前，本名是两段以上实义语素合成的复合名（如朝鲜两字名）。",
+      "slots": [
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "compound"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 2,
+          "compoundMaxSegments": 4,
+          "compoundSegmentKinds": [
+            "lexicon",
+            "title"
+          ],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.family_generation_compound",
+      "scope": "person",
+      "label": "姓+行辈字+复合名式",
+      "description": "家姓 + 行辈字（generation，取自语义词位）+ 复合本名（东亚谱名式）。",
+      "slots": [
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "generation",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "lexicon"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        },
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "compound"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 2,
+          "compoundMaxSegments": 4,
+          "compoundSegmentKinds": [
+            "lexicon",
+            "title"
+          ],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_family_epithet",
+      "scope": "person",
+      "label": "三名式",
+      "description": "本名 + 家姓 + 可选的个人词缀/绰号（tria nomina 的 cognomen 位）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "family"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "epithet",
+          "required": false,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "lexicon"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_nickname",
+      "scope": "person",
+      "label": "本名+绰号式",
+      "description": "本名 + 可选的绰号/别号（无家姓；byname 后来才梗化为姓）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool",
+            "lexicon",
+            "title"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "epithet",
+          "required": false,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "lexicon"
+          ],
+          "poolNames": [],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": [
+            "society.belief.divine"
+          ]
+        }
+      ]
+    },
+    {
+      "archetypeId": "person.given_family_two",
+      "scope": "person",
+      "label": "双家姓式",
+      "description": "本名 + 父系家姓 + 母系家姓（双姓，两个家姓各取亲属继承来源）。",
+      "slots": [
+        {
+          "role": "given",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "pool"
+          ],
+          "poolNames": [
+            "given"
+          ],
+          "kinArgs": [],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "father.family"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        },
+        {
+          "role": "family",
+          "required": true,
+          "maxCount": 1,
+          "suffixAllowed": false,
+          "sourceKinds": [
+            "kin"
+          ],
+          "poolNames": [],
+          "kinArgs": [
+            "mother.family"
+          ],
+          "compoundMinSegments": 0,
+          "compoundMaxSegments": 0,
+          "compoundSegmentKinds": [],
+          "requiredConcepts": [],
+          "forbiddenConcepts": []
+        }
+      ]
+    }
+  ]
+}

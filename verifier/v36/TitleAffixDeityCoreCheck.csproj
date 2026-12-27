@@ -86,6 +86,9 @@
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameSlotRoles.cs" Link="NameSlotRoles.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameSlotDef.cs" Link="NameSlotDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameFormatDef.cs" Link="NameFormatDef.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameFormatArchetypeDef.cs" Link="NameFormatArchetypeDef.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameFormatArchetypeCatalog.cs" Link="NameFormatArchetypeCatalog.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/Faith/FaithType.cs" Link="FaithType.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NamingScopes.cs" Link="NamingScopes.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/LanguageDef.cs" Link="LanguageDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/TitleFormDef.cs" Link="TitleFormDef.cs" />
