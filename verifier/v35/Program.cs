@@ -2399,7 +2399,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 150, "semantic inventory stays curated at 150 concepts, got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 148, "semantic inventory stays curated at 148 concepts (D206 dropped emperor/khagan), got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -2507,8 +2507,7 @@ internal static class Program
             }
             else if (def.anchorKind == "title")
             {
-                Assert(titleIds.Contains(def.anchorId), "title anchor resolves to Titles.json: " + def.conceptId);
-                titleAnchors++;
+                Assert(false, "titles are not semantic anchors since D206: " + def.conceptId);
             }
             else if (def.anchorKind == "trait")
             {
@@ -2538,18 +2537,18 @@ internal static class Program
         Assert(goodsAnchors == goodsIds.Count, "every goods entry has one anchored semantic concept: " + goodsAnchors + "/" + goodsIds.Count);
         Assert(terrainAnchors == 10, "all ten terrain suffix keys are anchored: " + terrainAnchors);
         Assert(epithetAnchors == 21, "epithet anchors (quality/action/animal name elements): " + epithetAnchors);
-        Assert(titleAnchors == 3, "title anchors (rule roles): " + titleAnchors);
+        Assert(titleAnchors == 0, "no title anchors in the semantic catalog (headings live in Titles.json + language titleForms): " + titleAnchors);
         Assert(traitAnchors == 1, "trait anchor (give): " + traitAnchors);
         Assert(religionAnchors == 1, "religion anchor (divine): " + religionAnchors);
-        Assert(nameableCount == 89, "naming space stays curated at 89 concepts: " + nameableCount);
+        Assert(nameableCount == 86, "naming space stays curated at 86 concepts: " + nameableCount);
         Assert(nameableCount * 10 < SemanticConceptCatalog.Count * 6, "naming space stays a minority of the catalog");
         Assert(ScopeCount(scopeCounts, NamingScopes.Goods) == 53, "goods scope: " + ScopeCount(scopeCounts, NamingScopes.Goods));
         Assert(ScopeCount(scopeCounts, NamingScopes.Settlement) == 20, "settlement scope");
-        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 37, "person scope: " + ScopeCount(scopeCounts, NamingScopes.Person));
-        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 11, "polity scope: " + ScopeCount(scopeCounts, NamingScopes.Polity));
-        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 16, "dynasty scope: " + ScopeCount(scopeCounts, NamingScopes.Dynasty));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 34, "person scope: " + ScopeCount(scopeCounts, NamingScopes.Person));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 8, "polity scope: " + ScopeCount(scopeCounts, NamingScopes.Polity));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 13, "dynasty scope: " + ScopeCount(scopeCounts, NamingScopes.Dynasty));
         Assert(SemanticConceptCatalog.IsNameable("quality.justice") && !SemanticConceptCatalog.IsNameable("quality.fate"), "epithet-anchored quality is nameable while unanchored fate stays conceptual");
-        Assert(SemanticConceptCatalog.IsNameable("society.roles.king") && SemanticConceptCatalog.IsNameable("society.belief.divine"), "title/religion anchored name elements are nameable");
+        Assert(!SemanticConceptCatalog.IsNameable("society.roles.king") && !SemanticConceptCatalog.Contains("society.roles.emperor") && !SemanticConceptCatalog.Contains("society.roles.khagan") && SemanticConceptCatalog.IsNameable("society.belief.divine"), "king is a pure concept again; emperor/khagan stay out of the semantic catalog; religion anchored name element is nameable");
         Assert(SemanticConceptCatalog.Contains("society.belief") && !SemanticConceptCatalog.IsNameable("society.belief"), "belief is a category node, not a name element");
         Assert(SemanticConceptCatalog.GetByScope(NamingScopes.Goods).Count == 53, "scope index matches goods scope");
         Assert(SemanticConceptCatalog.IsNameable("economy.metal.gold") && !SemanticConceptCatalog.IsNameable("economy.metal.gold_ore"), "refined metal may be named, ore may not");
@@ -2615,7 +2614,7 @@ internal static class Program
         string sourceError;
         Assert(NameGrammar.ValidateSource("lexicon:economy.metal.gold", lang, out sourceError), "anchored nameable concept may feed a name slot: " + sourceError);
         Assert(NameGrammar.ValidateSource("lexicon:quality.glory", lang, out sourceError), "epithet-anchored quality lexeme may feed a name slot: " + sourceError);
-        Assert(NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out sourceError), "title-anchored role lexeme may feed a name slot: " + sourceError);
+        Assert(!NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out sourceError), "role concept without anchor is rejected as a name source (D206: titles are not semantic anchors)");
         Assert(!NameGrammar.ValidateSource("lexicon:quality.fate", lang, out sourceError), "concept outside the naming space rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:economy.labor.slave", lang, out sourceError), "slave rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:no.such.concept", lang, out sourceError), "unknown concept rejected as name source");
@@ -3035,9 +3034,9 @@ internal static class Program
         return new LexemeDef(conceptId, form, "noun");
     }
 
-    private static NameSlotDef TypologySlot(string role, string source, string separator, bool required = true, string gender = "any", int maxCount = 1)
+    private static NameSlotDef TypologySlot(string role, string source, string separator, bool required = true, string gender = "any", int maxCount = 1, string suffix = "")
     {
-        return new NameSlotDef { role = role, source = source, separator = separator, required = required, gender = gender, maxCount = maxCount };
+        return new NameSlotDef { role = role, source = source, separator = separator, required = required, gender = gender, maxCount = maxCount, suffix = suffix };
     }
 
     private static NameFormatDef TypologyFormat(string formatId, string languageId, string gender, string separator, params NameSlotDef[] slots)
@@ -3054,9 +3053,13 @@ internal static class Program
         };
     }
 
-    private static LanguageDef TypologyLanguage(string languageId, LexemeDef[] lexicon, NameFormatDef format, string[] maleNames = null, string[] familyNames = null, string[] cityNames = null, string[] femaleNames = null)
+    private static LanguageDef TypologyLanguage(string languageId, LexemeDef[] lexicon, NameFormatDef format, string[] maleNames = null, string[] familyNames = null, string[] cityNames = null, string[] femaleNames = null, TitleFormDef[] titleForms = null)
     {
         var language = new LanguageDef { languageId = languageId };
+        if (titleForms != null)
+        {
+            language.titleForms.AddRange(titleForms);
+        }
         if (lexicon != null)
         {
             language.lexicon.AddRange(lexicon);
@@ -3123,20 +3126,22 @@ internal static class Program
 
         // ── 1. compound 来源语法（真实 Laethis 词库：glory=Glor / king=Rik / gold=Aur） ──
         string sourceError;
-        Assert(NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:society.roles.king", laethis, out sourceError),
-            "compound of two nameable Laethis lexemes validates: " + sourceError);
+        Assert(NameGrammar.ValidateSource("compound:lexicon:quality.glory+title:title_king", laethis, out sourceError),
+            "compound of a Laethis lexeme and the Laethis title word validates: " + sourceError);
+        Assert(!NameGrammar.ValidateSource("title:title_duke", laethis, out sourceError), "language without a title form rejects that title source");
+        Assert(NameGrammar.ValidateSource("title:title_king", laethis, out sourceError), "Laethis carries a title word (Rik) usable inside names: " + sourceError);
         Assert(NameGrammar.ValidateSource("compound:lexicon:quality.great+lexicon:quality.glory+lexicon:quality.freedom+lexicon:economy.metal.gold", laethis, out sourceError),
             "compound supports up to four segments: " + sourceError);
         Assert(!NameGrammar.ValidateSource("compound:lexicon:quality.glory", laethis, out sourceError), "single-segment compound rejected");
         Assert(!NameGrammar.ValidateSource("compound:lexicon:quality.glory+", laethis, out sourceError), "empty trailing segment rejected");
         Assert(!NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:quality.fate", laethis, out sourceError), "compound segment outside the naming space rejected");
-        Assert(!NameGrammar.ValidateSource("compound:compound:lexicon:quality.glory+lexicon:society.roles.king", laethis, out sourceError), "nested compound rejected");
+        Assert(!NameGrammar.ValidateSource("compound:compound:lexicon:quality.glory+title:title_king", laethis, out sourceError), "nested compound rejected");
         Assert(!NameGrammar.ValidateSource("compound:lexicon:quality.great+lexicon:quality.glory+lexicon:quality.freedom+lexicon:society.roles.king+lexicon:economy.metal.gold", laethis, out sourceError),
             "compound with five segments rejected");
         Assert(!NameGrammar.ValidateSource("compound:lexicon:quality.glory+pool:nonesuch", laethis, out sourceError), "compound propagates invalid segment error");
 
         NameFormatDef laethisCompound = TypologyFormat("laethis.person.compound", laethis.languageId, "any", " ",
-            TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.glory+lexicon:society.roles.king", ""),
+            TypologySlot(NameSlotRoles.Given, "compound:lexicon:quality.glory+title:title_king", ""),
             TypologySlot(NameSlotRoles.Family, "pool:family", " "));
         Assert(NameGrammar.ValidateFormat(laethisCompound, laethis).Count == 0, "compound Laethis-style format validates");
         var laethisCtx = new NameGrammarContext { isMale = true, language = laethis, selfFamily = "Velsor" };
@@ -3209,11 +3214,12 @@ internal static class Program
         RunTypologySample("germanic_dithematic", germanic,
             new NameGrammarContext { isMale = true, language = germanicLang }, "Æþelræd", new[] { "given" }, new[] { "Æþelræd" });
 
-        // 2.6 凯尔特：双词干名（Cingeto + rix，对应 Vercingetorix 的「战+王」构式）
+        // 2.6 凯尔特：双词干名（Cingeto + rix，对应 Vercingetorix 的「战+王」构式）——rix 由头衔词形供词（头衔变名字）
         NameFormatDef celtic = TypologyFormat("celtic.dithematic.male", "celtic_lang", "male", "",
-            TypologySlot(NameSlotRoles.Given, "compound:lexicon:action.fight+lexicon:society.roles.king", ""));
+            TypologySlot(NameSlotRoles.Given, "compound:lexicon:action.fight+title:title_king", ""));
         LanguageDef celticLang = TypologyLanguage("celtic_lang",
-            new[] { LexemeOf("action.fight", "Cingeto"), LexemeOf("society.roles.king", "rix") }, celtic);
+            new[] { LexemeOf("action.fight", "Cingeto") }, celtic,
+            titleForms: new[] { new TitleFormDef { titleId = "title_king", word = "rix" } });
         RunTypologySample("celtic_dithematic", celtic,
             new NameGrammarContext { isMale = true, language = celticLang }, "Cingetorix", new[] { "given" }, new[] { "Cingetorix" });
 
@@ -3275,14 +3281,16 @@ internal static class Program
         Assert(NameGrammar.ValidatePersonName(chinese, new List<string> { "family", "generation", "given" }, new List<string> { "王", "仁", "智勇" }, tabooCtx).Count > 0,
             "generation character colliding with a taboo character is rejected");
 
-        // 2.12 蒙古：父名属格（-iin 前缀通过后一槽位的 separator 承载）+ 本名
+        // 2.12 蒙古：父名属格后缀（-iin，D206 起由槽位 suffix 承载，不再借后一槽位的 separator）+ 本名
         NameFormatDef mongol = TypologyFormat("mongol.patronymic", "mongol_lang", "male", " ",
-            TypologySlot(NameSlotRoles.Patronymic, "kin:father.given", ""),
-            TypologySlot(NameSlotRoles.Given, "pool:given", "iin ", true, "male"));
+            TypologySlot(NameSlotRoles.Patronymic, "kin:father.given", "", true, "any", 1, "iin"),
+            TypologySlot(NameSlotRoles.Given, "pool:given", " ", true, "male"));
         LanguageDef mongolLang = TypologyLanguage("mongol_lang", null, mongol, maleNames: new[] { "Elbegdorj" }, femaleNames: new[] { "Altantsetseg" });
         RunTypologySample("mongol_genitive_patronymic", mongol,
             new NameGrammarContext { isMale = true, language = mongolLang, fatherGiven = "Tsakhiag" }, "Tsakhiagiin Elbegdorj",
-            new[] { "patronymic", "given" }, new[] { "Tsakhiag", "Elbegdorj" });
+            new[] { "patronymic", "given" }, new[] { "Tsakhiagiin", "Elbegdorj" });
+        Assert(NameGrammar.ValidatePersonName(mongol, new List<string> { "patronymic", "given" }, new List<string> { "Tsakhiag", "Elbegdorj" },
+            new NameGrammarContext { isMale = true, language = mongolLang, fatherGiven = "Tsakhiag" }).Count > 0, "patronymic without the -iin suffix is rejected");
 
         // 2.13 埃塞俄比亚：本名 + 父名（无姓）
         NameFormatDef ethiopian = TypologyFormat("ethiopian.patronymic", "ethiopian_lang", "male", " ",
@@ -3293,14 +3301,14 @@ internal static class Program
             new NameGrammarContext { isMale = true, language = ethiopianLang, fatherGiven = "Mariam" }, "Täsfaye Mariam",
             new[] { "given", "patronymic" }, new[] { "Täsfaye", "Mariam" });
 
-        // 2.14 泰米尔：父名首字母前置 + 本名
+        // 2.14 泰米尔：父名首字母前置 + 本名（缩写点由槽位 suffix 承载）
         NameFormatDef tamil = TypologyFormat("tamil.initial", "tamil_lang", "male", "",
-            TypologySlot(NameSlotRoles.Patronymic, "kin:father.given", ""),
-            TypologySlot(NameSlotRoles.Given, "pool:given", ". ", true, "male"));
+            TypologySlot(NameSlotRoles.Patronymic, "kin:father.given", "", true, "any", 1, "."),
+            TypologySlot(NameSlotRoles.Given, "pool:given", " ", true, "male"));
         LanguageDef tamilLang = TypologyLanguage("tamil_lang", null, tamil, maleNames: new[] { "Duraisamy" }, femaleNames: new[] { "Kavitha" });
         RunTypologySample("tamil_patronymic_initial", tamil,
             new NameGrammarContext { isMale = true, language = tamilLang, fatherGiven = "K" }, "K. Duraisamy",
-            new[] { "patronymic", "given" }, new[] { "K", "Duraisamy" });
+            new[] { "patronymic", "given" }, new[] { "K.", "Duraisamy" });
 
         // 2.15 纳瓦特尔/玛雅：历法日符单名（mononym，取狼之日 Cuetlachtli）
         NameFormatDef nahuatl = TypologyFormat("nahuatl.calendar.male", "nahuatl_lang", "male", "",
@@ -3335,12 +3343,12 @@ internal static class Program
         string slotDef = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/NameSlotDef.cs");
         Assert(slotDef.Contains("compound:&lt;src1&gt;+&lt;src2&gt;"), "NameSlotDef documents the compound source syntax"); _wiring++;
         string conceptDef = Read(root, "MyriadCreation/Assets/Scripts/Content/MyriadCreation.Content.Modding/SemanticConceptDef.cs");
-        Assert(conceptDef.Contains("\"epithet\"") && conceptDef.Contains("\"title\"") && conceptDef.Contains("\"trait\"") && conceptDef.Contains("\"religion\""),
-            "SemanticConceptDef documents the expanded anchor kinds"); _wiring++;
+        Assert(conceptDef.Contains("\"epithet\"") && conceptDef.Contains("\"trait\"") && conceptDef.Contains("\"religion\"") && conceptDef.Contains("D206"),
+            "SemanticConceptDef documents the anchor kinds and that titles are not semantic anchors"); _wiring++;
         string conceptsJson = Read(root, "MyriadCreation/Assets/StreamingAssets/Base/Language/SemanticConcepts.json");
-        Assert(conceptsJson.Contains("\"anchorKind\": \"epithet\"") && conceptsJson.Contains("\"anchorKind\": \"title\"")
-            && conceptsJson.Contains("\"anchorKind\": \"religion\"") && conceptsJson.Contains("\"anchorKind\": \"trait\""),
-            "SemanticConcepts.json carries epithet/title/trait/religion anchored name elements"); _wiring++;
+        Assert(conceptsJson.Contains("\"anchorKind\": \"epithet\"") && conceptsJson.Contains("\"anchorKind\": \"religion\"")
+            && conceptsJson.Contains("\"anchorKind\": \"trait\"") && !conceptsJson.Contains("\"anchorKind\": \"title\""),
+            "SemanticConcepts.json carries epithet/trait/religion anchored elements and no title anchors"); _wiring++;
         string namingTests = Read(root, "MyriadCreation/Assets/Tests/EditMode/NamingGrammarTests.cs");
         Assert(namingTests.Contains("CompoundSource_JoinsSegmentsAndValidatesDecomposition")
             && namingTests.Contains("TypologySamples_CoverAncientAndModernNameStructures"),
@@ -3719,6 +3727,10 @@ internal static class Program
     private class LanguageFile
     {
         public List<PlaceSuffixDef> placeSuffixes = new List<PlaceSuffixDef>();
+
+        public List<TitleFormDef> titleForms = new List<TitleFormDef>();
+
+        public string titlePattern = "";
     }
 
     private static int ScopeCount(Dictionary<string, int> counts, string scope)
@@ -3778,6 +3790,21 @@ internal static class Program
                 if (suffix != null && !string.IsNullOrEmpty(suffix.semantic) && !string.IsNullOrEmpty(suffix.word))
                 {
                     language.placeSuffixes.Add(new PlaceSuffixDef { semantic = suffix.semantic, word = suffix.word });
+                }
+            }
+        }
+        if (langFile != null)
+        {
+            language.titlePattern = langFile.titlePattern ?? "";
+            if (langFile.titleForms != null)
+            {
+                for (int i = 0; i < langFile.titleForms.Count; i++)
+                {
+                    TitleFormDef form = langFile.titleForms[i];
+                    if (form != null && !string.IsNullOrEmpty(form.titleId) && !string.IsNullOrEmpty(form.word))
+                    {
+                        language.titleForms.Add(new TitleFormDef { titleId = form.titleId, word = form.word });
+                    }
                 }
             }
         }

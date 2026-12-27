@@ -1585,6 +1585,12 @@ public partial class GameWorld : MonoBehaviour
 				}
 				faithSystem.virtues.AddRange(value.virtues);
 				faithSystem.sins.AddRange(value.sins);
+				// D206：神祇名单从 ReligionDef 进运行态；非神论信仰（佛教）与 mana 型（原始崇拜）刻意留空。
+				faithSystem.chiefDeity = value.chiefDeity ?? "";
+				if (value.deities != null && value.deities.Count > 0)
+				{
+					faithSystem.deities.AddRange(value.deities);
+				}
 				_faithSystems.Add(faithSystem);
 			}
 		}

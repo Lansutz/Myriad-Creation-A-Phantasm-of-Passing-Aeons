@@ -175,8 +175,42 @@ D205 新增的命名要素类概念不凭空造词，一律挂到游戏里真实
 | `goods` | `Base/Goods/Goods.json` 的 `goodsId` | 62 | 53 个物产概念（D203 既有） |
 | `terrain` | `PlaceNameGenerator` 的 10 个地貌语义键 | 10 | 10 个地貌概念（D203 既有） |
 | `epithet` | `Base/Epithet/Epithets.json` 的 `id`（EpithetSystem 会赋予统治者） | 81 | 21 个概念：`quality.justice/great/glory/freedom/courage/mercy/patience/fortune/love/peace/holiness/beauty/protection/wisdom/poetry/piety`、`action.guard/fight/build`、`nature.animal.wolf/lion` |
-| `title` | `Base/Title/Titles.json` 的 `titleId` | 15 | 3 个概念：`society.roles.king/emperor/khagan` |
+| ~~`title`~~ | ~~`Base/Title/Titles.json` 的 `titleId`~~ | — | **D206 已撤销**：头衔是独立系统（`Titles.json` + `LanguageDef.titleForms`），不再是语义锚点；`society.roles.king` 回归纯概念，`society.roles.emperor/khagan` 两个概念删除。见 §19.3 |
 | `trait` | `Base/Trait/Traits.json` 的 `traitId`（人物性格特质） | 108 | 1 个概念：`action.give` → `generous_2`（好施，作神名句子式里的「给予」） |
 | `religion` | `Base/Religion/Religions.json` 的 `religionId` | 45 | 1 个概念：`society.belief.divine`（神/神性，神名要素）→ `100` |
 
-**已知缺损（未修，记录在案）**：`FaithSystem.cs` 的运行时 `ReligionRuntimeData` 有 `deities`（`List<Deity>`）与 `chiefDeity` 字段，但 `Religions.json` 45 条内容**没有任何神祇名单**，所以神名要素目前只锚到「宗教」粒度（religionId），还落不到具体神名（宙斯/那布/雅威）。这是"内容缺损先于语义补全"的典型项，已登记在 `NAMING_SEMANTICS_SYSTEM.md` §6 后续清单，不在 D205 内伪造神名。
+**已知缺损（D205 时未修，记录在案；D206 已补，见 §19.4）**：`FaithSystem.cs` 的运行时 `ReligionRuntimeData` 有 `deities`（`List<Deity>`）与 `chiefDeity` 字段，但 `Religions.json` 45 条内容**没有任何神祇名单**，所以神名要素目前只锚到「宗教」粒度（religionId），还落不到具体神名（宙斯/那布/雅威）。这是"内容缺损先于语义补全"的典型项，已登记在 `NAMING_SEMANTICS_SYSTEM.md` §6 后续清单，不在 D205 内伪造神名。
+
+## 19. 派生后缀、头衔↔名字双向桥与神祇名单（D206，2026-12-27）
+
+### 19.1 派生后缀（构词后缀）的形态学依据
+
+- **父名制综述（既有 §17.3 来源）**：斯拉夫 `-ovich/-ovna`（子/女之别）、冰岛 `-sson/-dóttir`（父名变格 + son/dóttir 复合为后缀）、蒙古属格 `-iin/-yn`（前置父名）、泰米尔父名首字母缩写（`K.`）——同一个机制其实是两种落点：**后置派生后缀**（接在父名后）与**前置属格**（接在本名前）。来源：https://a.osmarks.net/content/wikipedia_en_all_maxi_2020-08/A/Patronymic · 蒙古 http://www.shturl.cc/07d789ada6c5dca1761e7b6d119471e6 · 泰米尔与南亚姓名结构见 §17.3。置信度：中高（综述级）。
+- **冰岛**：父名 `X-sson` / `X-dóttir` 为法定个人名的一部分（《Personal Names Act》语境见 D203 记录），本切片只取「父名 + 性别化后缀」形态，不引入变格表（`Erik` + `sson` → `Eriksson`、`Erik` + `sdóttir` → `Eriksdóttir` 是结构近似；真实冰岛语用属格 `Eiríks-`，本切片以「父名基形 + 后缀」表达，属简化，置信度：中）。
+- **古希腊父称形容词**：`-ίδης / -ίδου` 一类父称形容词（如 Ξανθίππειος 标注为 πατρωνυμικό επίθετο；阿里斯托芬《云》中 Καλλιππίδης 亦为「父名 + -ίδης」构式）。来源：Θετίμα 古希腊人名数据库 Ξάνθιππος 条（https://ancdialects.greek-language.gr/propernames/xanthippos）· 教育史文献所引 Aristophanes《Clouds》Καλλιππίδης（http://magisterkeil.com/wp-content/uploads/2017/08/Marrou.Old-Education.Sophism.pdf）。置信度：中。
+- **赫梯**：赫梯王名多为安纳托利亚本土名（Hattusili、Mursili、Suppiluliuma、Tudhaliya…），`Hattusili` 与都城 `Hattusa` 同源、带「……的/籍属」意味的 `-ili` 构式是常见解读；安纳托利亚人名总论见 Cambridge《Personal Names in Cuneiform Texts from Babylonia (c. 750–100 BCE)》Anatolian Names 章（https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/anatolian-names/AA6E4A540ADAE192357EC3A93CEAAB25）。**本切片的 `Hattus` + `ili` 是结构示意，不冒充赫梯学定论**，置信度：中。
+- **东亚**：日本「氏姓 + 名」连写（源頼朝）、朝鲜「姓 + 两字名」——沿用 §17.3 汉语/朝鲜/日本来源。置信度：中高。
+
+**设计归约**：以上形态统一归约为 `NameSlotDef.suffix`（接在槽位取值末尾，随值一起保存/显示/校验；校验时先剥离后缀再按该槽的 `source` 校验基值）——蒙古 `-iin` 与泰米尔 `.` 不再借后一槽位的 `separator` 权宜，俄语 `-ovich/-ovna`、冰岛 `-sson/-sdóttir`、希腊 `-ides`、赫梯 `-ili` 均可表达。Kosename 缩短（截短/昵称）需要「截取/改写基值」而非「追加」，本轮不做。
+
+### 19.2 头衔 ↔ 名字：头衔不是语义要素（设计纠正）
+
+- 用户在 D205 后指出：皇帝、可汗等**本身就是头衔**，且「很多地方头衔可以变成名字、名字也可以变成头衔」；把 `title_emperor/khagan` 挂进语义概念目录等于硬造「皇帝概念」。D206 接受并纠正：语义目录 150→148（删除 `society.roles.emperor`、`society.roles.khagan`），`society.roles.king` 撤销 `title` 锚点回到纯概念；`anchorKind = title` 整类撤销（v33/v34/v35/v36 断言目录中不存在 title 锚点）。
+- 「头衔变名字」改由语言层承担：`LanguageDef.titleForms`（`titleId → word`，如 Laethis `title_king → Rik`）与姓名来源 `title:<titleId>`（`NameGrammar` 与 `lexicon:` 同规——语言没给该词形即拒）。凯尔特样本 `Cingetorix` 的 `rix` 因此正当地由 `title:title_king` 供词（`compound:lexicon:action.fight+title:title_king`），而非把「王」塞进语义表。
+- 「名字变头衔 / 头衔称谓数据驱动」：`Titles.json` 增 `titleName`（15 条，通用称谓词王/皇帝/大汗/公爵…），`TitleDef/TitleDefinition/TitleManager` 透传；`RealmTitleEvolution.GetRulerTitleDisplay` 删除按 `titleId` 硬编码中文词的 `TitleWord` switch，改由新 `TitleNaming.ComposeRulerTitle(baseName, titleId, canonicalWord, language)`：语言有词形→用词形（模式默认 `{base} {title}`）、语言声明 `titlePattern`（`{base}`/`{title}` 占位，Laethis 为 `{title} {base}`）→以它为准，否则退回 `titleName` + 默认 `{base}之{title}`（保持既有 `拉希斯人之王` 行为）。文化→语言解析走 `ContentRegistry.Cultures` + `ContentResolvers.Languages`（与 `CharacterManager` 同一路径）。
+
+### 19.3 宗教神祇名单（内容缺口补全的依据）
+
+`Religions.json` 原 45 条无任何神祇字段；D206 给 7 个根 religion（nodeType 0）与 23 个 faith 层（nodeType 1，GameWorld 只给这一层建运行态 `FaithSystem`）补 `chiefDeity` / `deities`（`Deity{name,domain,importance,symbol,festivals}`，主神置首位、`festivals` 留空不编节日），并在 `GameWorld.Core` 把两字段复制进 `FaithSystem`。学术依据：
+
+- **基督教各系（迦克墩派、罗马公教会、正统大公教会、东方正统教会及其科普特/叙利亚/亚美尼亚/埃塞俄比亚/厄立特里亚/玛兰卡诸教会、东方亚述教会）**：一神论共同以 YHWH/「雅威」为唯一神——属宗教学通识，`Religions.json` 自带 `worldview = 一神（二性论/合性论）` 与之相符；三位一体不拆为多个 `Deity`。置信度：高（通识）。
+- **伊斯兰教三派（逊尼、什叶、哈瓦利吉）**：安拉（Allah，独一造物主）。置信度：高。
+- **佛教三系（上座部、大乘、金刚乘）**：内容自带 `worldview = 无神论/非神论`；**刻意留空** `chiefDeity`/`deities` 并在 verifier 中钉死为「非神论信仰保持空神祇名单」，不造佛菩萨为「神」。置信度：高（与内容一致）。
+- **华夏祭祀体系 / 儒教**：昊天上帝（郊祀至上神、天命所系）——华夏祭祀与儒教国家祀典的核心神格。置信度：中高。
+- **仙教（黄老道）**：太上老君（东汉黄老道将老子神格化为太上老君、大道化身与教祖）。来源：Stanford Encyclopedia of Philosophy, Religious Daoism §2.5 The Divinization of Laozi（https://plato.stanford.edu/archives/win2016/entries/daoism-religion/）· 中国宗教学术网 姜生文（http://iwr.cssn.cn/yjly/djyj/lw/201205/t20120523_3112228.html）· 香港青松观《老子即後世道教所尊崇的太上老君》（https://www.daoist.org/BookSearch(test)/list012/624.pdf）。置信度：中高。
+- **祆教正统派 / 马兹达克派**：阿胡拉·马兹达（Ahura Mazda，智慧与光明之主，symbol「圣火」）；**祖尔万派**：祖尔万（Zurvān，时间之神）。置信度：中高。
+- **摩尼教（根 religion）**：明尊（Father of Greatness，汉文摩尼教文献译「明尊/明父/无上光明佛」，中古波斯文亦称 Zurwān）。来源：Encyclopaedia Iranica, Manicheism ii. The Manichean Pantheon（https://iranicaonline.org/articles/manicheism-ii-the-manichean-pantheon）· Wikipedia Father of Greatness（http://www.shturl.cc/152f5e12dcf6f67cd4837db16e183dee）。置信度：中高。
+- **原始崇拜 / 民间信仰**：`worldview = mana（非人格化超自然力）`、`isFolkDefault` 底层崇拜；**刻意留空**（mana 型无人格主神；民间信仰无单一经典神格）。置信度：中（设计判断）。
+
+未做：其他神祇（天使、圣徒、善神群、佛菩萨、道教三清群）、节日表、神祇与神话结构、各语言对神名的词形；`society.belief.divine` 仍只锚 `religion:100`（唯一锚点未变），神名进入姓名语法（theophoric 用词）留待后续切片。
+

@@ -99,6 +99,17 @@ public static class NameGrammar
 			{
 				errors.Add("槽位 " + i + " maxCount 越界 " + slot.maxCount);
 			}
+			if (!string.IsNullOrEmpty(slot.suffix))
+			{
+				if (slot.suffix.Length > 12)
+				{
+					errors.Add("槽位 " + i + " suffix 过长 " + slot.suffix);
+				}
+				if (slot.suffix.Trim().Length != slot.suffix.Length)
+				{
+					errors.Add("槽位 " + i + " suffix 不能含空白");
+				}
+			}
 			string sourceError;
 			if (!ValidateSource(slot.source, language, out sourceError))
 			{
@@ -125,7 +136,8 @@ public static class NameGrammar
 	}
 
 	/// <summary>
-	/// 取词来源（pool:xxx / lexicon:conceptId / kin:xxx / compound:a+b+...）是否可用。
+	/// 取词来源（pool:xxx / lexicon:conceptId / kin:xxx / title:titleId / compound:a+b+...）是否可用。
+	/// title 是「头衔变名字」的语素：取该语言 titleForms 里对应头衔的词形（如 Laethis 的 title_king → Rik）。
 	/// compound 把多段来源拼成一个复合语素串（双词干名、神名式祈愿名、行辈字+名等），段间不加分隔符，最多 4 段且不可嵌套。
 	/// </summary>
 	public static bool ValidateSource(string source, LanguageDef language, out string error)
@@ -227,6 +239,15 @@ public static class NameGrammar
 					error = "语言词库缺少概念 " + arg;
 					return false;
 				}
+			}
+			return true;
+		}
+		if (kind == "title")
+		{
+			if (language != null && FindTitleWord(language, arg).Length == 0)
+			{
+				error = "语言缺少头衔词形 " + arg;
+				return false;
 			}
 			return true;
 		}
@@ -350,7 +371,7 @@ public static class NameGrammar
 		for (int i = 0; i < format.slots.Count; i++)
 		{
 			NameSlotDef slot = format.slots[i];
-			string value = PickValue(slot, ctx, rng);
+			string value = ApplySuffix(slot, PickValue(slot, ctx, rng));
 			if (string.IsNullOrEmpty(value) && slot.required)
 			{
 				result.errors.Add("无法为必填槽位取词：" + slot.role + " (" + slot.source + ")");
@@ -414,6 +435,10 @@ public static class NameGrammar
 			}
 			return string.Empty;
 		}
+		if (kind == "title")
+		{
+			return FindTitleWord(ctx.language, arg);
+		}
 		if (kind == "kin")
 		{
 			switch (arg)
@@ -465,6 +490,16 @@ public static class NameGrammar
 	private static bool ValidateSlotValue(NameSlotDef slot, string value, NameGrammarContext ctx, out string error)
 	{
 		error = null;
+		string slotSuffix = slot.suffix ?? string.Empty;
+		if (slotSuffix.Length > 0)
+		{
+			if (value.Length <= slotSuffix.Length || !value.EndsWith(slotSuffix, StringComparison.Ordinal))
+			{
+				error = "取值「" + value + "」缺少派生后缀「" + slotSuffix + "」";
+				return false;
+			}
+			value = value.Substring(0, value.Length - slotSuffix.Length);
+		}
 		string source = slot.source ?? string.Empty;
 		int colon = source.IndexOf(':');
 		string kind = colon > 0 ? source.Substring(0, colon) : source;
@@ -564,6 +599,21 @@ public static class NameGrammar
 				}
 			}
 			error = "语言词库缺少概念 " + arg;
+			return false;
+		}
+		if (kind == "title")
+		{
+			string word = FindTitleWord(ctx.language, arg);
+			if (word.Length == 0)
+			{
+				error = "语言缺少头衔词形 " + arg;
+				return false;
+			}
+			if (word == value)
+			{
+				return true;
+			}
+			error = "取值「" + value + "」不是头衔 " + arg + " 在该语言的词形（应为 " + word + "）";
 			return false;
 		}
 		error = "未知 source 类型 " + source;
@@ -704,6 +754,34 @@ public static class NameGrammar
 			}
 		}
 		return false;
+	}
+
+	/// <summary>把派生后缀接到槽位取值末尾；取值为空时不接（缺失由必填检查报错）。</summary>
+	private static string ApplySuffix(NameSlotDef slot, string value)
+	{
+		if (string.IsNullOrEmpty(value) || slot == null || string.IsNullOrEmpty(slot.suffix))
+		{
+			return value ?? string.Empty;
+		}
+		return value + slot.suffix;
+	}
+
+	/// <summary>查该语言对某头衔的词形；语言没有该词形时返回空串。</summary>
+	private static string FindTitleWord(LanguageDef language, string titleId)
+	{
+		if (language == null || language.titleForms == null || string.IsNullOrEmpty(titleId))
+		{
+			return string.Empty;
+		}
+		for (int i = 0; i < language.titleForms.Count; i++)
+		{
+			TitleFormDef form = language.titleForms[i];
+			if (form != null && form.titleId == titleId && !string.IsNullOrEmpty(form.word))
+			{
+				return form.word;
+			}
+		}
+		return string.Empty;
 	}
 
 	private static bool IsKnownGender(string gender)

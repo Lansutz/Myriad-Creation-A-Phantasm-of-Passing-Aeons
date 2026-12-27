@@ -1209,15 +1209,11 @@
       "conceptId": "society.roles.king",
       "parentId": "society.roles",
       "semanticField": "society",
-      "gloss": "王",
-      "anchorKind": "title",
-      "anchorId": "title_king",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "polity"
-      ],
-      "nameWeight": 7
+      "gloss": "王——主权君主（纯概念：头衔由 Titles.json 承担，词形由语言 titleForms 提供；同名可作名字也可作头衔）",
+      "anchorKind": "",
+      "anchorId": "",
+      "nameScopes": [],
+      "nameWeight": 0
     },
     {
       "conceptId": "society.roles.priest",
@@ -1268,34 +1264,6 @@
       "anchorId": "",
       "nameScopes": [],
       "nameWeight": 0
-    },
-    {
-      "conceptId": "society.roles.emperor",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "皇帝——最高世俗尊号",
-      "anchorKind": "title",
-      "anchorId": "title_emperor",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "polity"
-      ],
-      "nameWeight": 6
-    },
-    {
-      "conceptId": "society.roles.khagan",
-      "parentId": "society.roles",
-      "semanticField": "society",
-      "gloss": "可汗/大汗——草原主权尊号",
-      "anchorKind": "title",
-      "anchorId": "title_khagan",
-      "nameScopes": [
-        "person",
-        "dynasty",
-        "polity"
-      ],
-      "nameWeight": 5
     },
     {
       "conceptId": "society.belief",

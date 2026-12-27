@@ -429,10 +429,12 @@ namespace MyriadCreation.Tests.EditMode
         {
             LanguageDef lang = LoadLaethis();
             string error;
-            Assert.IsTrue(NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:society.roles.king", lang, out error), error);
+            Assert.IsTrue(NameGrammar.ValidateSource("compound:lexicon:quality.glory+title:title_king", lang, out error), error);
             Assert.IsFalse(NameGrammar.ValidateSource("compound:lexicon:quality.glory", lang, out error), "单段 compound 应被拒");
             Assert.IsFalse(NameGrammar.ValidateSource("compound:lexicon:quality.glory+lexicon:quality.fate", lang, out error), "未进命名空间的语素应被拒");
-            Assert.IsFalse(NameGrammar.ValidateSource("compound:compound:lexicon:quality.glory+lexicon:society.roles.king", lang, out error), "嵌套 compound 应被拒");
+            Assert.IsFalse(NameGrammar.ValidateSource("compound:compound:lexicon:quality.glory+title:title_king", lang, out error), "嵌套 compound 应被拒");
+            Assert.IsFalse(NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out error), "D206：头衔归 Titles.json/语言 titleForms，king 不再作命名空间概念");
+            Assert.IsFalse(NameGrammar.ValidateSource("title:title_duke", lang, out error), "语言没有该头衔词形时应被拒");
 
             var format = new NameFormatDef
             {
@@ -443,7 +445,7 @@ namespace MyriadCreation.Tests.EditMode
                 separator = " ",
                 slots = new List<NameSlotDef>
                 {
-                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.glory+lexicon:society.roles.king", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "compound:lexicon:quality.glory+title:title_king", separator = "" },
                     new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
                 },
             };
@@ -572,6 +574,129 @@ namespace MyriadCreation.Tests.EditMode
             CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(nahuatl, nahuatlLang));
             Assert.AreEqual("Cuetlachtli", NameGrammar.Generate(nahuatl, nahuatlCtx, new Random(1), out var nahuatlErrors));
             CollectionAssert.IsEmpty(nahuatlErrors);
+        }
+
+        [Test]
+        public void SuffixSource_AppendsDerivationAndValidatesBase()
+        {
+            LoadLaethis();
+            // 俄语父称：名 + 父名派生（-ovich/-ovna）+ 姓
+            var russianLang = new LanguageDef { languageId = "test_russian_d206" };
+            russianLang.maleNames.Add("Ivan");
+            russianLang.femaleNames.Add("Olga");
+            var russianMale = new NameFormatDef
+            {
+                formatId = "test.russian.male",
+                languageId = russianLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "", gender = "male" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", separator = " ", suffix = "ovich" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(russianMale, russianLang));
+            var russianCtx = new NameGrammarContext { isMale = true, language = russianLang, fatherGiven = "Anton" };
+            Assert.AreEqual("Ivan Antonovich", NameGrammar.Generate(russianMale, russianCtx, new Random(1), out var russianErrors));
+            CollectionAssert.IsEmpty(russianErrors);
+            NameGrammarResult russianParts = NameGrammar.GenerateParts(russianMale, russianCtx, new Random(1));
+            Assert.AreEqual("Antonovich", russianParts.GetValue(NameSlotRoles.Patronymic), "后缀随槽位取值一起保存与显示");
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(russianMale, new List<string> { "given", "patronymic" }, new List<string> { "Ivan", "Antonovich" }, russianCtx));
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(russianMale, new List<string> { "given", "patronymic" }, new List<string> { "Ivan", "Anton" }, russianCtx), "缺后缀应被拒");
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(russianMale, new List<string> { "given", "patronymic" }, new List<string> { "Ivan", "Borisovich" }, russianCtx), "后缀对但基名不是真父名应被拒");
+            var femaleCtx = new NameGrammarContext { isMale = false, language = russianLang, fatherGiven = "Anton" };
+            var russianFemale = new NameFormatDef
+            {
+                formatId = "test.russian.female",
+                languageId = russianLang.languageId,
+                scope = NamingScopes.Person,
+                gender = "female",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "pool:given", separator = "", gender = "female" },
+                    new NameSlotDef { role = NameSlotRoles.Patronymic, source = "kin:father.given", separator = " ", suffix = "ovna" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(russianFemale, russianLang));
+            Assert.AreEqual("Olga Antonovna", NameGrammar.Generate(russianFemale, femaleCtx, new Random(1), out var femaleErrors));
+            CollectionAssert.IsEmpty(femaleErrors);
+
+            // 后缀接到词库词形上（Laethis：great=Mor + ric）；后缀过长/含空白在格式校验期被拒
+            var laethis = LoadLaethis();
+            var suffixed = new NameFormatDef
+            {
+                formatId = "test.laethis.suffixed",
+                languageId = laethis.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:quality.great", separator = "", suffix = "ric" },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(suffixed, laethis));
+            var laethisCtx = new NameGrammarContext { isMale = true, language = laethis };
+            Assert.AreEqual("Morric", NameGrammar.Generate(suffixed, laethisCtx, new Random(1), out var suffixErrors));
+            CollectionAssert.IsEmpty(suffixErrors);
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(suffixed, new List<string> { "given" }, new List<string> { "Mor" }, laethisCtx));
+            var badSuffix = new NameFormatDef
+            {
+                formatId = "test.bad.suffix",
+                languageId = laethis.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "lexicon:quality.great", separator = "", suffix = "abcdefghijklm" },
+                },
+            };
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(badSuffix, laethis), "后缀过长应被拒");
+            badSuffix.slots[0].suffix = " ric";
+            Assert.IsNotEmpty(NameGrammar.ValidateFormat(badSuffix, laethis), "后缀含空白应被拒");
+        }
+
+        [Test]
+        public void TitleSource_UsesLanguageTitleFormsAsNameElement()
+        {
+            LanguageDef lang = LoadLaethis();
+            Assert.AreEqual("Rik", TitleNaming.FindTitleWord(lang, "title_king"), "Laethis 的 title_king 词形应来自 Language.json 的 titleForms");
+            Assert.AreEqual(string.Empty, TitleNaming.FindTitleWord(lang, "title_duke"), "未声明词形的头衔返回空串");
+            string error;
+            Assert.IsTrue(NameGrammar.ValidateSource("title:title_king", lang, out error), error);
+            var format = new NameFormatDef
+            {
+                formatId = "test.person.title_given",
+                languageId = lang.languageId,
+                scope = NamingScopes.Person,
+                gender = "male",
+                slots = new List<NameSlotDef>
+                {
+                    new NameSlotDef { role = NameSlotRoles.Given, source = "title:title_king", separator = "" },
+                    new NameSlotDef { role = NameSlotRoles.Family, source = "pool:family", separator = " " },
+                },
+            };
+            CollectionAssert.IsEmpty(NameGrammar.ValidateFormat(format, lang));
+            var ctx = new NameGrammarContext { isMale = true, language = lang, selfFamily = "Velsor" };
+            Assert.AreEqual("Rik Velsor", NameGrammar.Generate(format, ctx, new Random(1), out var errors), "头衔词形可作名字语素");
+            CollectionAssert.IsEmpty(errors);
+            CollectionAssert.IsEmpty(NameGrammar.ValidatePersonName(format, new List<string> { "given", "family" }, new List<string> { "Rik", "Velsor" }, ctx));
+            Assert.IsNotEmpty(NameGrammar.ValidatePersonName(format, new List<string> { "given", "family" }, new List<string> { "Rex", "Velsor" }, ctx), "非该语言头衔词形应被拒");
+        }
+
+        [Test]
+        public void TitleNaming_ComposesRulerTitleFromLanguageForms()
+        {
+            LanguageDef lang = LoadLaethis();
+            Assert.AreEqual("Rik 拉希斯人", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", lang), "语言有词形与 titlePattern 时用语言词形");
+            Assert.AreEqual("拉希斯人之王", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", null), "无语言时退回通用称谓词与「之」模式");
+            var rexLang = new LanguageDef { languageId = "test_rex" };
+            rexLang.titleForms.Add(new TitleFormDef { titleId = "title_king", word = "Rex" });
+            Assert.AreEqual("拉希斯人 Rex", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", rexLang), "有词形无模式时退回「基名 头衔」");
+            rexLang.titlePattern = "{title} of {base}";
+            Assert.AreEqual("Rex of 拉希斯人", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", rexLang));
+            var bareLang = new LanguageDef { languageId = "test_bare", titlePattern = "{base}·{title}" };
+            Assert.AreEqual("拉希斯人·王", TitleNaming.ComposeRulerTitle("拉希斯人", "title_king", "王", bareLang), "无词形时仍用通用称谓词");
         }
     }
 }

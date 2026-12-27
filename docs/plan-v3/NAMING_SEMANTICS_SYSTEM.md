@@ -1,7 +1,7 @@
-# 语言—命名—语义系统（D203 + D204 + D205）
+# 语言—命名—语义系统（D203 + D204 + D205 + D206）
 
-> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205。
-> 状态：**核心验证器通过（verifier v33、v34、v35），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
+> 挂靠：`SYSTEM_MASTER_PLAN.md` §9.4 P3.6（内容/本地化/尾巴）＋ S11 文化；证据见 `docs/plan-v3/research/NAMING_SEMANTICS_FACTS.md`；决策见 `DECISIONS.md` D203、D204、D205、D206。
+> 状态：**核心验证器通过（verifier v33、v34、v35、v36），尚未经过真实 Unity COMPILE_OK／EditMode／PlayMode**。本文件只写已落地的切片实际存在的东西。
 
 ## 0. 问题
 
@@ -20,7 +20,8 @@
 | 语义概念目录 | `Language/SemanticConcepts.json` | `SemanticConceptCatalog`（静态，`Initialize/Reset` 由 `ContentRegistry` 调用；Mods 同名文件按 `conceptId` 覆盖） | 概念 id、语义场层级（`parentId`）、模拟锚点、命名空间白名单、权重 |
 | 语言词库 | `Language/<语言>/Lexicon.csv` | `LexiconDef`（`LanguageDef.lexicon`，由 `ContentDefinitionIndex.PackLexicon` 载入） | 概念 → 该语言的词形（`conceptId,form,wordClass`） |
 | 姓名格式 | `Language/<语言>/NameFormats.json` | `NameFormatDef`/`NameSlotDef`（`LanguageDef.nameFormats`，由 `ContentDefinitionIndex.LoadNameFormats` 载入） | 槽位序列、取词来源、分隔符、性别、必填、重复上限 |
-| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205） |
+| 姓名语法 | — | `NameGrammar`（`Simulation.Generation`，纯函数） | `StructureMatches`/`Compose`/`ValidateFormat`/`ValidateSource`/`ValidatePersonName`/`Generate`/`GenerateParts`（D204）；`compound:` 复合语素来源（D205）；`title:` 头衔词形来源与槽位 `suffix` 派生后缀（D206） |
+| 头衔词形与称谓 | `Language/<语言>/Language.json` 的 `titleForms`/`titlePattern`；`Base/Title/Titles.json` 的 `titleName` | `TitleFormDef`（`LanguageDef.titleForms`）、`TitleNaming`（`Simulation.Generation`） | 语言对头衔的叫法（`titleId → word`）、统治者称谓拼装模式、通用称谓词兜底（D206，见 §5.6） |
 
 依存方向：`Content.Modding`（概念/词位/格式定义 + 目录）← `Simulation.Generation`（`NameGrammar`）← 内容；`NameGrammar` 不依赖 Unity 状态，`Random` 同 seed 同结果（同 D203 验证器与 EditMode 测试）。
 
@@ -34,7 +35,7 @@
 | `parentId` | 上位概念（空 = 顶层语义场） |
 | `semanticField` | 顶层语义场：`nature` / `kin` / `society` / `economy` / `polity` / `quality` / `action` |
 | `gloss` | 中文释义（仅供编辑与校验阅读） |
-| `anchorKind` / `anchorId` | **模拟锚点**（必须对得上真实内容实体）：`goods` → `Goods.json` 的 `goodsId`；`terrain` → `PlaceNameGenerator` 的 10 个地貌语义键；`epithet` → `Epithets.json` 的 `id`；`title` → `Titles.json` 的 `titleId`；`trait` → `Traits.json` 的 `traitId`；`religion` → `Religions.json` 的 `religionId`；空 = 纯概念 |
+| `anchorKind` / `anchorId` | **模拟锚点**（必须对得上真实内容实体）：`goods` → `Goods.json` 的 `goodsId`；`terrain` → `PlaceNameGenerator` 的 10 个地貌语义键；`epithet` → `Epithets.json` 的 `id`；`trait` → `Traits.json` 的 `traitId`；`religion` → `Religions.json` 的 `religionId`；空 = 纯概念。**D206 起 `title` 不再是锚点**（头衔是独立系统，见 §5.6） |
 | `nameScopes` | 可进入的命名域（白名单 `NamingScopes`：`person` / `dynasty` / `settlement` / `polity` / `goods`）；空 = 不具名 |
 | `nameWeight` | 1..10 命名权重；0 = 不具名（D204 起被 `PlaceNameGenerator.PickTerrainSemantic` 作聚落地貌词干抽词权重消费） |
 
@@ -42,11 +43,11 @@
 
 1. 每个概念有 `semanticField` 与 `gloss`；`parentId` 必须可解析；层级无环；顶层根恰好是 7 个语义场。
 2. **进入命名空间 ⇔ 有模拟锚点 + 声明 `nameScopes` + 权重 1..10**；不具名概念权重必须为 0。
-3. 锚点必须对得上真实游戏内容：`goods` 锚点必须是 `Goods.json` 现存 `goodsId`；`terrain` 锚点必须是 `PlaceNameGenerator` 现存地貌键；`epithet`/`title`/`trait`/`religion` 锚点必须分别是 `Epithets.json`（`id`）、`Titles.json`（`titleId`）、`Traits.json`（`traitId`）、`Religions.json`（`religionId`）的现存 id（D205 起，verifier v33/v34/v35 全量断言）。
-4. **命名空间不过于繁荣**：150 个概念里 89 个进入命名空间（< 60%，89×10 < 150×6），五个域分别：`goods` 53、`settlement` 20、`person` 37、`polity` 11、`dynasty` 16（一个概念可属多域，故域计数之和 > 89）。锚点分布：`goods` 62、`terrain` 10、`epithet` 21、`title` 3、`trait` 1、`religion` 1。
+3. 锚点必须对得上真实游戏内容：`goods` 锚点必须是 `Goods.json` 现存 `goodsId`；`terrain` 锚点必须是 `PlaceNameGenerator` 现存地貌键；`epithet`/`trait`/`religion` 锚点必须分别是 `Epithets.json`（`id`）、`Traits.json`（`traitId`）、`Religions.json`（`religionId`）的现存 id（D205 起，verifier v33–v36 全量断言）；**目录中不得出现 `title` 锚点**（D206）。
+4. **命名空间不过于繁荣**：148 个概念里 86 个进入命名空间（< 60%，86×10 < 148×6），五个域分别：`goods` 53、`settlement` 20、`person` 34、`polity` 8、`dynasty` 13（一个概念可属多域，故域计数之和 > 86）。锚点分布：`goods` 62、`terrain` 10、`epithet` 21、`trait` 1、`religion` 1（D206 删除称号概念 2 个、撤销 king 锚点后为 148/86；D205 时为 150/89）。
 5. 反面清单（有锚点但**刻意不具名**）：`economy.labor.slave`（奴隶是贸易品）、`economy.material.fertilizer`（化学肥料）、7 个矿石（`economy.ore.*`）。仍是纯概念（无锚点、不具名）的有：`kin.term.*`、`society.roles.priest/smith/farmer/freeman`、`society.people`、`society.belief`（分类节点）、`polity.*`、`quality.fate/new/old/high`、`action.cross/dwell` 等——语义系统有词汇，但没有命名空间。
 
-当前 62 条物产**全部**各有 1 个 `goods` 锚点概念（53 条可具名 + 9 条只作锚点不具名）；10 个地貌键全部有 `terrain` 锚点概念且全部可具名（聚落/政体命名）。D205 的 18 个新概念与 8 个既有概念经 `epithet`/`title`/`trait`/`religion` 锚点进入命名空间（对照表见 research 文档 §18）：品质 12 个（courage/mercy/patience/fortune/love/peace/holiness/beauty/protection/wisdom/poetry/piety）、既有 quality.justice/great/glory/freedom、图腾兽 2 个（wolf/lion）、称号 2 个（emperor/khagan）+ 既有 king、神名要素 `society.belief.divine`（religion:100）、祈使动词 `action.give`（trait generous_2）、既有 action.guard/fight/build。
+当前 62 条物产**全部**各有 1 个 `goods` 锚点概念（53 条可具名 + 9 条只作锚点不具名）；10 个地貌键全部有 `terrain` 锚点概念且全部可具名（聚落/政体命名）。D205 引入、D206 校正后的可命名概念（对照表见 research 文档 §18 与 §19.2）：品质 12 个（courage/mercy/patience/fortune/love/peace/holiness/beauty/protection/wisdom/poetry/piety）、既有 quality.justice/great/glory/freedom、图腾兽 2 个（wolf/lion）、神名要素 `society.belief.divine`（religion:100）、祈使动词 `action.give`（trait generous_2）、既有 action.guard/fight/build。曾经的称号概念 `society.roles.emperor/khagan` 已删除、`society.roles.king` 已回归纯概念（D206：头衔不属语义目录，见 §5.6）。
 
 ## 3. 语言词库
 
@@ -58,7 +59,7 @@
 ## 4. 姓名格式与合法组合
 
 `NameFormatDef`：`formatId`、`languageId`、`scope`（命名域）、`gender`（`any/male/female`）、`primary`、`separator`、`slots[]`。
-`NameSlotDef`：`role`、`source`、`required`、`separator`、`gender`、`maxCount`（1..8）。
+`NameSlotDef`：`role`、`source`、`required`、`separator`、`gender`、`maxCount`（1..8）、`suffix`（D206：派生后缀，接在取值末尾并与取值一同保存/显示；≤12 字符、不得含空白；校验时先剥离后缀再按 `source` 校验基值）。
 
 **角色词表** `NameSlotRoles`：`given` / `family` / `patronymic` / `matronymic` / `generation` / `clan` / `nisba` / `epithet` / `dynasty`。
 
@@ -71,6 +72,7 @@
 | `lexicon:<conceptId>` | 语义概念 → 该语言词形；**概念必须在命名空间内**（有锚点 + `nameScopes`），否则拒绝 |
 | `kin:father.given` / `kin:mother.given` / `kin:father.family` / `kin:mother.family` / `kin:self.family` / `kin:parent.clan` | 亲属继承：取值必须**等于**上下文里的真实亲属值 |
 | `compound:<src1>+<src2>[+<src3>[+<src4>]]`（D205） | 复合语素串：2–4 段、不可嵌套，各段按自己的来源取词后**直接相接**（无分隔符）；`ValidateSource` 逐段校验；取值校验用递归切分确认「值 = 各段合法取值按序相接」，顺序颠倒 / 半段 / 带尾巴一律拒绝（`SplitCompound`/`CompoundMatches`） |
+| `title:<titleId>`（D206） | 语言 `titleForms` 里该头衔的词形（如 Laethis `title:title_king` → `Rik`）——「头衔变名字」的语素；语言未给该词形即拒；取值必须等于该词形 |
 
 **校验规则**（`ValidateFormat` 与 `ValidatePersonName`）：
 
@@ -81,7 +83,7 @@
 - `Generate(format, ctx, rng, out errors)`：按 `source` 取词 → 组值 → 用同一套校验复核 → 返回 `Compose` 结果。
 - `GenerateParts(format, ctx, rng)`（D204）：同一流程返回分槽结果 `NameGrammarResult`（按槽位顺序的 `roles`/`values`、`errors`、`display`，`GetValue(role)` 取该角色第一个非空值）；`Generate` 只是它的字符串投影。消费者用 `GetValue("given")`/`GetValue("family")` 取人物名的名与姓。
 
-**Laethis 现行格式**（`NameFormats.json`，2 个）：`laethis.person.male` / `laethis.person.female`，槽位 `given (pool:given)` + `family (pool:family, sep " ")`，`given` 分隔符为空、`family` 前加空格 →「Vaelic Velsor」。D205 未改 Laethis 内容（v34 的 person 断言依赖主格式仍取词池名）；但真实词库已可直接写 `compound:lexicon:quality.glory+lexicon:society.roles.king` →「GlorRik」（v35 实测），等后续切片给 Laethis 补复合人名格式即可上线。
+**Laethis 现行格式**（`NameFormats.json`，2 个）：`laethis.person.male` / `laethis.person.female`，槽位 `given (pool:given)` + `family (pool:family, sep " ")`，`given` 分隔符为空、`family` 前加空格 →「Vaelic Velsor」。D205/D206 未改 Laethis 的既有格式与词库（v34 的 person 断言依赖主格式仍取词池名）；`Language.json` 在 D206 增 `titleForms`（`title_king → Rik`）与 `titlePattern = "{title} {base}"`；真实内容已可直接写 `compound:lexicon:quality.glory+title:title_king` →「GlorRik」（v35/v36 实测）与 `title:title_king` →「Rik Velsor」，等后续切片给 Laethis 补复合人名格式再切主格式。
 
 **各文明姓名格式怎么表达**（同一套槽位角色 + source；以下均为 v33 与 EditMode 测试里的**合成格式**，不是已 ship 内容）：
 
@@ -104,15 +106,15 @@
 | 古希腊 · 双词干（男/女） | `given(compound:…divine+action.give)` / `given(compound:…divine+quality.love)` | Theodoros、Theophilē |
 | 希伯来 · 神名句 + ben 父名 | `given(compound:divine+give)` + `patronymic(kin:father.given, sep " ben ")` | Yehonatan ben David |
 | 日耳曼 · 双词干 | `given(compound:quality.great+quality.wisdom)` | Æþelræd |
-| 凯尔特 · 战+王 | `given(compound:action.fight+society.roles.king)` | Cingetorix |
+| 凯尔特 · 战+王 | `given(compound:lexicon:action.fight+title:title_king)`（`rix` 由该语言 `titleForms` 供词，D206） | Cingetorix |
 | 斯拉夫 · 神+赐 | `given(compound:divine+action.give)` | Bogdan |
 | 伊朗 · 神+护佑 | `given(compound:divine+quality.protection)` | Bagabuxša |
 | 古罗马 · tria nomina | `given(pool)` + `family(pool)` + `epithet(lexicon:quality.fortune, 可选)` | Marcus Valerius Felix |
 | 阿拉伯 · nasab + nisba | `given(pool)` + `patronymic(kin:father.given, sep " ibn ")` + `nisba(pool:city, sep " al-")` | Muhammad ibn Abdullah al-Hāšim |
 | 汉语 · 姓+行辈字+复合名 | `family(pool)` + `generation(lexicon:quality.patience)` + `given(compound:wisdom+courage)`，`sep ""` | 王仁智勇（避讳命中行辈字即拒） |
-| 蒙古 · 父名属格 | `patronymic(kin:father.given, sep "")` + `given(pool, sep "iin ")` | Tsakhiagiin Elbegdorj |
+| 蒙古 · 父名属格 | `patronymic(kin:father.given, suffix "iin")` + `given(pool, sep " ")`（D206 由 `suffix` 承载，不再借 separator） | Tsakhiagiin Elbegdorj |
 | 埃塞俄比亚 · 本名+父名 | `given(pool)` + `patronymic(kin:father.given)` | Täsfaye Mariam |
-| 泰米尔 · 父名首字母前置 | `patronymic(kin:father.given, sep "")` + `given(pool, sep ". ")` | K. Duraisamy |
+| 泰米尔 · 父名首字母前置 | `patronymic(kin:father.given, suffix ".")` + `given(pool, sep " ")`（D206） | K. Duraisamy |
 | 纳瓦特尔 / 玛雅 · 历法日符单名 | `given(lexicon:nature.animal.wolf)`（mononym） | Cuetlachtli |
 | 阿坎 · 日名单名 | `given(pool)`（mononym） | Kwame |
 | 诺斯 · 本名+绰号 | `given(pool)` + `epithet(lexicon:quality.courage, 可选)` | Thorstein rauði |
@@ -131,19 +133,30 @@
 - **样本库**：verifier v35 的 `NamingTypologyChecks` 用 17 个文明/时期组、19 个样本（阿卡德 2 段/3 段两式、希腊男女两式，其余各 1 式）逐项实跑「格式合法 → 角色序列吻合 → 期望名过校验 → 组合串一致 → 同 seed 复现 → 篡改末槽被拒」；EditMode `NamingGrammarTests` 追加 `CompoundSource_JoinsSegmentsAndValidatesDecomposition` 与 `TypologySamples_CoverAncientAndModernNameStructures` 两项。
 - **验证**：`verifier/v35/NamingTypologyCoreCheck`（Debug/Release）`NAMING_TYPOLOGY_CORE_CHECK_OK assertions=4109 wiring=125`；v33 断言 2153→2376、v34 3652→3875（内容计数 131/63/… 改为 150/89/53/20/37/11/16，并新增四种锚点的存在性断言）；33 项历史核心工程 + v28/v31/v32/v33/v34 全过；A2 `files=15 asmdefs=19 guids=1565`。
 
+## 5.6 头衔↔名字双向桥、派生后缀与神祇名单（D206）
+
+- **头衔不是语义概念**：接受用户纠正——皇帝/可汗等本身就是头衔，而且「头衔可变成名字、名字也可变成头衔」。语义目录删除 `society.roles.emperor/khagan`、`society.roles.king` 撤销锚点回到纯概念，`anchorKind = title` 整类撤销（148 概念 / 86 可命名）。
+- **头衔变名字**：`LanguageDef.titleForms`（`titleId → word`）+ `NameGrammar` 的 `title:<titleId>` 来源；凯尔特样本 `Cingetorix` 的 `rix` 改由 `title:title_king` 供词；Laethis `title_king → Rik` 可作 `<given>` 生成「Rik Velsor」或复合「GlorRik」（verifier v36 / EditMode 实测）。
+- **称谓数据驱动**：`Titles.json` 增 `titleName`（15 条）；`TitleNaming.ComposeRulerTitle(baseName, titleId, canonicalWord, language)` —— 语言有词形用词形（默认模式 `{base} {title}`）、语言有 `titlePattern` 用模式（Laethis `{title} {base}` →「Rik 拉希斯人」）、否则退回 `titleName` + `{base}之{title}`（保持「拉希斯人之王」）。`RealmTitleEvolution.GetRulerTitleDisplay` 删除按 `titleId` 硬编码中文词的 switch，文化→语言经 `ContentRegistry.Cultures` + `ContentResolvers.Languages` 解析（与 `CharacterManager` 同路径）。
+- **派生后缀 `suffix`**：`NameSlotDef.suffix` 接在槽位取值末尾，随值保存/显示；校验先剥离再走该槽 `source`；格式校验拒绝 >12 字符或含空白的后缀。样本：俄语男 `Antonovich`/女 `Antonovna`、冰岛男 `Eriksson`/女 `Eriksdóttir`、赫梯籍属 `Hattus+ili`=`Hattusili`（地名槽 + 后缀）、希腊父称形容词 `Xanthipp+ides`=`Xanthippides`、蒙古 `Tsakhiagiin`、泰米尔 `K.`；另有 Laethis 词库词 + 后缀（`quality.great` `Mor` + `ric` = `Morric`）验证后缀对词库来源同样生效。新增东亚样本：日本「源頼朝」（姓+名连写）、朝鲜「金敏俊」（姓 + 语义语素复合名）。
+- **神祇名单缺口已补**：`ReligionDef` 增 `chiefDeity`/`deities`（`List<Deity>`），`GameWorld.Core` 建 faith 运行态时复制进 `FaithSystem.chiefDeity/deities`；`Religions.json` 7 个根 religion 与 23 个 faith 节点补主神（基督教各系→雅威、伊斯兰三派→安拉、儒教→昊天上帝、仙教→太上老君、祆教正统/马兹达克→阿胡拉·马兹达、祖尔万派→祖尔万、摩尼教→明尊；佛教三系与原始崇拜/民间信仰按非神论/mana 刻意留空，verifier 断言其神祇名单为空）；依据与置信度见 research §19.3。
+- **验证**：`verifier/v36/TitleAffixDeityCoreCheck`（Debug/Release）`TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=4339 wiring=138`；v33 断言 2376→2347、v34 3875→3846、v35 4109→4083（内容计数 150/89/53/20/37/11/16 改为 148/86/53/20/34/8/13，title 锚点改为负面断言，`lexicon:society.roles.king` 正例改负例）；v36 类型学样本计数 19→28；EditMode `NamingGrammarTests` 17→20 项（+`SuffixSource_AppendsDerivationAndValidatesBase`、`TitleSource_UsesLanguageTitleFormsAsNameElement`、`TitleNaming_ComposesRulerTitleFromLanguageForms`）。
+
 ## 6. 边界与后续
 
 已关闭（D203 + D204）：语义概念目录（含锚点与命名空间白名单）、语言词库、姓名格式模板与合法组合校验、与内容加载/SemanticConceptCatalog 的接线、`CharacterManager` 人物名消费、`GameWorld` 种子/日子注入、`PlaceNameGenerator` 的聚落正名（词库地貌词 + `nameWeight` 加权 + 聚落后缀）。
 
-已关闭（D205）：复合语素来源 `compound:`（双词干/神名句子式/祈愿式/行辈字+复合名）、`generation` 槽避讳、`epithet`/`title`/`trait`/`religion` 锚点与 89 个可命名概念、17 组文明 19 样本类型学验证库。
+已关闭（D205）：复合语素来源 `compound:`（双词干/神名句子式/祈愿式/行辈字+复合名）、`generation` 槽避讳、`epithet`/`trait`/`religion` 锚点与命名要素扩容、17 组文明 19 样本类型学验证库（其中 title 锚点已于 D206 撤销）。
+
+已关闭（D206）：头衔↔名字双向桥（撤 title 锚点与皇帝/可汗概念、`title:` 来源 + `LanguageDef.titleForms/titlePattern`、`Titles.titleName`、`TitleNaming`、`RealmTitleEvolution` 数据驱动、Laethis 头衔词形）、`NameSlotDef.suffix` 派生后缀（俄语/冰岛/赫梯/希腊/蒙古/泰米尔/词库词样本）、新增东亚文明样本（日本/朝鲜，类型学样本 19→28）、`ReligionDef` 神祇字段 + `FaithSystem` 接线 + `Religions.json` 神祇名单（佛教/原始崇拜刻意留空）。
 
 **不做 / 留给后续**（须另开切片，按宪章原则 5 不预造无消费者的抽象）：
 
 1. `AnchorGenerator.GenerateName` 切到同一套语义命名（先确认 v2/v3/v4 旧测试对硬编码名的期望）。
 2. 物产命名（`goods` 域）：命名空间已放行 53 个物产概念，但没有"给库存货品起专名/产地名"的消费者。
-3. 音系/词形派生（如俄语 -ович/-овна 性别词尾、蒙古属格 -ын、冰岛 -sson/-dóttir、希腊 -ides、泰米尔首字母缩写、性别化姓氏词尾、Kosename 缩短如 Алекс-андр→Саша、Æþelræd→Æþel）：当前 `kin:` 槽只能**精确等于**父名/姓，没有 affix/echo/suffix 语法（蒙古 `-iin` 与泰米尔首字母目前在样本里借用后一槽位的 `separator` 承载，是权宜，不是机制）。
-   3b. **内容缺损**：`Religions.json` 45 条无神祇名单（`FaithSystem` 运行时的 `deities`/`chiefDeity` 字段无内容），故神名要素目前只锚到 `religionId`（`society.belief.divine`），落不到具体神名；需先补宗教神祇内容（含来历考证）再接神名。
+3. 音系/词形派生已补**后置后缀**（D206 `suffix`：-ович/-овна、-sson/-sdóttir、-ili、-ides、-iin、泰米尔 `.`）；**仍缺**：截短/改写型派生（Kosename 如 Алекс-андр→Саша、Æþelræd→Æþel）、变格基形（冰岛属格 `Eiríks-`、俄语 -ович 前的辅音处理）、性别化姓氏词尾。
+   3b. 神祇内容已补（D206：`ReligionDef.chiefDeity/deities` → `FaithSystem`，`Religions.json` 24 条有主神、佛教/原始崇拜刻意留空）；**仍缺**：神名进入姓名语法的来源（如 `deity:chief` theophoric 槽，需先把文化与宗教上下文接进 `NameGrammarContext`）、完整神祇群/节日。
 4. 人物名的家庭上下文：`AutoProcreate` 现在子代直接继承 `character.lastName`；`PersonNaming` 未给 `NameGrammarContext` 填父名/母名/避讳/同辈名，父称/母称类格式会因缺亲属值回退旧词池——要启用须先把亲属上下文接进来。
 5. `CharacterData.fullName` 的姓前格式表达（汉语/日语/韩语类）；王朝/政体/氏族命名。
-6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
+6. 其他语言（目前只有 Laethis 有 `Lexicon.csv`/`NameFormats.json`/`placeSuffixes`/`titleForms`；`titleForms` 现只有 `title_king → Rik`，其余 14 个头衔与 14 个近义词位仍无词形）；Mod 对 `SemanticConcepts.json` 的覆盖合并样例；旧存档名字迁移策略（旧中文占位名与旧词池名原样保留，不重命名）。
 7. 真实 Unity COMPILE_OK、EditMode/PlayMode、整世界存档、WebGL 验收与独立复核。

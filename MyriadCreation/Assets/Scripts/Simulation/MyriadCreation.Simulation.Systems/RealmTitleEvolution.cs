@@ -4,6 +4,8 @@ using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Content.Definitions;
 using MyriadCreation.Core.Enums;
+using MyriadCreation.Simulation.ContentHost;
+using MyriadCreation.Simulation.Generation;
 
 namespace MyriadCreation.Simulation.Systems
 {
@@ -25,37 +27,42 @@ public static class RealmTitleEvolution
 		return realm?.realmName ?? "";
 	}
 
+	/// <summary>
+	/// 统治者称谓：基名（族群复数，缺省用地名）+ 头衔词。
+	/// 头衔词优先取主文化语言的 titleForms 词形（D206 起不再按 titleId 硬编码中文词），语言缺失时退回 TitleDefinition.titleName。
+	/// </summary>
 	public static string GetRulerTitleDisplay(RealmData realm, InnovationTree innovations, int primaryCultureId, Func<int, string> resolvePlural = null)
 	{
 		if (realm == null)
 		{
 			return "";
 		}
-		string title = "王";
+		string titleId = "";
+		string canonicalWord = "王";
 		TitleDefinition titleDef = TitleCatalog.Highest(TitleDerivedCategory.Landed);
 		if (titleDef != null)
 		{
-			title = TitleWord(titleDef);
+			titleId = titleDef.titleId ?? "";
+			if (!string.IsNullOrEmpty(titleDef.titleName))
+			{
+				canonicalWord = titleDef.titleName;
+			}
 		}
+		LanguageDef language = ResolveLanguage(primaryCultureId);
 		string people = (resolvePlural != null) ? resolvePlural(primaryCultureId) : "";
-		if (!string.IsNullOrEmpty(people))
-		{
-			return people + "之" + title;
-		}
-		return realm.realmName + "之" + title;
+		string baseName = !string.IsNullOrEmpty(people) ? people : realm.realmName;
+		return TitleNaming.ComposeRulerTitle(baseName, titleId, canonicalWord, language);
 	}
 
-	private static string TitleWord(TitleDefinition t)
+	private static LanguageDef ResolveLanguage(int cultureId)
 	{
-		return t.titleId switch
+		ContentRegistry.CultureContentPack pack;
+		if (!ContentRegistry.Cultures.TryGetValue(cultureId, out pack) || pack == null || pack.data == null || string.IsNullOrEmpty(pack.data.languageId))
 		{
-			"title_king" => "王", 
-			"title_emperor" => "皇帝", 
-			"title_khan" => "可汗", 
-			"title_khagan" => "大汗", 
-			"title_vassal_king" => "王", 
-			_ => "王", 
-		};
+			return null;
+		}
+		LanguageDef language;
+		return ContentResolvers.Languages.TryGet(pack.data.languageId, out language) ? language : null;
 	}
 }
 }

@@ -88,6 +88,7 @@
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NameFormatDef.cs" Link="NameFormatDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/NamingScopes.cs" Link="NamingScopes.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/LanguageDef.cs" Link="LanguageDef.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/TitleFormDef.cs" Link="TitleFormDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Modding/PlaceSuffixDef.cs" Link="PlaceSuffixDef.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Generation/NameGrammar.cs" Link="NameGrammar.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Generation/NameGrammarContext.cs" Link="NameGrammarContext.cs" />

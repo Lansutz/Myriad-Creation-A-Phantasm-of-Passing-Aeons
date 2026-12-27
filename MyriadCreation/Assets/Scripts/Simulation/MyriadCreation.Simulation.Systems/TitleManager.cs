@@ -37,7 +37,8 @@ public static class TitleManager
 				ownLawPreset = def.ownLawPreset ?? "",
 				rank = def.rank,
 				weight = def.weight,
-				semantic = def.semantic ?? ""
+				semantic = def.semantic ?? "",
+				titleName = def.titleName ?? ""
 			});
 		}
 	}

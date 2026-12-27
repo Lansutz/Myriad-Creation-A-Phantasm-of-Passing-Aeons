@@ -28,5 +28,12 @@
       "semantic": "home",
       "word": "stead"
     }
-  ]
+  ],
+  "titleForms": [
+    {
+      "titleId": "title_king",
+      "word": "Rik"
+    }
+  ],
+  "titlePattern": "{title} {base}"
 }

@@ -24,6 +24,8 @@ public class TitleDefinition
 
 	public string semantic = "";
 
+	public string titleName = "";
+
 
 	public string cultureId;
 

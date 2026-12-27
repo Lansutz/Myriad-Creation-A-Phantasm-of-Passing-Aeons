@@ -44,6 +44,12 @@ public class ReligionDef
 	/// <summary>默认民间信仰：世界生成时人口先持有它，国教尚未确立时各政权共享的底层崇拜。</summary>
 	public bool isFolkDefault;
 
+	/// <summary>主神名（D206）；非神论/非人格化信仰（佛教、mana 型原始崇拜）刻意留空。</summary>
+	public string chiefDeity = "";
+
+	/// <summary>神祇名单（D206）；由 GameWorld.Core 初始化 faith 运行态时复制进 FaithSystem.deities。</summary>
+	public List<Deity> deities = new List<Deity>();
+
 	public List<string> virtues = new List<string>();
 
 	public List<string> sins = new List<string>();

@@ -2398,7 +2398,7 @@ internal static class Program
         SemanticConceptCatalog.Reset();
         SemanticConceptCatalog.Initialize(streaming);
         Assert(SemanticConceptCatalog.IsLoaded, "semantic concept catalog loads from StreamingAssets");
-        Assert(SemanticConceptCatalog.Count == 150, "semantic inventory stays curated at 150 concepts, got " + SemanticConceptCatalog.Count);
+        Assert(SemanticConceptCatalog.Count == 148, "semantic inventory stays curated at 148 concepts (D206 dropped emperor/khagan), got " + SemanticConceptCatalog.Count);
 
         var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (SemanticConceptDef def in SemanticConceptCatalog.All)
@@ -2506,8 +2506,7 @@ internal static class Program
             }
             else if (def.anchorKind == "title")
             {
-                Assert(titleIds.Contains(def.anchorId), "title anchor resolves to Titles.json: " + def.conceptId);
-                titleAnchors++;
+                Assert(false, "titles are not semantic anchors since D206: " + def.conceptId);
             }
             else if (def.anchorKind == "trait")
             {
@@ -2537,18 +2536,18 @@ internal static class Program
         Assert(goodsAnchors == goodsIds.Count, "every goods entry has one anchored semantic concept: " + goodsAnchors + "/" + goodsIds.Count);
         Assert(terrainAnchors == 10, "all ten terrain suffix keys are anchored: " + terrainAnchors);
         Assert(epithetAnchors == 21, "epithet anchors (quality/action/animal name elements): " + epithetAnchors);
-        Assert(titleAnchors == 3, "title anchors (rule roles): " + titleAnchors);
+        Assert(titleAnchors == 0, "no title anchors in the semantic catalog (headings live in Titles.json + language titleForms): " + titleAnchors);
         Assert(traitAnchors == 1, "trait anchor (give): " + traitAnchors);
         Assert(religionAnchors == 1, "religion anchor (divine): " + religionAnchors);
-        Assert(nameableCount == 89, "naming space stays curated at 89 concepts: " + nameableCount);
+        Assert(nameableCount == 86, "naming space stays curated at 86 concepts: " + nameableCount);
         Assert(nameableCount * 10 < SemanticConceptCatalog.Count * 6, "naming space stays a minority of the catalog");
         Assert(ScopeCount(scopeCounts, NamingScopes.Goods) == 53, "goods scope: " + ScopeCount(scopeCounts, NamingScopes.Goods));
         Assert(ScopeCount(scopeCounts, NamingScopes.Settlement) == 20, "settlement scope");
-        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 37, "person scope: " + ScopeCount(scopeCounts, NamingScopes.Person));
-        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 11, "polity scope: " + ScopeCount(scopeCounts, NamingScopes.Polity));
-        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 16, "dynasty scope: " + ScopeCount(scopeCounts, NamingScopes.Dynasty));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Person) == 34, "person scope: " + ScopeCount(scopeCounts, NamingScopes.Person));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Polity) == 8, "polity scope: " + ScopeCount(scopeCounts, NamingScopes.Polity));
+        Assert(ScopeCount(scopeCounts, NamingScopes.Dynasty) == 13, "dynasty scope: " + ScopeCount(scopeCounts, NamingScopes.Dynasty));
         Assert(SemanticConceptCatalog.IsNameable("quality.justice") && !SemanticConceptCatalog.IsNameable("quality.fate"), "epithet-anchored quality is nameable while unanchored fate stays conceptual");
-        Assert(SemanticConceptCatalog.IsNameable("society.roles.king") && SemanticConceptCatalog.IsNameable("society.belief.divine"), "title/religion anchored name elements are nameable");
+        Assert(!SemanticConceptCatalog.IsNameable("society.roles.king") && !SemanticConceptCatalog.Contains("society.roles.emperor") && !SemanticConceptCatalog.Contains("society.roles.khagan") && SemanticConceptCatalog.IsNameable("society.belief.divine"), "king is a pure concept again; emperor/khagan stay out of the semantic catalog; religion anchored name element is nameable");
         Assert(SemanticConceptCatalog.Contains("society.belief") && !SemanticConceptCatalog.IsNameable("society.belief"), "belief is a category node, not a name element");
         Assert(SemanticConceptCatalog.GetByScope(NamingScopes.Goods).Count == 53, "scope index matches goods scope");
         Assert(SemanticConceptCatalog.IsNameable("economy.metal.gold") && !SemanticConceptCatalog.IsNameable("economy.metal.gold_ore"), "refined metal may be named, ore may not");
@@ -2614,7 +2613,7 @@ internal static class Program
         string sourceError;
         Assert(NameGrammar.ValidateSource("lexicon:economy.metal.gold", lang, out sourceError), "anchored nameable concept may feed a name slot: " + sourceError);
         Assert(NameGrammar.ValidateSource("lexicon:quality.glory", lang, out sourceError), "epithet-anchored quality lexeme may feed a name slot: " + sourceError);
-        Assert(NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out sourceError), "title-anchored role lexeme may feed a name slot: " + sourceError);
+        Assert(!NameGrammar.ValidateSource("lexicon:society.roles.king", lang, out sourceError), "role concept without anchor is rejected as a name source (D206: titles are not semantic anchors)");
         Assert(!NameGrammar.ValidateSource("lexicon:quality.fate", lang, out sourceError), "concept outside the naming space rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:economy.labor.slave", lang, out sourceError), "slave rejected as name source");
         Assert(!NameGrammar.ValidateSource("lexicon:no.such.concept", lang, out sourceError), "unknown concept rejected as name source");

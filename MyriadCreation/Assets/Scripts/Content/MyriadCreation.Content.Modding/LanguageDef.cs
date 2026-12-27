@@ -33,6 +33,12 @@ public class LanguageDef
 
 	public List<NameFormatDef> nameFormats = new List<NameFormatDef>();
 
+	/// <summary>该语言对头衔的词形（titleId → word）；也供姓名以 title:&lt;titleId&gt; 取「头衔变名字」的语素。</summary>
+	public List<TitleFormDef> titleForms = new List<TitleFormDef>();
+
+	/// <summary>统治者称谓的拼装模式：{base}=族群/地名基名，{title}=头衔词；空串回退默认模式。</summary>
+	public string titlePattern = string.Empty;
+
 	public string GetName()
 	{
 		return Localization.Get(languageId + "_name");

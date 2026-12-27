@@ -24,7 +24,8 @@ public class SemanticConceptDef
 	/// <summary>
 	/// 模拟锚点种类（概念必须对应真实存在的内容实体才可进命名空间）：
 	/// ""=纯概念（不进命名空间）；"goods"=Goods.json 物产；"terrain"=PlaceNameGenerator 地貌语义键；
-	/// "epithet"=Epithets.json 人物词缀 id；"title"=Titles.json 头衔 id；"trait"=Traits.json 特质 id；"religion"=Religions.json 宗教 id。
+	/// "epithet"=Epithets.json 人物词缀 id；"trait"=Traits.json 特质 id；"religion"=Religions.json 宗教 id。
+	/// D206 起头衔不再是语义锚点：头衔是独立系统（Titles.json），各语言词形在 LanguageDef.titleForms，姓名以 title:&lt;titleId&gt; 源取用。
 	/// </summary>
 	public string anchorKind = string.Empty;
 
