@@ -73,6 +73,11 @@ namespace MyriadCreation.Simulation.Events
         public float stability = 50f;
         /// <summary>政权级事件记忆旗标（如某城饥荒后进入赈济链）。</summary>
         public HashSet<string> memoryFlags = new HashSet<string>();
+        /// <summary>以下为跨政权关系事实（TargetRealm 视角相对 Actor 政权）；同政权/未填充时为 0/false。</summary>
+        public float relationToActor;
+        public bool hasDiplomaticRelations;
+        public bool isAtWar;
+        public bool isNeighbor;
     }
 
     public static class EventConditionEvaluator
@@ -151,6 +156,16 @@ namespace MyriadCreation.Simulation.Events
                         return selectedRealm != null && (selectedRealm.memoryFlags == null || !selectedRealm.memoryFlags.Contains(flag));
                     return subject != null && (subject.memoryFlags == null || !subject.memoryFlags.Contains(flag));
                 }
+                case EventConditionKind.TargetRealmRelationAtLeast:
+                    return selectedRealm != null && selectedRealm.relationToActor >= condition.threshold;
+                case EventConditionKind.TargetRealmRelationBelow:
+                    return selectedRealm != null && selectedRealm.relationToActor < condition.threshold;
+                case EventConditionKind.TargetRealmAtWar:
+                    return selectedRealm != null && selectedRealm.isAtWar;
+                case EventConditionKind.TargetRealmHasDiplomacy:
+                    return selectedRealm != null && selectedRealm.hasDiplomaticRelations;
+                case EventConditionKind.TargetRealmIsNeighbor:
+                    return selectedRealm != null && selectedRealm.isNeighbor;
                 default:
                     return false;
             }

@@ -610,9 +610,12 @@
           "effects": [
             { "resultCode": "warm_failure", "kind": 1, "subject": 0, "amount": 2 },
             { "resultCode": "warm_failure", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "warm_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "外邦使者受到失礼款待" },
             { "resultCode": "warm_partial", "kind": 4, "subject": 0, "amount": 2 },
             { "resultCode": "warm_success", "kind": 2, "subject": 0, "amount": 2 },
             { "resultCode": "warm_success", "kind": 4, "subject": 0, "amount": 6 },
+            { "resultCode": "warm_success", "kind": 12, "subject": 2, "amount": 6, "detail": "外邦使者受到盛情款待" },
+            { "resultCode": "warm_success", "kind": 13, "subject": 2, "amount": 4 },
             { "resultCode": "warm_success", "kind": 6, "subject": 2, "amount": 0 },
             { "resultCode": "warm_success", "kind": 7, "subject": 2, "amount": 0, "detail": "外邦使者来访，宾主尽欢" }
           ]
@@ -632,6 +635,8 @@
           "effects": [
             { "resultCode": "gifted", "kind": 4, "subject": 0, "amount": 5 },
             { "resultCode": "gifted", "kind": 2, "subject": 0, "amount": 1 },
+            { "resultCode": "gifted", "kind": 12, "subject": 2, "amount": 5, "detail": "收到外邦赠礼" },
+            { "resultCode": "gifted", "kind": 13, "subject": 2, "amount": 3 },
             { "resultCode": "gifted", "kind": 8, "subject": 3, "amount": 20 },
             { "resultCode": "gifted", "kind": 8, "subject": 2, "amount": -25 },
             { "resultCode": "gifted", "kind": 6, "subject": 3, "amount": 0 }
@@ -659,7 +664,10 @@
             { "resultCode": "negotiate_failure", "kind": 2, "subject": 0, "amount": -1 },
             { "resultCode": "negotiate_failure", "kind": 4, "subject": 0, "amount": -3 },
             { "resultCode": "negotiate_failure", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "negotiate_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "谈判破裂" },
             { "resultCode": "negotiate_success", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "negotiate_success", "kind": 12, "subject": 2, "amount": 4, "detail": "谈判达成条款" },
+            { "resultCode": "negotiate_success", "kind": 13, "subject": 2, "amount": 2 },
             { "resultCode": "negotiate_success", "kind": 4, "subject": 0, "amount": 4 },
             { "resultCode": "negotiate_success", "kind": 8, "subject": 2, "amount": 25 },
             { "resultCode": "negotiate_success", "kind": 6, "subject": 3, "amount": 0 },
@@ -681,7 +689,125 @@
           "effects": [
             { "resultCode": "refused", "kind": 1, "subject": 0, "amount": -1 },
             { "resultCode": "refused", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "refused", "kind": 4, "subject": 0, "amount": -4 }
+            { "resultCode": "refused", "kind": 4, "subject": 0, "amount": -4 },
+            { "resultCode": "refused", "kind": 12, "subject": 2, "amount": -5, "detail": "使者被拒见" },
+            { "resultCode": "refused", "kind": 13, "subject": 2, "amount": -3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.border_incident",
+      "category": "diplomacy",
+      "title": "边境摩擦",
+      "body": "你国与邻国的边民在边境上发生冲突。联合巡查、遣使抗议、退让安抚或当廷对质，都可能化解或加深敌意。",
+      "scope": 0,
+      "targetPolicy": 8,
+      "weight": 5,
+      "cooldownDays": 300,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 6,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 15 },
+        { "kind": 22, "subject": 3 },
+        { "kind": 19, "subject": 3, "threshold": 25 }
+      ],
+      "options": [
+        {
+          "optionId": "joint_patrol",
+          "label": "联合巡查",
+          "description": "提议两国共同巡查边境，用合作把摩擦压下去；你的交涉手腕决定对方是否买账。",
+          "tone": "careful",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 27,
+          "situationalModifier": 0,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "patrol_failure", "resultSummary": "提议被冷遇，摩擦扩大", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "patrol_partial", "resultSummary": "勉强同意，互信有限", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "patrol_success", "resultSummary": "两国同意联合巡查", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "patrol_failure", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "patrol_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "联合巡查提议被拒" },
+            { "resultCode": "patrol_partial", "kind": 12, "subject": 2, "amount": 2, "detail": "边境巡查勉强成行" },
+            { "resultCode": "patrol_partial", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "patrol_success", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "patrol_success", "kind": 4, "subject": 0, "amount": 4 },
+            { "resultCode": "patrol_success", "kind": 12, "subject": 2, "amount": 8, "detail": "联合巡查化解边境摩擦" },
+            { "resultCode": "patrol_success", "kind": 13, "subject": 2, "amount": 5 },
+            { "resultCode": "patrol_success", "kind": 7, "subject": 2, "amount": 0, "detail": "边境摩擦以联合巡查化解" }
+          ]
+        },
+        {
+          "optionId": "protest",
+          "label": "遣使抗议",
+          "description": "以外交辞令严正抗议，表明立场、对内显得强硬，但会让两国关系更紧张。",
+          "tone": "stern",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "protested",
+          "deterministicResultSummary": "向邻国遣使抗议",
+          "outcomes": [
+            { "branchId": "protested", "outcome": 2, "resultCode": "protested", "resultSummary": "向邻国遣使抗议", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "protested", "kind": 2, "subject": 0, "amount": 1 },
+            { "resultCode": "protested", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "protested", "kind": 12, "subject": 2, "amount": -5, "detail": "收到邻国抗议" },
+            { "resultCode": "protested", "kind": 13, "subject": 2, "amount": -3 }
+          ]
+        },
+        {
+          "optionId": "concede",
+          "label": "退让安抚",
+          "description": "主动退让以平息事态，边民暂时安稳，但你的威望会受损。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "conceded",
+          "deterministicResultSummary": "主动退让安抚邻国",
+          "outcomes": [
+            { "branchId": "conceded", "outcome": 2, "resultCode": "conceded", "resultSummary": "主动退让安抚邻国", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "conceded", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "conceded", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "conceded", "kind": 12, "subject": 2, "amount": 6, "detail": "邻国得到退让" },
+            { "resultCode": "conceded", "kind": 13, "subject": 2, "amount": 4 }
+          ]
+        },
+        {
+          "optionId": "contest_claim",
+          "label": "当廷对质",
+          "description": "向邻国执政者当面争辩边界是非，以口才定输赢；赢了能立威，输了会损及威望与两国关系。",
+          "tone": "careful",
+          "aiWeight": 2,
+          "resolution": 2,
+          "attribute": 1,
+          "skillId": "",
+          "situationalModifier": 0,
+          "targetAttribute": 1,
+          "targetSkillId": "",
+          "targetSituationalModifier": 0,
+          "winsNeeded": 2,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "claim_failure", "resultSummary": "争辩失利，颜面受损", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "claim_success", "resultSummary": "争辩得胜，边界暂安", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "claim_failure", "kind": 2, "subject": 0, "amount": -2 },
+            { "resultCode": "claim_failure", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "claim_failure", "kind": 12, "subject": 2, "amount": -6, "detail": "边界争辩破裂" },
+            { "resultCode": "claim_success", "kind": 2, "subject": 0, "amount": 3 },
+            { "resultCode": "claim_success", "kind": 12, "subject": 2, "amount": 2, "detail": "边界争辩得胜" },
+            { "resultCode": "claim_success", "kind": 13, "subject": 2, "amount": 3 },
+            { "resultCode": "claim_success", "kind": 7, "subject": 2, "amount": 0, "detail": "边境摩擦经当廷对质暂告平息" }
           ]
         }
       ]

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MyriadCreation.Core;
+using MyriadCreation.Core.Data;
 using MyriadCreation.Content.Definitions;
 using MyriadCreation.Simulation.Events;
 using MyriadCreation.Simulation.Planning;
@@ -18,6 +19,8 @@ namespace MyriadCreation.Simulation.WorldState
     {
         private EventDirector _choiceEvents;
         private readonly Dictionary<int, int> _choiceEventLastScheduleDay = new Dictionary<int, int>();
+        private readonly Dictionary<int, HashSet<int>> _choiceEventNeighborCache = new Dictionary<int, HashSet<int>>();
+        private int _choiceEventNeighborCacheDay = int.MinValue;
         private const int ChoiceEventMinDaysBetweenPerRealm = 30;
 
         public EventDirector ChoiceEvents => _choiceEvents ?? (_choiceEvents = new EventDirector());
@@ -111,6 +114,8 @@ namespace MyriadCreation.Simulation.WorldState
         public void ResetChoiceEventRuntime()
         {
             _choiceEventLastScheduleDay.Clear();
+            _choiceEventNeighborCache.Clear();
+            _choiceEventNeighborCacheDay = int.MinValue;
             _choiceEvents?.Clear();
         }
 
@@ -121,6 +126,7 @@ namespace MyriadCreation.Simulation.WorldState
             if (director.DefinitionCount == 0) return;
             director.Expire(absoluteDay);
             if (_characterManager == null || realms == null) return;
+            EnsureChoiceEventNeighbors(absoluteDay);
 
             // 先处理已到期的延迟后续事件（事件链），再考虑新的随机候选。
             List<ScheduledChoiceEvent> dueScheduled = director.CollectDueScheduled(absoluteDay);
@@ -154,7 +160,7 @@ namespace MyriadCreation.Simulation.WorldState
                     RealmData targetRealm = ResolveTargetRealm(realm, target);
                     EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, targetRealm) : null;
                     EventRealmFacts targetRealmFacts = targetRealm != null && targetRealm.realmId != realm.realmId
-                        ? BuildEventRealmFacts(targetRealm)
+                        ? BuildEventRealmFacts(targetRealm, realm)
                         : realmFacts;
                     int weight = director.EvaluateWeight(definition, actorFacts, targetFacts, realmFacts, absoluteDay, targetRealmFacts);
                     if (weight <= 0) continue;
@@ -190,7 +196,7 @@ namespace MyriadCreation.Simulation.WorldState
             }
         }
 
-        private EventRealmFacts BuildEventRealmFacts(RealmData realm)
+        private EventRealmFacts BuildEventRealmFacts(RealmData realm, RealmData actorRealm = null)
         {
             EventRealmFacts facts = new EventRealmFacts
             {
@@ -203,7 +209,67 @@ namespace MyriadCreation.Simulation.WorldState
                 List<string> flags = _choiceEvents.GetMemoryFlags(realm.realmId, -1);
                 for (int i = 0; i < flags.Count; i++) facts.memoryFlags.Add(flags[i]);
             }
+            if (actorRealm != null && actorRealm.realmId != realm.realmId)
+            {
+                if (_diplomacyManager != null)
+                {
+                    MyriadCreation.Simulation.State.DiplomaticRelation relation = _diplomacyManager.GetRelation(actorRealm.realmId, realm.realmId);
+                    facts.relationToActor = relation != null ? relation.relation : 0f;
+                    facts.hasDiplomaticRelations = relation != null && relation.hasDiplomaticRelations;
+                    facts.isAtWar = _diplomacyManager.AreAtWar(actorRealm.realmId, realm.realmId);
+                }
+                facts.isNeighbor = IsNeighborRealm(actorRealm.realmId, realm.realmId);
+            }
             return facts;
+        }
+
+        /// <summary>当日按地块四邻接计算一次政权邻接表；地块/归属变化在次日重算，避免每个事件重复扫全图。</summary>
+        private void EnsureChoiceEventNeighbors(int absoluteDay)
+        {
+            if (_choiceEventNeighborCacheDay == absoluteDay) return;
+            _choiceEventNeighborCache.Clear();
+            _choiceEventNeighborCacheDay = absoluteDay;
+            if (tiles == null || mapWidth <= 0 || mapHeight <= 0) return;
+            int width = mapWidth;
+            int height = mapHeight;
+            int limit = Math.Min(tiles.Length, width * height);
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int index = y * width + x;
+                    if (index >= limit) break;
+                    TileData tile = tiles[index];
+                    if (!tile.exists || !tile.isLand || tile.ownerRealmId < 0) continue;
+                    if (x + 1 < width) AddNeighborPair(index, index + 1, limit, tile.ownerRealmId);
+                    if (y + 1 < height) AddNeighborPair(index, index + width, limit, tile.ownerRealmId);
+                }
+            }
+        }
+
+        private void AddNeighborPair(int index, int otherIndex, int limit, int owner)
+        {
+            if (otherIndex < 0 || otherIndex >= limit || tiles == null) return;
+            TileData other = tiles[otherIndex];
+            if (!other.exists || !other.isLand || other.ownerRealmId < 0 || other.ownerRealmId == owner) return;
+            if (!_choiceEventNeighborCache.TryGetValue(owner, out HashSet<int> set))
+            {
+                set = new HashSet<int>();
+                _choiceEventNeighborCache[owner] = set;
+            }
+            set.Add(other.ownerRealmId);
+            if (!_choiceEventNeighborCache.TryGetValue(other.ownerRealmId, out HashSet<int> reverse))
+            {
+                reverse = new HashSet<int>();
+                _choiceEventNeighborCache[other.ownerRealmId] = reverse;
+            }
+            reverse.Add(owner);
+        }
+
+        private bool IsNeighborRealm(int realmA, int realmB)
+        {
+            if (realmA < 0 || realmB < 0 || realmA == realmB) return false;
+            return _choiceEventNeighborCache.TryGetValue(realmA, out HashSet<int> set) && set.Contains(realmB);
         }
 
         private void TryEnqueueScheduledChoiceEvent(ScheduledChoiceEvent scheduled, int absoluteDay)
@@ -237,7 +303,7 @@ namespace MyriadCreation.Simulation.WorldState
             EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, targetRealm ?? realm) : null;
             EventRealmFacts realmFacts = BuildEventRealmFacts(realm);
             EventRealmFacts targetRealmFacts = targetRealm != null && targetRealm.realmId != realm.realmId
-                ? BuildEventRealmFacts(targetRealm)
+                ? BuildEventRealmFacts(targetRealm, realm)
                 : realmFacts;
             ChoiceEvents.TryEnqueue(definition, realm.realmId, actorFacts, targetFacts, realmFacts, absoluteDay, targetRealmFacts);
         }
@@ -317,21 +383,48 @@ namespace MyriadCreation.Simulation.WorldState
                     foreach (RealmData other in realms.Values)
                     {
                         if (other == null || other.realmId == realm.realmId) continue;
-                        CharacterData otherRuler = _characterManager.GetCharacter(other.GetSupremeRulerId());
-                        if (otherRuler != null && otherRuler.isAlive && otherRuler.characterId != ruler.characterId)
-                        {
-                            realmIds.Add(other.realmId);
-                        }
+                        realmIds.Add(other.realmId);
                     }
-                    if (realmIds.Count == 0) return null;
-                    realmIds.Sort();
-                    int index = rng != null ? rng.Next(realmIds.Count) : 0;
-                    RealmData pickedRealm = realms[realmIds[index]];
-                    return _characterManager.GetCharacter(pickedRealm.GetSupremeRulerId());
+                    return PickForeignRuler(realmIds, ruler, rng);
+                }
+                case EventTargetPolicy.NeighborRuler:
+                {
+                    if (realms == null || !_choiceEventNeighborCache.TryGetValue(realm.realmId, out HashSet<int> neighborSet)) return null;
+                    return PickForeignRuler(new List<int>(neighborSet), ruler, rng);
+                }
+                case EventTargetPolicy.HostileRuler:
+                {
+                    if (realms == null || _diplomacyManager == null) return null;
+                    List<int> realmIds = new List<int>();
+                    foreach (RealmData other in realms.Values)
+                    {
+                        if (other == null || other.realmId == realm.realmId) continue;
+                        if (_diplomacyManager.AreAtWar(realm.realmId, other.realmId)) realmIds.Add(other.realmId);
+                    }
+                    return PickForeignRuler(realmIds, ruler, rng);
                 }
                 default:
                     return null;
             }
+        }
+
+        private CharacterData PickForeignRuler(List<int> realmIds, CharacterData ruler, System.Random rng)
+        {
+            if (realmIds == null || realmIds.Count == 0 || realms == null || _characterManager == null) return null;
+            realmIds.Sort();
+            List<int> valid = new List<int>();
+            for (int i = 0; i < realmIds.Count; i++)
+            {
+                if (!realms.TryGetValue(realmIds[i], out RealmData other) || other == null) continue;
+                CharacterData otherRuler = _characterManager.GetCharacter(other.GetSupremeRulerId());
+                if (otherRuler != null && otherRuler.isAlive && (ruler == null || otherRuler.characterId != ruler.characterId))
+                {
+                    valid.Add(otherRuler.characterId);
+                }
+            }
+            if (valid.Count == 0) return null;
+            int index = rng != null ? rng.Next(valid.Count) : 0;
+            return _characterManager.GetCharacter(valid[index]);
         }
 
         private EventActorFacts BuildEventActorFacts(CharacterData character, RealmData realm)
@@ -561,6 +654,21 @@ namespace MyriadCreation.Simulation.WorldState
                         {
                             string text = string.IsNullOrEmpty(effect.detail) ? outcome.eventId : effect.detail;
                             GetChronicle()?.Add("choice_event." + outcome.eventId, text, true, outcome.realmId);
+                        }
+                        break;
+                    case EventEffectKind.DiplomacyRelation:
+                        if (_diplomacyManager != null && outcome.realmId >= 0 && outcome.targetRealmId >= 0
+                            && outcome.targetRealmId != outcome.realmId)
+                        {
+                            string reason = string.IsNullOrEmpty(effect.detail) ? "event:" + outcome.eventId : effect.detail;
+                            _diplomacyManager.ModifyRelation(outcome.realmId, outcome.targetRealmId, effect.amount, reason);
+                        }
+                        break;
+                    case EventEffectKind.DiplomacyTrust:
+                        if (_diplomacyManager != null && outcome.realmId >= 0 && outcome.targetRealmId >= 0
+                            && outcome.targetRealmId != outcome.realmId)
+                        {
+                            _diplomacyManager.ModifyTrust(outcome.realmId, outcome.targetRealmId, effect.amount);
                         }
                         break;
                     case EventEffectKind.SetMemoryFlag:

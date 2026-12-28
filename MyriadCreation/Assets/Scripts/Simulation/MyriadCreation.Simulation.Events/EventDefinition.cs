@@ -22,7 +22,11 @@ namespace MyriadCreation.Simulation.Events
         AdminDivisionHolder = 5,
         AnyAdult = 6,
         /// <summary>他国执政者（跨政权/外交事件目标；由世界层从其它政权的存活君主中确定选择）。</summary>
-        ForeignRuler = 7
+        ForeignRuler = 7,
+        /// <summary>与本政权地界相邻的政权执政者（按地块四邻接计算，确定性选择）。</summary>
+        NeighborRuler = 8,
+        /// <summary>与本政权处于战争状态的政权执政者。</summary>
+        HostileRuler = 9
     }
 
     public enum EventConditionSubject
@@ -53,7 +57,17 @@ namespace MyriadCreation.Simulation.Events
         RealmTreasuryAtLeast = 14,
         TargetExists = 15,
         MemoryFlagPresent = 16,
-        MemoryFlagAbsent = 17
+        MemoryFlagAbsent = 17,
+        /// <summary>Actor 政权与 TargetRealm 的好感/关系 ≥ threshold。</summary>
+        TargetRealmRelationAtLeast = 18,
+        /// <summary>Actor 政权与 TargetRealm 的好感/关系 &lt; threshold。</summary>
+        TargetRealmRelationBelow = 19,
+        /// <summary>TargetRealm 与 Actor 处于战争状态。</summary>
+        TargetRealmAtWar = 20,
+        /// <summary>TargetRealm 与 Actor 存在外交关系（hasDiplomaticRelations）。</summary>
+        TargetRealmHasDiplomacy = 21,
+        /// <summary>TargetRealm 与 Actor 地界相邻。</summary>
+        TargetRealmIsNeighbor = 22
     }
 
     public enum EventEffectKind
@@ -71,7 +85,11 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>写入事件记忆旗标；detail=旗标名，subject 决定写 Actor/Target/Realm 作用域。</summary>
         SetMemoryFlag = 10,
         /// <summary>延迟安排后续事件；detail=后续事件 id，amount=延迟天数（≥0）。</summary>
-        ScheduleEvent = 11
+        ScheduleEvent = 11,
+        /// <summary>调整 Actor 政权到 TargetRealm 的外交关系值；amount=变化量，detail=原因。</summary>
+        DiplomacyRelation = 12,
+        /// <summary>调整 Actor 政权对 TargetRealm 的外交信任；amount=变化量。</summary>
+        DiplomacyTrust = 13
     }
 
     public enum EventEffectSubject

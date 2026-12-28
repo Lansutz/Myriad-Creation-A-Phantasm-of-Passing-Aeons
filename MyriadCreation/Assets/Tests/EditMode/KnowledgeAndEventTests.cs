@@ -206,5 +206,45 @@ namespace MyriadCreation.Tests.EditMode
             }, 1);
             Assert.AreEqual(2, outcome.targetRealmId);
         }
+
+        [Test]
+        public void TargetRealmDiplomaticFacts_DriveRelationAndWarConditions()
+        {
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1 };
+            var targetRealm = new EventRealmFacts
+            {
+                realmId = 2,
+                relationToActor = 30f,
+                hasDiplomaticRelations = true,
+                isAtWar = false,
+                isNeighbor = true
+            };
+            Func<EventConditionKind, float, bool> eval = (kind, threshold) => EventConditionEvaluator.Evaluate(new EventConditionDefinition
+            {
+                kind = kind,
+                subject = EventConditionSubject.TargetRealm,
+                threshold = threshold
+            }, actor, target, actorRealm, targetRealm);
+            Assert.IsTrue(eval(EventConditionKind.TargetRealmRelationAtLeast, 25f));
+            Assert.IsFalse(eval(EventConditionKind.TargetRealmRelationBelow, 15f));
+            Assert.IsTrue(eval(EventConditionKind.TargetRealmRelationBelow, 40f));
+            Assert.IsTrue(eval(EventConditionKind.TargetRealmHasDiplomacy, 0f));
+            Assert.IsTrue(eval(EventConditionKind.TargetRealmIsNeighbor, 0f));
+            Assert.IsFalse(eval(EventConditionKind.TargetRealmAtWar, 0f));
+            targetRealm.isAtWar = true;
+            Assert.IsTrue(eval(EventConditionKind.TargetRealmAtWar, 0f));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(new EventConditionDefinition
+            {
+                kind = EventConditionKind.TargetRealmRelationAtLeast,
+                subject = EventConditionSubject.TargetRealm,
+                threshold = 0f
+            }, actor, target, actorRealm, null));
+            Assert.AreEqual(EventTargetPolicy.NeighborRuler, (EventTargetPolicy)8);
+            Assert.AreEqual(EventTargetPolicy.HostileRuler, (EventTargetPolicy)9);
+            Assert.AreEqual(EventEffectKind.DiplomacyRelation, (EventEffectKind)12);
+            Assert.AreEqual(EventEffectKind.DiplomacyTrust, (EventEffectKind)13);
+        }
     }
 }

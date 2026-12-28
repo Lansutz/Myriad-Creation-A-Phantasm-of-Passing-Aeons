@@ -92,6 +92,14 @@
 - 内容：`diplomacy.envoy_visit` 外邦使者来访（targetPolicy=7；盛情款待单检/以礼相赠/谈判拼点/拒见）；`Events.json` 共 7 个事件。
 - 验收：v48 Debug/Release `FOREIGN_REALM_EVENT_CHECK_OK assertions=123 wiring=13`；v33–v47 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。外交邻接/多目标/UI/真实 Unity 未做；D215 兵种顺延。
 
+## D221 外交关系联动与邻国/敌国目标（2026-12-28）
+
+- `EventTargetPolicy.NeighborRuler=8`（地块四邻接政权君主）与 `HostileRuler=9`（交战政权君主），共用排序+过滤+当日 RNG 的 `PickForeignRuler`。
+- `GameWorld.ChoiceEvents` 每日一次的邻接缓存 `EnsureChoiceEventNeighbors`（只扫陆地地块右/下邻双向写入，reset 清空），`BuildEventRealmFacts(targetRealm, realm)` 注入 `relationToActor/hasDiplomaticRelations/isAtWar/isNeighbor`。
+- 条件 `TargetRealmRelationAtLeast/Below`、`TargetRealmAtWar`、`TargetRealmHasDiplomacy`、`TargetRealmIsNeighbor`；效果 `DiplomacyRelation/DiplomacyTrust` 调 `DiplomacyManager.ModifyRelation/ModifyTrust`。
+- 内容：`diplomacy.envoy_visit` 补关系/信任效果；新增 `diplomacy.border_incident`（targetPolicy=8，邻接+关系<25 条件，联合巡查单检/遣使抗议/退让安抚/当廷对质拼点），共 8 事件。
+- 验收：v49 Debug/Release `DIPLOMATIC_REALM_EVENT_CHECK_OK assertions=138 wiring=17`；v33–v48 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。多目标/多国组织/UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

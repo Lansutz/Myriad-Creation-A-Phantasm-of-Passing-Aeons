@@ -630,7 +630,7 @@ internal static class Program
         Wire(catalog.Contains("ValidateReferences") && catalog.Contains("ScheduleEvent"),
             "EventCatalog 加载后校验后续事件引用");
         Wire(choice.Contains("EventTargetPolicy.ForeignRuler") && choice.Contains("ResolveTargetRealm")
-            && choice.Contains("BuildEventRealmFacts(targetRealm)") && choice.Contains("outcome.targetRealmId")
+            && choice.Contains("BuildEventRealmFacts(targetRealm, realm)") && choice.Contains("outcome.targetRealmId")
             && choice.Contains("EventEffectSubject.TargetRealm") && choice.Contains("targetRealmFacts"),
             "世界接线支持 ForeignRuler 选取、目标政权事实注入与 TargetRealm 效果");
         Wire(effectDef.Contains("ForeignRuler") && effectDef.Contains("TargetRealm")
