@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.State
 {
@@ -99,5 +99,8 @@ namespace MyriadCreation.Simulation.Planning
         public string lastContestWinnerId = string.Empty;
         public int lastContestRounds;
         public float lastContestWinProbability;
+        public string lastChoiceId = string.Empty;
+        public string lastChoiceOptionId = string.Empty;
+        public string lastChoiceResultCode = string.Empty;
     }
 }

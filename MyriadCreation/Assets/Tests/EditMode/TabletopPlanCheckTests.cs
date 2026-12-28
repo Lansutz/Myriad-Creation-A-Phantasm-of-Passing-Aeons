@@ -94,5 +94,82 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(first.winnerContestantId, plan.lastContestWinnerId);
             Assert.Greater(plan.lastContestWinProbability, 0.9f);
         }
+
+        [Test]
+        public void ChoiceOption_EvaluatesRequirementsAndPreviewsCheckOdds()
+        {
+            TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+            var actor = new TabletopChoiceActorSnapshot { actorId = "7" };
+            actor.SetAttribute(TabletopAttribute.Conspiracy, 70f);
+            actor.SetSkill(PlanCheckSkills.Intrigue, 40f);
+            var option = new TabletopChoiceOption
+            {
+                optionId = "scheme.single",
+                resolution = TabletopChoiceResolution.SingleCheck,
+                attribute = TabletopAttribute.Conspiracy,
+                skillId = PlanCheckSkills.Intrigue,
+                difficulty = 15,
+                aiWeight = 2,
+                requirements = new List<TabletopChoiceRequirement>
+                {
+                    new TabletopChoiceRequirement
+                    {
+                        kind = TabletopChoiceRequirementKind.SkillAtLeast,
+                        skillId = PlanCheckSkills.Intrigue,
+                        threshold = 50f,
+                        failureText = "需要密谋技能 50"
+                    }
+                }
+            };
+            TabletopChoiceEvaluation evaluation = TabletopChoiceEngine.EvaluateOption(option, actor, null, rules);
+            Assert.IsTrue(evaluation.isVisible);
+            Assert.IsFalse(evaluation.isEnabled);
+            Assert.AreEqual("需要密谋技能 50", evaluation.disabledReason);
+            Assert.AreEqual(0, evaluation.effectiveAiWeight);
+            Assert.AreEqual(6, evaluation.preview.actorProfile.modifier);
+            Assert.AreEqual(12f / 20f, (float)evaluation.preview.successProbability, 1e-5f);
+
+            option.requirements.Clear();
+            TabletopChoiceEvaluation enabled = TabletopChoiceEngine.EvaluateOption(option, actor, null, rules);
+            Assert.IsTrue(enabled.isEnabled);
+            Assert.AreEqual(2, enabled.effectiveAiWeight);
+            Assert.AreEqual(6, enabled.preview.actorProfile.modifier);
+            Assert.AreEqual(12f / 20f, (float)enabled.preview.successProbability, 1e-5f);
+        }
+
+        [Test]
+        public void ChoiceOption_ResolvesDeterministicallyAndRecordsOnPlan()
+        {
+            TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+            var actor = new TabletopChoiceActorSnapshot { actorId = "7" };
+            actor.SetAttribute(TabletopAttribute.Conspiracy, 70f);
+            actor.SetSkill(PlanCheckSkills.Intrigue, 40f);
+            var option = new TabletopChoiceOption
+            {
+                optionId = "scheme.resolve",
+                resolution = TabletopChoiceResolution.SingleCheck,
+                attribute = TabletopAttribute.Conspiracy,
+                skillId = PlanCheckSkills.Intrigue,
+                difficulty = 15,
+                outcomes = new List<TabletopChoiceBranch>
+                {
+                    new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "scheme.success", effectId = "e.ok" },
+                    new TabletopChoiceBranch { outcome = TabletopOutcome.Failure, resultCode = "scheme.failure", effectId = "e.bad" }
+                }
+            };
+            TabletopChoiceResolutionResult first = TabletopChoiceEngine.Resolve(option, actor, null, "choice.edit", new System.Random(5), rules);
+            TabletopChoiceResolutionResult second = TabletopChoiceEngine.Resolve(option, actor, null, "choice.edit", new System.Random(5), rules);
+            Assert.IsTrue(first.isResolved);
+            Assert.IsNotNull(first.checkResult);
+            Assert.AreEqual(first.resultCode, second.resultCode);
+            Assert.AreEqual(first.checkResult.total, second.checkResult.total);
+
+            var plan = new Plan(2, PlanType.Custom, 7, -1, 1);
+            PlanCheckSystem.RecordChoice(plan, first);
+            Assert.AreEqual("choice.edit", plan.lastChoiceId);
+            Assert.AreEqual("scheme.resolve", plan.lastChoiceOptionId);
+            Assert.AreEqual(first.resultCode, plan.lastChoiceResultCode);
+            Assert.AreEqual(first.checkResult.checkId, plan.lastCheckId);
+        }
     }
 }

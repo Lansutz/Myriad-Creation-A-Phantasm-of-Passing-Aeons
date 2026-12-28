@@ -22,5 +22,5 @@
 3. `1d20+6` vs 10：可达 7..26、均值 16.5；四段可达区间按高到低不重叠且连续，概率和 1；大成功 7/20、成功 10/20、部分成功 3/20、失败 0；完整成功概率 17/20。
 4. 对称 1d20 双方拼点：严格胜率各 0.475、平局 0.05、归一 0.5、三局两胜各 0.5；三方对称归一各 1/3、系列赛各 1/3；不等修正胜负平与系列赛概率和均为 1，系列赛放大强方优势。
 5. 同 seed/checkId/index 复现同一单项检定与拼点结果；`LastSingleCheck/LastContest` 记录最近结果；`RecordSingleCheck/RecordContest` 写计划快照且双方系列赛概率按 contestantId 对齐。
-6. 接线断言：科研突破无 `Random.value`、使用 `1d1000` 与 `RecordSingleCheck`；学习有 `study` + 难度函数；密谋使用 `ResolveCharacterContest` + `RecordContest` + `intrigue_exposed` + `ModifyNotoriety`；计划快照字段贯通 Plan/PlanSaveData/PlanSystem。
-7. v44 Debug/Release `TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9`；v33–v44 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1580`；运行轨迹入 `verifier/runs/v44-runs.log`。
+6. 接线断言：科研突破无 `Random.value`、使用 `1d1000` 与 `RecordSingleCheck`；学习有 `study` + 难度函数；（D216b 起同步为选项层）密谋使用 `TabletopChoiceOption` + `ResolveChoiceByAi` + `RecordChoice` + `intrigue_exposed` + `ModifyNotoriety`；计划快照字段贯通 Plan/PlanSaveData/PlanSystem。
+7. v44 Debug/Release `TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9`；v33–v45 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1581`；运行轨迹入 `verifier/runs/v45-runs.log`（含 v44 回归）。

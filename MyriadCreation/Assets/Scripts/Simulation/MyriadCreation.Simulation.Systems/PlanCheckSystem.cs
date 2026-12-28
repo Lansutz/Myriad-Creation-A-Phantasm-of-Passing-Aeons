@@ -45,6 +45,8 @@ namespace MyriadCreation.Simulation.Systems
 
         public TabletopContestResult LastContest { get; private set; }
 
+        public TabletopChoiceResolutionResult LastChoice { get; private set; }
+
         public PlanCheckSystem(GameWorld world)
         {
             _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -122,6 +124,118 @@ namespace MyriadCreation.Simulation.Systems
         public TabletopContestProbabilityResult CalculateProbabilities(IReadOnlyList<TabletopContestant> contestants, int winsNeeded = 1)
         {
             return TabletopContestEngine.CalculateProbabilities(contestants, winsNeeded);
+        }
+
+        /// <summary>把角色属性/技能复制成选项条件与预览使用的纯数据快照。</summary>
+        public TabletopChoiceActorSnapshot BuildActorSnapshot(CharacterData character)
+        {
+            if (character == null) return new TabletopChoiceActorSnapshot { actorId = "-1" };
+            var snapshot = new TabletopChoiceActorSnapshot { actorId = character.characterId.ToString() };
+            for (int i = 0; i < 10; i++)
+            {
+                TabletopAttribute attribute = (TabletopAttribute)i;
+                snapshot.SetAttribute(attribute, CharacterCheckProfiles.GetAttributeValue(character, attribute));
+            }
+            if (character.skills != null)
+            {
+                foreach (KeyValuePair<string, float> pair in character.skills)
+                {
+                    snapshot.SetSkill(pair.Key, pair.Value);
+                }
+            }
+            return snapshot;
+        }
+
+        public TabletopChoiceActorSnapshot BuildActorSnapshot(int characterId)
+        {
+            CharacterData character = _world?.Characters?.GetCharacter(characterId);
+            if (character == null) return new TabletopChoiceActorSnapshot { actorId = characterId.ToString() };
+            return BuildActorSnapshot(character);
+        }
+
+        /// <summary>CK3 风格选项评估：可见性、可用性、禁用原因、AI 权重与检定/拼点概率预览。</summary>
+        public List<TabletopChoiceEvaluation> EvaluateChoices(int actorId, int targetId, IReadOnlyList<TabletopChoiceOption> options)
+        {
+            TabletopChoiceActorSnapshot actor = BuildActorSnapshot(actorId);
+            TabletopChoiceActorSnapshot target = targetId >= 0 ? BuildActorSnapshot(targetId) : null;
+            return TabletopChoiceEngine.EvaluateOptions(options, actor, target, Rules);
+        }
+
+        public TabletopChoiceResolutionResult ResolveChoice(int actorId, int targetId, IReadOnlyList<TabletopChoiceOption> options,
+            string optionId, string choiceId, int checkIndex = 0)
+        {
+            TabletopChoiceOption option = FindOption(options, optionId);
+            if (option == null)
+            {
+                return new TabletopChoiceResolutionResult
+                {
+                    choiceId = choiceId ?? string.Empty,
+                    optionId = optionId ?? string.Empty,
+                    actorId = actorId,
+                    targetId = targetId,
+                    errorCode = "option_not_found"
+                };
+            }
+            TabletopChoiceActorSnapshot actor = BuildActorSnapshot(actorId);
+            TabletopChoiceActorSnapshot target = targetId >= 0 ? BuildActorSnapshot(targetId) : null;
+            TabletopChoiceResolutionResult result = TabletopChoiceEngine.Resolve(option, actor, target, choiceId,
+                CreateRng((choiceId ?? string.Empty) + "." + (optionId ?? string.Empty), checkIndex), Rules);
+            if (result.checkResult != null) LastSingleCheck = result.checkResult;
+            if (result.contestResult != null) LastContest = result.contestResult;
+            LastChoice = result;
+            return result;
+        }
+
+        /// <summary>由 AI 按权重选一个可见可用选项并结算；forcedOptionId 非空时强制选择该选项（例如玩家点击）。</summary>
+        public TabletopChoiceResolutionResult ResolveChoiceByAi(int actorId, int targetId, IReadOnlyList<TabletopChoiceOption> options,
+            string choiceId, int checkIndex = 0, string forcedOptionId = null)
+        {
+            if (!string.IsNullOrEmpty(forcedOptionId))
+            {
+                return ResolveChoice(actorId, targetId, options, forcedOptionId, choiceId, checkIndex);
+            }
+            List<TabletopChoiceEvaluation> evaluations = EvaluateChoices(actorId, targetId, options);
+            TabletopChoiceEvaluation chosen = TabletopChoiceEngine.ChooseWeighted(evaluations,
+                CreateRng((choiceId ?? string.Empty) + ".ai", checkIndex));
+            if (chosen == null)
+            {
+                var unresolved = new TabletopChoiceResolutionResult
+                {
+                    choiceId = choiceId ?? string.Empty,
+                    actorId = actorId,
+                    targetId = targetId,
+                    errorCode = "no_enabled_option",
+                    resultSummary = "no visible enabled option"
+                };
+                LastChoice = unresolved;
+                return unresolved;
+            }
+            TabletopChoiceResolutionResult result = ResolveChoice(actorId, targetId, options, chosen.optionId, choiceId, checkIndex);
+            result.chosenByAi = true;
+            LastChoice = result;
+            return result;
+        }
+
+        private static TabletopChoiceOption FindOption(IReadOnlyList<TabletopChoiceOption> options, string optionId)
+        {
+            if (options == null) return null;
+            for (int i = 0; i < options.Count; i++)
+            {
+                TabletopChoiceOption option = options[i];
+                if (option != null && option.optionId == optionId) return option;
+            }
+            return null;
+        }
+
+        /// <summary>把选项结果写入计划：同时保留选项快照与底层单项/拼点快照。</summary>
+        public static void RecordChoice(Plan plan, TabletopChoiceResolutionResult result)
+        {
+            if (plan == null || result == null) return;
+            plan.lastChoiceId = result.choiceId ?? string.Empty;
+            plan.lastChoiceOptionId = result.optionId ?? string.Empty;
+            plan.lastChoiceResultCode = result.resultCode ?? string.Empty;
+            if (result.checkResult != null) RecordSingleCheck(plan, result.checkResult);
+            if (result.contestResult != null) RecordContest(plan, result.contestResult, result.actorId);
         }
 
         /// <summary>把单项检定快照写入计划，供存档/UI/后续计划执行器读取。</summary>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using MyriadCreation.Core.Contracts;
 
@@ -71,6 +71,13 @@ public sealed class Plan
 	public int lastContestRounds;
 
 	public float lastContestWinProbability;
+
+	/// <summary>最近一次 CK3 风格选项选择快照（D216b）；未走过选项流程时为空。</summary>
+	public string lastChoiceId = string.Empty;
+
+	public string lastChoiceOptionId = string.Empty;
+
+	public string lastChoiceResultCode = string.Empty;
 
 	public bool IsTerminal
 	{

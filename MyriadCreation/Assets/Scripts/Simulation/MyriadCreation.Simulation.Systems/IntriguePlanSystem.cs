@@ -69,16 +69,51 @@ public sealed class IntriguePlanSystem
 			{
 				return PlanExecutionResult.Fail("plotter_dead", "发起人已死亡，密谋终止");
 			}
-			// 角色间拼点：发起人密谋 vs 目标反制密谋（多局系列赛，先胜 defaultContestWinsNeeded 局）。
-			var requests = new List<CharacterContestRequest>
+			// 密谋属于规划大系统的一条计划：通过统一的 CK3 风格选项层结算（当前只有一个“收网”选项，
+// 未来可扩展不同谋划选项而不用修改 PlanSystem），选项内部是发起人 vs 目标的多局反制拼点。
+			var options = new List<TabletopChoiceOption>
 			{
-				new CharacterContestRequest(plotter.characterId, TabletopAttribute.Conspiracy, PlanCheckSkills.Intrigue, 0, plotter.fullName),
-				new CharacterContestRequest(target.characterId, TabletopAttribute.Conspiracy, PlanCheckSkills.CounterIntrigue, 0, target.fullName)
+				new TabletopChoiceOption
+				{
+					optionId = "plot.resolve",
+					label = "收网",
+					description = "密谋进入收网阶段：发起人与目标进行反制密谋拼点。",
+					aiWeight = 1,
+					resolution = TabletopChoiceResolution.Contest,
+					attribute = TabletopAttribute.Conspiracy,
+					skillId = PlanCheckSkills.Intrigue,
+					targetAttribute = TabletopAttribute.Conspiracy,
+					targetSkillId = PlanCheckSkills.CounterIntrigue,
+					winsNeeded = _world.PlanChecks.Rules.defaultContestWinsNeeded,
+					outcomes = new List<TabletopChoiceBranch>
+					{
+						new TabletopChoiceBranch
+						{
+							branchId = "success",
+							outcome = TabletopOutcome.Success,
+							resultCode = "intrigue_success",
+							resultSummary = "密谋在暗处收网",
+							effectId = "intrigue_success"
+						},
+						new TabletopChoiceBranch
+						{
+							branchId = "exposed",
+							outcome = TabletopOutcome.Failure,
+							resultCode = "intrigue_exposed",
+							resultSummary = "密谋被目标识破",
+							effectId = "intrigue_exposed"
+						}
+					}
+				}
 			};
-			TabletopContestResult contest = _world.PlanChecks.ResolveCharacterContest(requests,
-				_world.PlanChecks.Rules.defaultContestWinsNeeded, "intrigue." + plan.planId, plan.createdDay);
-			PlanCheckSystem.RecordContest(plan, contest, plotter.characterId);
-			if (contest.winnerContestantId == plotter.characterId.ToString())
+			TabletopChoiceResolutionResult choice = _world.PlanChecks.ResolveChoiceByAi(plotter.characterId, target.characterId,
+				options, "intrigue." + plan.planId, plan.createdDay);
+			PlanCheckSystem.RecordChoice(plan, choice);
+			if (!choice.isResolved)
+			{
+				return PlanExecutionResult.Fail("intrigue_choice_unavailable", string.IsNullOrEmpty(choice.resultSummary) ? "密谋选项不可用" : choice.resultSummary);
+			}
+			if (choice.resultCode == "intrigue_success")
 			{
 				_world.GetChronicle()?.Add("intrigue_success", "一桩密谋在暗处收网", false, plan.ownerId);
 				return PlanExecutionResult.Complete("intrigue_success", "密谋");

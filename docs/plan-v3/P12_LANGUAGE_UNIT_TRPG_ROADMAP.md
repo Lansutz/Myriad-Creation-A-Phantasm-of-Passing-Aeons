@@ -11,7 +11,7 @@
 ## 三轨排序与依赖
 
 - **D214 语言学引擎（已完成）**：先统一语言选择/回退/校验入口，后续兵种名、文化事件文本都能复用它。
-- **D216 TRPG 掷点（已完成核心与规划接线）**：按用户最新澄清优先于 D215，先落独立骰点/区间概率/角色拼点核心，再接科研突破、学习与密谋；文化/事件后续复用。
+- **D216 / D216b TRPG 掷点与 CK3 风格选项（核心与规划接线已完成）**：按用户最新澄清优先于 D215，先落独立骰点/区间概率/角色拼点核心，再接科研突破、学习与密谋；D216b 补 CK3 式选项层（条件、AI 权重、选择前区间概率预览、结果分支、AI/玩家选择）；密谋/谋划谋略归属规划大系统而非战争系统，所有相对方能力鉴定后续复用同一入口；文化/事件后续复用。
 - **D215 兵种系统（顺延，下一批）**：在 D214 语言命名入口与 D216 受控检定的基础上补兵种名本地化，并优先处理「内容字段未消费、战斗仍靠散装随机」等硬缺口。
 - 每批只做读码能证实、且存在真实消费者的改动；不为了「看起来完整」硬造数值表或专名库。
 
@@ -41,7 +41,7 @@
 2. 决定是否拆成两片：**D215a 数据与命名**（字段补齐/Mod 按 unitId 合并、兵种名走 `LanguageEngine`、`terrainModifiers`/`cargoCapacity` 等有真实消费者的字段落地）与 **D215b 战斗/编制**（用 D216 前的受控随机或读取真实单位状态，避免先引入无源属性）。
 3. 验收思路：Units.json 全字段往返与 Mod 合并、所有兵种名可命名且确定性、地形/载重/补给至少有单一真实消费者；旧单位与存档字段兼容；不改 SaveVersion 除非确需且给出迁移。
 
-## D216 文化 / 规划 / 事件 TRPG 掷点与区间概率【规划/科研/学习/密谋已接线，核心验证通过，未验收】
+## D216 / D216b 文化 / 规划 / 事件 TRPG 掷点、角色拼点与 CK3 风格选项【规划/科研/学习/密谋已接线，核心验证通过，未验收】
 
 ### 用户澄清后的范围（2026-12-27）
 
@@ -61,9 +61,14 @@
 - **真实消费者接线**：
   - `ResearchPlanSystem.TryDailyBreakthrough`：原先 `Random.value > CalculateBreakthroughChance` 改为 1d1000 单项检定。`targetBucket = clamp(round(chance*1000), 1, 1000)` 保持旧每日突破概率；难度 `1001 - targetBucket + profile.modifier` 抵消画像修正，使成功区间精确落在 `[1001-targetBucket, 1000]`；属性/技能进入画像，研究技能 100 时旧公式 ×1.5；成功创建的计划记录检定快照。
   - `ResearchPlanSystem.Learn`：单项 `Scholarship + study` 检定，难度 `7 + 2*(targetLevel-1) + costTier`（`researchCost` 按 100/500/2000 分四档 0–3）；失败不掌握。
-  - `IntriguePlanSystem.Execute`：军队戒备仍先判 `guarded`；无戒备时发起人 `Conspiracy + intrigue` 对目标 `Conspiracy + counter_intrigue` 做三局两胜拼点。发起人胜 `intrigue_success` 完成；败 `intrigue_exposed` 失败、发起人恶名 +15，并写编年史；计划记录拼点快照与发起方系列赛胜率。
-- **验收**：`verifier/v44/TabletopPlanCheck`（100 assertions / 9 wiring，Debug/Release）覆盖骰式解析、精确分布、四段区间概率、属性/技能修正夹取、对称/不等/三方概率、系列赛 DP、确定性、计划快照与接线断言；EditMode 新增 `TabletopPlanCheckTests`、`IntriguePlanTests` 按拼点终局更新；v33–v44 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1580`。
-- **边界**：文化演化与事件队列尚未接线（可直接复用同一引擎）；默认规则是通用基线尚未接入内容 JSON；D215 兵种系统顺延；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL、独立复核仍属 D213，EditMode 新测试尚未在 Unity 内实跑。
+  - `IntriguePlanSystem.Execute`（D216b 起）：军队戒备仍先判 `guarded`；无戒备时构造 `plot.resolve`（「收网」）`TabletopChoiceOption`，经 `PlanCheckSystem.ResolveChoiceByAi` 走选项层；选项内为发起人 `Conspiracy + intrigue` 对目标 `Conspiracy + counter_intrigue` 三局两胜拼点。发起人胜 `intrigue_success` 完成；败 `intrigue_exposed` 失败、发起人恶名 +15，并写编年史；`RecordChoice` 同时记录选项与拼点快照。密谋归属 `PlanSystem` 的规划大系统，不是战争/兵种系统专属。
+- **D216b CK3 风格选项层（2026-12-28，用户澄清后补）**：
+  - 范围：密谋/谋划谋略属于规划大系统；所有事件涉及相对方能力鉴定都可能需要 TRPG 检定/拼点；并非全是纯拼点，还包含 CK3 式选项（条件可见/禁用、AI 权重、选择前预览、成功/失败/部分成功分支），所以补独立选项层而不把密谋写死在拼点 API 上。D215 兵种系统是另一条独立事项。
+  - 纯核心 `TabletopChoice.cs`：`TabletopChoiceResolution`（`Deterministic/SingleCheck/Contest`）、`TabletopChoiceRequirementKind`（属性/技能高低阈值，`hideWhenFailed` 隐藏或禁用并带 `failureText`）、`TabletopChoiceActorSnapshot`（属性/技能纯数据快照）、`TabletopChoiceBranch`（结果档→结果码/摘要/效果载荷）、`TabletopChoiceOption`（标签/描述/语气/AI 权重/条件/单检或拼点参数/骰式覆盖/结果分支/确定性码）、`TabletopChoicePreview`（双方画像+四段区间概率或系列赛概率）、`TabletopChoiceEvaluation`（可见/可用/禁用原因/有效 AI 权重/预览）、`TabletopChoiceResolutionResult`、`TabletopChoiceEngine`（`BuildPreview/EvaluateOption(s)/ChooseWeighted/Resolve`）。大成功/部分成功无独立分支时按“精确→成功→失败”回落；不可用/隐藏分别返回 `option_disabled/option_hidden`；AI 权重全 0 退化均匀。
+  - 统一入口 `PlanCheckSystem`：`BuildActorSnapshot`、`EvaluateChoices`、`ResolveChoice(..., optionId, choiceId, checkIndex)`、`ResolveChoiceByAi(..., forcedOptionId)`、`RecordChoice`、`LastChoice`；RNG 仍由 world seed+day+稳定 choice/option id+index 派生，选项结算同步更新既有单检/拼点快照。`Plan/PlanSaveData/PlanSystem` 增并持久化 `lastChoiceId/lastChoiceOptionId/lastChoiceResultCode`。
+  - 密谋改为 `plot.resolve` 选项（`ResolveChoiceByAi` + `RecordChoice`），仍走 `Conspiracy+intrigue` vs `Conspiracy+counter_intrigue` 三局两胜，保持 `intrigue_exposed` + 恶名 +15。
+- **验收**：`verifier/v44/TabletopPlanCheck`（100 assertions / 9 wiring，Debug/Release）覆盖骰式解析、精确分布、四段区间概率、属性/技能修正夹取、对称/不等/三方概率、系列赛 DP、确定性、计划快照与接线断言；`verifier/v45/OptionChoiceCoreCheck`（47 assertions / 4 wiring，Debug/Release）覆盖选项条件/隐藏/禁用、AI 权重、单检与拼点预览、分支回落、确定性码、强制/AI 选择、无可用项/未知项错误、选项快照与接线；EditMode `TabletopPlanCheckTests` 增 2 个选项用例，`IntriguePlanTests` 按拼点终局更新；v33–v45 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1581`；轨迹见 `verifier/runs/v45-runs.log` 与 `verifier/v45/ACCEPTANCE.md`。
+- **边界**：文化演化与事件队列尚未接具体选项表（可直接复用同一引擎，不造事件库）；默认规则是通用基线尚未接入内容 JSON；D215 兵种系统顺延且另属一条线；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL、独立复核仍属 D213，EditMode 新测试尚未在 Unity 内实跑。
 
 ## D213 收口仍未完成
 

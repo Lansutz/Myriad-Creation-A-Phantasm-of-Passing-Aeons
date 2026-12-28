@@ -323,12 +323,13 @@ internal static class Program
         Wire(!research.Contains("Random.value"), "科研系统不再使用散装 UnityEngine.Random.value");
 
         string intrigue = Read("MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Systems/IntriguePlanSystem.cs");
-        Wire(intrigue.Contains("ResolveCharacterContest") && intrigue.Contains("TabletopAttribute.Conspiracy")
+        Wire(intrigue.Contains("ResolveChoiceByAi") && intrigue.Contains("TabletopChoiceOption")
+            && intrigue.Contains("TabletopAttribute.Conspiracy")
             && intrigue.Contains("PlanCheckSkills.Intrigue") && intrigue.Contains("PlanCheckSkills.CounterIntrigue"),
-            "密谋结算改为发起人与目标的反制密谋拼点");
-        Wire(intrigue.Contains("PlanCheckSystem.RecordContest(plan, contest, plotter.characterId)")
+            "密谋结算走规划统一选项层，并在选项内做发起人与目标的反制密谋拼点");
+        Wire(intrigue.Contains("PlanCheckSystem.RecordChoice(plan, choice)")
             && intrigue.Contains("intrigue_exposed") && intrigue.Contains("ModifyNotoriety"),
-            "密谋拼点结果写入计划，识破产生真实恶名后果");
+            "密谋选项结果写入计划，识破产生真实恶名后果");
 
         string plan = Read("MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Planning/Plan.cs");
         string save = Read("MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Planning/PlanSaveData.cs");

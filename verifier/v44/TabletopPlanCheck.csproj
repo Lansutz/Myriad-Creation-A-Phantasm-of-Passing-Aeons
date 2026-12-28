@@ -17,6 +17,7 @@
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopCheckRules.cs" Link="TabletopCheckRules.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopCheck.cs" Link="TabletopCheck.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopContest.cs" Link="TabletopContest.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopChoice.cs" Link="TabletopChoice.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/CharacterCheckProfiles.cs" Link="CharacterCheckProfiles.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/PlanCheckSystem.cs" Link="PlanCheckSystem.cs" />
   </ItemGroup>

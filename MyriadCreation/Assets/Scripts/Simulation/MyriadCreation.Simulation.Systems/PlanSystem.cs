@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using MyriadCreation.Core.Contracts;
 using MyriadCreation.Simulation.Planning;
@@ -344,7 +344,10 @@ public sealed class PlanSystem
 				lastCheckSuccessProbability = plan.lastCheckSuccessProbability,
 				lastContestWinnerId = plan.lastContestWinnerId ?? string.Empty,
 				lastContestRounds = plan.lastContestRounds,
-				lastContestWinProbability = plan.lastContestWinProbability
+				lastContestWinProbability = plan.lastContestWinProbability,
+				lastChoiceId = plan.lastChoiceId ?? string.Empty,
+				lastChoiceOptionId = plan.lastChoiceOptionId ?? string.Empty,
+				lastChoiceResultCode = plan.lastChoiceResultCode ?? string.Empty
 			};
 			if (plan.participants != null) dto.participants.AddRange(plan.participants);
 			if (plan.requirements != null) dto.requirements.AddRange(plan.requirements);
@@ -390,7 +393,10 @@ public sealed class PlanSystem
 				lastCheckSuccessProbability = dto.lastCheckSuccessProbability,
 				lastContestWinnerId = dto.lastContestWinnerId ?? string.Empty,
 				lastContestRounds = dto.lastContestRounds,
-				lastContestWinProbability = dto.lastContestWinProbability
+				lastContestWinProbability = dto.lastContestWinProbability,
+				lastChoiceId = dto.lastChoiceId ?? string.Empty,
+				lastChoiceOptionId = dto.lastChoiceOptionId ?? string.Empty,
+				lastChoiceResultCode = dto.lastChoiceResultCode ?? string.Empty
 			};
 			if (dto.participants != null) plan.participants.AddRange(dto.participants);
 			if (dto.requirements != null) plan.requirements.AddRange(dto.requirements);
