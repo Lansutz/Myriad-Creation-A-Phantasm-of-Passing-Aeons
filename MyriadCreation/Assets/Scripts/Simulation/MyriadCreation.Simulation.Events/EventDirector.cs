@@ -78,29 +78,30 @@ namespace MyriadCreation.Simulation.Events
     public static class EventConditionEvaluator
     {
         public static bool EvaluateAll(IList<EventConditionDefinition> conditions, EventActorFacts actor,
-            EventActorFacts target, EventRealmFacts realm)
+            EventActorFacts target, EventRealmFacts realm, EventRealmFacts targetRealm = null)
         {
             if (conditions == null || conditions.Count == 0) return true;
             for (int i = 0; i < conditions.Count; i++)
             {
-                if (!Evaluate(conditions[i], actor, target, realm)) return false;
+                if (!Evaluate(conditions[i], actor, target, realm, targetRealm)) return false;
             }
             return true;
         }
 
         public static bool Evaluate(EventConditionDefinition condition, EventActorFacts actor,
-            EventActorFacts target, EventRealmFacts realm)
+            EventActorFacts target, EventRealmFacts realm, EventRealmFacts targetRealm = null)
         {
             if (condition == null) return true;
-            bool result = EvaluateRaw(condition, actor, target, realm);
+            bool result = EvaluateRaw(condition, actor, target, realm, targetRealm);
             return condition.negate ? !result : result;
         }
 
         private static bool EvaluateRaw(EventConditionDefinition condition, EventActorFacts actor,
-            EventActorFacts target, EventRealmFacts realm)
+            EventActorFacts target, EventRealmFacts realm, EventRealmFacts targetRealm)
         {
             EventActorFacts subject = condition.subject == EventConditionSubject.Target ? target
                 : condition.subject == EventConditionSubject.Actor ? actor : null;
+            EventRealmFacts selectedRealm = condition.subject == EventConditionSubject.TargetRealm ? targetRealm : realm;
             switch (condition.kind)
             {
                 case EventConditionKind.TraitPresent:
@@ -133,21 +134,21 @@ namespace MyriadCreation.Simulation.Events
                     return actor != null && target != null && actor.acquaintanceIds != null
                         && actor.acquaintanceIds.Contains(target.characterId);
                 case EventConditionKind.RealmTreasuryAtLeast:
-                    return realm != null && realm.treasury >= condition.threshold;
+                    return selectedRealm != null && selectedRealm.treasury >= condition.threshold;
                 case EventConditionKind.TargetExists:
                     return target != null && target.isAlive;
                 case EventConditionKind.MemoryFlagPresent:
                 {
                     string flag = condition.id ?? string.Empty;
-                    if (condition.subject == EventConditionSubject.Realm)
-                        return realm != null && realm.memoryFlags != null && realm.memoryFlags.Contains(flag);
+                    if (condition.subject == EventConditionSubject.Realm || condition.subject == EventConditionSubject.TargetRealm)
+                        return selectedRealm != null && selectedRealm.memoryFlags != null && selectedRealm.memoryFlags.Contains(flag);
                     return subject != null && subject.memoryFlags != null && subject.memoryFlags.Contains(flag);
                 }
                 case EventConditionKind.MemoryFlagAbsent:
                 {
                     string flag = condition.id ?? string.Empty;
-                    if (condition.subject == EventConditionSubject.Realm)
-                        return realm != null && (realm.memoryFlags == null || !realm.memoryFlags.Contains(flag));
+                    if (condition.subject == EventConditionSubject.Realm || condition.subject == EventConditionSubject.TargetRealm)
+                        return selectedRealm != null && (selectedRealm.memoryFlags == null || !selectedRealm.memoryFlags.Contains(flag));
                     return subject != null && (subject.memoryFlags == null || !subject.memoryFlags.Contains(flag));
                 }
                 default:
@@ -164,6 +165,8 @@ namespace MyriadCreation.Simulation.Events
         public int realmId = -1;
         public int actorCharacterId = -1;
         public int targetCharacterId = -1;
+        /// <summary>目标人物所属政权；-1 表示无目标或与 actor 同政权。跨政权事件用于目标政权事实/效果。</summary>
+        public int targetRealmId = -1;
         public int createdDay;
         public int expiresDay;
         public int priority;
@@ -199,6 +202,7 @@ namespace MyriadCreation.Simulation.Events
         public int realmId = -1;
         public int actorCharacterId = -1;
         public int targetCharacterId = -1;
+        public int targetRealmId = -1;
         public int dueDay;
         public int priority;
     }
@@ -228,6 +232,7 @@ namespace MyriadCreation.Simulation.Events
         public int realmId = -1;
         public int actorCharacterId = -1;
         public int targetCharacterId = -1;
+        public int targetRealmId = -1;
         public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
     }
 
@@ -293,11 +298,11 @@ namespace MyriadCreation.Simulation.Events
 
         /// <summary>只按世界事实评估静态权重；0 表示不满足条件或目标策略不成立。</summary>
         public int EvaluateWeight(EventDefinition definition, EventActorFacts actor, EventActorFacts target,
-            EventRealmFacts realm, int day)
+            EventRealmFacts realm, int day, EventRealmFacts targetRealm = null)
         {
             if (definition == null || actor == null || !actor.isAlive) return 0;
             if (definition.targetPolicy != EventTargetPolicy.None && (target == null || !target.isAlive)) return 0;
-            if (!EventConditionEvaluator.EvaluateAll(definition.conditions, actor, target, realm)) return 0;
+            if (!EventConditionEvaluator.EvaluateAll(definition.conditions, actor, target, realm, targetRealm)) return 0;
             if (IsOnCooldown(definition, actor.realmId, actor.characterId, day)) return 0;
             if (IsOnceUsed(definition, actor.realmId, actor.characterId)) return 0;
             return definition.weight > 0 ? definition.weight : 0;
@@ -343,12 +348,12 @@ namespace MyriadCreation.Simulation.Events
         /// 尝试入队。优先级只用于待决队列满时替换低优先级项，不改变条件判定，也不允许高优先级事件绕过冷却。
         /// </summary>
         public PendingChoiceEvent TryEnqueue(EventDefinition definition, int realmId, EventActorFacts actor,
-            EventActorFacts target, EventRealmFacts realm, int day)
+            EventActorFacts target, EventRealmFacts realm, int day, EventRealmFacts targetRealm = null)
         {
             if (definition == null || actor == null) return null;
             EventRealmFacts effectiveRealm = realm ?? new EventRealmFacts { realmId = realmId };
             if (!actor.isAlive) return null;
-            int weight = EvaluateWeight(definition, actor, target, effectiveRealm, day);
+            int weight = EvaluateWeight(definition, actor, target, effectiveRealm, day, targetRealm);
             if (weight <= 0) return null;
             if (HasPendingEvent(definition.id, realmId, actor.characterId)) return null;
             if (MaxPendingPerRealm <= 0 || MaxPendingTotal <= 0) return null;
@@ -361,6 +366,7 @@ namespace MyriadCreation.Simulation.Events
                 realmId = realmId,
                 actorCharacterId = actor.characterId,
                 targetCharacterId = target != null ? target.characterId : -1,
+                targetRealmId = target != null ? (target.realmId >= 0 ? target.realmId : realmId) : -1,
                 createdDay = day,
                 expiresDay = definition.expiresInDays > 0 ? day + definition.expiresInDays : 0,
                 priority = definition.priority
@@ -449,6 +455,7 @@ namespace MyriadCreation.Simulation.Events
             outcome.realmId = pending.realmId;
             outcome.actorCharacterId = pending.actorCharacterId;
             outcome.targetCharacterId = pending.targetCharacterId;
+            outcome.targetRealmId = pending.targetRealmId;
             outcome.eventId = pending.eventId;
             if (!_definitions.TryGetValue(pending.eventId, out EventDefinition definition))
             {
@@ -542,7 +549,7 @@ namespace MyriadCreation.Simulation.Events
 
         /// <summary>延迟安排一个后续事件（事件链）。同一事件+政权+角色只保留一个未到期安排。</summary>
         public ScheduledChoiceEvent Schedule(EventDefinition definition, int realmId, int actorCharacterId,
-            int targetCharacterId, int dueDay, int priority)
+            int targetCharacterId, int dueDay, int priority, int targetRealmId = -1)
         {
             if (definition == null || string.IsNullOrEmpty(definition.id) || realmId < 0 || actorCharacterId < 0) return null;
             if (MaxScheduled <= 0 || _scheduled.Count >= MaxScheduled) return null;
@@ -560,6 +567,7 @@ namespace MyriadCreation.Simulation.Events
                 realmId = realmId,
                 actorCharacterId = actorCharacterId,
                 targetCharacterId = targetCharacterId,
+                targetRealmId = targetRealmId,
                 dueDay = dueDay < 0 ? 0 : dueDay,
                 priority = priority
             };
@@ -583,7 +591,8 @@ namespace MyriadCreation.Simulation.Events
             _scheduled.Add(new ScheduledChoiceEvent
             {
                 eventId = item.eventId, realmId = item.realmId, actorCharacterId = item.actorCharacterId,
-                targetCharacterId = item.targetCharacterId, dueDay = retryDay < 0 ? 0 : retryDay, priority = item.priority
+                targetCharacterId = item.targetCharacterId, targetRealmId = item.targetRealmId,
+                dueDay = retryDay < 0 ? 0 : retryDay, priority = item.priority
             });
             return true;
         }
@@ -732,7 +741,8 @@ namespace MyriadCreation.Simulation.Events
             return new ScheduledChoiceEvent
             {
                 eventId = item.eventId, realmId = item.realmId, actorCharacterId = item.actorCharacterId,
-                targetCharacterId = item.targetCharacterId, dueDay = item.dueDay, priority = item.priority
+                targetCharacterId = item.targetCharacterId, targetRealmId = item.targetRealmId,
+                dueDay = item.dueDay, priority = item.priority
             };
         }
 
@@ -747,6 +757,7 @@ namespace MyriadCreation.Simulation.Events
             {
                 instanceId = item.instanceId, eventId = item.eventId, realmId = item.realmId,
                 actorCharacterId = item.actorCharacterId, targetCharacterId = item.targetCharacterId,
+                targetRealmId = item.targetRealmId,
                 createdDay = item.createdDay, expiresDay = item.expiresDay, priority = item.priority
             };
         }

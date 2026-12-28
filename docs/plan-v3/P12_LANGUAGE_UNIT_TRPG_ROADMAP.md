@@ -85,6 +85,13 @@
 - 内容：`court.petition` 成功/全胜 → `court.petition_aftermath`（45 日后），失败 → `court.petition_rupture`（20 日后），均 `scheduledOnly+oncePerRealm`。
 - 验收：v47 Debug/Release `EVENT_CHAIN_INBOX_CHECK_OK assertions=104 wiring=11`；v33–v46 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。跨政权外交目标/多目标事件链/真实 UI/Unity 验收未做；D215 兵种顺延。
 
+## D220 跨政权/外交事件目标与目标政权事实（2026-12-28）
+
+- `EventTargetPolicy.ForeignRuler`（他国存活君主，确定性 RNG）；`EventConditionSubject.TargetRealm` / `EventEffectSubject.TargetRealm` 支持目标政权国库、稳定、记忆旗标、知识效果（`RealmKnowledge` 将发起者记入目标政权，viaTitle 空）。
+- `PendingChoiceEvent/ScheduledChoiceEvent/EventResolutionOutcome` 增 `targetRealmId`，入队推导、结算透传、延迟安排与顺延保留、捕获恢复往返；世界层 `ResolveTargetRealm` 构建目标政权事实并按到期 `targetRealmId` 重建延迟事件。
+- 内容：`diplomacy.envoy_visit` 外邦使者来访（targetPolicy=7；盛情款待单检/以礼相赠/谈判拼点/拒见）；`Events.json` 共 7 个事件。
+- 验收：v48 Debug/Release `FOREIGN_REALM_EVENT_CHECK_OK assertions=123 wiring=13`；v33–v47 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。外交邻接/多目标/UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

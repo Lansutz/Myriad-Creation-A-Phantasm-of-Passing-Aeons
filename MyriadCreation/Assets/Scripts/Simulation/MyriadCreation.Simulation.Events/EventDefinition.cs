@@ -20,14 +20,18 @@ namespace MyriadCreation.Simulation.Events
         Courtier = 3,
         OfficeHolder = 4,
         AdminDivisionHolder = 5,
-        AnyAdult = 6
+        AnyAdult = 6,
+        /// <summary>他国执政者（跨政权/外交事件目标；由世界层从其它政权的存活君主中确定选择）。</summary>
+        ForeignRuler = 7
     }
 
     public enum EventConditionSubject
     {
         Actor = 0,
         Target = 1,
-        Realm = 2
+        Realm = 2,
+        /// <summary>目标所属政权（跨政权事件检查他国国库/稳定/记忆旗标）。</summary>
+        TargetRealm = 3
     }
 
     public enum EventConditionKind
@@ -74,7 +78,9 @@ namespace MyriadCreation.Simulation.Events
     {
         Actor = 0,
         Target = 1,
-        Realm = 2
+        Realm = 2,
+        /// <summary>目标所属政权（跨政权事件影响他国国库/稳定/记忆旗标）。</summary>
+        TargetRealm = 3
     }
 
     /// <summary>

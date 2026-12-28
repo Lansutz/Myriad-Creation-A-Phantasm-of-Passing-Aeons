@@ -149,5 +149,62 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(restored.HasMemoryFlag(1, 7, "flag_a"));
             Assert.IsTrue(restored.FindPending(pending.instanceId) != null);
         }
+
+        [Test]
+        public void ForeignRealmTargets_UseTargetRealmFacts()
+        {
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1, treasury = 50f };
+            var targetRealm = new EventRealmFacts { realmId = 2, treasury = 400f };
+            var condition = new EventConditionDefinition
+            {
+                kind = EventConditionKind.RealmTreasuryAtLeast,
+                subject = EventConditionSubject.TargetRealm,
+                threshold = 200f
+            };
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
+            condition.subject = EventConditionSubject.Realm;
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            condition.subject = EventConditionSubject.TargetRealm;
+
+            var definition = new EventDefinition
+            {
+                id = "editmode.foreign",
+                weight = 5,
+                targetPolicy = EventTargetPolicy.ForeignRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetExists, subject = EventConditionSubject.Target },
+                    condition
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ok",
+                        label = "确定",
+                        resolution = TabletopChoiceResolution.Deterministic,
+                        deterministicResultCode = "ok_result",
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok_result" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(definition.Validate(out string error), error);
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(definition, out error), error);
+            var pending = director.TryEnqueue(definition, 1, actor, target, actorRealm, 1, targetRealm);
+            Assert.IsNotNull(pending);
+            Assert.AreEqual(2, pending.targetRealmId);
+            var outcome = director.Resolve(pending.instanceId, new TabletopChoiceResolutionResult
+            {
+                isResolved = true, optionId = "ok", resultCode = "ok_result"
+            }, 1);
+            Assert.AreEqual(2, outcome.targetRealmId);
+        }
     }
 }

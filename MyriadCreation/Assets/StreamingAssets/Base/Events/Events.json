@@ -571,6 +571,120 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.envoy_visit",
+      "category": "diplomacy",
+      "title": "外邦使者来访",
+      "body": "一位来自他国的使者抵达宫廷，代表对方执政者提出交涉。你可以盛情款待、以礼相赠、谈判条件，也可以拒见来使。",
+      "scope": 0,
+      "targetPolicy": 7,
+      "weight": 6,
+      "cooldownDays": 360,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 15 },
+        { "kind": 14, "subject": 0, "threshold": 80 }
+      ],
+      "options": [
+        {
+          "optionId": "receive_warmly",
+          "label": "盛情款待",
+          "description": "以礼相待，让对方执政者记住你的善意；但言辞是否得体，取决于你的社交手腕。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 26,
+          "situationalModifier": 0,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "warm_failure", "resultSummary": "款待失礼，使者不悦", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "warm_partial", "resultSummary": "礼数尚可，未有深交", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "warm_success", "resultSummary": "宾主尽欢，善意传回", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "warm_failure", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "warm_failure", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "warm_partial", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "warm_success", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "warm_success", "kind": 4, "subject": 0, "amount": 6 },
+            { "resultCode": "warm_success", "kind": 6, "subject": 2, "amount": 0 },
+            { "resultCode": "warm_success", "kind": 7, "subject": 2, "amount": 0, "detail": "外邦使者来访，宾主尽欢" }
+          ]
+        },
+        {
+          "optionId": "send_gift",
+          "label": "以礼相赠",
+          "description": "从国库拨出一笔礼物赠予对方政权，换取表面上的善意与体面；这笔开销并不小。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "gifted",
+          "deterministicResultSummary": "向对方政权赠送礼物",
+          "outcomes": [
+            { "branchId": "gifted", "outcome": 2, "resultCode": "gifted", "resultSummary": "向对方政权赠送礼物", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "gifted", "kind": 4, "subject": 0, "amount": 5 },
+            { "resultCode": "gifted", "kind": 2, "subject": 0, "amount": 1 },
+            { "resultCode": "gifted", "kind": 8, "subject": 3, "amount": 20 },
+            { "resultCode": "gifted", "kind": 8, "subject": 2, "amount": -25 },
+            { "resultCode": "gifted", "kind": 6, "subject": 3, "amount": 0 }
+          ]
+        },
+        {
+          "optionId": "negotiate_terms",
+          "label": "谈判条件",
+          "description": "与使者当廷周旋，争取对己方有利的条款；谈成了能为国库带来实利，谈崩了则损及威望。",
+          "tone": "careful",
+          "aiWeight": 3,
+          "resolution": 2,
+          "attribute": 1,
+          "skillId": "",
+          "situationalModifier": 0,
+          "targetAttribute": 1,
+          "targetSkillId": "",
+          "targetSituationalModifier": 0,
+          "winsNeeded": 2,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "negotiate_failure", "resultSummary": "谈判失势，颜面受损", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "negotiate_success", "resultSummary": "谈判得手，条款有利", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "negotiate_failure", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "negotiate_failure", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "negotiate_failure", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "negotiate_success", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "negotiate_success", "kind": 4, "subject": 0, "amount": 4 },
+            { "resultCode": "negotiate_success", "kind": 8, "subject": 2, "amount": 25 },
+            { "resultCode": "negotiate_success", "kind": 6, "subject": 3, "amount": 0 },
+            { "resultCode": "negotiate_success", "kind": 7, "subject": 2, "amount": 0, "detail": "外邦使者来访，谈判得手" }
+          ]
+        },
+        {
+          "optionId": "refuse_audience",
+          "label": "拒见来使",
+          "description": "不给对方执政者面子，省下精力，但对方会记下这次冷遇。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "refused",
+          "deterministicResultSummary": "拒绝接见来使",
+          "outcomes": [
+            { "branchId": "refused", "outcome": 2, "resultCode": "refused", "resultSummary": "拒绝接见来使", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "refused", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "refused", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "refused", "kind": 4, "subject": 0, "amount": -4 }
+          ]
+        }
+      ]
     }
   ]
 }
