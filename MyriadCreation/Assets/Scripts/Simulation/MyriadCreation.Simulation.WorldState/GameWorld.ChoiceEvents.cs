@@ -24,6 +24,76 @@ namespace MyriadCreation.Simulation.WorldState
 
         public int ChoiceEventPendingCount => ChoiceEvents.PendingCount;
 
+        /// <summary>
+        /// UI 待决收件箱视图（按政权过滤；realmId &lt; 0 返回全部）：事件标题/正文 + 每个待决实例的
+        /// 选项可见性、禁用原因、选择前概率预览。排序按优先级降序、创建日升序、实例号稳定次序。
+        /// </summary>
+        public List<ChoiceEventInboxItem> GetPendingChoiceEventInbox(int realmId = -1)
+        {
+            EnsureChoiceEventDefinitions();
+            List<ChoiceEventInboxItem> items = new List<ChoiceEventInboxItem>();
+            IReadOnlyList<PendingChoiceEvent> pending = ChoiceEvents.Pending;
+            for (int i = 0; i < pending.Count; i++)
+            {
+                PendingChoiceEvent item = pending[i];
+                if (item == null || (realmId >= 0 && item.realmId != realmId)) continue;
+                if (!ChoiceEvents.TryGetDefinition(item.eventId, out EventDefinition definition)) continue;
+                items.Add(new ChoiceEventInboxItem
+                {
+                    instanceId = item.instanceId,
+                    eventId = item.eventId,
+                    category = definition.category ?? string.Empty,
+                    title = definition.title ?? string.Empty,
+                    body = definition.body ?? string.Empty,
+                    realmId = item.realmId,
+                    actorCharacterId = item.actorCharacterId,
+                    targetCharacterId = item.targetCharacterId,
+                    createdDay = item.createdDay,
+                    expiresDay = item.expiresDay,
+                    priority = item.priority,
+                    options = EvaluatePendingChoiceEventOptions(item.instanceId)
+                });
+            }
+            items.Sort((a, b) =>
+            {
+                int cmp = b.priority.CompareTo(a.priority);
+                if (cmp != 0) return cmp;
+                cmp = a.createdDay.CompareTo(b.createdDay);
+                if (cmp != 0) return cmp;
+                return string.CompareOrdinal(a.instanceId, b.instanceId);
+            });
+            return items;
+        }
+
+        /// <summary>最近已结算事件历史（按政权过滤，倒序、最多 max 条）；用于编年史/UI 复盘。</summary>
+        public List<EventHistoryRecord> GetRecentChoiceEventHistory(int realmId = -1, int max = 20)
+        {
+            List<EventHistoryRecord> list = new List<EventHistoryRecord>();
+            if (max <= 0) return list;
+            IReadOnlyList<EventHistoryRecord> history = ChoiceEvents.History;
+            for (int i = history.Count - 1; i >= 0 && list.Count < max; i--)
+            {
+                EventHistoryRecord record = history[i];
+                if (record == null || (realmId >= 0 && record.realmId != realmId)) continue;
+                list.Add(record);
+            }
+            return list;
+        }
+
+        /// <summary>尚未到期的延迟后续事件（只读诊断/UI 展示）。</summary>
+        public List<ScheduledChoiceEvent> GetScheduledChoiceEvents(int realmId = -1)
+        {
+            List<ScheduledChoiceEvent> list = new List<ScheduledChoiceEvent>();
+            IReadOnlyList<ScheduledChoiceEvent> scheduled = ChoiceEvents.Scheduled;
+            for (int i = 0; i < scheduled.Count; i++)
+            {
+                ScheduledChoiceEvent item = scheduled[i];
+                if (item == null || (realmId >= 0 && item.realmId != realmId)) continue;
+                list.Add(item);
+            }
+            return list;
+        }
+
         /// <summary>把事件目录中的定义装入运行态；已装过不会重复注册。</summary>
         public void EnsureChoiceEventDefinitions()
         {
@@ -51,6 +121,13 @@ namespace MyriadCreation.Simulation.WorldState
             if (director.DefinitionCount == 0) return;
             director.Expire(absoluteDay);
             if (_characterManager == null || realms == null) return;
+
+            // 先处理已到期的延迟后续事件（事件链），再考虑新的随机候选。
+            List<ScheduledChoiceEvent> dueScheduled = director.CollectDueScheduled(absoluteDay);
+            for (int i = 0; i < dueScheduled.Count; i++)
+            {
+                TryEnqueueScheduledChoiceEvent(dueScheduled[i], absoluteDay);
+            }
             if (director.PendingCount >= director.MaxPendingTotal) return;
 
             foreach (RealmData realm in realms.Values)
@@ -64,13 +141,13 @@ namespace MyriadCreation.Simulation.WorldState
                 CharacterData ruler = _characterManager.GetCharacter(realm.GetSupremeRulerId());
                 if (ruler == null || !ruler.isAlive) continue;
                 EventActorFacts actorFacts = BuildEventActorFacts(ruler, realm);
-                EventRealmFacts realmFacts = new EventRealmFacts { realmId = realm.realmId, treasury = realm.treasury, stability = realm.stability };
+                EventRealmFacts realmFacts = BuildEventRealmFacts(realm);
 
                 var candidates = new List<(EventDefinition definition, CharacterData target, EventActorFacts targetFacts, int weight)>();
                 int totalWeight = 0;
                 foreach (EventDefinition definition in director.Definitions)
                 {
-                    if (definition == null || definition.scope != EventScopeType.Realm) continue;
+                    if (definition == null || definition.scope != EventScopeType.Realm || definition.scheduledOnly) continue;
                     CharacterData target = PickChoiceEventTarget(realm, ruler, definition.targetPolicy);
                     EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, realm) : null;
                     int weight = director.EvaluateWeight(definition, actorFacts, targetFacts, realmFacts, absoluteDay);
@@ -102,6 +179,44 @@ namespace MyriadCreation.Simulation.WorldState
                     _choiceEventLastScheduleDay[realm.realmId] = absoluteDay;
                 }
             }
+        }
+
+        private EventRealmFacts BuildEventRealmFacts(RealmData realm)
+        {
+            EventRealmFacts facts = new EventRealmFacts
+            {
+                realmId = realm.realmId,
+                treasury = realm.treasury,
+                stability = realm.stability
+            };
+            if (_choiceEvents != null)
+            {
+                List<string> flags = _choiceEvents.GetMemoryFlags(realm.realmId, -1);
+                for (int i = 0; i < flags.Count; i++) facts.memoryFlags.Add(flags[i]);
+            }
+            return facts;
+        }
+
+        private void TryEnqueueScheduledChoiceEvent(ScheduledChoiceEvent scheduled, int absoluteDay)
+        {
+            if (scheduled == null || _characterManager == null || realms == null) return;
+            if (!realms.TryGetValue(scheduled.realmId, out RealmData realm) || realm == null) return;
+            if (!ChoiceEvents.TryGetDefinition(scheduled.eventId, out EventDefinition definition)) return;
+            if (ChoiceEvents.PendingCount >= ChoiceEvents.MaxPendingTotal
+                || ChoiceEvents.PendingCountForRealm(realm.realmId) >= ChoiceEvents.MaxPendingPerRealm)
+            {
+                // 队列满时只顺延后续事件，不让它因容量静默丢失；条件不满足（如目标死亡）则仍按规则丢弃。
+                ChoiceEvents.Reschedule(scheduled, absoluteDay + 1);
+                return;
+            }
+            CharacterData actor = _characterManager.GetCharacter(scheduled.actorCharacterId);
+            if (actor == null || !actor.isAlive) return;
+            CharacterData target = definition.targetPolicy == EventTargetPolicy.None || scheduled.targetCharacterId < 0
+                ? null
+                : _characterManager.GetCharacter(scheduled.targetCharacterId);
+            EventActorFacts actorFacts = BuildEventActorFacts(actor, realm);
+            EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, realm) : null;
+            ChoiceEvents.TryEnqueue(definition, realm.realmId, actorFacts, targetFacts, BuildEventRealmFacts(realm), absoluteDay);
         }
 
         private CharacterData PickChoiceEventTarget(RealmData realm, CharacterData ruler, EventTargetPolicy policy)
@@ -243,6 +358,11 @@ namespace MyriadCreation.Simulation.WorldState
             {
                 foreach (int otherId in character.relations.Keys) facts.acquaintanceIds.Add(otherId);
             }
+            if (_choiceEvents != null && realm != null)
+            {
+                List<string> flags = _choiceEvents.GetMemoryFlags(realm.realmId, character.characterId);
+                for (int i = 0; i < flags.Count; i++) facts.memoryFlags.Add(flags[i]);
+            }
             return facts;
         }
 
@@ -379,6 +499,24 @@ namespace MyriadCreation.Simulation.WorldState
                         {
                             string text = string.IsNullOrEmpty(effect.detail) ? outcome.eventId : effect.detail;
                             GetChronicle()?.Add("choice_event." + outcome.eventId, text, true, outcome.realmId);
+                        }
+                        break;
+                    case EventEffectKind.SetMemoryFlag:
+                        if (outcome.realmId >= 0 && !string.IsNullOrEmpty(effect.detail))
+                        {
+                            int flagOwner = effect.subject == EventEffectSubject.Realm ? -1
+                                : subject != null ? subject.characterId : -1;
+                            ChoiceEvents.SetMemoryFlag(outcome.realmId, flagOwner, effect.detail);
+                        }
+                        break;
+                    case EventEffectKind.ScheduleEvent:
+                        if (outcome.realmId >= 0 && !string.IsNullOrEmpty(effect.detail)
+                            && ChoiceEvents.TryGetDefinition(effect.detail, out EventDefinition followUp))
+                        {
+                            int delayDays = effect.amount > 0f ? (int)Math.Round(effect.amount) : 0;
+                            int followTarget = followUp.targetPolicy == EventTargetPolicy.None ? -1 : outcome.targetCharacterId;
+                            ChoiceEvents.Schedule(followUp, outcome.realmId, outcome.actorCharacterId, followTarget,
+                                absoluteDay + delayDays, followUp.priority);
                         }
                         break;
                 }

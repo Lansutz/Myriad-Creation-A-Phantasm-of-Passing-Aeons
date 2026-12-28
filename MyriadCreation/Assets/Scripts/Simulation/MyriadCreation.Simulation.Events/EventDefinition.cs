@@ -47,7 +47,9 @@ namespace MyriadCreation.Simulation.Events
         IsAlive = 12,
         IsAcquaintedWithTarget = 13,
         RealmTreasuryAtLeast = 14,
-        TargetExists = 15
+        TargetExists = 15,
+        MemoryFlagPresent = 16,
+        MemoryFlagAbsent = 17
     }
 
     public enum EventEffectKind
@@ -61,7 +63,11 @@ namespace MyriadCreation.Simulation.Events
         RealmKnowledge = 6,
         Chronicle = 7,
         RealmTreasury = 8,
-        RealmStability = 9
+        RealmStability = 9,
+        /// <summary>写入事件记忆旗标；detail=旗标名，subject 决定写 Actor/Target/Realm 作用域。</summary>
+        SetMemoryFlag = 10,
+        /// <summary>延迟安排后续事件；detail=后续事件 id，amount=延迟天数（≥0）。</summary>
+        ScheduleEvent = 11
     }
 
     public enum EventEffectSubject
@@ -178,6 +184,8 @@ namespace MyriadCreation.Simulation.Events
         public int expiresInDays;
         public bool oncePerRealm;
         public bool oncePerCharacter;
+        /// <summary>仅由其他事件的 ScheduleEvent 效果入队，不进入每日随机候选池（事件链后续节点）。</summary>
+        public bool scheduledOnly;
         public int priority;
         public List<EventConditionDefinition> conditions = new List<EventConditionDefinition>();
         public List<EventOptionDefinition> options = new List<EventOptionDefinition>();
@@ -233,6 +241,32 @@ namespace MyriadCreation.Simulation.Events
                 {
                     error = "event " + id + " option " + option.optionId + " winsNeeded must be >= 1";
                     return false;
+                }
+                if (option.effects != null)
+                {
+                    for (int j = 0; j < option.effects.Count; j++)
+                    {
+                        EventEffectDefinition effect = option.effects[j];
+                        if (effect == null) continue;
+                        if (effect.kind == EventEffectKind.SetMemoryFlag && string.IsNullOrEmpty(effect.detail))
+                        {
+                            error = "event " + id + " option " + option.optionId + " SetMemoryFlag needs detail";
+                            return false;
+                        }
+                        if (effect.kind == EventEffectKind.ScheduleEvent)
+                        {
+                            if (string.IsNullOrEmpty(effect.detail))
+                            {
+                                error = "event " + id + " option " + option.optionId + " ScheduleEvent needs detail eventId";
+                                return false;
+                            }
+                            if (effect.amount < 0f)
+                            {
+                                error = "event " + id + " option " + option.optionId + " ScheduleEvent delay must be >= 0";
+                                return false;
+                            }
+                        }
+                    }
                 }
             }
             error = string.Empty;

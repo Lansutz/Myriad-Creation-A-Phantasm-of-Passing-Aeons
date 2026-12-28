@@ -39,6 +39,8 @@
             { "resultCode": "failure", "kind": 1, "subject": 0, "amount": 4 },
             { "resultCode": "failure", "kind": 0, "subject": 0, "amount": 1 },
             { "resultCode": "failure", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "failure", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_failed" },
+            { "resultCode": "failure", "kind": 11, "subject": 0, "amount": 20, "detail": "court.petition_rupture" },
             { "resultCode": "partial", "kind": 1, "subject": 0, "amount": 2 },
             { "resultCode": "partial", "kind": 4, "subject": 0, "amount": 2 },
             { "resultCode": "partial", "kind": 5, "subject": 0, "amount": 1 },
@@ -46,11 +48,15 @@
             { "resultCode": "success", "kind": 4, "subject": 0, "amount": 6 },
             { "resultCode": "success", "kind": 5, "subject": 0, "amount": 1 },
             { "resultCode": "success", "kind": 7, "subject": 2, "amount": 0, "detail": "宫廷陈情得到妥善裁断" },
+            { "resultCode": "success", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_settled" },
+            { "resultCode": "success", "kind": 11, "subject": 0, "amount": 45, "detail": "court.petition_aftermath" },
             { "resultCode": "triumph", "kind": 2, "subject": 0, "amount": 6 },
             { "resultCode": "triumph", "kind": 4, "subject": 0, "amount": 10 },
             { "resultCode": "triumph", "kind": 0, "subject": 0, "amount": 1 },
             { "resultCode": "triumph", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "triumph", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者当廷明断，宫廷传诵" }
+            { "resultCode": "triumph", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者当廷明断，宫廷传诵" },
+            { "resultCode": "triumph", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_settled" },
+            { "resultCode": "triumph", "kind": 11, "subject": 0, "amount": 45, "detail": "court.petition_aftermath" }
           ]
         },
         {
@@ -398,6 +404,170 @@
             { "resultCode": "ignored", "kind": 1, "subject": 0, "amount": -1 },
             { "resultCode": "ignored", "kind": 0, "subject": 0, "amount": 1 },
             { "resultCode": "ignored", "kind": 4, "subject": 0, "amount": -2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court.petition_aftermath",
+      "category": "court",
+      "title": "陈情余波",
+      "body": "前番陈情虽已裁断，受命者却在执行中遇到阻力。是公开嘉许、亲自复核细则，还是不再过问，各有代价。",
+      "scope": 0,
+      "targetPolicy": 3,
+      "weight": 5,
+      "cooldownDays": 0,
+      "expiresInDays": 60,
+      "oncePerRealm": true,
+      "oncePerCharacter": false,
+      "scheduledOnly": true,
+      "priority": 6,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 15 },
+        { "kind": 16, "subject": 0, "id": "petition_settled" }
+      ],
+      "options": [
+        {
+          "optionId": "reward_follower",
+          "label": "嘉许受命者",
+          "description": "公开肯定其执行，耗些心思但巩固信誉，也让受命者更愿意替你把事办妥。",
+          "tone": "warm",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "rewarded",
+          "deterministicResultSummary": "公开嘉许受命者",
+          "outcomes": [
+            { "branchId": "rewarded", "outcome": 2, "resultCode": "rewarded", "resultSummary": "公开嘉许受命者", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "rewarded", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "rewarded", "kind": 4, "subject": 0, "amount": 4 },
+            { "resultCode": "rewarded", "kind": 1, "subject": 0, "amount": 1 },
+            { "resultCode": "rewarded", "kind": 7, "subject": 2, "amount": 0, "detail": "陈情余波：受命者获公开嘉许" }
+          ]
+        },
+        {
+          "optionId": "review_paperwork",
+          "label": "复核文书",
+          "description": "亲自核对执行细则，耗时费神，但能减少误解并稳住局面。",
+          "tone": "careful",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "reviewed",
+          "deterministicResultSummary": "复核执行细则",
+          "outcomes": [
+            { "branchId": "reviewed", "outcome": 2, "resultCode": "reviewed", "resultSummary": "复核执行细则", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "reviewed", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "reviewed", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "reviewed", "kind": 9, "subject": 2, "amount": 1 }
+          ]
+        },
+        {
+          "optionId": "let_it_be",
+          "label": "不再过问",
+          "description": "节省精力，但受命者会觉得被冷落，先前裁断的威信也随之消散。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "let_go",
+          "deterministicResultSummary": "不再过问",
+          "outcomes": [
+            { "branchId": "let_go", "outcome": 2, "resultCode": "let_go", "resultSummary": "不再过问", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "let_go", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "let_go", "kind": 4, "subject": 0, "amount": -2 },
+            { "resultCode": "let_go", "kind": 2, "subject": 0, "amount": -1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court.petition_rupture",
+      "category": "court",
+      "title": "旧讼再起",
+      "body": "前番听讼失当，双方怨气未消，又有人翻出旧账。重新审理、压制议论或归咎经办，都能暂时收场，但没有人能毫无代价。",
+      "scope": 0,
+      "targetPolicy": 3,
+      "weight": 5,
+      "cooldownDays": 0,
+      "expiresInDays": 45,
+      "oncePerRealm": true,
+      "oncePerCharacter": false,
+      "scheduledOnly": true,
+      "priority": 7,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 15 },
+        { "kind": 16, "subject": 0, "id": "petition_failed" }
+      ],
+      "options": [
+        {
+          "optionId": "reopen_case",
+          "label": "重新审理",
+          "description": "承认前番裁断有误，重新厘清是非。办好了能挽回信誉，办砸了只会更难收场。",
+          "tone": "careful",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 30,
+          "situationalModifier": 0,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "reopen_failure", "resultSummary": "重审仍失当，怨气更盛", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "reopen_partial", "resultSummary": "勉强平息，仍有余怨", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "reopen_success", "resultSummary": "重审得当，挽回信誉", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "reopen_failure", "kind": 1, "subject": 0, "amount": 4 },
+            { "resultCode": "reopen_failure", "kind": 0, "subject": 0, "amount": 2 },
+            { "resultCode": "reopen_failure", "kind": 4, "subject": 0, "amount": -4 },
+            { "resultCode": "reopen_partial", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "reopen_partial", "kind": 4, "subject": 0, "amount": 1 },
+            { "resultCode": "reopen_success", "kind": 2, "subject": 0, "amount": 2 },
+            { "resultCode": "reopen_success", "kind": 4, "subject": 0, "amount": 5 },
+            { "resultCode": "reopen_success", "kind": 1, "subject": 0, "amount": 1 },
+            { "resultCode": "reopen_success", "kind": 7, "subject": 2, "amount": 0, "detail": "旧讼重审，是非终于厘清" }
+          ]
+        },
+        {
+          "optionId": "silence",
+          "label": "压制议论",
+          "description": "用威势压住翻案的声音。能暂时省心，却会损伤清誉并让政权显得专横。",
+          "tone": "stern",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "silenced",
+          "deterministicResultSummary": "强行压制议论",
+          "outcomes": [
+            { "branchId": "silenced", "outcome": 2, "resultCode": "silenced", "resultSummary": "强行压制议论", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "silenced", "kind": 0, "subject": 0, "amount": 3 },
+            { "resultCode": "silenced", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "silenced", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "silenced", "kind": 9, "subject": 2, "amount": -1 }
+          ]
+        },
+        {
+          "optionId": "blame_clerk",
+          "label": "归咎经办",
+          "description": "把责任推给经办者，自己暂时脱身，但受命者会记恨，清誉也难说全无损害。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "blamed",
+          "deterministicResultSummary": "责任归咎经办",
+          "outcomes": [
+            { "branchId": "blamed", "outcome": 2, "resultCode": "blamed", "resultSummary": "责任归咎经办", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "blamed", "kind": 4, "subject": 0, "amount": -5 },
+            { "resultCode": "blamed", "kind": 0, "subject": 0, "amount": 1 },
+            { "resultCode": "blamed", "kind": 1, "subject": 0, "amount": -2 }
           ]
         }
       ]

@@ -30,6 +30,7 @@ namespace MyriadCreation.Simulation.Events
             }
             LoadFile(ContentPaths.BasePath(streamingAssetsRoot, RelativePath));
             LoadFile(ContentPaths.ModsPath(streamingAssetsRoot, RelativePath));
+            ValidateReferences();
             IsLoaded = true;
             Debug.Log($"[EventCatalog] 加载 {_events.Count} 条事件定义");
         }
@@ -49,6 +50,30 @@ namespace MyriadCreation.Simulation.Events
         private sealed class EventDefinitionCollection
         {
             public List<EventDefinition> events = new List<EventDefinition>();
+        }
+
+        /// <summary>跨定义校验：延迟后续事件引用的 eventId 必须存在；缺失只告警不阻断加载。</summary>
+        private static void ValidateReferences()
+        {
+            foreach (EventDefinition definition in _events.Values)
+            {
+                if (definition == null || definition.options == null) continue;
+                for (int i = 0; i < definition.options.Count; i++)
+                {
+                    EventOptionDefinition option = definition.options[i];
+                    if (option == null || option.effects == null) continue;
+                    for (int j = 0; j < option.effects.Count; j++)
+                    {
+                        EventEffectDefinition effect = option.effects[j];
+                        if (effect != null && effect.kind == EventEffectKind.ScheduleEvent
+                            && !string.IsNullOrEmpty(effect.detail) && !_events.ContainsKey(effect.detail))
+                        {
+                            Debug.LogWarning("[EventCatalog] 事件 " + definition.id + " 选项 " + option.optionId
+                                + " 引用了不存在的后续事件：" + effect.detail);
+                        }
+                    }
+                }
+            }
         }
 
         private static void LoadFile(string path)

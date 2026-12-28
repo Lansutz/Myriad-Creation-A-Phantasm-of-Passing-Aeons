@@ -77,6 +77,14 @@
 - 事件框架：`Simulation.Events` 的 `EventDefinition/EventDirector/EventCatalog` + `GameWorld.ChoiceEvents`（每日 `choice_events.daily` priority 31、每政权 ≥30 日、待决上限 12/政权 3、高优先级替换、过期不自动结算、冷却/一次标记/历史 64、确定性 RNG、玩家/AI 共用 `TabletopChoiceEngine`、效果按 resultCode/`*` 白名单收集）；Base `Events/Events.json` 4 个种子事件；`SaveData.choiceEvents` 入档；设计文档 `docs/plan-v3/D217_KNOWLEDGE_AND_EVENTS_DESIGN.md`。
 - 验收：v46 Debug/Release `KNOWLEDGE_EVENT_CORE_CHECK_OK assertions=79 wiring=9`；v33–v45 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode `KnowledgeAndEventTests`。边界：事件 UI/完整事件库/事件链/外交目标未做；D215 兵种顺延；真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做（D213）。
 
+## D219 事件链、记忆旗标与待决收件箱（2026-12-28）
+
+- `EventConditionKind.MemoryFlagPresent/Absent` 与 `EventEffectKind.SetMemoryFlag`：记忆旗标按 `realmId|characterId|flag` 隔离（`<0` 为政权级），不写 `CharacterData`，入 `EventSystemSaveData.memoryFlags`；世界层构造事实时注入。
+- `EventDefinition.scheduledOnly` 与 `EventEffectKind.ScheduleEvent`：延迟后续事件按 `dueDay` 安排（去重、上限 64、入档），每日先处理到期后续；待决队列满用 `Reschedule(day+1)` 顺延；`EventCatalog` 校验后续 id 引用。
+- 收件箱只读视图：`ChoiceEventInboxItem`、`GameWorld.GetPendingChoiceEventInbox/GetRecentChoiceEventHistory/GetScheduledChoiceEvents`；选项评估与结算共用 `TabletopChoiceEngine`。
+- 内容：`court.petition` 成功/全胜 → `court.petition_aftermath`（45 日后），失败 → `court.petition_rupture`（20 日后），均 `scheduledOnly+oncePerRealm`。
+- 验收：v47 Debug/Release `EVENT_CHAIN_INBOX_CHECK_OK assertions=104 wiring=11`；v33–v46 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。跨政权外交目标/多目标事件链/真实 UI/Unity 验收未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

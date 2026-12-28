@@ -1,0 +1,32 @@
+v33 Debug: NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+v33 Release: NAMING_GRAMMAR_AND_SEMANTICS_CORE_CHECK_OK assertions=3763 wiring=107
+v34 Debug: NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+v34 Release: NAMING_CONSUMERS_CORE_CHECK_OK assertions=5262 wiring=120
+v35 Debug: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+v35 Release: NAMING_TYPOLOGY_CORE_CHECK_OK assertions=5499 wiring=125
+v36 Debug: TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+v36 Release: TITLE_AFFIX_DEITY_CORE_CHECK_OK assertions=6487 wiring=140
+v37 Debug: NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+v37 Release: NAMING_ARCHETYPE_OFFICE_CORE_CHECK_OK assertions=7055 wiring=147
+v38 Debug: SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+v38 Release: SEMANTIC_OFFICE_REFINE_CORE_CHECK_OK assertions=7967 wiring=150
+v39 Debug: RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+v39 Release: RELIGION_NAMING_CORE_CHECK_OK assertions=8038 wiring=157
+v40 Debug: FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+v40 Release: FAMILY_DERIVATION_CORE_CHECK_OK assertions=8137 wiring=165
+v41 Debug: NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+v41 Release: NON_PERSON_NAMING_CORE_CHECK_OK assertions=8280 wiring=166
+v42 Debug: TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
+v42 Release: TITLE_MOD_SAVE_CORE_CHECK_OK assertions=8722 wiring=168
+v43 Debug: LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18
+v43 Release: LANGUAGE_ENGINE_CORE_CHECK_OK assertions=69 wiring=18
+v44 Debug: TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9
+v44 Release: TABLETOP_PLAN_CHECK_OK assertions=100 wiring=9
+v45 Debug: OPTION_CHOICE_CORE_CHECK_OK assertions=47 wiring=4
+v45 Release: OPTION_CHOICE_CORE_CHECK_OK assertions=47 wiring=4
+v46 Debug: KNOWLEDGE_EVENT_CORE_CHECK_OK assertions=79 wiring=9
+v46 Release: KNOWLEDGE_EVENT_CORE_CHECK_OK assertions=79 wiring=9
+v47 Debug: EVENT_CHAIN_INBOX_CHECK_OK assertions=104 wiring=11
+v47 Release: EVENT_CHAIN_INBOX_CHECK_OK assertions=104 wiring=11
+A2_VERIFY_OK files=15 asmdefs=19 guids=1591
+A2_DIRECTION_OK Core<-World<-Simulation; UI Contracts; Save.Runtime Core+Save.Contracts

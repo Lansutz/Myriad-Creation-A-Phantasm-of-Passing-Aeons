@@ -99,5 +99,55 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(director.IsOnCooldown(definition, 1, 1, 50));
             Assert.IsFalse(director.IsOnCooldown(definition, 1, 1, 101));
         }
+
+        [Test]
+        public void EventMemoryAndScheduledChain_AreScopedAndPersisted()
+        {
+            var definition = new EventDefinition
+            {
+                id = "editmode.chain",
+                weight = 5,
+                scheduledOnly = true,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.MemoryFlagPresent, subject = EventConditionSubject.Actor, id = "flag_a" }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ok",
+                        label = "确定",
+                        resolution = TabletopChoiceResolution.Deterministic,
+                        deterministicResultCode = "ok_result",
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok_result" }
+                        }
+                    }
+                }
+            };
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(definition, out string error), error);
+            director.SetMemoryFlag(1, 7, "flag_a");
+            var actor = new EventActorFacts { characterId = 7, realmId = 1, isAlive = true, isRuler = true };
+            actor.memoryFlags.Add("flag_a");
+            Assert.AreEqual(5, director.EvaluateWeight(definition, actor, null, new EventRealmFacts { realmId = 1 }, 1));
+            Assert.IsNotNull(director.Schedule(definition, 1, 7, -1, 30, 5));
+            Assert.AreEqual(1, director.ScheduledCount);
+            Assert.AreEqual(0, director.CollectDueScheduled(29).Count);
+            var due = director.CollectDueScheduled(30);
+            Assert.AreEqual(1, due.Count);
+            Assert.AreEqual("editmode.chain", due[0].eventId);
+            var pending = director.TryEnqueue(definition, 1, actor, null, new EventRealmFacts { realmId = 1 }, 30);
+            Assert.IsNotNull(pending);
+
+            var data = director.Capture();
+            var restored = new EventDirector();
+            Assert.IsTrue(restored.Register(definition, out error), error);
+            restored.Restore(data);
+            Assert.IsTrue(restored.HasMemoryFlag(1, 7, "flag_a"));
+            Assert.IsTrue(restored.FindPending(pending.instanceId) != null);
+        }
     }
 }

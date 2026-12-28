@@ -16,6 +16,8 @@ namespace MyriadCreation.Simulation.Events
         public HashSet<string> traits = new HashSet<string>();
         public HashSet<string> officeKeys = new HashSet<string>();
         public HashSet<int> acquaintanceIds = new HashSet<int>();
+        /// <summary>由 EventDirector 持久化记忆旗标填充；仅用于事件条件判断，不进入人物存档字段。</summary>
+        public HashSet<string> memoryFlags = new HashSet<string>();
         public float stress;
         public float notoriety;
         public float prestige;
@@ -69,6 +71,8 @@ namespace MyriadCreation.Simulation.Events
         public int realmId = -1;
         public float treasury;
         public float stability = 50f;
+        /// <summary>政权级事件记忆旗标（如某城饥荒后进入赈济链）。</summary>
+        public HashSet<string> memoryFlags = new HashSet<string>();
     }
 
     public static class EventConditionEvaluator
@@ -132,6 +136,20 @@ namespace MyriadCreation.Simulation.Events
                     return realm != null && realm.treasury >= condition.threshold;
                 case EventConditionKind.TargetExists:
                     return target != null && target.isAlive;
+                case EventConditionKind.MemoryFlagPresent:
+                {
+                    string flag = condition.id ?? string.Empty;
+                    if (condition.subject == EventConditionSubject.Realm)
+                        return realm != null && realm.memoryFlags != null && realm.memoryFlags.Contains(flag);
+                    return subject != null && subject.memoryFlags != null && subject.memoryFlags.Contains(flag);
+                }
+                case EventConditionKind.MemoryFlagAbsent:
+                {
+                    string flag = condition.id ?? string.Empty;
+                    if (condition.subject == EventConditionSubject.Realm)
+                        return realm != null && (realm.memoryFlags == null || !realm.memoryFlags.Contains(flag));
+                    return subject != null && (subject.memoryFlags == null || !subject.memoryFlags.Contains(flag));
+                }
                 default:
                     return false;
             }
@@ -173,11 +191,25 @@ namespace MyriadCreation.Simulation.Events
         public int resolvedDay;
     }
 
+    /// <summary>由效果延迟安排、尚未到期的后续事件（事件链用）。只存身份，到期时由世界层重建事实并入队。</summary>
+    [Serializable]
+    public sealed class ScheduledChoiceEvent
+    {
+        public string eventId = string.Empty;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int targetCharacterId = -1;
+        public int dueDay;
+        public int priority;
+    }
+
     [Serializable]
     public sealed class EventSystemSaveData
     {
         public int nextInstanceNumber = 1;
         public List<PendingChoiceEvent> pending = new List<PendingChoiceEvent>();
+        public List<ScheduledChoiceEvent> scheduled = new List<ScheduledChoiceEvent>();
+        public List<string> memoryFlags = new List<string>();
         public List<EventCooldownRecord> cooldowns = new List<EventCooldownRecord>();
         public List<string> onceRealmKeys = new List<string>();
         public List<string> onceCharacterKeys = new List<string>();
@@ -212,21 +244,28 @@ namespace MyriadCreation.Simulation.Events
         private readonly HashSet<string> _onceRealm = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _onceCharacter = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<EventHistoryRecord> _history = new List<EventHistoryRecord>();
+        private readonly List<ScheduledChoiceEvent> _scheduled = new List<ScheduledChoiceEvent>();
+        private readonly HashSet<string> _memoryFlags = new HashSet<string>(StringComparer.Ordinal);
         private int _nextInstanceNumber = 1;
 
         public int MaxPendingTotal { get; set; } = 12;
         public int MaxPendingPerRealm { get; set; } = 3;
+        public int MaxScheduled { get; set; } = 64;
         public int MaxHistory { get; set; } = 64;
 
         public int DefinitionCount => _definitions.Count;
         public int PendingCount => _pending.Count;
+        public int ScheduledCount => _scheduled.Count;
         public IReadOnlyList<PendingChoiceEvent> Pending => _pending;
+        public IReadOnlyList<ScheduledChoiceEvent> Scheduled => _scheduled;
         public IReadOnlyList<EventHistoryRecord> History => _history;
         public IEnumerable<EventDefinition> Definitions => _definitions.Values;
 
         public void Clear()
         {
             _pending.Clear();
+            _scheduled.Clear();
+            _memoryFlags.Clear();
             _cooldowns.Clear();
             _onceRealm.Clear();
             _onceCharacter.Clear();
@@ -471,10 +510,109 @@ namespace MyriadCreation.Simulation.Events
             return outcome;
         }
 
+        /// <summary>写入一个带作用域的事件记忆旗标；characterId &lt; 0 表示政权级旗标。</summary>
+        public bool SetMemoryFlag(int realmId, int characterId, string flag)
+        {
+            if (realmId < 0 || string.IsNullOrEmpty(flag)) return false;
+            return _memoryFlags.Add(MemoryFlagKey(realmId, characterId, flag));
+        }
+
+        public bool HasMemoryFlag(int realmId, int characterId, string flag)
+        {
+            if (realmId < 0 || string.IsNullOrEmpty(flag)) return false;
+            return _memoryFlags.Contains(MemoryFlagKey(realmId, characterId, flag));
+        }
+
+        /// <summary>读取某角色（characterId &lt; 0 为政权）的全部记忆旗标，供世界层构造事件事实。</summary>
+        public List<string> GetMemoryFlags(int realmId, int characterId)
+        {
+            List<string> flags = new List<string>();
+            if (realmId < 0) return flags;
+            string prefix = realmId + "|" + characterId + "|";
+            foreach (string key in _memoryFlags)
+            {
+                if (key.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    flags.Add(key.Substring(prefix.Length));
+                }
+            }
+            flags.Sort(StringComparer.Ordinal);
+            return flags;
+        }
+
+        /// <summary>延迟安排一个后续事件（事件链）。同一事件+政权+角色只保留一个未到期安排。</summary>
+        public ScheduledChoiceEvent Schedule(EventDefinition definition, int realmId, int actorCharacterId,
+            int targetCharacterId, int dueDay, int priority)
+        {
+            if (definition == null || string.IsNullOrEmpty(definition.id) || realmId < 0 || actorCharacterId < 0) return null;
+            if (MaxScheduled <= 0 || _scheduled.Count >= MaxScheduled) return null;
+            for (int i = 0; i < _scheduled.Count; i++)
+            {
+                ScheduledChoiceEvent existing = _scheduled[i];
+                if (existing.eventId == definition.id && existing.realmId == realmId && existing.actorCharacterId == actorCharacterId)
+                {
+                    return null;
+                }
+            }
+            ScheduledChoiceEvent item = new ScheduledChoiceEvent
+            {
+                eventId = definition.id,
+                realmId = realmId,
+                actorCharacterId = actorCharacterId,
+                targetCharacterId = targetCharacterId,
+                dueDay = dueDay < 0 ? 0 : dueDay,
+                priority = priority
+            };
+            _scheduled.Add(item);
+            return item;
+        }
+
+        /// <summary>把因待决队列满而未能入队的到期安排顺延到 retryDay，避免事件链因容量丢失。</summary>
+        public bool Reschedule(ScheduledChoiceEvent item, int retryDay)
+        {
+            if (item == null || string.IsNullOrEmpty(item.eventId) || item.realmId < 0 || item.actorCharacterId < 0) return false;
+            if (MaxScheduled <= 0 || _scheduled.Count >= MaxScheduled) return false;
+            for (int i = 0; i < _scheduled.Count; i++)
+            {
+                ScheduledChoiceEvent existing = _scheduled[i];
+                if (existing.eventId == item.eventId && existing.realmId == item.realmId && existing.actorCharacterId == item.actorCharacterId)
+                {
+                    return false;
+                }
+            }
+            _scheduled.Add(new ScheduledChoiceEvent
+            {
+                eventId = item.eventId, realmId = item.realmId, actorCharacterId = item.actorCharacterId,
+                targetCharacterId = item.targetCharacterId, dueDay = retryDay < 0 ? 0 : retryDay, priority = item.priority
+            });
+            return true;
+        }
+
+        /// <summary>取出所有已到期安排（按到期日/插入顺序），由世界层重建事实后调用 TryEnqueue。</summary>
+        public List<ScheduledChoiceEvent> CollectDueScheduled(int day)
+        {
+            List<ScheduledChoiceEvent> due = new List<ScheduledChoiceEvent>();
+            for (int i = 0; i < _scheduled.Count;)
+            {
+                if (_scheduled[i].dueDay <= day)
+                {
+                    due.Add(_scheduled[i]);
+                    _scheduled.RemoveAt(i);
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            return due;
+        }
+
         public EventSystemSaveData Capture()
         {
             EventSystemSaveData data = new EventSystemSaveData { nextInstanceNumber = _nextInstanceNumber };
             for (int i = 0; i < _pending.Count; i++) data.pending.Add(ClonePending(_pending[i]));
+            for (int i = 0; i < _scheduled.Count; i++) data.scheduled.Add(CloneScheduled(_scheduled[i]));
+            foreach (string flag in _memoryFlags) data.memoryFlags.Add(flag);
             foreach (EventCooldownRecord record in _cooldowns.Values)
             {
                 data.cooldowns.Add(new EventCooldownRecord
@@ -518,6 +656,22 @@ namespace MyriadCreation.Simulation.Events
                     {
                         _nextInstanceNumber = numeric + 1;
                     }
+                }
+            }
+            if (data.scheduled != null)
+            {
+                for (int i = 0; i < data.scheduled.Count; i++)
+                {
+                    ScheduledChoiceEvent item = data.scheduled[i];
+                    if (item == null || string.IsNullOrEmpty(item.eventId) || item.realmId < 0 || item.actorCharacterId < 0) continue;
+                    _scheduled.Add(CloneScheduled(item));
+                }
+            }
+            if (data.memoryFlags != null)
+            {
+                for (int i = 0; i < data.memoryFlags.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.memoryFlags[i])) _memoryFlags.Add(data.memoryFlags[i]);
                 }
             }
             if (data.cooldowns != null)
@@ -573,6 +727,20 @@ namespace MyriadCreation.Simulation.Events
             return -1;
         }
 
+        private static ScheduledChoiceEvent CloneScheduled(ScheduledChoiceEvent item)
+        {
+            return new ScheduledChoiceEvent
+            {
+                eventId = item.eventId, realmId = item.realmId, actorCharacterId = item.actorCharacterId,
+                targetCharacterId = item.targetCharacterId, dueDay = item.dueDay, priority = item.priority
+            };
+        }
+
+        private static string MemoryFlagKey(int realmId, int characterId, string flag)
+        {
+            return realmId + "|" + characterId + "|" + (flag ?? string.Empty);
+        }
+
         private static PendingChoiceEvent ClonePending(PendingChoiceEvent item)
         {
             return new PendingChoiceEvent
@@ -597,5 +765,22 @@ namespace MyriadCreation.Simulation.Events
         {
             return eventId + "|" + realmId + "|" + actorCharacterId;
         }
+    }
+
+    /// <summary>UI 待决收件箱条目：事件文本 + 选项评估（与结算共用 D216b 规则）。</summary>
+    public sealed class ChoiceEventInboxItem
+    {
+        public string instanceId = string.Empty;
+        public string eventId = string.Empty;
+        public string category = string.Empty;
+        public string title = string.Empty;
+        public string body = string.Empty;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int targetCharacterId = -1;
+        public int createdDay;
+        public int expiresDay;
+        public int priority;
+        public List<TabletopChoiceEvaluation> options = new List<TabletopChoiceEvaluation>();
     }
 }
