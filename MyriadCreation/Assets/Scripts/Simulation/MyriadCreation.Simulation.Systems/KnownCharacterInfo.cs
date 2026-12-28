@@ -10,6 +10,7 @@ public struct KnownCharacterInfo
 		knownSettlementAnchorId = -1;
 		lastSeenDay = 0;
 		source = "";
+		viaTitle = "";
 	}
 
 	public int observerRealmId;
@@ -24,5 +25,8 @@ public struct KnownCharacterInfo
 	public int lastSeenDay;
 
 	public string source;
+
+	/// <summary>D217：通过哪个具体头衔/官职挂接到政权知识；空 = 非头衔渠道（传闻/事件/外交等）。</summary>
+	public string viaTitle;
 }
 }

@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using MyriadCreation.Simulation.Planning;
+
+namespace MyriadCreation.Simulation.Events
+{
+    /// <summary>事件作用域：Realm=政权层事件（由执政者处理），Character=角色个人事件。</summary>
+    public enum EventScopeType
+    {
+        Realm = 0,
+        Character = 1
+    }
+
+    /// <summary>事件目标人物的选取策略（纯数据，不硬编码具体文明或头衔）。</summary>
+    public enum EventTargetPolicy
+    {
+        None = 0,
+        Spouse = 1,
+        Acquainted = 2,
+        Courtier = 3,
+        OfficeHolder = 4,
+        AdminDivisionHolder = 5,
+        AnyAdult = 6
+    }
+
+    public enum EventConditionSubject
+    {
+        Actor = 0,
+        Target = 1,
+        Realm = 2
+    }
+
+    public enum EventConditionKind
+    {
+        TraitPresent = 0,
+        TraitAbsent = 1,
+        AttributeAtLeast = 2,
+        AttributeBelow = 3,
+        SkillAtLeast = 4,
+        SkillBelow = 5,
+        StressAtLeast = 6,
+        NotorietyAtLeast = 7,
+        PrestigeAtLeast = 8,
+        GoldAtLeast = 9,
+        OfficeHeld = 10,
+        IsRuler = 11,
+        IsAlive = 12,
+        IsAcquaintedWithTarget = 13,
+        RealmTreasuryAtLeast = 14,
+        TargetExists = 15
+    }
+
+    public enum EventEffectKind
+    {
+        Notoriety = 0,
+        Stress = 1,
+        Prestige = 2,
+        Gold = 3,
+        OpinionActorToTarget = 4,
+        Acquaintance = 5,
+        RealmKnowledge = 6,
+        Chronicle = 7,
+        RealmTreasury = 8,
+        RealmStability = 9
+    }
+
+    public enum EventEffectSubject
+    {
+        Actor = 0,
+        Target = 1,
+        Realm = 2
+    }
+
+    /// <summary>
+    /// 事件触发条件（纯数据）。事件不是“随机弹窗”，而是由明确、可审计的世界事实触发；
+    /// 不满足条件时权重为 0，不进入候选池。
+    /// </summary>
+    [Serializable]
+    public sealed class EventConditionDefinition
+    {
+        public EventConditionKind kind;
+        public EventConditionSubject subject;
+        public TabletopAttribute attribute;
+        public string skillId = string.Empty;
+        /// <summary>特性 id / 官职槽位键 / 头衔键（按 kind 解释）。</summary>
+        public string id = string.Empty;
+        public float threshold;
+        public bool negate;
+    }
+
+    /// <summary>事件结果分支的效果载荷。分支本身由 TabletopChoiceBranch 决定，效果表按 resultCode 匹配。</summary>
+    [Serializable]
+    public sealed class EventEffectDefinition
+    {
+        /// <summary>匹配结果码；"*" 表示任意结果码都生效。</summary>
+        public string resultCode = string.Empty;
+        public EventEffectKind kind;
+        public EventEffectSubject subject;
+        public float amount;
+        /// <summary>编年史/摘要文本 key 或额外参数（如特性 id、目标职位键）。</summary>
+        public string detail = string.Empty;
+    }
+
+    /// <summary>
+    /// 事件选项定义：复用 D216b 的 TabletopChoiceOption 语义（条件可见/禁用、AI 权重、预览、成功/失败/部分成功），
+    /// 额外挂接结果效果表。JSON 用数字存枚举，避免 Unity JsonUtility 不支持字符串枚举。
+    /// </summary>
+    [Serializable]
+    public sealed class EventOptionDefinition
+    {
+        public string optionId = string.Empty;
+        public string label = string.Empty;
+        public string description = string.Empty;
+        public string tone = string.Empty;
+        public int aiWeight = 1;
+        public TabletopChoiceResolution resolution;
+        public TabletopAttribute attribute;
+        public string skillId = string.Empty;
+        public int difficulty;
+        public int situationalModifier;
+        public TabletopAttribute targetAttribute;
+        public string targetSkillId = string.Empty;
+        public int targetSituationalModifier;
+        public int winsNeeded = 2;
+        public string deterministicResultCode = string.Empty;
+        public string deterministicResultSummary = string.Empty;
+        public List<TabletopChoiceRequirement> requirements = new List<TabletopChoiceRequirement>();
+        public List<TabletopChoiceBranch> outcomes = new List<TabletopChoiceBranch>();
+        public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
+
+        public TabletopChoiceOption ToChoiceOption()
+        {
+            return new TabletopChoiceOption
+            {
+                optionId = optionId,
+                label = label,
+                description = description,
+                tone = tone,
+                aiWeight = aiWeight,
+                resolution = resolution,
+                attribute = attribute,
+                skillId = skillId,
+                difficulty = difficulty,
+                situationalModifier = situationalModifier,
+                targetAttribute = targetAttribute,
+                targetSkillId = targetSkillId,
+                targetSituationalModifier = targetSituationalModifier,
+                winsNeeded = winsNeeded,
+                deterministicResultCode = deterministicResultCode,
+                deterministicResultSummary = deterministicResultSummary,
+                requirements = requirements != null ? new List<TabletopChoiceRequirement>(requirements) : new List<TabletopChoiceRequirement>(),
+                outcomes = outcomes != null ? new List<TabletopChoiceBranch>(outcomes) : new List<TabletopChoiceBranch>()
+            };
+        }
+    }
+
+    /// <summary>
+    /// 事件定义（数据驱动；与具体文明、宗教、皇帝/可汗等专名无关）。
+    /// 关键设计约束（借鉴 CK3 但避免其缺陷）：
+    /// 1) 事件是“外部境遇/启动台”，不是玩家核心操作的唯一入口；
+    /// 2) 触发器显式化（条件+冷却+每局/每角色一次），不靠不可审计的随机脉冲堆量；
+    /// 3) 每个选项必须是真实取舍，选项用 D216b 统一概率预览与条件约束，AI 只能看见玩家可见的可用选项；
+    /// 4) 文本/效果/选项全部数据化，Mod 可按 eventId 覆盖，不在代码里硬编码文明分支。
+    /// </summary>
+    [Serializable]
+    public sealed class EventDefinition
+    {
+        public string id = string.Empty;
+        public string category = string.Empty;
+        public string title = string.Empty;
+        public string body = string.Empty;
+        public EventScopeType scope;
+        public EventTargetPolicy targetPolicy;
+        public int weight = 1;
+        /// <summary>同一政权+角色再次触发的最小间隔天数；0 = 不限制。</summary>
+        public int cooldownDays;
+        /// <summary>待决事件超时天数；0 = 不过期（等待玩家处理）。</summary>
+        public int expiresInDays;
+        public bool oncePerRealm;
+        public bool oncePerCharacter;
+        public int priority;
+        public List<EventConditionDefinition> conditions = new List<EventConditionDefinition>();
+        public List<EventOptionDefinition> options = new List<EventOptionDefinition>();
+
+        public EventOptionDefinition FindOption(string optionId)
+        {
+            if (options == null || string.IsNullOrEmpty(optionId)) return null;
+            for (int i = 0; i < options.Count; i++)
+            {
+                EventOptionDefinition option = options[i];
+                if (option != null && option.optionId == optionId) return option;
+            }
+            return null;
+        }
+
+        public bool Validate(out string error)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                error = "event id is empty";
+                return false;
+            }
+            if (weight <= 0)
+            {
+                error = "event " + id + " weight must be > 0";
+                return false;
+            }
+            if (cooldownDays < 0 || expiresInDays < 0)
+            {
+                error = "event " + id + " has negative cooldownDays/expiresInDays";
+                return false;
+            }
+            if (options == null || options.Count == 0)
+            {
+                error = "event " + id + " has no options";
+                return false;
+            }
+            HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < options.Count; i++)
+            {
+                EventOptionDefinition option = options[i];
+                if (option == null || string.IsNullOrEmpty(option.optionId))
+                {
+                    error = "event " + id + " has option with empty id";
+                    return false;
+                }
+                if (!ids.Add(option.optionId))
+                {
+                    error = "event " + id + " has duplicate option id " + option.optionId;
+                    return false;
+                }
+                if (option.winsNeeded < 1)
+                {
+                    error = "event " + id + " option " + option.optionId + " winsNeeded must be >= 1";
+                    return false;
+                }
+            }
+            error = string.Empty;
+            return true;
+        }
+    }
+}

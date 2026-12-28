@@ -820,6 +820,7 @@ public partial class GameWorld : MonoBehaviour
 		}
 		_characterManager.Innovations = _innovationTree;
 		InitializePlanSystem();
+		ResetChoiceEventRuntime();
 		_innovationTree.OnInnovationCompleted += OnInnovationCompletedHandler;
 		_chronicle = new Chronicle();
 		_diplomacyManager.Chronicle = _chronicle;

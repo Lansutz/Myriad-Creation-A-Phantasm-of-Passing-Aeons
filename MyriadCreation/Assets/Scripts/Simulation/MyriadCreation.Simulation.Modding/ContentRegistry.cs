@@ -12,6 +12,7 @@ using Random = System.Random;
 
 using MyriadCreation.Content.Modding;
 using MyriadCreation.Simulation.Generation;
+using MyriadCreation.Simulation.Events;
 namespace MyriadCreation.Simulation.ContentHost
 {
 public static class ContentRegistry
@@ -123,6 +124,7 @@ public static class ContentRegistry
 			GoodsPropertyCatalog.Initialize(streamingAssetsPath);
 			SemanticConceptCatalog.Initialize(streamingAssetsPath);
 			NameFormatArchetypeCatalog.Initialize(streamingAssetsPath);
+			EventCatalog.Initialize(streamingAssetsPath);
 			WarnNameFormatArchetypes();
 			InitializeLanguageEngine();
 			RecipeCatalog.Initialize(streamingAssetsPath);
@@ -198,6 +200,7 @@ public static class ContentRegistry
 		GoodsPropertyCatalog.Reset();
 		SemanticConceptCatalog.Reset();
 		NameFormatArchetypeCatalog.Reset();
+		EventCatalog.Reset();
 		RecipeCatalog.Reset();
 		// Reset 之后立即重建默认内容，避免测试/调用方在 Reset 与 Initialize 之间看到空表。
 		Initialize();

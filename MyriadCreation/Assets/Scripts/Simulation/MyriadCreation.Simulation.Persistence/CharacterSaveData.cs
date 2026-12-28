@@ -133,6 +133,13 @@ namespace MyriadCreation.Infrastructure.Save
         public int[] relationHistoryCounts = new int[0];
         public string[] relationHistoryEntries = new string[0];
 
+        /// <summary>D217 个人“认识的人”（Dictionary&lt;int, CharacterAcquaintance&gt;）：并行数组，旧档缺段按空处理。</summary>
+        public int[] acquaintanceCharacterIds = new int[0];
+        public int[] acquaintanceFirstMetDays = new int[0];
+        public int[] acquaintanceLastMetDays = new int[0];
+        public int[] acquaintanceMeetCounts = new int[0];
+        public string[] acquaintanceSources = new string[0];
+
         /// <summary>技能等级（Dictionary&lt;string, float&gt;）。</summary>
         public string[] skillIds = new string[0];
         public float[] skillValues = new float[0];
@@ -317,6 +324,27 @@ namespace MyriadCreation.Infrastructure.Save
                     i++;
                 }
                 dto.relationHistoryEntries = historyEntries.ToArray();
+            }
+
+            if (c.acquaintances != null && c.acquaintances.Count > 0)
+            {
+                int an = c.acquaintances.Count;
+                dto.acquaintanceCharacterIds = new int[an];
+                dto.acquaintanceFirstMetDays = new int[an];
+                dto.acquaintanceLastMetDays = new int[an];
+                dto.acquaintanceMeetCounts = new int[an];
+                dto.acquaintanceSources = new string[an];
+                int ai = 0;
+                foreach (var kv in c.acquaintances)
+                {
+                    CharacterAcquaintance acquaintance = kv.Value;
+                    dto.acquaintanceCharacterIds[ai] = kv.Key;
+                    dto.acquaintanceFirstMetDays[ai] = acquaintance.firstMetDay;
+                    dto.acquaintanceLastMetDays[ai] = acquaintance.lastMetDay;
+                    dto.acquaintanceMeetCounts[ai] = acquaintance.meetCount;
+                    dto.acquaintanceSources[ai] = acquaintance.source ?? "";
+                    ai++;
+                }
             }
 
             if (c.skills != null && c.skills.Count > 0)
@@ -617,6 +645,23 @@ namespace MyriadCreation.Infrastructure.Save
                     fear = relationFears[i],
                     romanticAttraction = relationRomanticAttractions[i],
                     history = history
+                };
+            }
+
+            int acquaintanceCount = MinArrayLength(acquaintanceCharacterIds, acquaintanceFirstMetDays,
+                acquaintanceLastMetDays, acquaintanceMeetCounts);
+            for (int i = 0; i < acquaintanceCount; i++)
+            {
+                int otherId = acquaintanceCharacterIds[i];
+                if (otherId <= 0 || otherId == c.characterId) continue;
+                c.acquaintances ??= new Dictionary<int, CharacterAcquaintance>();
+                c.acquaintances[otherId] = new CharacterAcquaintance
+                {
+                    otherCharacterId = otherId,
+                    firstMetDay = acquaintanceFirstMetDays[i],
+                    lastMetDay = acquaintanceLastMetDays[i],
+                    meetCount = acquaintanceMeetCounts[i] > 0 ? acquaintanceMeetCounts[i] : 1,
+                    source = acquaintanceSources != null && i < acquaintanceSources.Length ? acquaintanceSources[i] ?? "" : ""
                 };
             }
 

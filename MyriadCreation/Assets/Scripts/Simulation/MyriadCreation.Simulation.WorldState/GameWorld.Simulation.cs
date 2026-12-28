@@ -277,7 +277,12 @@ public partial class GameWorld : MonoBehaviour
 			hashSet.Add(characterData.characterId);
 			characterData.aiCategory = CharacterAICategory.Official;
 			characterData.isPublicFigure = true;
-			CharacterKnowledgeRegistry.Learn(realm.realmId, characterData, currentDay, "appointment");
+			RealmCharacterKnowledge.LinkAdminDivision(realm, adminDivision, characterData, currentDay);
+			CharacterData adminRuler = supremeRulerId >= 0 ? _characterManager.GetCharacter(supremeRulerId) : null;
+			if (adminRuler != null)
+			{
+				CharacterAcquaintanceSystem.Meet(adminRuler, characterData, currentDay, "appointment");
+			}
 			if (settlements == null)
 			{
 				continue;
@@ -992,6 +997,11 @@ public partial class GameWorld : MonoBehaviour
 		InnovationResearchSchedule.Register(_simulationScheduler, _innovationTree, _aiManager,
 			() => realms, () => tiles, () => cultures);
 		EventSchedule.Register(_simulationScheduler, ProcessEvents);
+		// D217：事件与事件选项待决收件箱（每政权至少间隔 30 日评估一次，不强制暂停/不刷屏）。
+		_simulationScheduler.Register("choice_events.daily", SimulationCadence.Daily, 31, (SimulationTickContext _) =>
+		{
+			TickChoiceEvents(OfficeSystem.AbsoluteDay(currentYear, currentDay));
+		});
 		ResearchPlanSchedule.Register(_simulationScheduler, ResearchPlans);
 		PlanSchedule.Register(_simulationScheduler, _planSystem);
 		SimulationTimeSchedule.Register(_simulationScheduler, AdvanceTime);

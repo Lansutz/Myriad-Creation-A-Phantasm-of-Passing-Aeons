@@ -141,7 +141,8 @@ namespace MyriadCreation.Infrastructure.Save
                     characterRealmId = info.characterRealmId,
                     knownSettlementAnchorId = info.knownSettlementAnchorId,
                     lastSeenDay = info.lastSeenDay,
-                    source = info.source ?? ""
+                    source = info.source ?? "",
+                    viaTitle = info.viaTitle ?? ""
                 });
             }
             return result;
@@ -158,7 +159,7 @@ namespace MyriadCreation.Infrastructure.Save
                 if (k == null) continue;
                 var character = manager.GetCharacter(k.characterId);
                 if (character == null) continue;
-                CharacterKnowledgeRegistry.Learn(k.observerRealmId, character, k.lastSeenDay, k.source);
+                CharacterKnowledgeRegistry.Learn(k.observerRealmId, character, k.lastSeenDay, k.source, k.viaTitle ?? "");
             }
         }
     }

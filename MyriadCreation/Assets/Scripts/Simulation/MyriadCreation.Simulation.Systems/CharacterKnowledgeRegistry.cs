@@ -15,6 +15,15 @@ public static class CharacterKnowledgeRegistry
 
 	public static void Learn(int observerRealmId, CharacterData character, int day, string source)
 	{
+		Learn(observerRealmId, character, day, source, "");
+	}
+
+	/// <summary>
+	/// 政权人物知识的写入（D217）：viaTitle 记录该人物为何被政权“挂接”（君主/配偶/官职/行政区划头衔等）。
+	/// 空 viaTitle 表示旧式传闻/事件/外交等直接得知；由头衔挂接的条目保留来源头衔以便界面区分。
+	/// </summary>
+	public static void Learn(int observerRealmId, CharacterData character, int day, string source, string viaTitle)
+	{
 		if (character != null)
 		{
 			_known[Key(observerRealmId, character.characterId)] = new KnownCharacterInfo
@@ -24,9 +33,15 @@ public static class CharacterKnowledgeRegistry
 				characterRealmId = character.realmId,
 				knownSettlementAnchorId = character.currentSettlementAnchorId,
 				lastSeenDay = day,
-				source = (source ?? "")
+				source = (source ?? ""),
+				viaTitle = (viaTitle ?? "")
 			};
 		}
+	}
+
+	public static bool TryGet(int observerRealmId, int characterId, out KnownCharacterInfo info)
+	{
+		return _known.TryGetValue(Key(observerRealmId, characterId), out info);
 	}
 
 	public static bool IsKnown(int observerRealmId, int characterId)

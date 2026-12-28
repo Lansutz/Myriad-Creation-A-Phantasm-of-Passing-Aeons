@@ -245,6 +245,13 @@ public class CharacterData
 	[NonSerialized]
 	public Dictionary<int, CharacterRelation> relations = new Dictionary<int, CharacterRelation>();
 
+	/// <summary>
+	/// D217 个人“认识的人”：键=对方角色 id；与 relations（正式/情感关系）和纽带分开。
+	/// 认识只说明见过面及来源/次数，不代表好感；读档走 CharacterSaveData 的 acquaintance* 并行数组。
+	/// </summary>
+	[NonSerialized]
+	public Dictionary<int, CharacterAcquaintance> acquaintances = new Dictionary<int, CharacterAcquaintance>();
+
 	[NonSerialized]
 	public Dictionary<string, float> skills = new Dictionary<string, float>();
 
@@ -811,6 +818,41 @@ public class CharacterData
 		value.history ??= new List<string>();
 		value.history.Add($"{reason}: {opinionDelta}");
 		relations[otherId] = value;
+		// 产生关系往来必然已经有过接触：同步补一条个人认识（好感/信任仍只存于 CharacterRelation）。
+		EnsureAcquaintance(otherId, 0, string.IsNullOrEmpty(reason) ? "relation" : reason);
+	}
+
+	/// <summary>记录一次见面；同一个人只保留一条，首次见面日不覆盖，最近见面日取较大值，次数递增。</summary>
+	public void EnsureAcquaintance(int otherId, int day, string source)
+	{
+		if (otherId <= 0 || otherId == characterId)
+		{
+			return;
+		}
+		acquaintances ??= new Dictionary<int, CharacterAcquaintance>();
+		int normalizedDay = day > 0 ? day : 0;
+		string normalizedSource = source ?? string.Empty;
+		if (acquaintances.TryGetValue(otherId, out CharacterAcquaintance existing))
+		{
+			existing.meetCount = existing.meetCount > 0 ? existing.meetCount + 1 : 1;
+			if (normalizedDay > existing.lastMetDay) existing.lastMetDay = normalizedDay;
+			if (existing.firstMetDay <= 0 && normalizedDay > 0) existing.firstMetDay = normalizedDay;
+			if (!string.IsNullOrEmpty(normalizedSource)) existing.source = normalizedSource;
+			acquaintances[otherId] = existing;
+			return;
+		}
+		acquaintances[otherId] = new CharacterAcquaintance(otherId, normalizedDay, normalizedSource);
+	}
+
+	/// <summary>是否认识对方：认识表、正式/情感关系（含历史关系）任一命中即视为认识。</summary>
+	public bool KnowsCharacter(int otherId)
+	{
+		if (otherId <= 0 || otherId == characterId)
+		{
+			return false;
+		}
+		return (acquaintances != null && acquaintances.ContainsKey(otherId))
+			|| (relations != null && relations.ContainsKey(otherId));
 	}
 
 	public float GetPrestigeCapacity()

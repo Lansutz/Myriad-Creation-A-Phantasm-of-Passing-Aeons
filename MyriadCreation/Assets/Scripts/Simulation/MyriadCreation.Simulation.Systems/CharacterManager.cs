@@ -547,6 +547,12 @@ public class CharacterManager
 			establishedDay = 0
 		};
 		_bonds.Add(characterBond);
+		if (characterAId != charBId
+			&& _characters.TryGetValue(characterAId, out CharacterData charA)
+			&& _characters.TryGetValue(charBId, out CharacterData charB))
+		{
+			CharacterAcquaintanceSystem.Meet(charA, charB, characterBond.establishedDay, "bond:" + type);
+		}
 		return characterBond;
 	}
 
@@ -1228,11 +1234,12 @@ public class CharacterManager
 			characterData.isPublicFigure = true;
 			value3.monarchId = characterData.characterId;
 			characterData.aiCategory = CharacterAICategory.Ruler;
-			CharacterKnowledgeRegistry.Learn(value3.realmId, characterData, 1, "court");
+			RealmCharacterKnowledge.LinkMonarch(value3, characterData, 1);
 			CharacterData characterData2 = CreateCharacter(GenerateName(realmId, flag ? 1 : 0), text, 0, !flag, realmId, raceId, 0, CharacterRole.Spouse, null, -1, -1, null, value2);
 			characterData2.realmId = value3.realmId;
 			characterData2.isPublicFigure = true;
-			CharacterKnowledgeRegistry.Learn(value3.realmId, characterData2, 1, "court");
+			RealmCharacterKnowledge.LinkConsort(value3, characterData2, 1);
+			CharacterAcquaintanceSystem.Meet(characterData, characterData2, 1, "court_household");
 			FamilyNode familyNode = CreateFamily(text, characterData.characterId, currentYear, value3.realmId);
 			familyNode.AddMember(characterData2.characterId);
 			characterData2.familyId = familyNode.familyId;
@@ -1261,7 +1268,7 @@ public class CharacterManager
 		leader.aiCategory = CharacterAICategory.Ruler;
 		realm.monarchId = leader.characterId;
 		realm.primaryCultureId = cultureId;
-		CharacterKnowledgeRegistry.Learn(realm.realmId, leader, 1, "court");
+		RealmCharacterKnowledge.LinkMonarch(realm, leader, 1);
 		family = CreateFamily(familyName, leader.characterId, currentYear, realm.realmId);
 		if (family != null) leader.familyId = family.familyId;
 
@@ -1275,7 +1282,8 @@ public class CharacterManager
 			spouse.realmId = realm.realmId;
 			spouse.isPublicFigure = true;
 			spouse.birthYear = currentYear - spouseAge;
-			CharacterKnowledgeRegistry.Learn(realm.realmId, spouse, 1, "court");
+			RealmCharacterKnowledge.LinkConsort(realm, spouse, 1);
+			CharacterAcquaintanceSystem.Meet(leader, spouse, 1, "court_household");
 			spouse.familyId = family?.familyId ?? -1;
 			family?.AddMember(spouse.characterId);
 		}
@@ -1305,7 +1313,7 @@ public class CharacterManager
 			notable.realmId = realm.realmId;
 			notable.isPublicFigure = true;
 			notable.birthYear = currentYear - age;
-			CharacterKnowledgeRegistry.Learn(realm.realmId, notable, 1, "court");
+			// D217：地方显贵不自动进入政权人物知识；只有通过官职/头衔挂接或事件/传闻才被政权知道。
 			created++;
 		}
 		return created;
@@ -1341,7 +1349,11 @@ public class CharacterManager
 			courtier.realmId = realm.realmId;
 			courtier.isPublicFigure = true;
 			courtier.birthYear = currentYear - age;
-			CharacterKnowledgeRegistry.Learn(realm.realmId, courtier, 1, "court");
+			// D217：宫廷侍从只在个人“认识”层面接触君主，不自动写入政权人物知识（须由官职/头衔挂接）。
+			if (_characters.TryGetValue(realm.monarchId, out CharacterData ruler))
+			{
+				CharacterAcquaintanceSystem.Meet(ruler, courtier, 1, "court");
+			}
 		}
 	}
 

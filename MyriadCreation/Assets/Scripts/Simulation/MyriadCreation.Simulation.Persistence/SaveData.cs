@@ -96,6 +96,9 @@ namespace MyriadCreation.Infrastructure.Save
         // ===== 计划运行态（P0.1；旧档为 null，读档保持空计划表）=====
         public List<PlanSaveData> plans;
 
+        // ===== 事件与事件选项运行态（D217；旧档为 null，读档保持空待决队列/冷却）=====
+        public MyriadCreation.Simulation.Events.EventSystemSaveData choiceEvents;
+
         // v19 可选扩展：施工记录与计划一起持久化，避免读档后孤儿计划伪造完工。
         public List<ActiveBuilding> activeBuildings;
 

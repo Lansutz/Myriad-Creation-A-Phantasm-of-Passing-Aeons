@@ -1,0 +1,601 @@
+using System;
+using System.Collections.Generic;
+using MyriadCreation.Simulation.Planning;
+
+namespace MyriadCreation.Simulation.Events
+{
+    /// <summary>事件判定所需的人物事实快照（纯数据，不反向依赖 Unity）。</summary>
+    public sealed class EventActorFacts
+    {
+        public int characterId = -1;
+        public int realmId = -1;
+        public bool isAlive = true;
+        public bool isRuler;
+        public float[] attributes = new float[10];
+        public Dictionary<string, float> skills = new Dictionary<string, float>();
+        public HashSet<string> traits = new HashSet<string>();
+        public HashSet<string> officeKeys = new HashSet<string>();
+        public HashSet<int> acquaintanceIds = new HashSet<int>();
+        public float stress;
+        public float notoriety;
+        public float prestige;
+        public float gold;
+
+        public float GetAttribute(TabletopAttribute attribute)
+        {
+            int index = (int)attribute;
+            return attributes != null && index >= 0 && index < attributes.Length ? attributes[index] : 0f;
+        }
+
+        public void SetAttribute(TabletopAttribute attribute, float value)
+        {
+            int index = (int)attribute;
+            if (attributes == null || attributes.Length <= index) Array.Resize(ref attributes, index + 1);
+            attributes[index] = value;
+        }
+
+        public float GetSkill(string skillId)
+        {
+            if (skills != null && !string.IsNullOrEmpty(skillId) && skills.TryGetValue(skillId, out float value)) return value;
+            return 0f;
+        }
+
+        public void SetSkill(string skillId, float value)
+        {
+            if (skills == null) skills = new Dictionary<string, float>();
+            skills[skillId ?? string.Empty] = value;
+        }
+
+        public TabletopChoiceActorSnapshot ToChoiceSnapshot()
+        {
+            TabletopChoiceActorSnapshot snapshot = new TabletopChoiceActorSnapshot { actorId = characterId.ToString() };
+            for (int i = 0; i < 10; i++)
+            {
+                snapshot.SetAttribute((TabletopAttribute)i, GetAttribute((TabletopAttribute)i));
+            }
+            if (skills != null)
+            {
+                foreach (KeyValuePair<string, float> pair in skills)
+                {
+                    snapshot.SetSkill(pair.Key, pair.Value);
+                }
+            }
+            return snapshot;
+        }
+    }
+
+    public sealed class EventRealmFacts
+    {
+        public int realmId = -1;
+        public float treasury;
+        public float stability = 50f;
+    }
+
+    public static class EventConditionEvaluator
+    {
+        public static bool EvaluateAll(IList<EventConditionDefinition> conditions, EventActorFacts actor,
+            EventActorFacts target, EventRealmFacts realm)
+        {
+            if (conditions == null || conditions.Count == 0) return true;
+            for (int i = 0; i < conditions.Count; i++)
+            {
+                if (!Evaluate(conditions[i], actor, target, realm)) return false;
+            }
+            return true;
+        }
+
+        public static bool Evaluate(EventConditionDefinition condition, EventActorFacts actor,
+            EventActorFacts target, EventRealmFacts realm)
+        {
+            if (condition == null) return true;
+            bool result = EvaluateRaw(condition, actor, target, realm);
+            return condition.negate ? !result : result;
+        }
+
+        private static bool EvaluateRaw(EventConditionDefinition condition, EventActorFacts actor,
+            EventActorFacts target, EventRealmFacts realm)
+        {
+            EventActorFacts subject = condition.subject == EventConditionSubject.Target ? target
+                : condition.subject == EventConditionSubject.Actor ? actor : null;
+            switch (condition.kind)
+            {
+                case EventConditionKind.TraitPresent:
+                    return subject != null && subject.traits != null && subject.traits.Contains(condition.id ?? string.Empty);
+                case EventConditionKind.TraitAbsent:
+                    return subject != null && (subject.traits == null || !subject.traits.Contains(condition.id ?? string.Empty));
+                case EventConditionKind.AttributeAtLeast:
+                    return subject != null && subject.GetAttribute(condition.attribute) >= condition.threshold;
+                case EventConditionKind.AttributeBelow:
+                    return subject != null && subject.GetAttribute(condition.attribute) < condition.threshold;
+                case EventConditionKind.SkillAtLeast:
+                    return subject != null && subject.GetSkill(condition.skillId) >= condition.threshold;
+                case EventConditionKind.SkillBelow:
+                    return subject != null && subject.GetSkill(condition.skillId) < condition.threshold;
+                case EventConditionKind.StressAtLeast:
+                    return subject != null && subject.stress >= condition.threshold;
+                case EventConditionKind.NotorietyAtLeast:
+                    return subject != null && subject.notoriety >= condition.threshold;
+                case EventConditionKind.PrestigeAtLeast:
+                    return subject != null && subject.prestige >= condition.threshold;
+                case EventConditionKind.GoldAtLeast:
+                    return subject != null && subject.gold >= condition.threshold;
+                case EventConditionKind.OfficeHeld:
+                    return subject != null && subject.officeKeys != null && subject.officeKeys.Contains(condition.id ?? string.Empty);
+                case EventConditionKind.IsRuler:
+                    return actor != null && actor.isRuler;
+                case EventConditionKind.IsAlive:
+                    return subject != null && subject.isAlive;
+                case EventConditionKind.IsAcquaintedWithTarget:
+                    return actor != null && target != null && actor.acquaintanceIds != null
+                        && actor.acquaintanceIds.Contains(target.characterId);
+                case EventConditionKind.RealmTreasuryAtLeast:
+                    return realm != null && realm.treasury >= condition.threshold;
+                case EventConditionKind.TargetExists:
+                    return target != null && target.isAlive;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    [Serializable]
+    public sealed class PendingChoiceEvent
+    {
+        public string instanceId = string.Empty;
+        public string eventId = string.Empty;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int targetCharacterId = -1;
+        public int createdDay;
+        public int expiresDay;
+        public int priority;
+    }
+
+    [Serializable]
+    public sealed class EventCooldownRecord
+    {
+        public string eventId = string.Empty;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int resolvedDay;
+    }
+
+    [Serializable]
+    public sealed class EventHistoryRecord
+    {
+        public string instanceId = string.Empty;
+        public string eventId = string.Empty;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int targetCharacterId = -1;
+        public string optionId = string.Empty;
+        public string resultCode = string.Empty;
+        public int resolvedDay;
+    }
+
+    [Serializable]
+    public sealed class EventSystemSaveData
+    {
+        public int nextInstanceNumber = 1;
+        public List<PendingChoiceEvent> pending = new List<PendingChoiceEvent>();
+        public List<EventCooldownRecord> cooldowns = new List<EventCooldownRecord>();
+        public List<string> onceRealmKeys = new List<string>();
+        public List<string> onceCharacterKeys = new List<string>();
+        public List<EventHistoryRecord> history = new List<EventHistoryRecord>();
+    }
+
+    public sealed class EventResolutionOutcome
+    {
+        public bool isResolved;
+        public string errorCode = string.Empty;
+        public string instanceId = string.Empty;
+        public string eventId = string.Empty;
+        public string optionId = string.Empty;
+        public string resultCode = string.Empty;
+        public TabletopOutcome outcome;
+        public int realmId = -1;
+        public int actorCharacterId = -1;
+        public int targetCharacterId = -1;
+        public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
+    }
+
+    /// <summary>
+    /// 事件运行态核心（D217）：管理待决事件队列、条件/冷却/一次标记、选项评估与结果解析。
+    /// 世界集成层负责提供事实与执行效果；本类只处理可验证的规则，可直接在无 Unity 验证器中测试。
+    /// 设计上采用“待决收件箱”而非 CK3 式强制暂停弹窗：事件留给玩家处理，同时有上限与冷却避免刷屏。
+    /// </summary>
+    public sealed class EventDirector
+    {
+        private readonly Dictionary<string, EventDefinition> _definitions = new Dictionary<string, EventDefinition>(StringComparer.Ordinal);
+        private readonly List<PendingChoiceEvent> _pending = new List<PendingChoiceEvent>();
+        private readonly Dictionary<string, EventCooldownRecord> _cooldowns = new Dictionary<string, EventCooldownRecord>(StringComparer.Ordinal);
+        private readonly HashSet<string> _onceRealm = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _onceCharacter = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<EventHistoryRecord> _history = new List<EventHistoryRecord>();
+        private int _nextInstanceNumber = 1;
+
+        public int MaxPendingTotal { get; set; } = 12;
+        public int MaxPendingPerRealm { get; set; } = 3;
+        public int MaxHistory { get; set; } = 64;
+
+        public int DefinitionCount => _definitions.Count;
+        public int PendingCount => _pending.Count;
+        public IReadOnlyList<PendingChoiceEvent> Pending => _pending;
+        public IReadOnlyList<EventHistoryRecord> History => _history;
+        public IEnumerable<EventDefinition> Definitions => _definitions.Values;
+
+        public void Clear()
+        {
+            _pending.Clear();
+            _cooldowns.Clear();
+            _onceRealm.Clear();
+            _onceCharacter.Clear();
+            _history.Clear();
+            _nextInstanceNumber = 1;
+        }
+
+        public bool Register(EventDefinition definition, out string error)
+        {
+            error = string.Empty;
+            if (definition == null)
+            {
+                error = "definition is null";
+                return false;
+            }
+            if (!definition.Validate(out error)) return false;
+            _definitions[definition.id] = definition;
+            return true;
+        }
+
+        public bool TryGetDefinition(string eventId, out EventDefinition definition)
+        {
+            return _definitions.TryGetValue(eventId ?? string.Empty, out definition);
+        }
+
+        /// <summary>只按世界事实评估静态权重；0 表示不满足条件或目标策略不成立。</summary>
+        public int EvaluateWeight(EventDefinition definition, EventActorFacts actor, EventActorFacts target,
+            EventRealmFacts realm, int day)
+        {
+            if (definition == null || actor == null || !actor.isAlive) return 0;
+            if (definition.targetPolicy != EventTargetPolicy.None && (target == null || !target.isAlive)) return 0;
+            if (!EventConditionEvaluator.EvaluateAll(definition.conditions, actor, target, realm)) return 0;
+            if (IsOnCooldown(definition, actor.realmId, actor.characterId, day)) return 0;
+            if (IsOnceUsed(definition, actor.realmId, actor.characterId)) return 0;
+            return definition.weight > 0 ? definition.weight : 0;
+        }
+
+        public bool IsOnCooldown(EventDefinition definition, int realmId, int actorCharacterId, int day)
+        {
+            if (definition == null || definition.cooldownDays <= 0) return false;
+            string key = CooldownKey(definition.id, realmId, actorCharacterId);
+            if (!_cooldowns.TryGetValue(key, out EventCooldownRecord record)) return false;
+            return day - record.resolvedDay < definition.cooldownDays;
+        }
+
+        public bool IsOnceUsed(EventDefinition definition, int realmId, int actorCharacterId)
+        {
+            if (definition == null) return false;
+            if (definition.oncePerRealm && _onceRealm.Contains(OnceRealmKey(definition.id, realmId))) return true;
+            if (definition.oncePerCharacter && _onceCharacter.Contains(OnceCharacterKey(definition.id, realmId, actorCharacterId))) return true;
+            return false;
+        }
+
+        public bool HasPendingEvent(string eventId, int realmId, int actorCharacterId)
+        {
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                PendingChoiceEvent item = _pending[i];
+                if (item.eventId == eventId && item.realmId == realmId && item.actorCharacterId == actorCharacterId) return true;
+            }
+            return false;
+        }
+
+        public int PendingCountForRealm(int realmId)
+        {
+            int count = 0;
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                if (_pending[i].realmId == realmId) count++;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// 尝试入队。优先级只用于待决队列满时替换低优先级项，不改变条件判定，也不允许高优先级事件绕过冷却。
+        /// </summary>
+        public PendingChoiceEvent TryEnqueue(EventDefinition definition, int realmId, EventActorFacts actor,
+            EventActorFacts target, EventRealmFacts realm, int day)
+        {
+            if (definition == null || actor == null) return null;
+            EventRealmFacts effectiveRealm = realm ?? new EventRealmFacts { realmId = realmId };
+            if (!actor.isAlive) return null;
+            int weight = EvaluateWeight(definition, actor, target, effectiveRealm, day);
+            if (weight <= 0) return null;
+            if (HasPendingEvent(definition.id, realmId, actor.characterId)) return null;
+            if (MaxPendingPerRealm <= 0 || MaxPendingTotal <= 0) return null;
+            if (!MakeRoomForPending(realmId, definition.priority)) return null;
+
+            PendingChoiceEvent pending = new PendingChoiceEvent
+            {
+                instanceId = "evt_" + _nextInstanceNumber++,
+                eventId = definition.id,
+                realmId = realmId,
+                actorCharacterId = actor.characterId,
+                targetCharacterId = target != null ? target.characterId : -1,
+                createdDay = day,
+                expiresDay = definition.expiresInDays > 0 ? day + definition.expiresInDays : 0,
+                priority = definition.priority
+            };
+            _pending.Add(pending);
+            return pending;
+        }
+
+        private bool MakeRoomForPending(int realmId, int incomingPriority)
+        {
+            if (_pending.Count >= MaxPendingTotal || PendingCountForRealm(realmId) >= MaxPendingPerRealm)
+            {
+                int lowestIndex = -1;
+                int lowestPriority = int.MaxValue;
+                for (int i = 0; i < _pending.Count; i++)
+                {
+                    PendingChoiceEvent item = _pending[i];
+                    if (item.realmId != realmId) continue;
+                    if (item.priority < lowestPriority)
+                    {
+                        lowestPriority = item.priority;
+                        lowestIndex = i;
+                    }
+                }
+                if (lowestIndex < 0 || incomingPriority <= lowestPriority) return false;
+                _pending.RemoveAt(lowestIndex);
+            }
+            return _pending.Count < MaxPendingTotal && PendingCountForRealm(realmId) < MaxPendingPerRealm;
+        }
+
+        public int Expire(int day)
+        {
+            int removed = 0;
+            for (int i = _pending.Count - 1; i >= 0; i--)
+            {
+                PendingChoiceEvent item = _pending[i];
+                if (item.expiresDay > 0 && day > item.expiresDay)
+                {
+                    _pending.RemoveAt(i);
+                    removed++;
+                }
+            }
+            return removed;
+        }
+
+        public PendingChoiceEvent FindPending(string instanceId)
+        {
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                if (_pending[i].instanceId == instanceId) return _pending[i];
+            }
+            return null;
+        }
+
+        /// <summary>选项评估（可见/可用/禁用原因/AI 权重/选择前概率预览）完全委托 D216b 统一实现。</summary>
+        public List<TabletopChoiceEvaluation> EvaluateOptions(PendingChoiceEvent instance, EventActorFacts actor,
+            EventActorFacts target, TabletopCheckRules rules)
+        {
+            List<TabletopChoiceEvaluation> result = new List<TabletopChoiceEvaluation>();
+            if (instance == null || !_definitions.TryGetValue(instance.eventId, out EventDefinition definition)) return result;
+            if (definition.options == null) return result;
+            List<TabletopChoiceOption> options = new List<TabletopChoiceOption>(definition.options.Count);
+            for (int i = 0; i < definition.options.Count; i++)
+            {
+                if (definition.options[i] != null) options.Add(definition.options[i].ToChoiceOption());
+            }
+            TabletopChoiceActorSnapshot actorSnapshot = actor != null ? actor.ToChoiceSnapshot() : new TabletopChoiceActorSnapshot();
+            TabletopChoiceActorSnapshot targetSnapshot = target != null ? target.ToChoiceSnapshot() : null;
+            return TabletopChoiceEngine.EvaluateOptions(options, actorSnapshot, targetSnapshot, rules ?? TabletopCheckRules.CreateDefault());
+        }
+
+        /// <summary>
+        /// 用已经通过 PlanCheckSystem/TabletopChoiceEngine 结算的选项结果收尾事件：移出待决队列、写冷却/一次标记、
+        /// 按结果码收集效果并记入历史。若 choice 未成功结算，事件保留在待决队列中，可重试。
+        /// </summary>
+        public EventResolutionOutcome Resolve(string instanceId, TabletopChoiceResolutionResult choice, int day)
+        {
+            EventResolutionOutcome outcome = new EventResolutionOutcome { instanceId = instanceId ?? string.Empty };
+            int pendingIndex = FindPendingIndex(instanceId);
+            if (pendingIndex < 0)
+            {
+                outcome.errorCode = "instance_not_found";
+                return outcome;
+            }
+            PendingChoiceEvent pending = _pending[pendingIndex];
+            outcome.realmId = pending.realmId;
+            outcome.actorCharacterId = pending.actorCharacterId;
+            outcome.targetCharacterId = pending.targetCharacterId;
+            outcome.eventId = pending.eventId;
+            if (!_definitions.TryGetValue(pending.eventId, out EventDefinition definition))
+            {
+                outcome.errorCode = "event_definition_missing";
+                return outcome;
+            }
+            if (choice == null || !choice.isResolved)
+            {
+                outcome.errorCode = "choice_not_resolved";
+                return outcome;
+            }
+            EventOptionDefinition option = definition.FindOption(choice.optionId);
+            if (option == null)
+            {
+                outcome.errorCode = "option_not_found";
+                return outcome;
+            }
+            outcome.isResolved = true;
+            outcome.optionId = choice.optionId;
+            outcome.resultCode = choice.resultCode ?? string.Empty;
+            outcome.outcome = choice.outcome;
+
+            _pending.RemoveAt(pendingIndex);
+            _cooldowns[CooldownKey(definition.id, pending.realmId, pending.actorCharacterId)] = new EventCooldownRecord
+            {
+                eventId = definition.id,
+                realmId = pending.realmId,
+                actorCharacterId = pending.actorCharacterId,
+                resolvedDay = day
+            };
+            if (definition.oncePerRealm) _onceRealm.Add(OnceRealmKey(definition.id, pending.realmId));
+            if (definition.oncePerCharacter) _onceCharacter.Add(OnceCharacterKey(definition.id, pending.realmId, pending.actorCharacterId));
+
+            if (option.effects != null)
+            {
+                for (int i = 0; i < option.effects.Count; i++)
+                {
+                    EventEffectDefinition effect = option.effects[i];
+                    if (effect == null) continue;
+                    if (!string.IsNullOrEmpty(effect.resultCode) && effect.resultCode != "*" && effect.resultCode != outcome.resultCode) continue;
+                    outcome.effects.Add(effect);
+                }
+            }
+            _history.Add(new EventHistoryRecord
+            {
+                instanceId = pending.instanceId,
+                eventId = definition.id,
+                realmId = pending.realmId,
+                actorCharacterId = pending.actorCharacterId,
+                targetCharacterId = pending.targetCharacterId,
+                optionId = outcome.optionId,
+                resultCode = outcome.resultCode,
+                resolvedDay = day
+            });
+            if (MaxHistory > 0 && _history.Count > MaxHistory)
+            {
+                _history.RemoveRange(0, _history.Count - MaxHistory);
+            }
+            return outcome;
+        }
+
+        public EventSystemSaveData Capture()
+        {
+            EventSystemSaveData data = new EventSystemSaveData { nextInstanceNumber = _nextInstanceNumber };
+            for (int i = 0; i < _pending.Count; i++) data.pending.Add(ClonePending(_pending[i]));
+            foreach (EventCooldownRecord record in _cooldowns.Values)
+            {
+                data.cooldowns.Add(new EventCooldownRecord
+                {
+                    eventId = record.eventId,
+                    realmId = record.realmId,
+                    actorCharacterId = record.actorCharacterId,
+                    resolvedDay = record.resolvedDay
+                });
+            }
+            data.onceRealmKeys.AddRange(_onceRealm);
+            data.onceCharacterKeys.AddRange(_onceCharacter);
+            for (int i = 0; i < _history.Count; i++)
+            {
+                EventHistoryRecord h = _history[i];
+                data.history.Add(new EventHistoryRecord
+                {
+                    instanceId = h.instanceId, eventId = h.eventId, realmId = h.realmId,
+                    actorCharacterId = h.actorCharacterId, targetCharacterId = h.targetCharacterId,
+                    optionId = h.optionId, resultCode = h.resultCode, resolvedDay = h.resolvedDay
+                });
+            }
+            return data;
+        }
+
+        public void Restore(EventSystemSaveData data)
+        {
+            Clear();
+            if (data == null) return;
+            _nextInstanceNumber = Math.Max(1, data.nextInstanceNumber);
+            if (data.pending != null)
+            {
+                for (int i = 0; i < data.pending.Count; i++)
+                {
+                    PendingChoiceEvent item = data.pending[i];
+                    if (item == null || string.IsNullOrEmpty(item.instanceId)) continue;
+                    _pending.Add(ClonePending(item));
+                    int numeric;
+                    if (item.instanceId.StartsWith("evt_", StringComparison.Ordinal)
+                        && int.TryParse(item.instanceId.Substring(4), out numeric) && numeric >= _nextInstanceNumber)
+                    {
+                        _nextInstanceNumber = numeric + 1;
+                    }
+                }
+            }
+            if (data.cooldowns != null)
+            {
+                for (int i = 0; i < data.cooldowns.Count; i++)
+                {
+                    EventCooldownRecord record = data.cooldowns[i];
+                    if (record == null || string.IsNullOrEmpty(record.eventId)) continue;
+                    _cooldowns[CooldownKey(record.eventId, record.realmId, record.actorCharacterId)] = new EventCooldownRecord
+                    {
+                        eventId = record.eventId, realmId = record.realmId,
+                        actorCharacterId = record.actorCharacterId, resolvedDay = record.resolvedDay
+                    };
+                }
+            }
+            if (data.onceRealmKeys != null)
+            {
+                for (int i = 0; i < data.onceRealmKeys.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.onceRealmKeys[i])) _onceRealm.Add(data.onceRealmKeys[i]);
+                }
+            }
+            if (data.onceCharacterKeys != null)
+            {
+                for (int i = 0; i < data.onceCharacterKeys.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.onceCharacterKeys[i])) _onceCharacter.Add(data.onceCharacterKeys[i]);
+                }
+            }
+            if (data.history != null)
+            {
+                for (int i = 0; i < data.history.Count; i++)
+                {
+                    EventHistoryRecord h = data.history[i];
+                    if (h == null) continue;
+                    _history.Add(new EventHistoryRecord
+                    {
+                        instanceId = h.instanceId, eventId = h.eventId, realmId = h.realmId,
+                        actorCharacterId = h.actorCharacterId, targetCharacterId = h.targetCharacterId,
+                        optionId = h.optionId, resultCode = h.resultCode, resolvedDay = h.resolvedDay
+                    });
+                }
+                if (MaxHistory > 0 && _history.Count > MaxHistory) _history.RemoveRange(0, _history.Count - MaxHistory);
+            }
+        }
+
+        private int FindPendingIndex(string instanceId)
+        {
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                if (_pending[i].instanceId == instanceId) return i;
+            }
+            return -1;
+        }
+
+        private static PendingChoiceEvent ClonePending(PendingChoiceEvent item)
+        {
+            return new PendingChoiceEvent
+            {
+                instanceId = item.instanceId, eventId = item.eventId, realmId = item.realmId,
+                actorCharacterId = item.actorCharacterId, targetCharacterId = item.targetCharacterId,
+                createdDay = item.createdDay, expiresDay = item.expiresDay, priority = item.priority
+            };
+        }
+
+        private static string CooldownKey(string eventId, int realmId, int actorCharacterId)
+        {
+            return eventId + "|" + realmId + "|" + actorCharacterId;
+        }
+
+        private static string OnceRealmKey(string eventId, int realmId)
+        {
+            return eventId + "|" + realmId;
+        }
+
+        private static string OnceCharacterKey(string eventId, int realmId, int actorCharacterId)
+        {
+            return eventId + "|" + realmId + "|" + actorCharacterId;
+        }
+    }
+}

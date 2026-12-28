@@ -48,6 +48,28 @@ public sealed class SettlementPeopleQueryAdapter : ISettlementPeopleQuery
 		return list;
 	}
 
+	/// <summary>D217：观察者个人在聚落里认识的人（区别于政权人物知识查询）。</summary>
+	public IReadOnlyList<CharacterRowDto> GetAcquaintedCharactersAtAnchor(int anchorId, int observerCharacterId)
+	{
+		List<CharacterRowDto> list = new List<CharacterRowDto>();
+		if (_world == null || anchorId < 0 || observerCharacterId <= 0)
+		{
+			return list;
+		}
+		List<CharacterData> known = CharacterLocationService.GetAcquaintedAtSettlement(_world, anchorId, observerCharacterId);
+		if (known != null)
+		{
+			foreach (CharacterData character in known)
+			{
+				if (character == null) continue;
+				CharacterRowDto dto = _characters.GetCharacter(character.characterId);
+				if (dto != null) list.Add(dto);
+			}
+		}
+		list.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+		return list;
+	}
+
 	public IReadOnlyList<CharacterRowDto> GetPublicFiguresAtAnchor(int anchorId)
 	{
 		List<CharacterRowDto> list = new List<CharacterRowDto>();

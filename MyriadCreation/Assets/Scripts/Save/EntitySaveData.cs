@@ -40,5 +40,8 @@ namespace MyriadCreation.Save.Contracts
         public int knownSettlementAnchorId = -1;
         public int lastSeenDay;
         public string source = "";
+
+        /// <summary>D217：挂接该条政权人物知识的头衔/官职键；旧档缺省为空。</summary>
+        public string viaTitle = "";
     }
 }

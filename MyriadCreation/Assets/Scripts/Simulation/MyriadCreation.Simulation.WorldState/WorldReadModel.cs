@@ -170,6 +170,13 @@ namespace MyriadCreation.Simulation.WorldState
         public IReadOnlyList<CharacterRowDto> GetPublicFiguresAtAnchor(int anchorId)
             => _peopleQuery.GetPublicFiguresAtAnchor(anchorId);
 
+        /// <summary>D217：个人认识的人（与政权知识分开；无适配器实现时返回空表）。</summary>
+        public IReadOnlyList<CharacterRowDto> GetAcquaintedCharactersAtAnchor(int anchorId, int observerCharacterId)
+        {
+            SettlementPeopleQueryAdapter adapter = _peopleQuery as SettlementPeopleQueryAdapter;
+            return adapter != null ? adapter.GetAcquaintedCharactersAtAnchor(anchorId, observerCharacterId) : new List<CharacterRowDto>();
+        }
+
         // ===== ICultureQuery（复用现有 CultureContracts；null world 安全降级） =====
 
         public int GetPrimaryCultureId(int realmId) => _cultureQuery?.GetPrimaryCultureId(realmId) ?? -1;

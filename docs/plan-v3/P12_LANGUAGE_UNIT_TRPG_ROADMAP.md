@@ -70,6 +70,13 @@
 - **验收**：`verifier/v44/TabletopPlanCheck`（100 assertions / 9 wiring，Debug/Release）覆盖骰式解析、精确分布、四段区间概率、属性/技能修正夹取、对称/不等/三方概率、系列赛 DP、确定性、计划快照与接线断言；`verifier/v45/OptionChoiceCoreCheck`（47 assertions / 4 wiring，Debug/Release）覆盖选项条件/隐藏/禁用、AI 权重、单检与拼点预览、分支回落、确定性码、强制/AI 选择、无可用项/未知项错误、选项快照与接线；EditMode `TabletopPlanCheckTests` 增 2 个选项用例，`IntriguePlanTests` 按拼点终局更新；v33–v45 Debug/Release 全过；A2 `files=15 asmdefs=19 guids=1581`；轨迹见 `verifier/runs/v45-runs.log` 与 `verifier/v45/ACCEPTANCE.md`。
 - **边界**：文化演化与事件队列尚未接具体选项表（可直接复用同一引擎，不造事件库）；默认规则是通用基线尚未接入内容 JSON；D215 兵种系统顺延且另属一条线；真实 Unity COMPILE_OK/EditMode/PlayMode、整世界存档往返、WebGL、独立复核仍属 D213，EditMode 新测试尚未在 Unity 内实跑。
 
+## D217/D218 知识分层与事件选项框架（2026-12-28）
+
+- 用户要求：事件与事件选项按游戏设计规划，可借鉴 CK3 但不照搬其缺陷；“地图知识”拆清，人物有正式关系/纽带之外的“认识的人”（类比《鬼谷八荒》），政权人物知识归政权所有且只与特定头衔/官职挂接；事件/选项复用统一 TRPG 与选项层；D215 兵种是另一条独立事项。
+- 知识四层：正式关系/纽带（既有 `CharacterRelation/CharacterBond`）→ 个人认识（`CharacterAcquaintance`：双向、首末见日、次数、来源、入档；`MeetCourt` 仅君主认识配偶/官职/区划；关系写入自动补认识；与好感解耦）→ 政权人物知识（`RealmCharacterKnowledge` 按 `title:monarch/consort/office/admin` 挂接并写 `viaTitle`；显贵/初始侍从不自动入表；读档 `SyncAll`）→ 地理地图知识（`MapKnowledge` 四层位图 `Reach/Route/Settlement/Political`；旧 API 固定 Reach，旧档只恢复 Reach）。
+- 事件框架：`Simulation.Events` 的 `EventDefinition/EventDirector/EventCatalog` + `GameWorld.ChoiceEvents`（每日 `choice_events.daily` priority 31、每政权 ≥30 日、待决上限 12/政权 3、高优先级替换、过期不自动结算、冷却/一次标记/历史 64、确定性 RNG、玩家/AI 共用 `TabletopChoiceEngine`、效果按 resultCode/`*` 白名单收集）；Base `Events/Events.json` 4 个种子事件；`SaveData.choiceEvents` 入档；设计文档 `docs/plan-v3/D217_KNOWLEDGE_AND_EVENTS_DESIGN.md`。
+- 验收：v46 Debug/Release `KNOWLEDGE_EVENT_CORE_CHECK_OK assertions=79 wiring=9`；v33–v45 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode `KnowledgeAndEventTests`。边界：事件 UI/完整事件库/事件链/外交目标未做；D215 兵种顺延；真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做（D213）。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

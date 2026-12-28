@@ -109,6 +109,10 @@ namespace MyriadCreation.Simulation.WorldState
         IReadOnlyList<CharacterRowDto> ISettlementPeopleQuery.GetPublicFiguresAtAnchor(int anchorId)
             => ReadModel.GetPublicFiguresAtAnchor(anchorId);
 
+        /// <summary>D217：个人认识的人（独立于政权人物知识）。</summary>
+        public IReadOnlyList<CharacterRowDto> GetAcquaintedCharactersAtAnchor(int anchorId, int observerCharacterId)
+            => ReadModel.GetAcquaintedCharactersAtAnchor(anchorId, observerCharacterId);
+
         // ===== ICultureQuery =====
 
         int ICultureQuery.GetPrimaryCultureId(int realmId) => ReadModel.GetPrimaryCultureId(realmId);

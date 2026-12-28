@@ -111,6 +111,34 @@ public static class CharacterLocationService
 		return false;
 	}
 
+	/// <summary>D217：个人视角可见性——观察者是否认识此人（认识表/正式关系/纽带来源即算认识）。</summary>
+	public static bool IsKnownToCharacter(CharacterData character, CharacterData observer)
+	{
+		return character != null && observer != null && observer.KnowsCharacter(character.characterId);
+	}
+
+	/// <summary>D217：观察者个人在该聚落认识的人（不要求政权知道，也不要求存在正式关系）。</summary>
+	public static List<CharacterData> GetAcquaintedAtSettlement(GameWorld world, int anchorId, int observerCharacterId)
+	{
+		List<CharacterData> list = new List<CharacterData>();
+		CharacterManager characterManager = world?.GetCharacterManager();
+		CharacterData observer = characterManager?.GetCharacter(observerCharacterId);
+		if (characterManager == null || observer == null || anchorId < 0)
+		{
+			return list;
+		}
+		foreach (CharacterData value in characterManager.GetAllCharacters().Values)
+		{
+			if (value != null && value.isAlive && value.characterId != observerCharacterId
+				&& value.currentSettlementAnchorId == anchorId && observer.KnowsCharacter(value.characterId))
+			{
+				list.Add(value);
+			}
+		}
+		list.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+		return list;
+	}
+
 	public static List<CharacterData> GetKnownAtSettlement(GameWorld world, int anchorId, int observerRealmId)
 	{
 		List<CharacterData> list = new List<CharacterData>();

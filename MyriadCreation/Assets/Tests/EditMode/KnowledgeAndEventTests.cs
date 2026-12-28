@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using MyriadCreation.Simulation.Events;
+using MyriadCreation.Simulation.Planning;
+using MyriadCreation.Simulation.State;
+using MyriadCreation.Simulation.Systems;
+
+namespace MyriadCreation.Tests.EditMode
+{
+    /// <summary>D217：个人认识层、地图知识分层与事件选项核心的 EditMode 覆盖。</summary>
+    public class KnowledgeAndEventTests
+    {
+        [Test]
+        public void Acquaintance_IsReciprocalAndSeparateFromFormalRelation()
+        {
+            var a = new CharacterData { characterId = 101 };
+            var b = new CharacterData { characterId = 102 };
+            Assert.IsTrue(CharacterAcquaintanceSystem.Meet(a, b, 7, "court"));
+            Assert.IsTrue(a.KnowsCharacter(102));
+            Assert.IsTrue(b.KnowsCharacter(101));
+            Assert.AreEqual(1, a.acquaintances[102].meetCount);
+            Assert.IsTrue(CharacterAcquaintanceSystem.Meet(a, b, 12, "event"));
+            Assert.AreEqual(7, a.acquaintances[102].firstMetDay);
+            Assert.AreEqual(12, a.acquaintances[102].lastMetDay);
+            Assert.AreEqual(2, a.acquaintances[102].meetCount);
+            Assert.AreEqual("event", a.acquaintances[102].source);
+            Assert.IsFalse(a.relations.ContainsKey(102), "认识不等于建立正式关系");
+        }
+
+        [Test]
+        public void MapKnowledge_LayersAreIndependentAndRoundTrip()
+        {
+            var knowledge = new MapKnowledge();
+            knowledge.EnsureCapacity(16);
+            knowledge.MarkKnown(1, 3);
+            Assert.IsTrue(knowledge.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Reach));
+            Assert.IsFalse(knowledge.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Political));
+            knowledge.MarkKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Political | MapKnowledge.MapKnowledgeLayer.Route);
+            Assert.IsTrue(knowledge.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Political));
+            Assert.IsTrue(knowledge.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Route));
+            Assert.AreEqual(MapKnowledge.MapKnowledgeLayer.Reach | MapKnowledge.MapKnowledgeLayer.Route
+                | MapKnowledge.MapKnowledgeLayer.Political, knowledge.GetKnownLayers(1, 3));
+
+            var restored = new MapKnowledge();
+            restored.Restore(knowledge.Capture(), 16);
+            Assert.IsTrue(restored.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Route));
+            Assert.IsFalse(restored.IsKnown(1, 3, MapKnowledge.MapKnowledgeLayer.Settlement));
+        }
+
+        [Test]
+        public void EventDirector_UsesChoiceRulesAndCooldown()
+        {
+            var definition = new EventDefinition
+            {
+                id = "editmode.event",
+                weight = 5,
+                cooldownDays = 100,
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ok",
+                        label = "确定",
+                        resolution = TabletopChoiceResolution.Deterministic,
+                        deterministicResultCode = "ok_result",
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok_result" }
+                        },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "ok_result", kind = EventEffectKind.Prestige, subject = EventEffectSubject.Actor, amount = 2f }
+                        }
+                    }
+                }
+            };
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(definition, out string error), error);
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var realm = new EventRealmFacts { realmId = 1 };
+            PendingChoiceEvent pending = director.TryEnqueue(definition, 1, actor, null, realm, 1);
+            Assert.IsNotNull(pending);
+
+            List<TabletopChoiceEvaluation> evaluations = director.EvaluateOptions(pending, actor, null, TabletopCheckRules.CreateDefault());
+            Assert.AreEqual(1, evaluations.Count);
+            Assert.IsTrue(evaluations[0].isEnabled);
+            Assert.AreEqual(1f, (float)evaluations[0].preview.successProbability, 1e-6f);
+
+            EventResolutionOutcome outcome = director.Resolve(pending.instanceId, new TabletopChoiceResolutionResult
+            {
+                isResolved = true,
+                optionId = "ok",
+                resultCode = "ok_result",
+                outcome = TabletopOutcome.Success
+            }, 1);
+            Assert.IsTrue(outcome.isResolved);
+            Assert.AreEqual(1, outcome.effects.Count);
+            Assert.AreEqual(EventEffectKind.Prestige, outcome.effects[0].kind);
+            Assert.IsTrue(director.IsOnCooldown(definition, 1, 1, 50));
+            Assert.IsFalse(director.IsOnCooldown(definition, 1, 1, 101));
+        }
+    }
+}

@@ -1,0 +1,406 @@
+{
+  "events": [
+    {
+      "id": "court.petition",
+      "category": "court",
+      "title": "宫廷陈情",
+      "body": "一名宫廷侍从递上陈情，请求执政者裁断一桩久拖未决的纠纷。你可以亲自听讼、转交主管、当廷对质，也可以搁置不议。",
+      "scope": 0,
+      "targetPolicy": 3,
+      "weight": 10,
+      "cooldownDays": 540,
+      "expiresInDays": 90,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 15 }
+      ],
+      "options": [
+        {
+          "optionId": "hear_in_person",
+          "label": "亲自听讼",
+          "description": "花时间厘清是非，裁决越圆满，越能赢得侍从敬重；但听讼本身也耗神，判错还会损及清誉。",
+          "tone": "careful",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 28,
+          "situationalModifier": 0,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "failure", "resultSummary": "听讼失当，双方都不服气", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "partial", "resultSummary": "勉强裁断，尚有怨言", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 3, "resultCode": "triumph", "resultSummary": "裁断明快，上下称服", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success_ok", "outcome": 2, "resultCode": "success", "resultSummary": "是非得明，侍从感激", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "failure", "kind": 1, "subject": 0, "amount": 4 },
+            { "resultCode": "failure", "kind": 0, "subject": 0, "amount": 1 },
+            { "resultCode": "failure", "kind": 4, "subject": 0, "amount": -3 },
+            { "resultCode": "partial", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "partial", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "partial", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "success", "kind": 2, "subject": 0, "amount": 3 },
+            { "resultCode": "success", "kind": 4, "subject": 0, "amount": 6 },
+            { "resultCode": "success", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "success", "kind": 7, "subject": 2, "amount": 0, "detail": "宫廷陈情得到妥善裁断" },
+            { "resultCode": "triumph", "kind": 2, "subject": 0, "amount": 6 },
+            { "resultCode": "triumph", "kind": 4, "subject": 0, "amount": 10 },
+            { "resultCode": "triumph", "kind": 0, "subject": 0, "amount": 1 },
+            { "resultCode": "triumph", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "triumph", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者当廷明断，宫廷传诵" }
+          ]
+        },
+        {
+          "optionId": "delegate",
+          "label": "转交主管",
+          "description": "把陈情交给熟悉行政事务的官员处理。你省下精力，但侍从未必觉得你重视此事。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "delegated",
+          "deterministicResultSummary": "陈情转交主管官员",
+          "requirements": [
+            { "kind": 0, "attribute": 3, "threshold": 60, "hideWhenFailed": false, "failureText": "需要管理至少 60" }
+          ],
+          "outcomes": [
+            { "branchId": "delegated", "outcome": 2, "resultCode": "delegated", "resultSummary": "陈情转交主管官员", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "delegated", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "delegated", "kind": 2, "subject": 0, "amount": 1 },
+            { "resultCode": "delegated", "kind": 4, "subject": 0, "amount": -1 },
+            { "resultCode": "delegated", "kind": 9, "subject": 2, "amount": 1 }
+          ]
+        },
+        {
+          "optionId": "contest_champion",
+          "label": "当廷对质",
+          "description": "命双方当廷辩论，由你压服最顽固的一方。成则威望大涨，败则威信受损。",
+          "tone": "bold",
+          "aiWeight": 1,
+          "resolution": 2,
+          "attribute": 1,
+          "skillId": "",
+          "targetAttribute": 1,
+          "targetSkillId": "",
+          "winsNeeded": 2,
+          "requirements": [
+            { "kind": 0, "attribute": 6, "threshold": 50, "hideWhenFailed": true, "failureText": "需要魅力至少 50" }
+          ],
+          "outcomes": [
+            { "branchId": "won", "outcome": 2, "resultCode": "won", "resultSummary": "对质获胜，众议归附", "effectId": "", "effectAmount": 0 },
+            { "branchId": "lost", "outcome": 0, "resultCode": "lost", "resultSummary": "对质失利，颜面受损", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "won", "kind": 2, "subject": 0, "amount": 5 },
+            { "resultCode": "won", "kind": 4, "subject": 0, "amount": 8 },
+            { "resultCode": "won", "kind": 1, "subject": 0, "amount": 2 },
+            { "resultCode": "won", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "won", "kind": 7, "subject": 2, "amount": 0, "detail": "当廷对质，执政者压服众议" },
+            { "resultCode": "lost", "kind": 1, "subject": 0, "amount": 5 },
+            { "resultCode": "lost", "kind": 0, "subject": 0, "amount": 2 },
+            { "resultCode": "lost", "kind": 4, "subject": 0, "amount": -5 }
+          ]
+        },
+        {
+          "optionId": "dismiss",
+          "label": "搁置不议",
+          "description": "压下陈情，不让它占用今日精力。你会轻松一些，但对方与旁人会记住这份冷遇。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "dismissed",
+          "deterministicResultSummary": "陈情被搁置",
+          "outcomes": [
+            { "branchId": "dismissed", "outcome": 2, "resultCode": "dismissed", "resultSummary": "陈情被搁置", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "dismissed", "kind": 1, "subject": 0, "amount": -2 },
+            { "resultCode": "dismissed", "kind": 0, "subject": 0, "amount": 2 },
+            { "resultCode": "dismissed", "kind": 4, "subject": 0, "amount": -4 },
+            { "resultCode": "dismissed", "kind": 9, "subject": 2, "amount": -1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "realm.treasury_crisis",
+      "category": "realm",
+      "title": "府库告急",
+      "body": "国库余粮与现银已不足以应付日常开支。你可以加征、向官署与地方摊派，或削减宫廷用度；每条路都有代价。",
+      "scope": 0,
+      "targetPolicy": 0,
+      "weight": 8,
+      "cooldownDays": 720,
+      "expiresInDays": 120,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 8,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 14, "threshold": 150, "negate": true }
+      ],
+      "options": [
+        {
+          "optionId": "impose_levy",
+          "label": "加征赋税",
+          "description": "向治下追加临时税项。办得妥当可解燃眉之急，办砸则民怨与恶名并起。",
+          "tone": "bold",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 3,
+          "skillId": "",
+          "difficulty": 30,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "levy_failure", "resultSummary": "横征暴敛，怨声载道", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "levy_partial", "resultSummary": "勉强征得一部分", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "levy_success", "resultSummary": "税项如期入库", "effectId": "", "effectAmount": 0 },
+            { "branchId": "critical", "outcome": 3, "resultCode": "levy_critical", "resultSummary": "措置得法，府库转危为安", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "levy_failure", "kind": 8, "subject": 2, "amount": 40 },
+            { "resultCode": "levy_failure", "kind": 9, "subject": 2, "amount": -8 },
+            { "resultCode": "levy_failure", "kind": 0, "subject": 0, "amount": 4 },
+            { "resultCode": "levy_failure", "kind": 1, "subject": 0, "amount": 4 },
+            { "resultCode": "levy_partial", "kind": 8, "subject": 2, "amount": 70 },
+            { "resultCode": "levy_partial", "kind": 9, "subject": 2, "amount": -5 },
+            { "resultCode": "levy_partial", "kind": 0, "subject": 0, "amount": 2 },
+            { "resultCode": "levy_success", "kind": 8, "subject": 2, "amount": 110 },
+            { "resultCode": "levy_success", "kind": 9, "subject": 2, "amount": -3 },
+            { "resultCode": "levy_success", "kind": 0, "subject": 0, "amount": 1 },
+            { "resultCode": "levy_success", "kind": 7, "subject": 2, "amount": 0, "detail": "临时加征使府库暂渡难关" },
+            { "resultCode": "levy_critical", "kind": 8, "subject": 2, "amount": 150 },
+            { "resultCode": "levy_critical", "kind": 9, "subject": 2, "amount": -1 },
+            { "resultCode": "levy_critical", "kind": 7, "subject": 2, "amount": 0, "detail": "加征措置得法，府库转危为安" }
+          ]
+        },
+        {
+          "optionId": "borrow_from_estates",
+          "label": "向官署地方借贷",
+          "description": "以政权信誉为担保向官署与地方筹措。钱能到手，但威望与稳定要打折。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 32,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "borrow_failure", "resultSummary": "筹措无果，威信扫地", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "borrow_partial", "resultSummary": "只借到有限款项", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "borrow_success", "resultSummary": "地方允诺输款", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "borrow_failure", "kind": 8, "subject": 2, "amount": 30 },
+            { "resultCode": "borrow_failure", "kind": 2, "subject": 0, "amount": -3 },
+            { "resultCode": "borrow_failure", "kind": 9, "subject": 2, "amount": -5 },
+            { "resultCode": "borrow_partial", "kind": 8, "subject": 2, "amount": 60 },
+            { "resultCode": "borrow_partial", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "borrow_partial", "kind": 9, "subject": 2, "amount": -2 },
+            { "resultCode": "borrow_success", "kind": 8, "subject": 2, "amount": 95 },
+            { "resultCode": "borrow_success", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "borrow_success", "kind": 9, "subject": 2, "amount": -1 },
+            { "resultCode": "borrow_success", "kind": 7, "subject": 2, "amount": 0, "detail": "政权向官署地方筹得款项" }
+          ]
+        },
+        {
+          "optionId": "cut_household",
+          "label": "削减宫廷用度",
+          "description": "裁撤部分宫廷开支。不会立刻招来民怨，但威望受损，执政者自己也要忍受拮据。",
+          "tone": "frugal",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "cut",
+          "deterministicResultSummary": "宫廷用度被削减",
+          "outcomes": [
+            { "branchId": "cut", "outcome": 2, "resultCode": "cut", "resultSummary": "宫廷用度被削减", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "cut", "kind": 8, "subject": 2, "amount": 55 },
+            { "resultCode": "cut", "kind": 2, "subject": 0, "amount": -4 },
+            { "resultCode": "cut", "kind": 1, "subject": 0, "amount": 1 },
+            { "resultCode": "cut", "kind": 9, "subject": 2, "amount": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court.scholar_offer",
+      "category": "court",
+      "title": "学者献书",
+      "body": "一位治学有成的士人献上未刊书稿。你可以亲自校阅、出资赞助刊行，或婉言谢绝。",
+      "scope": 0,
+      "targetPolicy": 6,
+      "weight": 6,
+      "cooldownDays": 900,
+      "expiresInDays": 0,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 3,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 4, "subject": 1, "skillId": "study", "threshold": 35 }
+      ],
+      "options": [
+        {
+          "optionId": "read",
+          "label": "亲自校阅",
+          "description": "抽出时间通读书稿并与作者切磋。校得好可赢得清名与一位饱学之交，校不好则徒耗精神。",
+          "tone": "scholarly",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 5,
+          "skillId": "",
+          "difficulty": 30,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "read_failure", "resultSummary": "校阅无所得，反显颜面", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "read_partial", "resultSummary": "略有所得", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "read_success", "resultSummary": "校阅有得，互相引重", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 3, "resultCode": "read_success", "resultSummary": "校阅有得，互相引重", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "read_failure", "kind": 1, "subject": 0, "amount": 3 },
+            { "resultCode": "read_failure", "kind": 2, "subject": 0, "amount": -1 },
+            { "resultCode": "read_partial", "kind": 2, "subject": 0, "amount": 1 },
+            { "resultCode": "read_partial", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "read_success", "kind": 2, "subject": 0, "amount": 4 },
+            { "resultCode": "read_success", "kind": 4, "subject": 0, "amount": 5 },
+            { "resultCode": "read_success", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "read_success", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者校阅献书，士林传为美谈" }
+          ]
+        },
+        {
+          "optionId": "patronize",
+          "label": "出资刊行",
+          "description": "拨出金资助其刊刻流传。你未必亲自求证，但作者会感念这份赞助。",
+          "tone": "generous",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "patronized",
+          "deterministicResultSummary": "书稿获资刊行",
+          "requirements": [
+            { "kind": 2, "skillId": "study", "threshold": 20, "hideWhenFailed": false, "failureText": "需要学识技能至少 20" }
+          ],
+          "outcomes": [
+            { "branchId": "patronized", "outcome": 2, "resultCode": "patronized", "resultSummary": "书稿获资刊行", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "patronized", "kind": 3, "subject": 0, "amount": -40 },
+            { "resultCode": "patronized", "kind": 2, "subject": 0, "amount": 3 },
+            { "resultCode": "patronized", "kind": 4, "subject": 0, "amount": 6 },
+            { "resultCode": "patronized", "kind": 5, "subject": 0, "amount": 1 },
+            { "resultCode": "patronized", "kind": 6, "subject": 2, "amount": 1 }
+          ]
+        },
+        {
+          "optionId": "decline",
+          "label": "婉言谢绝",
+          "description": "以政务繁忙为由推辞。不花精力也不花钱，但士人会记住这份冷遇。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "declined",
+          "deterministicResultSummary": "献书被婉拒",
+          "outcomes": [
+            { "branchId": "declined", "outcome": 2, "resultCode": "declined", "resultSummary": "献书被婉拒", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "declined", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "declined", "kind": 4, "subject": 0, "amount": -2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court.rumor",
+      "category": "court",
+      "title": "流言四起",
+      "body": "关于你的流言在宫廷里悄悄传开，甚至传到一位你认识的人耳中。澄清、追查，或置之不理，各有后果。",
+      "scope": 0,
+      "targetPolicy": 2,
+      "weight": 7,
+      "cooldownDays": 360,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        { "kind": 11 },
+        { "kind": 13 },
+        { "kind": 6, "subject": 0, "threshold": 35 }
+      ],
+      "options": [
+        {
+          "optionId": "clarify",
+          "label": "当面澄清",
+          "description": "找那位熟人把话说开。说得好可平息流言，说不好反而越描越黑。",
+          "tone": "open",
+          "aiWeight": 2,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 30,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "clarify_failure", "resultSummary": "越描越黑", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "clarify_partial", "resultSummary": "对方半信半疑", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "clarify_success", "resultSummary": "误会冰释，流言渐息", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "clarify_failure", "kind": 1, "subject": 0, "amount": 3 },
+            { "resultCode": "clarify_failure", "kind": 0, "subject": 0, "amount": 2 },
+            { "resultCode": "clarify_partial", "kind": 1, "subject": 0, "amount": 1 },
+            { "resultCode": "clarify_partial", "kind": 4, "subject": 0, "amount": 2 },
+            { "resultCode": "clarify_success", "kind": 1, "subject": 0, "amount": -4 },
+            { "resultCode": "clarify_success", "kind": 0, "subject": 0, "amount": -1 },
+            { "resultCode": "clarify_success", "kind": 4, "subject": 0, "amount": 5 },
+            { "resultCode": "clarify_success", "kind": 5, "subject": 0, "amount": 1 }
+          ]
+        },
+        {
+          "optionId": "investigate",
+          "label": "追查源头",
+          "description": "暗中查访流言来历。查出源头可止谤，查不出来则劳神伤身，反惹猜疑。",
+          "tone": "secretive",
+          "aiWeight": 2,
+          "resolution": 1,
+          "attribute": 4,
+          "skillId": "",
+          "difficulty": 34,
+          "outcomes": [
+            { "branchId": "failure", "outcome": 0, "resultCode": "investigate_failure", "resultSummary": "查无实据，反遭非议", "effectId": "", "effectAmount": 0 },
+            { "branchId": "partial", "outcome": 1, "resultCode": "investigate_partial", "resultSummary": "查到一些蛛丝马迹", "effectId": "", "effectAmount": 0 },
+            { "branchId": "success", "outcome": 2, "resultCode": "investigate_success", "resultSummary": "找到源头，止住流言", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "investigate_failure", "kind": 1, "subject": 0, "amount": 5 },
+            { "resultCode": "investigate_failure", "kind": 0, "subject": 0, "amount": 3 },
+            { "resultCode": "investigate_partial", "kind": 1, "subject": 0, "amount": 1 },
+            { "resultCode": "investigate_success", "kind": 0, "subject": 0, "amount": -2 },
+            { "resultCode": "investigate_success", "kind": 1, "subject": 0, "amount": -2 },
+            { "resultCode": "investigate_success", "kind": 5, "subject": 0, "amount": 1 }
+          ]
+        },
+        {
+          "optionId": "ignore",
+          "label": "置之不理",
+          "description": "不回应流言，等它自行沉寂。你能省下精力，但流言仍会损伤清誉。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "ignored",
+          "deterministicResultSummary": "对流言置之不理",
+          "outcomes": [
+            { "branchId": "ignored", "outcome": 2, "resultCode": "ignored", "resultSummary": "对流言置之不理", "effectId": "", "effectAmount": 0 }
+          ],
+          "effects": [
+            { "resultCode": "ignored", "kind": 1, "subject": 0, "amount": -1 },
+            { "resultCode": "ignored", "kind": 0, "subject": 0, "amount": 1 },
+            { "resultCode": "ignored", "kind": 4, "subject": 0, "amount": -2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

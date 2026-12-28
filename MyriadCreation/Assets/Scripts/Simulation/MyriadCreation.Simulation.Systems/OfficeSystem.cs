@@ -137,6 +137,12 @@ public static class OfficeSystem
 			realm.officeHolders[def.slot] = candidate.characterId;
 			realm.officeAppointedDays[def.slot] = absoluteDay;
 			seated.Add(candidate.characterId);
+			// D217：政权通过官职头衔挂接新任职者；君主因任命而个人认识此人，但宫廷全体不自动进入政权知识。
+			RealmCharacterKnowledge.LinkOffice(realm, candidate, def.slot, absoluteDay);
+			if (ruler != null)
+			{
+				CharacterAcquaintanceSystem.Meet(ruler, candidate, absoluteDay, "appointment");
+			}
 			candidate.aiCategory = CharacterAICategory.Official;
 			TitleInstance officeInstance = TitleInstanceRegistry.GetOrCreate("realm_" + realm.realmId + "_office_" + def.slot);
 			if (officeInstance != null && (officeInstance.GetSeniorHolder(absoluteDay)?.characterId ?? -1) != candidate.characterId)
