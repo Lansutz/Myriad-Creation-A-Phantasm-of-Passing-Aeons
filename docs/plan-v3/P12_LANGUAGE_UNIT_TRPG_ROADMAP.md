@@ -147,6 +147,12 @@
 - 内容：`diplomacy.alliance_council`（`targetPolicy=10`、`maxTargets=3`、条件 `kind=24/18/11/15`，选项 `renew_oath/exchange_gifts/decline_council`，多目标 `AllTargets` 效果，共 10 事件）。
 - 验收：v55 Debug/Release `ALLIED_REALM_EVENT_CHECK_OK assertions=244 wiring=32`；v46–v54 仍通过；v33–v55 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。独立多国组织/议会模型、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D228 事件外交动作效果（2026-12-28）
+
+- 新增 `EventEffectKind.DiplomacyEmbassy=14`（`DiplomacyManager.EstablishEmbassy`）与 `EventEffectKind.DiplomacyAlliance=15`（`ProposeAlliance(..., AllianceType.DefensiveAlliance)`）；两者纳入 `IsRealmScopedChoiceEffect`，按目标政权归属并在外交管理器存在、双方政权合法不同时执行。
+- 内容：`diplomacy.embassy_mission`（遣使通好：未建交且非战争；互设使馆/设馆赠礼/婉言送客）与 `diplomacy.pact_negotiation`（同盟谈判：已建交、非战争、关系≥30；缔结防御同盟/以礼固交/暂且观望），共 12 事件。
+- 验收：v56 Debug/Release `DIPLOMATIC_ACTION_EVENT_CHECK_OK assertions=252 wiring=34`；v46–v55 仍通过；v33–v56 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。`DiplomacyAlliance` 固定防御同盟、未做宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

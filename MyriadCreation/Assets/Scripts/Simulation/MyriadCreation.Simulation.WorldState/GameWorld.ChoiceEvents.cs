@@ -841,7 +841,8 @@ namespace MyriadCreation.Simulation.WorldState
         {
             return kind == EventEffectKind.RealmKnowledge || kind == EventEffectKind.RealmTreasury
                 || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
-                || kind == EventEffectKind.DiplomacyTrust;
+                || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
+                || kind == EventEffectKind.DiplomacyAlliance;
         }
 
         private void ApplySingleChoiceEventEffect(EventResolutionOutcome outcome, EventEffectDefinition effect, CharacterData actor,
@@ -929,6 +930,20 @@ namespace MyriadCreation.Simulation.WorldState
                         && targetRealmId != outcome.realmId)
                     {
                         _diplomacyManager.ModifyTrust(outcome.realmId, targetRealmId, effect.amount);
+                    }
+                    break;
+                case EventEffectKind.DiplomacyEmbassy:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        _diplomacyManager.EstablishEmbassy(outcome.realmId, targetRealmId);
+                    }
+                    break;
+                case EventEffectKind.DiplomacyAlliance:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, AllianceType.DefensiveAlliance);
                     }
                     break;
                 case EventEffectKind.SetMemoryFlag:

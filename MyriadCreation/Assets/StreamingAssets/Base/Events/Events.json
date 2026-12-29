@@ -2594,6 +2594,341 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.pact_negotiation",
+      "category": "diplomacy",
+      "title": "同盟谈判",
+      "body": "与我国已有正式外交关系的政权派来使者，试探缔结防御同盟的可能。你可以正式缔约、先以财货巩固关系，或暂且观望。",
+      "scope": 0,
+      "targetPolicy": 7,
+      "weight": 4,
+      "cooldownDays": 420,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 21,
+          "subject": 3
+        },
+        {
+          "kind": 20,
+          "subject": 3,
+          "negate": true
+        },
+        {
+          "kind": 18,
+          "subject": 3,
+          "threshold": 30
+        }
+      ],
+      "options": [
+        {
+          "optionId": "sign_pact",
+          "label": "缔结防御同盟",
+          "description": "派遣使者正式谈判，尝试与对方缔结防御同盟；是否成功取决于对方的态度与既有关系。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 24,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "pact_failure",
+              "resultSummary": "谈判破裂，对方婉拒缔约",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "pact_partial",
+              "resultSummary": "对方愿意继续磋商，但暂不缔约",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "pact_success",
+              "resultSummary": "双方缔结防御同盟",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "pact_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "同盟谈判破裂"
+            },
+            {
+              "resultCode": "pact_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "同盟磋商留有回旋"
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 15,
+              "subject": 3,
+              "amount": 0
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "与外国缔结防御同盟"
+            }
+          ]
+        },
+        {
+          "optionId": "send_gift",
+          "label": "以礼固交",
+          "description": "先送去一份厚礼稳固关系，为将来的同盟谈判积累善意。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "gifted",
+          "deterministicResultSummary": "向对方政权赠送礼物",
+          "outcomes": [
+            {
+              "branchId": "gifted",
+              "outcome": 2,
+              "resultCode": "gifted",
+              "resultSummary": "向对方政权赠送礼物",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "gifted",
+              "kind": 8,
+              "subject": 2,
+              "amount": -25,
+              "detail": "外交赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 12,
+              "subject": 3,
+              "amount": 4,
+              "detail": "外交赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 13,
+              "subject": 3,
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "optionId": "observe",
+          "label": "暂且观望",
+          "description": "不急于回应这次试探，保持距离，待看清对方诚意再作打算。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "observed",
+          "deterministicResultSummary": "暂且观望",
+          "outcomes": [
+            {
+              "branchId": "observed",
+              "outcome": 2,
+              "resultCode": "observed",
+              "resultSummary": "暂且观望",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "observed",
+              "kind": 12,
+              "subject": 3,
+              "amount": -1,
+              "detail": "未回应同盟试探"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.embassy_mission",
+      "category": "diplomacy",
+      "title": "遣使通好",
+      "body": "一个尚未与我国建立正式外交关系的政权派来使者，试探互通使节的可能。你可以接待并互设使馆、以礼相赠，也可以婉言送客。",
+      "scope": 0,
+      "targetPolicy": 7,
+      "weight": 4,
+      "cooldownDays": 360,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 21,
+          "subject": 3,
+          "negate": true
+        },
+        {
+          "kind": 20,
+          "subject": 3,
+          "negate": true
+        }
+      ],
+      "options": [
+        {
+          "optionId": "open_embassy",
+          "label": "互设使馆",
+          "description": "接受通好提议，与对方正式建立外交关系，并互派常驻使节。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 0,
+          "deterministicResultCode": "embassy_opened",
+          "deterministicResultSummary": "与对方政权建立外交关系",
+          "outcomes": [
+            {
+              "branchId": "embassy_opened",
+              "outcome": 2,
+              "resultCode": "embassy_opened",
+              "resultSummary": "与对方政权建立外交关系",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "embassy_opened",
+              "kind": 14,
+              "subject": 3,
+              "amount": 0
+            },
+            {
+              "resultCode": "embassy_opened",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "互设使馆后的关系改善"
+            },
+            {
+              "resultCode": "embassy_opened",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "与外国互设使馆"
+            }
+          ]
+        },
+        {
+          "optionId": "open_embassy_with_gift",
+          "label": "设馆并赠礼",
+          "description": "不只是互设使馆，还拨出一笔礼物以示诚意；国库会有开销，但关系与信任增长更多。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "embassy_gifted",
+          "deterministicResultSummary": "设馆并赠礼",
+          "outcomes": [
+            {
+              "branchId": "embassy_gifted",
+              "outcome": 2,
+              "resultCode": "embassy_gifted",
+              "resultSummary": "设馆并赠礼",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "embassy_gifted",
+              "kind": 8,
+              "subject": 2,
+              "amount": -20,
+              "detail": "建交赠礼"
+            },
+            {
+              "resultCode": "embassy_gifted",
+              "kind": 14,
+              "subject": 3,
+              "amount": 0
+            },
+            {
+              "resultCode": "embassy_gifted",
+              "kind": 12,
+              "subject": 3,
+              "amount": 4,
+              "detail": "设馆赠礼"
+            },
+            {
+              "resultCode": "embassy_gifted",
+              "kind": 13,
+              "subject": 3,
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "optionId": "send_away",
+          "label": "婉言送客",
+          "description": "礼貌但明确地回绝通好试探，维持现状。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "sent_away",
+          "deterministicResultSummary": "婉言送客",
+          "outcomes": [
+            {
+              "branchId": "sent_away",
+              "outcome": 2,
+              "resultCode": "sent_away",
+              "resultSummary": "婉言送客",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "sent_away",
+              "kind": 12,
+              "subject": 3,
+              "amount": -1,
+              "detail": "婉拒通好"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

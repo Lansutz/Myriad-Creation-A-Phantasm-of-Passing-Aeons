@@ -95,7 +95,11 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>调整 Actor 政权到 TargetRealm 的外交关系值；amount=变化量，detail=原因。</summary>
         DiplomacyRelation = 12,
         /// <summary>调整 Actor 政权对 TargetRealm 的外交信任；amount=变化量。</summary>
-        DiplomacyTrust = 13
+        DiplomacyTrust = 13,
+        /// <summary>与 TargetRealm 建立外交关系（使馆）；调用 DiplomacyManager.EstablishEmbassy。</summary>
+        DiplomacyEmbassy = 14,
+        /// <summary>与 TargetRealm 缔结防御同盟；仅在尚未持有所需关系时尝试，调用 DiplomacyManager.ProposeAlliance。</summary>
+        DiplomacyAlliance = 15
     }
 
     public enum EventEffectSubject

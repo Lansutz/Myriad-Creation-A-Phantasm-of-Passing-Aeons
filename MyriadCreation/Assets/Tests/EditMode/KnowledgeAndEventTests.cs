@@ -555,5 +555,30 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, neutral));
             Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
         }
+
+        [Test]
+        public void DiplomaticActionEffects_ValidateOnDiplomacyEvent()
+        {
+            Assert.AreEqual(14, (int)EventEffectKind.DiplomacyEmbassy);
+            Assert.AreEqual(15, (int)EventEffectKind.DiplomacyAlliance);
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.actions", weight = 4, targetPolicy = EventTargetPolicy.ForeignRuler,
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "open_embassy", deterministicResultCode = "opened",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "opened" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "opened", kind = EventEffectKind.DiplomacyEmbassy, subject = EventEffectSubject.TargetRealm },
+                            new EventEffectDefinition { resultCode = "opened", kind = EventEffectKind.DiplomacyAlliance, subject = EventEffectSubject.TargetRealm }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }
