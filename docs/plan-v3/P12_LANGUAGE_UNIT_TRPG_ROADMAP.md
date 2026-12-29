@@ -117,6 +117,14 @@
 - 内容：`diplomacy.regional_consultation` 增 `{ kind: 23, threshold: 2 }`。
 - 验收：v51 Debug/Release `MULTI_TARGET_CHAIN_CHECK_OK assertions=182 wiring=23`；v46–v50 仍通过；v33–v51 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。每目标分别检定、多国组织、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D224 限时记忆旗标与过期清理（2026-12-28）
+
+- `EventDirector._memoryFlags` 改 `Dictionary<string,int>`（0 永久，>0 到期日）；`SetMemoryFlag(..., expiresDay=0)`、`HasMemoryFlag/GetMemoryFlags(..., currentDay=-1)` 按日过滤、`GetMemoryFlagExpiry`、`ExpireMemoryFlags(day)` 清理过期旗标。
+- 世界层 `TickChoiceEvents` 每日 `ExpireMemoryFlags(absoluteDay)`；`SetMemoryFlag` 效果 `amount>0` 解释为持续天数并写入 `absoluteDay+duration`。
+- `EventSystemSaveData` 保留 `memoryFlags` 键列表（兼容）并新增 `memoryFlagExpiries` 记录到期日；旧档按永久恢复。
+- 内容：`diplomacy.border_incident` 增 `MemoryFlagAbsent(border_incident_settled)` 与 `joint_patrol` 成功写入 420 日限时旗标。
+- 验收：v52 Debug/Release `TIMED_FLAG_EVENT_CHECK_OK assertions=210 wiring=26`；v46–v51 仍通过；v33–v52 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。每目标分别检定、多国组织、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

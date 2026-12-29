@@ -127,6 +127,7 @@ namespace MyriadCreation.Simulation.WorldState
             EventDirector director = ChoiceEvents;
             if (director.DefinitionCount == 0) return;
             director.Expire(absoluteDay);
+            director.ExpireMemoryFlags(absoluteDay);
             if (_characterManager == null || realms == null) return;
             EnsureChoiceEventNeighbors(absoluteDay);
 
@@ -800,7 +801,10 @@ namespace MyriadCreation.Simulation.WorldState
                         int flagRealm = targetRealmScope ? targetRealmId : outcome.realmId;
                         int flagOwner = subjectKind == EventEffectSubject.Realm || targetRealmScope ? -1
                             : subject != null ? subject.characterId : -1;
-                        if (flagRealm >= 0) ChoiceEvents.SetMemoryFlag(flagRealm, flagOwner, effect.detail);
+                        // amount 对 SetMemoryFlag 表示持续天数（>0 限时，0/负为永久）；到期后由每日 ExpireMemoryFlags 清理。
+                        int durationDays = effect.amount > 0f ? (int)Math.Round(effect.amount) : 0;
+                        int expiresDay = durationDays > 0 ? absoluteDay + durationDays : 0;
+                        if (flagRealm >= 0) ChoiceEvents.SetMemoryFlag(flagRealm, flagOwner, effect.detail, expiresDay);
                     }
                     break;
                 case EventEffectKind.ScheduleEvent:

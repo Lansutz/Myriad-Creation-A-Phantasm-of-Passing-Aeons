@@ -1902,6 +1902,11 @@
           "kind": 19,
           "subject": 3,
           "threshold": 25
+        },
+        {
+          "kind": 17,
+          "subject": 2,
+          "id": "border_incident_settled"
         }
       ],
       "options": [
@@ -2000,6 +2005,13 @@
               "subject": 2,
               "amount": 0,
               "detail": "边境摩擦以联合巡查化解"
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 10,
+              "subject": 2,
+              "amount": 420,
+              "detail": "border_incident_settled"
             }
           ]
         },

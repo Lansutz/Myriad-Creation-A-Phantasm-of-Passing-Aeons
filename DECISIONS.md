@@ -2070,3 +2070,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 多目标延迟链**：`ScheduledChoiceEvent` 增 `targetCharacterIds/targetRealmIds`；`Schedule` 原签名包装 `ScheduleMulti`（按人物 id 去重、最多 8 个、目标政权同下标、首项镜像主字段）；`Reschedule` 与 `Capture/Restore` 经 `CloneScheduled` 保留清单；世界层 `ScheduleEvent` 向后续事件传播全部目标（后续目标策略 None 清空），`TryEnqueueScheduledChoiceEvent` 按清单逐目标重建事实后 `TryEnqueueMulti`。
 - **C. 内容**：`diplomacy.regional_consultation` 条件增 `{ kind: 23, threshold: 2 }`（至少两名邻国）。
 - **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D223_MULTI_TARGET_CHAINS.md`；`KnowledgeAndEventTests` 增 `TargetCountCondition_AndMultiTargetSchedule_PersistRoundTrip`；新增 `verifier/v51/MultiTargetChainCheck`（Debug/Release `MULTI_TARGET_CHAIN_CHECK_OK assertions=182 wiring=23`）；v46–v50 仍通过；v33–v51 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v51-runs.log`、`verifier/v51/ACCEPTANCE.md`。每目标分别检定、多国组织、旗标过期、UI 控件、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D224 限时记忆旗标与过期清理（2026-12-28，核心验证通过／未验收）
+
+- **目标**：补齐 D219 记忆旗标缺少生命周期与过期清理的缺口，让事件条件能表达「近期发生过」并自动失效。
+- **A. 运行态**：`EventDirector._memoryFlags` 改 `Dictionary<string,int>`（0 永久、>0 到期日）；`SetMemoryFlag(..., expiresDay=0)` 旧 3 参永久兼容、重复写入覆盖到期日并返回 false；`HasMemoryFlag/GetMemoryFlags` 增可选 `currentDay` 按日过滤；新增 `GetMemoryFlagExpiry` 与 `ExpireMemoryFlags(day)`（只清 `day > expiresDay` 的限时旗标）。
+- **B. 接线与存档**：`TickChoiceEvents` 每日 `ExpireMemoryFlags(absoluteDay)`；`SetMemoryFlag` 效果 `amount>0` 视为持续天数，计算 `expiresDay = absoluteDay + round(amount)`；`EventSystemSaveData` 保留 `memoryFlags` 全键列表并新增 `memoryFlagExpiries`（key/expiresDay），旧档缺记录按永久恢复。
+- **C. 内容**：`diplomacy.border_incident` 条件增 `MemoryFlagAbsent(Realm, border_incident_settled)`，`joint_patrol` 成功写 `SetMemoryFlag(Realm, border_incident_settled, 420)`，限时抑制长于 300 日冷却 120 日。
+- **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D224_TIMED_MEMORY_FLAGS.md`；`KnowledgeAndEventTests` 增 `TimedMemoryFlag_ExpiresAndPersistsWithExpiry`；新增 `verifier/v52/TimedFlagEventCheck`（Debug/Release `TIMED_FLAG_EVENT_CHECK_OK assertions=210 wiring=26`）；v46–v51 仍通过；v33–v52 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v52-runs.log`、`verifier/v52/ACCEPTANCE.md`。每目标分别检定、多国组织事件、旗标手动移除 API、UI 控件、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

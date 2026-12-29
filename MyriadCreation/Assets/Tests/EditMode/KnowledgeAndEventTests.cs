@@ -386,5 +386,31 @@ namespace MyriadCreation.Tests.EditMode
             var dueAgain = director.CollectDueScheduled(25);
             Assert.AreEqual(3, dueAgain[0].targetCharacterIds.Count);
         }
+
+        [Test]
+        public void TimedMemoryFlag_ExpiresAndPersistsWithExpiry()
+        {
+            var director = new EventDirector();
+            Assert.IsTrue(director.SetMemoryFlag(1, -1, "permanent_flag"), "永久旗标写入");
+            Assert.IsTrue(director.SetMemoryFlag(1, 7, "timed_flag", 10), "限时旗标写入");
+            Assert.IsTrue(director.HasMemoryFlag(1, 7, "timed_flag"));
+            Assert.IsTrue(director.HasMemoryFlag(1, 7, "timed_flag", 10), "到期日当天仍有效");
+            Assert.IsFalse(director.HasMemoryFlag(1, 7, "timed_flag", 11), "到期次日按当前日判断为无效");
+            Assert.AreEqual(0, director.ExpireMemoryFlags(10), "未到清理日不删除");
+            Assert.AreEqual(1, director.ExpireMemoryFlags(11), "过期清理只删除限时旗标");
+            Assert.IsFalse(director.HasMemoryFlag(1, 7, "timed_flag"));
+            Assert.IsTrue(director.HasMemoryFlag(1, -1, "permanent_flag"), "永久旗标不受清理影响");
+            Assert.AreEqual(1, director.GetMemoryFlags(1, -1, 10).Count);
+
+            Assert.IsTrue(director.SetMemoryFlag(1, 7, "timed_flag", 25), "同一旗标再次写入可刷新到期日");
+            var data = director.Capture();
+            Assert.IsTrue(data.memoryFlags.Contains("1|7|timed_flag"));
+            Assert.IsTrue(data.memoryFlagExpiries.Exists(r => r.key == "1|7|timed_flag" && r.expiresDay == 25), "限时到期日随存档捕获");
+            var restored = new EventDirector();
+            restored.Restore(data);
+            Assert.AreEqual(0, restored.ExpireMemoryFlags(25), "恢复后到期日当天仍有效");
+            Assert.AreEqual(1, restored.ExpireMemoryFlags(26), "恢复后到期次日清理");
+            Assert.IsTrue(restored.HasMemoryFlag(1, -1, "permanent_flag"));
+        }
     }
 }

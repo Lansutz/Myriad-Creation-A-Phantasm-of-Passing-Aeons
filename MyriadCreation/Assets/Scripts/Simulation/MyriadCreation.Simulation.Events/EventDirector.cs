@@ -236,13 +236,24 @@ namespace MyriadCreation.Simulation.Events
         public int priority;
     }
 
+    /// <summary>限时记忆旗标的到期日记录；key 与 memoryFlags 中的 realmId|characterId|flag 一致。</summary>
+    [Serializable]
+    public sealed class EventMemoryFlagExpiryRecord
+    {
+        public string key = string.Empty;
+        public int expiresDay;
+    }
+
     [Serializable]
     public sealed class EventSystemSaveData
     {
         public int nextInstanceNumber = 1;
         public List<PendingChoiceEvent> pending = new List<PendingChoiceEvent>();
         public List<ScheduledChoiceEvent> scheduled = new List<ScheduledChoiceEvent>();
+        /// <summary>全部记忆旗标键（含限时旗标），保持旧档/旧验证兼容。</summary>
         public List<string> memoryFlags = new List<string>();
+        /// <summary>限时旗标的到期日（0/缺省为永久；旧档无此列表时按永久恢复）。</summary>
+        public List<EventMemoryFlagExpiryRecord> memoryFlagExpiries = new List<EventMemoryFlagExpiryRecord>();
         public List<EventCooldownRecord> cooldowns = new List<EventCooldownRecord>();
         public List<string> onceRealmKeys = new List<string>();
         public List<string> onceCharacterKeys = new List<string>();
@@ -281,7 +292,8 @@ namespace MyriadCreation.Simulation.Events
         private readonly HashSet<string> _onceCharacter = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<EventHistoryRecord> _history = new List<EventHistoryRecord>();
         private readonly List<ScheduledChoiceEvent> _scheduled = new List<ScheduledChoiceEvent>();
-        private readonly HashSet<string> _memoryFlags = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>记忆旗标键 -> 到期日（0 表示永久；限时旗标 day > expiresDay 后清理）。</summary>
+        private readonly Dictionary<string, int> _memoryFlags = new Dictionary<string, int>(StringComparer.Ordinal);
         private int _nextInstanceNumber = 1;
 
         public int MaxPendingTotal { get; set; } = 12;
@@ -592,34 +604,62 @@ namespace MyriadCreation.Simulation.Events
             return outcome;
         }
 
-        /// <summary>写入一个带作用域的事件记忆旗标；characterId &lt; 0 表示政权级旗标。</summary>
-        public bool SetMemoryFlag(int realmId, int characterId, string flag)
+        /// <summary>
+        /// 写入一个带作用域的事件记忆旗标；characterId &lt; 0 表示政权级旗标。
+        /// expiresDay &gt; 0 为限时旗标（day &gt; expiresDay 后由 ExpireMemoryFlags 清理）；0 为永久。
+        /// 已存在同一键时覆盖其到期日并返回 false（保持旧 HashSet.Add 的重复写入语义）。
+        /// </summary>
+        public bool SetMemoryFlag(int realmId, int characterId, string flag, int expiresDay = 0)
         {
             if (realmId < 0 || string.IsNullOrEmpty(flag)) return false;
-            return _memoryFlags.Add(MemoryFlagKey(realmId, characterId, flag));
+            string key = MemoryFlagKey(realmId, characterId, flag);
+            bool existed = _memoryFlags.ContainsKey(key);
+            _memoryFlags[key] = expiresDay > 0 ? expiresDay : 0;
+            return !existed;
         }
 
-        public bool HasMemoryFlag(int realmId, int characterId, string flag)
+        public bool HasMemoryFlag(int realmId, int characterId, string flag, int currentDay = -1)
         {
             if (realmId < 0 || string.IsNullOrEmpty(flag)) return false;
-            return _memoryFlags.Contains(MemoryFlagKey(realmId, characterId, flag));
+            string key = MemoryFlagKey(realmId, characterId, flag);
+            if (!_memoryFlags.TryGetValue(key, out int expiresDay)) return false;
+            return currentDay < 0 || expiresDay <= 0 || currentDay <= expiresDay;
         }
 
         /// <summary>读取某角色（characterId &lt; 0 为政权）的全部记忆旗标，供世界层构造事件事实。</summary>
-        public List<string> GetMemoryFlags(int realmId, int characterId)
+        public List<string> GetMemoryFlags(int realmId, int characterId, int currentDay = -1)
         {
             List<string> flags = new List<string>();
             if (realmId < 0) return flags;
             string prefix = realmId + "|" + characterId + "|";
-            foreach (string key in _memoryFlags)
+            foreach (KeyValuePair<string, int> pair in _memoryFlags)
             {
-                if (key.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    flags.Add(key.Substring(prefix.Length));
-                }
+                if (!pair.Key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                if (currentDay >= 0 && pair.Value > 0 && currentDay > pair.Value) continue;
+                flags.Add(pair.Key.Substring(prefix.Length));
             }
             flags.Sort(StringComparer.Ordinal);
             return flags;
+        }
+
+        /// <summary>读取某记忆旗标的到期日；不存在返回 -1，永久旗标返回 0，限时旗标返回 day > expiresDay 的到期日。</summary>
+        public int GetMemoryFlagExpiry(int realmId, int characterId, string flag)
+        {
+            if (realmId < 0 || string.IsNullOrEmpty(flag)) return -1;
+            return _memoryFlags.TryGetValue(MemoryFlagKey(realmId, characterId, flag), out int expiresDay) ? expiresDay : -1;
+        }
+
+        /// <summary>清理所有已过期（day &gt; expiresDay）的限时记忆旗标，返回清理数量；永久旗标不受影响。</summary>
+        public int ExpireMemoryFlags(int day)
+        {
+            if (day <= 0) return 0;
+            List<string> expired = new List<string>();
+            foreach (KeyValuePair<string, int> pair in _memoryFlags)
+            {
+                if (pair.Value > 0 && day > pair.Value) expired.Add(pair.Key);
+            }
+            for (int i = 0; i < expired.Count; i++) _memoryFlags.Remove(expired[i]);
+            return expired.Count;
         }
 
         /// <summary>延迟安排一个后续事件（单目标兼容入口）。同一事件+政权+角色只保留一个未到期安排。</summary>
@@ -718,7 +758,14 @@ namespace MyriadCreation.Simulation.Events
             EventSystemSaveData data = new EventSystemSaveData { nextInstanceNumber = _nextInstanceNumber };
             for (int i = 0; i < _pending.Count; i++) data.pending.Add(ClonePending(_pending[i]));
             for (int i = 0; i < _scheduled.Count; i++) data.scheduled.Add(CloneScheduled(_scheduled[i]));
-            foreach (string flag in _memoryFlags) data.memoryFlags.Add(flag);
+            foreach (KeyValuePair<string, int> pair in _memoryFlags)
+            {
+                data.memoryFlags.Add(pair.Key);
+                if (pair.Value > 0)
+                {
+                    data.memoryFlagExpiries.Add(new EventMemoryFlagExpiryRecord { key = pair.Key, expiresDay = pair.Value });
+                }
+            }
             foreach (EventCooldownRecord record in _cooldowns.Values)
             {
                 data.cooldowns.Add(new EventCooldownRecord
@@ -777,7 +824,22 @@ namespace MyriadCreation.Simulation.Events
             {
                 for (int i = 0; i < data.memoryFlags.Count; i++)
                 {
-                    if (!string.IsNullOrEmpty(data.memoryFlags[i])) _memoryFlags.Add(data.memoryFlags[i]);
+                    if (!string.IsNullOrEmpty(data.memoryFlags[i]) && !_memoryFlags.ContainsKey(data.memoryFlags[i]))
+                    {
+                        _memoryFlags[data.memoryFlags[i]] = 0;
+                    }
+                }
+            }
+            if (data.memoryFlagExpiries != null)
+            {
+                for (int i = 0; i < data.memoryFlagExpiries.Count; i++)
+                {
+                    EventMemoryFlagExpiryRecord record = data.memoryFlagExpiries[i];
+                    if (record == null || string.IsNullOrEmpty(record.key)) continue;
+                    if (_memoryFlags.ContainsKey(record.key) || data.memoryFlags == null || data.memoryFlags.Contains(record.key))
+                    {
+                        _memoryFlags[record.key] = record.expiresDay > 0 ? record.expiresDay : 0;
+                    }
                 }
             }
             if (data.cooldowns != null)
