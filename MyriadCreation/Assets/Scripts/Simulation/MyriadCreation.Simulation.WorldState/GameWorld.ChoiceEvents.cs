@@ -173,7 +173,7 @@ namespace MyriadCreation.Simulation.WorldState
                     }
                     EventActorFacts primaryFacts = targetFactsList.Count > 0 ? targetFactsList[0] : null;
                     EventRealmFacts primaryRealmFacts = targetRealmFactsList.Count > 0 ? targetRealmFactsList[0] : realmFacts;
-                    int weight = director.EvaluateWeight(definition, actorFacts, primaryFacts, realmFacts, absoluteDay, primaryRealmFacts);
+                    int weight = director.EvaluateWeight(definition, actorFacts, primaryFacts, realmFacts, absoluteDay, primaryRealmFacts, targetFactsList);
                     if (weight <= 0) continue;
                     candidates.Add((definition, targetFactsList, targetRealmFactsList, weight));
                     totalWeight += weight;
@@ -295,26 +295,36 @@ namespace MyriadCreation.Simulation.WorldState
             }
             CharacterData actor = _characterManager.GetCharacter(scheduled.actorCharacterId);
             if (actor == null || !actor.isAlive) return;
-            CharacterData target = definition.targetPolicy == EventTargetPolicy.None || scheduled.targetCharacterId < 0
-                ? null
-                : _characterManager.GetCharacter(scheduled.targetCharacterId);
-            RealmData targetRealm = null;
-            if (target != null)
-            {
-                if (scheduled.targetRealmId >= 0) realms.TryGetValue(scheduled.targetRealmId, out targetRealm);
-                if (targetRealm == null) targetRealm = ResolveTargetRealm(realm, target);
-            }
-            else if (scheduled.targetRealmId >= 0)
-            {
-                realms.TryGetValue(scheduled.targetRealmId, out targetRealm);
-            }
+            List<int> scheduledCharacters = scheduled.targetCharacterIds != null && scheduled.targetCharacterIds.Count > 0
+                ? scheduled.targetCharacterIds
+                : (scheduled.targetCharacterId >= 0 ? new List<int> { scheduled.targetCharacterId } : new List<int>());
+            List<int> scheduledRealms = scheduled.targetRealmIds != null && scheduled.targetRealmIds.Count > 0
+                ? scheduled.targetRealmIds
+                : (scheduled.targetRealmId >= 0 ? new List<int> { scheduled.targetRealmId } : new List<int>());
             EventActorFacts actorFacts = BuildEventActorFacts(actor, realm);
-            EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, targetRealm ?? realm) : null;
             EventRealmFacts realmFacts = BuildEventRealmFacts(realm);
-            EventRealmFacts targetRealmFacts = targetRealm != null && targetRealm.realmId != realm.realmId
-                ? BuildEventRealmFacts(targetRealm, realm)
-                : realmFacts;
-            ChoiceEvents.TryEnqueue(definition, realm.realmId, actorFacts, targetFacts, realmFacts, absoluteDay, targetRealmFacts);
+            List<EventActorFacts> targetFactsList = new List<EventActorFacts>();
+            List<EventRealmFacts> targetRealmFactsList = new List<EventRealmFacts>();
+            if (definition.targetPolicy != EventTargetPolicy.None)
+            {
+                int limit = definition.maxTargets < 1 ? 1 : Math.Min(definition.maxTargets, 8);
+                for (int i = 0; i < scheduledCharacters.Count && targetFactsList.Count < limit; i++)
+                {
+                    int targetCharacterId = scheduledCharacters[i];
+                    if (targetCharacterId < 0) continue;
+                    CharacterData target = _characterManager.GetCharacter(targetCharacterId);
+                    if (target == null || !target.isAlive) continue;
+                    int storedRealmId = i < scheduledRealms.Count ? scheduledRealms[i] : -1;
+                    RealmData targetRealm = null;
+                    if (storedRealmId >= 0) realms.TryGetValue(storedRealmId, out targetRealm);
+                    if (targetRealm == null) targetRealm = ResolveTargetRealm(realm, target);
+                    targetFactsList.Add(BuildEventActorFacts(target, targetRealm ?? realm));
+                    targetRealmFactsList.Add(targetRealm != null && targetRealm.realmId != realm.realmId
+                        ? BuildEventRealmFacts(targetRealm, realm)
+                        : realmFacts);
+                }
+            }
+            ChoiceEvents.TryEnqueueMulti(definition, realm.realmId, actorFacts, targetFactsList, realmFacts, absoluteDay, targetRealmFactsList);
         }
 
         private RealmData ResolveTargetRealm(RealmData actorRealm, CharacterData target)
@@ -798,10 +808,23 @@ namespace MyriadCreation.Simulation.WorldState
                         && ChoiceEvents.TryGetDefinition(effect.detail, out EventDefinition followUp))
                     {
                         int delayDays = effect.amount > 0f ? (int)Math.Round(effect.amount) : 0;
-                        int followTarget = followUp.targetPolicy == EventTargetPolicy.None ? -1 : outcome.targetCharacterId;
-                        int followTargetRealm = followTarget >= 0 ? outcome.targetRealmId : -1;
-                        ChoiceEvents.Schedule(followUp, outcome.realmId, outcome.actorCharacterId, followTarget,
-                            absoluteDay + delayDays, followUp.priority, followTargetRealm);
+                        List<int> followCharacters = new List<int>();
+                        List<int> followRealms = new List<int>();
+                        if (followUp.targetPolicy != EventTargetPolicy.None)
+                        {
+                            if (outcome.targetCharacterIds != null && outcome.targetCharacterIds.Count > 0)
+                            {
+                                followCharacters.AddRange(outcome.targetCharacterIds);
+                                if (outcome.targetRealmIds != null) followRealms.AddRange(outcome.targetRealmIds);
+                            }
+                            else if (outcome.targetCharacterId >= 0)
+                            {
+                                followCharacters.Add(outcome.targetCharacterId);
+                                if (outcome.targetRealmId >= 0) followRealms.Add(outcome.targetRealmId);
+                            }
+                        }
+                        ChoiceEvents.ScheduleMulti(followUp, outcome.realmId, outcome.actorCharacterId,
+                            followCharacters, followRealms, absoluteDay + delayDays, followUp.priority);
                     }
                     break;
             }

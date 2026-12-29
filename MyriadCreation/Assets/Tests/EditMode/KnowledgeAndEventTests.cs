@@ -320,5 +320,71 @@ namespace MyriadCreation.Tests.EditMode
             CollectionAssert.AreEqual(new[] { 2, 3, 4 }, outcome.targetCharacterIds.ToArray());
             Assert.AreEqual(EventEffectSubject.AllTargets, (EventEffectSubject)4);
         }
+
+        [Test]
+        public void TargetCountCondition_AndMultiTargetSchedule_PersistRoundTrip()
+        {
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var first = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var second = new EventActorFacts { characterId = 3, realmId = 3, isAlive = true, isRuler = true };
+            var realm = new EventRealmFacts { realmId = 1 };
+            var condition = new EventConditionDefinition { kind = EventConditionKind.TargetCountAtLeast, threshold = 2f };
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, first, realm, null, new List<EventActorFacts> { first }));
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, first, realm, null, new List<EventActorFacts> { first, second }));
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, first, realm), "无目标清单时按主目标 0/1 计，不满足 >=2");
+
+            var def = new EventDefinition
+            {
+                id = "editmode.multi_schedule",
+                weight = 5,
+                targetPolicy = EventTargetPolicy.NeighborRuler,
+                maxTargets = 3,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetExists },
+                    condition
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ok", label = "确定",
+                        resolution = TabletopChoiceResolution.Deterministic,
+                        deterministicResultCode = "ok_result",
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok_result" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(def, out error), error);
+            Assert.AreEqual(5, director.EvaluateWeight(def, actor, first, realm, 1, null, new List<EventActorFacts> { first, second }));
+            Assert.AreEqual(0, director.EvaluateWeight(def, actor, first, realm, 1, null, new List<EventActorFacts> { first }));
+            var scheduled = director.ScheduleMulti(def, 1, 1, new List<int> { 2, 3, 2, 4 }, new List<int> { 2, 3, 2, 4 }, 20, 5);
+            Assert.IsNotNull(scheduled);
+            Assert.AreEqual(3, scheduled.targetCharacterIds.Count);
+            Assert.AreEqual(2, scheduled.targetCharacterId);
+            var due20 = director.CollectDueScheduled(20);
+            Assert.AreEqual(1, due20.Count);
+            Assert.IsTrue(director.Reschedule(due20[0], 21));
+            var due21 = director.CollectDueScheduled(21);
+            Assert.AreEqual(1, due21.Count);
+            Assert.IsTrue(director.Reschedule(due21[0], 22));
+            var due = director.CollectDueScheduled(22);
+            Assert.AreEqual(1, due.Count);
+            Assert.AreEqual(3, due[0].targetCharacterIds.Count);
+            CollectionAssert.AreEqual(new[] { 2, 3, 4 }, due[0].targetCharacterIds.ToArray());
+
+            var data = director.Capture();
+            director.Clear();
+            director.Restore(data);
+            var restored = director.Reschedule(due[0], 25);
+            Assert.IsTrue(restored);
+            var dueAgain = director.CollectDueScheduled(25);
+            Assert.AreEqual(3, dueAgain[0].targetCharacterIds.Count);
+        }
     }
 }

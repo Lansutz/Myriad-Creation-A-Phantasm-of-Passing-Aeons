@@ -109,6 +109,14 @@
 - 内容：新增 `diplomacy.regional_consultation`（`NeighborRuler`、`maxTargets=3`、共同立约单检/逐一遣使/以利相诱），`Events.json` 共 9 事件。
 - 验收：v50 Debug/Release `MULTI_TARGET_EVENT_CHECK_OK assertions=157 wiring=20`；v46–v49 仍通过；v33–v50 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。多目标条件/多人分别检定、多目标延迟链、多国组织/UI/真实 Unity 未做；D215 兵种顺延。
 
+## D223 多目标条件与多目标延迟链（2026-12-28）
+
+- `EventConditionKind.TargetCountAtLeast=23`；`EventConditionEvaluator.EvaluateAll/Evaluate/EvaluateRaw` 与 `EventDirector.EvaluateWeight` 增可选 `IList<EventActorFacts> allTargets`（缺省按主目标 0/1 计），`TryEnqueueMulti` 与世界候选评估传入实际选中目标清单。
+- `ScheduledChoiceEvent` 增 `targetCharacterIds/targetRealmIds`；`Schedule` 原签名保留并包装 `ScheduleMulti`（去重/最多 8 个/主目标镜像）；`Reschedule`、`Capture/Restore` 经 `CloneScheduled` 保留清单。
+- 世界层 `ScheduleEvent` 效果向后续事件传播全部目标（无目标策略则清空），到期 `TryEnqueueScheduledChoiceEvent` 逐目标重建事实后 `TryEnqueueMulti`。
+- 内容：`diplomacy.regional_consultation` 增 `{ kind: 23, threshold: 2 }`。
+- 验收：v51 Debug/Release `MULTI_TARGET_CHAIN_CHECK_OK assertions=182 wiring=23`；v46–v50 仍通过；v33–v51 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。每目标分别检定、多国组织、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -2062,3 +2062,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **C. 效果**：`EventEffectSubject.AllTargets=4`；世界层 `ApplyChoiceEventEffects` 人物类效果遍历去重目标人物、政权类效果遍历去重目标政权，`Chronicle/ScheduleEvent` 只执行一次；旧主体行为不变。
 - **D. 内容**：新增 `diplomacy.regional_consultation`（`NeighborRuler`、`maxTargets=3`；共同立约单检、逐一遣使、以利相诱；效果用 `AllTargets` 改多国关系/信任），`Events.json` 共 9 事件。
 - **E. 文档/测试/验证**：设计文档 `docs/plan-v3/D222_MULTI_TARGET_EVENTS.md`；`KnowledgeAndEventTests` 增 `MultiTargetEvent_ClampsDeduplicatesAndPersistsTargets`；新增 `verifier/v50/MultiTargetEventCheck`（Debug/Release `MULTI_TARGET_EVENT_CHECK_OK assertions=157 wiring=20`）；v46–v49 仍过；v33–v50 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v50-runs.log`、`verifier/v50/ACCEPTANCE.md`。多目标条件/多人分别检定、多目标延迟链、多国组织事件、UI 控件绘制、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D223 多目标条件与多目标延迟链（2026-12-28，核心验证通过／未验收）
+
+- **目标**：补齐 D222 多目标事件的两个缺口：目标数量门槛条件，以及多目标事件触发延迟后续时的目标清单退化。
+- **A. 目标数量条件**：`EventConditionKind.TargetCountAtLeast=23`；`EventConditionEvaluator.EvaluateAll/Evaluate/EvaluateRaw` 与 `EventDirector.EvaluateWeight` 增末尾可选 `IList<EventActorFacts> allTargets=null`，有清单按清单数、无清单按主目标存活 0/1 计；`TryEnqueueMulti` 与世界层候选评估传实际选中目标清单。
+- **B. 多目标延迟链**：`ScheduledChoiceEvent` 增 `targetCharacterIds/targetRealmIds`；`Schedule` 原签名包装 `ScheduleMulti`（按人物 id 去重、最多 8 个、目标政权同下标、首项镜像主字段）；`Reschedule` 与 `Capture/Restore` 经 `CloneScheduled` 保留清单；世界层 `ScheduleEvent` 向后续事件传播全部目标（后续目标策略 None 清空），`TryEnqueueScheduledChoiceEvent` 按清单逐目标重建事实后 `TryEnqueueMulti`。
+- **C. 内容**：`diplomacy.regional_consultation` 条件增 `{ kind: 23, threshold: 2 }`（至少两名邻国）。
+- **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D223_MULTI_TARGET_CHAINS.md`；`KnowledgeAndEventTests` 增 `TargetCountCondition_AndMultiTargetSchedule_PersistRoundTrip`；新增 `verifier/v51/MultiTargetChainCheck`（Debug/Release `MULTI_TARGET_CHAIN_CHECK_OK assertions=182 wiring=23`）；v46–v50 仍通过；v33–v51 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v51-runs.log`、`verifier/v51/ACCEPTANCE.md`。每目标分别检定、多国组织、旗标过期、UI 控件、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

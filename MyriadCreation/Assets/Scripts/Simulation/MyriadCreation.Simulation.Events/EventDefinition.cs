@@ -67,7 +67,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>TargetRealm 与 Actor 存在外交关系（hasDiplomaticRelations）。</summary>
         TargetRealmHasDiplomacy = 21,
         /// <summary>TargetRealm 与 Actor 地界相邻。</summary>
-        TargetRealmIsNeighbor = 22
+        TargetRealmIsNeighbor = 22,
+        /// <summary>本次事件实际选中的目标数量 ≥ threshold（多目标门槛；无目标事实时按主目标 0/1 计）。</summary>
+        TargetCountAtLeast = 23
     }
 
     public enum EventEffectKind
