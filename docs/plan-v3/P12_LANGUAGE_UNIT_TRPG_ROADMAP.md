@@ -140,6 +140,13 @@
 - `GameWorld.EvaluatePendingChoiceEventOptions` 对逐目标选项按 `optionId` 对齐填充 `targetPreviews`（目标清单取待决实例 `targetCharacterIds/targetRealmIds`，空回退主目标）；`GetPendingChoiceEventInbox` 的选项自动携带逐目标预览。
 - 验收：v54 Debug/Release `PER_TARGET_PREVIEW_CHECK_OK assertions=57 wiring=8`；v45 仍 `47/4`；v33–v54 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。逐目标 AI 选择仍按主目标预览；UI 控件、多国组织事件、真实 Unity 未做；D215 兵种顺延。
 
+## D227 盟友目标策略与同盟事件（2026-12-28）
+
+- `EventTargetPolicy.AllyRuler=10`、`EventConditionKind.TargetRealmAllied=24`、`EventRealmFacts.isAlliedWithActor`；条件评估读取目标政权同盟事实（缺失不成立、支持 negate）。
+- 世界层 `BuildEventRealmFacts` 从 `DiplomacyManager.GetAlliancesOfRealm` 检查 `isActive && !IsExpired(CurrentDay)` 判定有效同盟；`CollectChoiceEventTargets` 新增 `AllyRuler` 分支枚举有效同盟对方政权并交 `CollectForeignRulers`。
+- 内容：`diplomacy.alliance_council`（`targetPolicy=10`、`maxTargets=3`、条件 `kind=24/18/11/15`，选项 `renew_oath/exchange_gifts/decline_council`，多目标 `AllTargets` 效果，共 10 事件）。
+- 验收：v55 Debug/Release `ALLIED_REALM_EVENT_CHECK_OK assertions=244 wiring=32`；v46–v54 仍通过；v33–v55 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。独立多国组织/议会模型、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -227,6 +227,22 @@ namespace MyriadCreation.Simulation.WorldState
                     facts.relationToActor = relation != null ? relation.relation : 0f;
                     facts.hasDiplomaticRelations = relation != null && relation.hasDiplomaticRelations;
                     facts.isAtWar = _diplomacyManager.AreAtWar(actorRealm.realmId, realm.realmId);
+                    List<Alliance> actorAlliances = _diplomacyManager.GetAlliancesOfRealm(actorRealm.realmId);
+                    if (actorAlliances != null)
+                    {
+                        for (int i = 0; i < actorAlliances.Count; i++)
+                        {
+                            Alliance alliance = actorAlliances[i];
+                            if (alliance == null || !alliance.isActive || alliance.IsExpired(_diplomacyManager.CurrentDay)) continue;
+                            int otherRealmId = alliance.realmAId == actorRealm.realmId ? alliance.realmBId
+                                : alliance.realmBId == actorRealm.realmId ? alliance.realmAId : -1;
+                            if (otherRealmId == realm.realmId)
+                            {
+                                facts.isAlliedWithActor = true;
+                                break;
+                            }
+                        }
+                    }
                 }
                 facts.isNeighbor = IsNeighborRealm(actorRealm.realmId, realm.realmId);
             }
@@ -418,6 +434,7 @@ namespace MyriadCreation.Simulation.WorldState
                 case EventTargetPolicy.ForeignRuler:
                 case EventTargetPolicy.NeighborRuler:
                 case EventTargetPolicy.HostileRuler:
+                case EventTargetPolicy.AllyRuler:
                 {
                     if (realms == null) break;
                     List<int> realmIds = new List<int>();
@@ -431,6 +448,27 @@ namespace MyriadCreation.Simulation.WorldState
                     else if (policy == EventTargetPolicy.NeighborRuler)
                     {
                         if (_choiceEventNeighborCache.TryGetValue(realm.realmId, out HashSet<int> neighborSet)) realmIds.AddRange(neighborSet);
+                    }
+                    else if (policy == EventTargetPolicy.AllyRuler)
+                    {
+                        if (_diplomacyManager != null)
+                        {
+                            List<Alliance> alliances = _diplomacyManager.GetAlliancesOfRealm(realm.realmId);
+                            if (alliances != null)
+                            {
+                                for (int i = 0; i < alliances.Count; i++)
+                                {
+                                    Alliance alliance = alliances[i];
+                                    if (alliance == null || !alliance.isActive || alliance.IsExpired(_diplomacyManager.CurrentDay)) continue;
+                                    int otherRealmId = alliance.realmAId == realm.realmId ? alliance.realmBId
+                                        : alliance.realmBId == realm.realmId ? alliance.realmAId : -1;
+                                    if (otherRealmId >= 0 && otherRealmId != realm.realmId && !realmIds.Contains(otherRealmId))
+                                    {
+                                        realmIds.Add(otherRealmId);
+                                    }
+                                }
+                            }
+                        }
                     }
                     else if (_diplomacyManager != null)
                     {

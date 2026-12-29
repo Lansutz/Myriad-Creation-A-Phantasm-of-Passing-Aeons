@@ -78,6 +78,8 @@ namespace MyriadCreation.Simulation.Events
         public bool hasDiplomaticRelations;
         public bool isAtWar;
         public bool isNeighbor;
+        /// <summary>TargetRealm 与 Actor 政权存在有效（活跃且未过期）同盟/阵营关系。</summary>
+        public bool isAlliedWithActor;
     }
 
     public static class EventConditionEvaluator
@@ -169,6 +171,8 @@ namespace MyriadCreation.Simulation.Events
                     return selectedRealm != null && selectedRealm.hasDiplomaticRelations;
                 case EventConditionKind.TargetRealmIsNeighbor:
                     return selectedRealm != null && selectedRealm.isNeighbor;
+                case EventConditionKind.TargetRealmAllied:
+                    return selectedRealm != null && selectedRealm.isAlliedWithActor;
                 case EventConditionKind.TargetCountAtLeast:
                 {
                     int count = allTargets != null ? allTargets.Count : (target != null && target.isAlive ? 1 : 0);

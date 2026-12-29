@@ -26,7 +26,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>与本政权地界相邻的政权执政者（按地块四邻接计算，确定性选择）。</summary>
         NeighborRuler = 8,
         /// <summary>与本政权处于战争状态的政权执政者。</summary>
-        HostileRuler = 9
+        HostileRuler = 9,
+        /// <summary>与本政权存在有效同盟/阵营关系的政权执政者（按外交关系中的活跃且未过期 Alliance 判定）。</summary>
+        AllyRuler = 10
     }
 
     public enum EventConditionSubject
@@ -69,7 +71,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>TargetRealm 与 Actor 地界相邻。</summary>
         TargetRealmIsNeighbor = 22,
         /// <summary>本次事件实际选中的目标数量 ≥ threshold（多目标门槛；无目标事实时按主目标 0/1 计）。</summary>
-        TargetCountAtLeast = 23
+        TargetCountAtLeast = 23,
+        /// <summary>TargetRealm 与 Actor 存在有效同盟/阵营关系。</summary>
+        TargetRealmAllied = 24
     }
 
     public enum EventEffectKind

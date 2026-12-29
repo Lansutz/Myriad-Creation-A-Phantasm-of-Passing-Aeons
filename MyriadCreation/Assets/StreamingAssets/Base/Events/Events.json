@@ -2398,6 +2398,202 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.alliance_council",
+      "category": "diplomacy",
+      "title": "盟友会商",
+      "body": "与你结盟的政权派来使节，提议举行一次盟友会商。你可以重申盟誓、互赠礼物以稳固关系，也可以谢绝会商。",
+      "scope": 0,
+      "targetPolicy": 10,
+      "maxTargets": 3,
+      "weight": 5,
+      "cooldownDays": 300,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 24,
+          "subject": 3
+        },
+        {
+          "kind": 18,
+          "subject": 3,
+          "threshold": 15
+        }
+      ],
+      "options": [
+        {
+          "optionId": "renew_oath",
+          "label": "重申盟誓",
+          "description": "当众重申盟约，以言辞与威望维系盟友的信任；说辞是否得体取决于你的社交手腕。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 22,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "oath_failure",
+              "resultSummary": "盟誓说得生硬，盟友心存疑虑",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "oath_partial",
+              "resultSummary": "盟誓中规中矩，关系略有增进",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "oath_success",
+              "resultSummary": "盟誓庄重得体，盟友更加信赖",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "oath_failure",
+              "kind": 12,
+              "subject": 4,
+              "amount": -2,
+              "detail": "盟友会商上重申盟誓失当"
+            },
+            {
+              "resultCode": "oath_failure",
+              "kind": 13,
+              "subject": 4,
+              "amount": -2
+            },
+            {
+              "resultCode": "oath_partial",
+              "kind": 12,
+              "subject": 4,
+              "amount": 2,
+              "detail": "盟友会商上重申盟誓"
+            },
+            {
+              "resultCode": "oath_partial",
+              "kind": 13,
+              "subject": 4,
+              "amount": 1
+            },
+            {
+              "resultCode": "oath_success",
+              "kind": 12,
+              "subject": 4,
+              "amount": 5,
+              "detail": "盟友会商上重申盟誓"
+            },
+            {
+              "resultCode": "oath_success",
+              "kind": 13,
+              "subject": 4,
+              "amount": 3
+            },
+            {
+              "resultCode": "oath_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "optionId": "exchange_gifts",
+          "label": "互赠礼物",
+          "description": "从国库拨出一笔礼物赠予与会盟友，以财货换取体面与善意。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "gifted",
+          "deterministicResultSummary": "向与会盟友赠送礼物",
+          "outcomes": [
+            {
+              "branchId": "gifted",
+              "outcome": 2,
+              "resultCode": "gifted",
+              "resultSummary": "向与会盟友赠送礼物",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "gifted",
+              "kind": 8,
+              "subject": 2,
+              "amount": -30,
+              "detail": "盟友会商赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 12,
+              "subject": 4,
+              "amount": 4,
+              "detail": "盟友会商收到赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 13,
+              "subject": 4,
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "optionId": "decline_council",
+          "label": "谢绝会商",
+          "description": "以事务繁忙为由谢绝此次会商，不花费财货，但盟友难免感到被怠慢。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "declined",
+          "deterministicResultSummary": "谢绝盟友会商",
+          "outcomes": [
+            {
+              "branchId": "declined",
+              "outcome": 2,
+              "resultCode": "declined",
+              "resultSummary": "谢绝盟友会商",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "declined",
+              "kind": 13,
+              "subject": 4,
+              "amount": -3
+            },
+            {
+              "resultCode": "declined",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "谢绝了盟友的会商邀请"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

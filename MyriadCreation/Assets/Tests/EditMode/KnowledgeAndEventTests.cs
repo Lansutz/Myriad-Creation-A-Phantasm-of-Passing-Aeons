@@ -535,5 +535,25 @@ namespace MyriadCreation.Tests.EditMode
             Assert.Greater(evaluation.targetPreviews[0].preview.successProbability,
                 evaluation.targetPreviews[1].preview.successProbability, "逐目标预览列表按目标保留各自概率");
         }
+
+        [Test]
+        public void AllyCondition_RequiresAlliedRealmAndTargetPolicyIsAllyRuler()
+        {
+            Assert.AreEqual(10, (int)EventTargetPolicy.AllyRuler);
+            Assert.AreEqual(24, (int)EventConditionKind.TargetRealmAllied);
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1 };
+            var allied = new EventRealmFacts { realmId = 2, isAlliedWithActor = true };
+            var neutral = new EventRealmFacts { realmId = 2, isAlliedWithActor = false };
+            var condition = new EventConditionDefinition
+            {
+                kind = EventConditionKind.TargetRealmAllied,
+                subject = EventConditionSubject.TargetRealm
+            };
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, allied));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, neutral));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
+        }
     }
 }
