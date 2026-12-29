@@ -613,6 +613,21 @@ namespace MyriadCreation.Simulation.WorldState
             {
                 if (definition.options[i] != null) options.Add(definition.options[i].ToChoiceOption());
             }
+            EventOptionDefinition optionDefinition = definition.FindOption(optionId);
+            if (optionDefinition != null && optionDefinition.perTargetResolution)
+            {
+                List<int> targetCharacters = pending.targetCharacterIds != null && pending.targetCharacterIds.Count > 0
+                    ? new List<int>(pending.targetCharacterIds)
+                    : new List<int> { pending.targetCharacterId };
+                List<TabletopChoiceResolutionResult> choices = new List<TabletopChoiceResolutionResult>(targetCharacters.Count);
+                for (int t = 0; t < targetCharacters.Count; t++)
+                {
+                    // 每个目标使用独立 choiceId（t 后缀）派生独立 RNG，保证同一事件内各目标检定互相独立且可复现。
+                    choices.Add(PlanChecks.ResolveChoice(pending.actorCharacterId, targetCharacters[t], options, optionId,
+                        "event." + pending.instanceId + ".t" + t, choiceIndex));
+                }
+                return FinalizePerTargetChoiceEvent(pending, choices);
+            }
             TabletopChoiceResolutionResult choice = PlanChecks.ResolveChoice(
                 pending.actorCharacterId, pending.targetCharacterId, options, optionId, "event." + pending.instanceId, choiceIndex);
             return FinalizeChoiceEvent(pending, choice);
@@ -635,6 +650,15 @@ namespace MyriadCreation.Simulation.WorldState
             }
             TabletopChoiceResolutionResult choice = PlanChecks.ResolveChoiceByAi(
                 pending.actorCharacterId, pending.targetCharacterId, options, "event." + pending.instanceId, choiceIndex);
+            if (choice != null && choice.isResolved)
+            {
+                EventOptionDefinition chosenOption = definition.FindOption(choice.optionId);
+                if (chosenOption != null && chosenOption.perTargetResolution)
+                {
+                    // AI 已按可见/可用与权重选出选项；逐目标选项再对每个目标独立结算一次（复用玩家同一路径）。
+                    return ResolvePendingChoiceEvent(instanceId, choice.optionId, choiceIndex);
+                }
+            }
             return FinalizeChoiceEvent(pending, choice);
         }
 
@@ -647,6 +671,53 @@ namespace MyriadCreation.Simulation.WorldState
                 ApplyChoiceEventEffects(outcome);
             }
             return outcome;
+        }
+
+        private EventResolutionOutcome FinalizePerTargetChoiceEvent(PendingChoiceEvent pending, List<TabletopChoiceResolutionResult> choices)
+        {
+            int absoluteDay = OfficeSystem.AbsoluteDay(currentYear, currentDay);
+            EventResolutionOutcome outcome = ChoiceEvents.ResolvePerTarget(pending.instanceId, choices, absoluteDay);
+            if (outcome.isResolved)
+            {
+                ApplyPerTargetChoiceEventEffects(outcome);
+            }
+            return outcome;
+        }
+
+        /// <summary>
+        /// 逐目标独立检定的效果执行：顶层 outcome.effects（Actor/Realm/Chronicle/ScheduleEvent 等全局效果）只执行一次，
+        /// 每个目标结果中收集的 Target/TargetRealm/AllTargets 效果只作用于该目标（其人物与其政权）。
+        /// </summary>
+        private void ApplyPerTargetChoiceEventEffects(EventResolutionOutcome outcome)
+        {
+            if (outcome == null) return;
+            CharacterData actor = _characterManager?.GetCharacter(outcome.actorCharacterId);
+            if (outcome.effects != null)
+            {
+                for (int i = 0; i < outcome.effects.Count; i++)
+                {
+                    EventEffectDefinition effect = outcome.effects[i];
+                    if (effect == null) continue;
+                    CharacterData primaryTarget = outcome.targetCharacterId >= 0 ? _characterManager?.GetCharacter(outcome.targetCharacterId) : null;
+                    ApplySingleChoiceEventEffect(outcome, effect, actor, primaryTarget, outcome.targetRealmId, effect.subject);
+                }
+            }
+            if (outcome.targetOutcomes == null) return;
+            for (int t = 0; t < outcome.targetOutcomes.Count; t++)
+            {
+                EventTargetResolutionOutcome targetOutcome = outcome.targetOutcomes[t];
+                if (targetOutcome == null || targetOutcome.effects == null) continue;
+                CharacterData target = targetOutcome.targetCharacterId >= 0 ? _characterManager?.GetCharacter(targetOutcome.targetCharacterId) : null;
+                for (int i = 0; i < targetOutcome.effects.Count; i++)
+                {
+                    EventEffectDefinition effect = targetOutcome.effects[i];
+                    if (effect == null) continue;
+                    EventEffectSubject subjectKind = effect.subject == EventEffectSubject.AllTargets
+                        ? (IsRealmScopedChoiceEffect(effect.kind) ? EventEffectSubject.TargetRealm : EventEffectSubject.Target)
+                        : effect.subject;
+                    ApplySingleChoiceEventEffect(outcome, effect, actor, target, targetOutcome.targetRealmId, subjectKind);
+                }
+            }
         }
 
         private void ApplyChoiceEventEffects(EventResolutionOutcome outcome)

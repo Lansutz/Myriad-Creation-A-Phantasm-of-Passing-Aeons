@@ -125,6 +125,14 @@
 - 内容：`diplomacy.border_incident` 增 `MemoryFlagAbsent(border_incident_settled)` 与 `joint_patrol` 成功写入 420 日限时旗标。
 - 验收：v52 Debug/Release `TIMED_FLAG_EVENT_CHECK_OK assertions=210 wiring=26`；v46–v51 仍通过；v33–v52 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。每目标分别检定、多国组织、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D225 选项逐目标独立检定（2026-12-28）
+
+- `EventOptionDefinition.perTargetResolution`（默认 false，校验要求 `targetPolicy != None`）；新增 `EventTargetResolutionOutcome`，`EventResolutionOutcome` 增 `perTargetResolution/targetOutcomes`。
+- `EventDirector.ResolvePerTarget(instanceId, choices, day)`：目标取待决清单（空回退主目标）；校验数量一致、全部已结算、同一逐目标选项（`target_choice_count_mismatch/choice_not_resolved/option_not_found/option_not_per_target/option_mismatch`），失败保留待决；成功顶层镜像首目标，顶层 `effects` 仅收按首目标结果匹配的全局效果（`Chronicle/ScheduleEvent/Actor/Realm`），每目标 `effects` 收自身结果匹配的目标类效果；`MatchesResultCode` 支持空/`*`/相等。
+- 世界层：玩家路径逐目标调用 `ResolveChoice(..., "event."+instanceId+".t"+t, choiceIndex)` 生成独立确定性检定后 `FinalizePerTargetChoiceEvent`；AI 选中逐目标选项后复用玩家路径；`ApplyPerTargetChoiceEventEffects` 先执行一次全局效果，再逐目标执行目标效果（`AllTargets` 按 `IsRealmScopedChoiceEffect` 映射 `TargetRealm/Target`）。
+- 内容：`diplomacy.regional_consultation` 的 `draft_pact` 启用 `perTargetResolution`。
+- 验收：v53 Debug/Release `PER_TARGET_EVENT_CHECK_OK assertions=232 wiring=29`；v46–v52 仍通过；v33–v53 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。选项预览仍只按主目标一组概率；多国组织事件、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

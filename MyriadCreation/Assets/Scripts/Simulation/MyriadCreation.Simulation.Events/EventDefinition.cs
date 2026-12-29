@@ -156,6 +156,8 @@ namespace MyriadCreation.Simulation.Events
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
         public int winsNeeded = 2;
+        /// <summary>true 时对该事件选中的每个目标分别进行一次独立检定/拼点，并按各自结果分别施加目标类效果。</summary>
+        public bool perTargetResolution;
         public string deterministicResultCode = string.Empty;
         public string deterministicResultSummary = string.Empty;
         public List<TabletopChoiceRequirement> requirements = new List<TabletopChoiceRequirement>();
@@ -276,6 +278,11 @@ namespace MyriadCreation.Simulation.Events
                 if (option.winsNeeded < 1)
                 {
                     error = "event " + id + " option " + option.optionId + " winsNeeded must be >= 1";
+                    return false;
+                }
+                if (option.perTargetResolution && targetPolicy == EventTargetPolicy.None)
+                {
+                    error = "event " + id + " option " + option.optionId + " perTargetResolution requires a target policy";
                     return false;
                 }
                 if (option.effects != null)

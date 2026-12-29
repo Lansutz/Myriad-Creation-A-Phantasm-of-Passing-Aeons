@@ -412,5 +412,86 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(1, restored.ExpireMemoryFlags(26), "恢复后到期次日清理");
             Assert.IsTrue(restored.HasMemoryFlag(1, -1, "permanent_flag"));
         }
+
+        [Test]
+        public void PerTargetResolution_AllocatesGlobalAndTargetEffectsByResult()
+        {
+            var noTargetOption = new EventOptionDefinition { optionId = "x", perTargetResolution = true };
+            var invalidDef = new EventDefinition
+            {
+                id = "editmode.bad_per_target", weight = 1, targetPolicy = EventTargetPolicy.None,
+                options = new List<EventOptionDefinition> { noTargetOption }
+            };
+            Assert.IsFalse(invalidDef.Validate(out string error) && error.Contains("perTargetResolution"));
+
+            var def = new EventDefinition
+            {
+                id = "editmode.per_target", weight = 5, targetPolicy = EventTargetPolicy.NeighborRuler, maxTargets = 2,
+                conditions = new List<EventConditionDefinition> { new EventConditionDefinition { kind = EventConditionKind.TargetExists } },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "pact", label = "立约", resolution = TabletopChoiceResolution.SingleCheck,
+                        difficulty = 20, perTargetResolution = true,
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "success" },
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Failure, resultCode = "failure" }
+                        },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "success", kind = EventEffectKind.Prestige, subject = EventEffectSubject.Actor, amount = 2f },
+                            new EventEffectDefinition { resultCode = "success", kind = EventEffectKind.Chronicle, subject = EventEffectSubject.Realm, detail = "pact_signed" },
+                            new EventEffectDefinition { resultCode = "success", kind = EventEffectKind.DiplomacyRelation, subject = EventEffectSubject.AllTargets, amount = 5f },
+                            new EventEffectDefinition { resultCode = "failure", kind = EventEffectKind.Stress, subject = EventEffectSubject.Target, amount = 3f },
+                            new EventEffectDefinition { resultCode = "*", kind = EventEffectKind.Gold, subject = EventEffectSubject.Target, amount = 1f }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out error), error);
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(def, out error), error);
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var realm = new EventRealmFacts { realmId = 1 };
+            var targets = new List<EventActorFacts>
+            {
+                new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true },
+                new EventActorFacts { characterId = 3, realmId = 3, isAlive = true, isRuler = true }
+            };
+            var targetRealms = new List<EventRealmFacts>
+            {
+                new EventRealmFacts { realmId = 2 }, new EventRealmFacts { realmId = 3 }
+            };
+            var pending = director.TryEnqueueMulti(def, 1, actor, targets, realm, 10, targetRealms);
+            Assert.IsNotNull(pending);
+
+            var mismatch = director.ResolvePerTarget(pending.instanceId, new List<TabletopChoiceResolutionResult>
+            {
+                new TabletopChoiceResolutionResult { isResolved = true, optionId = "pact", resultCode = "success" }
+            }, 10);
+            Assert.IsFalse(mismatch.isResolved);
+            Assert.AreEqual("target_choice_count_mismatch", mismatch.errorCode);
+            Assert.AreEqual(1, director.PendingCount, "校验失败不改变待决队列");
+
+            var outcome = director.ResolvePerTarget(pending.instanceId, new List<TabletopChoiceResolutionResult>
+            {
+                new TabletopChoiceResolutionResult { isResolved = true, optionId = "pact", resultCode = "success", outcome = TabletopOutcome.Success },
+                new TabletopChoiceResolutionResult { isResolved = true, optionId = "pact", resultCode = "failure", outcome = TabletopOutcome.Failure }
+            }, 10);
+            Assert.IsTrue(outcome.isResolved && outcome.perTargetResolution && outcome.optionId == "pact", "逐目标结算成功");
+            Assert.AreEqual(0, director.PendingCount);
+            Assert.AreEqual("success", outcome.resultCode, "顶层结果镜像首个目标");
+            Assert.AreEqual(2, outcome.effects.Count, "全局效果只收一次（Prestige+Chronicle）");
+            Assert.AreEqual(2, outcome.targetOutcomes.Count);
+            Assert.AreEqual(2, outcome.targetOutcomes[0].targetCharacterId);
+            Assert.AreEqual(2, outcome.targetOutcomes[0].targetRealmId);
+            Assert.AreEqual(2, outcome.targetOutcomes[0].effects.Count, "目标0：关系成功效果 + 通配金币");
+            Assert.AreEqual(3, outcome.targetOutcomes[1].targetCharacterId);
+            Assert.AreEqual(2, outcome.targetOutcomes[1].effects.Count, "目标1：失败压力效果 + 通配金币");
+            Assert.AreEqual(EventEffectKind.DiplomacyRelation, outcome.targetOutcomes[0].effects[0].kind);
+            Assert.AreEqual(EventEffectKind.Stress, outcome.targetOutcomes[1].effects[0].kind);
+        }
     }
 }

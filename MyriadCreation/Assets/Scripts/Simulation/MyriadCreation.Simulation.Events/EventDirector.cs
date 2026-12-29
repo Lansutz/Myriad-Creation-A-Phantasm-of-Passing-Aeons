@@ -260,6 +260,17 @@ namespace MyriadCreation.Simulation.Events
         public List<EventHistoryRecord> history = new List<EventHistoryRecord>();
     }
 
+    /// <summary>逐目标独立检定结果：每个目标拥有自己的结果码/结果档位与目标类效果清单。</summary>
+    [Serializable]
+    public sealed class EventTargetResolutionOutcome
+    {
+        public int targetCharacterId = -1;
+        public int targetRealmId = -1;
+        public string resultCode = string.Empty;
+        public TabletopOutcome outcome;
+        public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
+    }
+
     public sealed class EventResolutionOutcome
     {
         public bool isResolved;
@@ -275,6 +286,10 @@ namespace MyriadCreation.Simulation.Events
         public int targetRealmId = -1;
         public List<int> targetCharacterIds = new List<int>();
         public List<int> targetRealmIds = new List<int>();
+        /// <summary>true 时表示选项按逐目标独立检定结算（每个目标的结果见 targetOutcomes）。</summary>
+        public bool perTargetResolution;
+        /// <summary>逐目标独立检定的每目标结果；顶层 resultCode/outcome 镜像首个目标，effects 仅含全局效果（Actor/Realm/Chronicle/ScheduleEvent）。</summary>
+        public List<EventTargetResolutionOutcome> targetOutcomes = new List<EventTargetResolutionOutcome>();
         public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
     }
 
@@ -609,6 +624,153 @@ namespace MyriadCreation.Simulation.Events
         /// expiresDay &gt; 0 为限时旗标（day &gt; expiresDay 后由 ExpireMemoryFlags 清理）；0 为永久。
         /// 已存在同一键时覆盖其到期日并返回 false（保持旧 HashSet.Add 的重复写入语义）。
         /// </summary>
+        /// <summary>
+        /// 逐目标独立检定的收尾：为每个目标提供一份已结算的选项结果（与待决事件目标清单按下标对应），
+        /// 每目标按自己的 resultCode 收集目标类效果（subject=Target/TargetRealm/AllTargets，排除 Chronicle/ScheduleEvent 与 Actor/Realm 全局效果），
+        /// 全局效果只按首个目标的结果收集一次到顶层 outcome.effects。任一目标结果无效时不改动待决队列。
+        /// </summary>
+        public EventResolutionOutcome ResolvePerTarget(string instanceId, IList<TabletopChoiceResolutionResult> choices, int day)
+        {
+            EventResolutionOutcome outcome = new EventResolutionOutcome { instanceId = instanceId ?? string.Empty, perTargetResolution = true };
+            int pendingIndex = FindPendingIndex(instanceId);
+            if (pendingIndex < 0)
+            {
+                outcome.errorCode = "instance_not_found";
+                return outcome;
+            }
+            PendingChoiceEvent pending = _pending[pendingIndex];
+            outcome.realmId = pending.realmId;
+            outcome.actorCharacterId = pending.actorCharacterId;
+            outcome.targetCharacterId = pending.targetCharacterId;
+            outcome.targetRealmId = pending.targetRealmId;
+            if (pending.targetCharacterIds != null) outcome.targetCharacterIds.AddRange(pending.targetCharacterIds);
+            if (pending.targetRealmIds != null) outcome.targetRealmIds.AddRange(pending.targetRealmIds);
+            outcome.eventId = pending.eventId;
+            if (!_definitions.TryGetValue(pending.eventId, out EventDefinition definition))
+            {
+                outcome.errorCode = "event_definition_missing";
+                return outcome;
+            }
+            List<int> targetIds = pending.targetCharacterIds != null && pending.targetCharacterIds.Count > 0
+                ? new List<int>(pending.targetCharacterIds)
+                : new List<int> { pending.targetCharacterId };
+            List<int> targetRealmIds = pending.targetRealmIds != null && pending.targetRealmIds.Count > 0
+                ? new List<int>(pending.targetRealmIds)
+                : new List<int> { pending.targetRealmId };
+            if (choices == null || choices.Count != targetIds.Count)
+            {
+                outcome.errorCode = "target_choice_count_mismatch";
+                return outcome;
+            }
+            TabletopChoiceResolutionResult primaryChoice = choices[0];
+            if (primaryChoice == null || !primaryChoice.isResolved)
+            {
+                outcome.errorCode = "choice_not_resolved";
+                return outcome;
+            }
+            EventOptionDefinition option = definition.FindOption(primaryChoice.optionId);
+            if (option == null)
+            {
+                outcome.errorCode = "option_not_found";
+                return outcome;
+            }
+            if (!option.perTargetResolution)
+            {
+                outcome.errorCode = "option_not_per_target";
+                return outcome;
+            }
+            for (int i = 0; i < choices.Count; i++)
+            {
+                TabletopChoiceResolutionResult choice = choices[i];
+                if (choice == null || !choice.isResolved)
+                {
+                    outcome.errorCode = "choice_not_resolved";
+                    return outcome;
+                }
+                if (choice.optionId != primaryChoice.optionId)
+                {
+                    outcome.errorCode = "option_mismatch";
+                    return outcome;
+                }
+            }
+
+            outcome.isResolved = true;
+            outcome.optionId = primaryChoice.optionId;
+            outcome.resultCode = primaryChoice.resultCode ?? string.Empty;
+            outcome.outcome = primaryChoice.outcome;
+            _pending.RemoveAt(pendingIndex);
+            _cooldowns[CooldownKey(definition.id, pending.realmId, pending.actorCharacterId)] = new EventCooldownRecord
+            {
+                eventId = definition.id,
+                realmId = pending.realmId,
+                actorCharacterId = pending.actorCharacterId,
+                resolvedDay = day
+            };
+            if (definition.oncePerRealm) _onceRealm.Add(OnceRealmKey(definition.id, pending.realmId));
+            if (definition.oncePerCharacter) _onceCharacter.Add(OnceCharacterKey(definition.id, pending.realmId, pending.actorCharacterId));
+
+            if (option.effects != null)
+            {
+                for (int i = 0; i < option.effects.Count; i++)
+                {
+                    EventEffectDefinition effect = option.effects[i];
+                    if (effect == null || !MatchesResultCode(effect, outcome.resultCode)) continue;
+                    if (IsGlobalEventEffect(effect)) outcome.effects.Add(effect);
+                }
+            }
+            for (int t = 0; t < choices.Count; t++)
+            {
+                TabletopChoiceResolutionResult choice = choices[t];
+                int targetRealmId = t < targetRealmIds.Count ? targetRealmIds[t] : pending.targetRealmId;
+                EventTargetResolutionOutcome targetOutcome = new EventTargetResolutionOutcome
+                {
+                    targetCharacterId = targetIds[t],
+                    targetRealmId = targetRealmId,
+                    resultCode = choice.resultCode ?? string.Empty,
+                    outcome = choice.outcome
+                };
+                if (option.effects != null)
+                {
+                    for (int i = 0; i < option.effects.Count; i++)
+                    {
+                        EventEffectDefinition effect = option.effects[i];
+                        if (effect == null || !MatchesResultCode(effect, targetOutcome.resultCode)) continue;
+                        if (!IsGlobalEventEffect(effect)) targetOutcome.effects.Add(effect);
+                    }
+                }
+                outcome.targetOutcomes.Add(targetOutcome);
+            }
+            _history.Add(new EventHistoryRecord
+            {
+                instanceId = pending.instanceId,
+                eventId = definition.id,
+                realmId = pending.realmId,
+                actorCharacterId = pending.actorCharacterId,
+                targetCharacterId = pending.targetCharacterId,
+                optionId = outcome.optionId,
+                resultCode = outcome.resultCode,
+                resolvedDay = day
+            });
+            if (MaxHistory > 0 && _history.Count > MaxHistory)
+            {
+                _history.RemoveRange(0, _history.Count - MaxHistory);
+            }
+            return outcome;
+        }
+
+        private static bool MatchesResultCode(EventEffectDefinition effect, string resultCode)
+        {
+            return effect != null && (string.IsNullOrEmpty(effect.resultCode) || effect.resultCode == "*"
+                || effect.resultCode == (resultCode ?? string.Empty));
+        }
+
+        private static bool IsGlobalEventEffect(EventEffectDefinition effect)
+        {
+            if (effect == null) return true;
+            if (effect.kind == EventEffectKind.Chronicle || effect.kind == EventEffectKind.ScheduleEvent) return true;
+            return effect.subject == EventEffectSubject.Actor || effect.subject == EventEffectSubject.Realm;
+        }
+
         public bool SetMemoryFlag(int realmId, int characterId, string flag, int expiresDay = 0)
         {
             if (realmId < 0 || string.IsNullOrEmpty(flag)) return false;
