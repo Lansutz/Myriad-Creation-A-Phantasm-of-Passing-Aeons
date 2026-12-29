@@ -596,7 +596,35 @@ namespace MyriadCreation.Simulation.WorldState
             PendingChoiceEvent pending = ChoiceEvents.FindPending(instanceId);
             if (pending == null) return new List<TabletopChoiceEvaluation>();
             List<TabletopChoiceOption> options = GetPendingChoiceOptions(instanceId);
-            return PlanChecks.EvaluateChoices(pending.actorCharacterId, pending.targetCharacterId, options);
+            List<TabletopChoiceEvaluation> evaluations = PlanChecks.EvaluateChoices(pending.actorCharacterId, pending.targetCharacterId, options);
+            if (!ChoiceEvents.TryGetDefinition(pending.eventId, out EventDefinition definition)) return evaluations;
+            List<int> targetCharacters = pending.targetCharacterIds != null && pending.targetCharacterIds.Count > 0
+                ? new List<int>(pending.targetCharacterIds)
+                : new List<int> { pending.targetCharacterId };
+            List<int> targetRealms = pending.targetRealmIds != null && pending.targetRealmIds.Count > 0
+                ? new List<int>(pending.targetRealmIds)
+                : new List<int> { pending.targetRealmId };
+            for (int i = 0; i < definition.options.Count; i++)
+            {
+                EventOptionDefinition option = definition.options[i];
+                if (option == null) continue;
+                TabletopChoiceEvaluation evaluation = null;
+                for (int e = 0; e < evaluations.Count; e++)
+                {
+                    if (evaluations[e] != null && evaluations[e].optionId == option.optionId)
+                    {
+                        evaluation = evaluations[e];
+                        break;
+                    }
+                }
+                if (evaluation == null) continue;
+                evaluation.perTargetResolution = option.perTargetResolution;
+                if (!option.perTargetResolution) continue;
+                // 顶层 preview 仍按主目标展示，兼容旧 UI；逐目标选项额外为每个目标单独评估概率与可用性。
+                evaluation.targetPreviews = PlanChecks.EvaluateChoiceForTargets(pending.actorCharacterId, targetCharacters,
+                    targetRealms, options, option.optionId);
+            }
+            return evaluations;
         }
 
         public EventResolutionOutcome ResolvePendingChoiceEvent(string instanceId, string optionId, int choiceIndex = 0)

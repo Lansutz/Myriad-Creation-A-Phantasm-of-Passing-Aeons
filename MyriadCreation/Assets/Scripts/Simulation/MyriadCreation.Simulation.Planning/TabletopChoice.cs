@@ -148,6 +148,19 @@ namespace MyriadCreation.Simulation.Planning
         public TabletopContestProbabilityResult contestProbabilities;
     }
 
+    /// <summary>逐目标选项的单目标预览（D226）：每个目标各自的可用性、AI 权重与检定/胜率概率。</summary>
+    [Serializable]
+    public sealed class TabletopChoiceTargetEvaluation
+    {
+        public int targetCharacterId = -1;
+        public int targetRealmId = -1;
+        public bool isVisible = true;
+        public bool isEnabled = true;
+        public string disabledReason = string.Empty;
+        public int effectiveAiWeight;
+        public TabletopChoicePreview preview;
+    }
+
     [Serializable]
     public sealed class TabletopChoiceEvaluation
     {
@@ -160,6 +173,10 @@ namespace MyriadCreation.Simulation.Planning
         public string disabledReason = string.Empty;
         public int effectiveAiWeight;
         public TabletopChoicePreview preview;
+        /// <summary>true 时选项按逐目标独立检定结算；顶层 preview 仅按主目标展示，每个目标的预览见 targetPreviews。</summary>
+        public bool perTargetResolution;
+        /// <summary>逐目标选项的每目标评估；非逐目标选项为空列表。</summary>
+        public List<TabletopChoiceTargetEvaluation> targetPreviews = new List<TabletopChoiceTargetEvaluation>();
     }
 
     [Serializable]

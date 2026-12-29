@@ -133,6 +133,13 @@
 - 内容：`diplomacy.regional_consultation` 的 `draft_pact` 启用 `perTargetResolution`。
 - 验收：v53 Debug/Release `PER_TARGET_EVENT_CHECK_OK assertions=232 wiring=29`；v46–v52 仍通过；v33–v53 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。选项预览仍只按主目标一组概率；多国组织事件、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D226 逐目标选项预览（2026-12-28）
+
+- 新增 `TabletopChoiceTargetEvaluation`（目标人物/目标政权/isVisible/isEnabled/disabledReason/effectiveAiWeight/preview）；`TabletopChoiceEvaluation` 增 `perTargetResolution` 与 `targetPreviews`（默认 false/空）。
+- `PlanCheckSystem.EvaluateChoiceForTargets(actorId, targetIds, targetRealmIds, options, optionId)`：逐目标调用 `EvaluateChoices` 取同一选项评估，目标政权同下标配对，空列表返回空，未知选项标 `option_not_found`。
+- `GameWorld.EvaluatePendingChoiceEventOptions` 对逐目标选项按 `optionId` 对齐填充 `targetPreviews`（目标清单取待决实例 `targetCharacterIds/targetRealmIds`，空回退主目标）；`GetPendingChoiceEventInbox` 的选项自动携带逐目标预览。
+- 验收：v54 Debug/Release `PER_TARGET_PREVIEW_CHECK_OK assertions=57 wiring=8`；v45 仍 `47/4`；v33–v54 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。逐目标 AI 选择仍按主目标预览；UI 控件、多国组织事件、真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

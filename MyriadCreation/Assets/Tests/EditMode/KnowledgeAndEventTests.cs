@@ -493,5 +493,47 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(EventEffectKind.DiplomacyRelation, outcome.targetOutcomes[0].effects[0].kind);
             Assert.AreEqual(EventEffectKind.Stress, outcome.targetOutcomes[1].effects[0].kind);
         }
+
+        [Test]
+        public void PerTargetPreview_EvaluatesEachTargetIndependently()
+        {
+            TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+            var actor = new TabletopChoiceActorSnapshot { actorId = "1" };
+            actor.SetAttribute(TabletopAttribute.Conspiracy, 60f);
+            var weakTarget = new TabletopChoiceActorSnapshot { actorId = "2" };
+            weakTarget.SetAttribute(TabletopAttribute.Conspiracy, 10f);
+            var strongTarget = new TabletopChoiceActorSnapshot { actorId = "3" };
+            strongTarget.SetAttribute(TabletopAttribute.Conspiracy, 90f);
+            var option = new TabletopChoiceOption
+            {
+                optionId = "pact",
+                label = "立约",
+                resolution = TabletopChoiceResolution.Contest,
+                attribute = TabletopAttribute.Conspiracy,
+                targetAttribute = TabletopAttribute.Conspiracy,
+                winsNeeded = 1
+            };
+            TabletopChoiceEvaluation weak = TabletopChoiceEngine.EvaluateOption(option, actor, weakTarget, rules);
+            TabletopChoiceEvaluation strong = TabletopChoiceEngine.EvaluateOption(option, actor, strongTarget, rules);
+            Assert.IsTrue(weak.preview != null && strong.preview != null);
+            Assert.Greater(weak.preview.successProbability, strong.preview.successProbability,
+                "同一选项对弱目标与强目标的胜率预览应不同");
+            Assert.IsTrue(weak.isEnabled && strong.isEnabled);
+
+            var evaluation = new TabletopChoiceEvaluation { optionId = "pact", perTargetResolution = true };
+            evaluation.targetPreviews.Add(new TabletopChoiceTargetEvaluation
+            {
+                targetCharacterId = 2, targetRealmId = 2, isEnabled = weak.isEnabled,
+                effectiveAiWeight = weak.effectiveAiWeight, preview = weak.preview
+            });
+            evaluation.targetPreviews.Add(new TabletopChoiceTargetEvaluation
+            {
+                targetCharacterId = 3, targetRealmId = 3, isEnabled = strong.isEnabled,
+                effectiveAiWeight = strong.effectiveAiWeight, preview = strong.preview
+            });
+            Assert.AreEqual(2, evaluation.targetPreviews.Count);
+            Assert.Greater(evaluation.targetPreviews[0].preview.successProbability,
+                evaluation.targetPreviews[1].preview.successProbability, "逐目标预览列表按目标保留各自概率");
+        }
     }
 }

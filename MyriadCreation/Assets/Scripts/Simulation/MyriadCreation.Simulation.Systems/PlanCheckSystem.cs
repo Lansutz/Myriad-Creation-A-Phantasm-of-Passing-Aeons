@@ -161,6 +161,53 @@ namespace MyriadCreation.Simulation.Systems
             return TabletopChoiceEngine.EvaluateOptions(options, actor, target, Rules);
         }
 
+        /// <summary>
+        /// 逐目标选项预览（D226）：对同一选项在每个目标下分别评估可见性/禁用原因/AI 权重与选择前概率。
+        /// 世界层只在选项标记 perTargetResolution 时调用；目标列表与目标政权列表按同下标配对（缺省 -1）。
+        /// </summary>
+        public List<TabletopChoiceTargetEvaluation> EvaluateChoiceForTargets(int actorId, IReadOnlyList<int> targetIds,
+            IReadOnlyList<int> targetRealmIds, IReadOnlyList<TabletopChoiceOption> options, string optionId)
+        {
+            List<TabletopChoiceTargetEvaluation> result = new List<TabletopChoiceTargetEvaluation>();
+            if (targetIds == null || targetIds.Count == 0) return result;
+            for (int t = 0; t < targetIds.Count; t++)
+            {
+                int targetCharacterId = targetIds[t];
+                int targetRealmId = targetRealmIds != null && t < targetRealmIds.Count ? targetRealmIds[t] : -1;
+                var targetEvaluation = new TabletopChoiceTargetEvaluation
+                {
+                    targetCharacterId = targetCharacterId,
+                    targetRealmId = targetRealmId
+                };
+                List<TabletopChoiceEvaluation> evaluations = EvaluateChoices(actorId, targetCharacterId, options);
+                TabletopChoiceEvaluation match = null;
+                for (int i = 0; i < evaluations.Count; i++)
+                {
+                    if (evaluations[i] != null && evaluations[i].optionId == (optionId ?? string.Empty))
+                    {
+                        match = evaluations[i];
+                        break;
+                    }
+                }
+                if (match == null)
+                {
+                    targetEvaluation.isVisible = false;
+                    targetEvaluation.isEnabled = false;
+                    targetEvaluation.disabledReason = "option_not_found";
+                }
+                else
+                {
+                    targetEvaluation.isVisible = match.isVisible;
+                    targetEvaluation.isEnabled = match.isEnabled;
+                    targetEvaluation.disabledReason = match.disabledReason ?? string.Empty;
+                    targetEvaluation.effectiveAiWeight = match.effectiveAiWeight;
+                    targetEvaluation.preview = match.preview;
+                }
+                result.Add(targetEvaluation);
+            }
+            return result;
+        }
+
         public TabletopChoiceResolutionResult ResolveChoice(int actorId, int targetId, IReadOnlyList<TabletopChoiceOption> options,
             string optionId, string choiceId, int checkIndex = 0)
         {
