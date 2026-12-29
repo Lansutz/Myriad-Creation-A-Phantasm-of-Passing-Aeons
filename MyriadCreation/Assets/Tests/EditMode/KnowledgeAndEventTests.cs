@@ -246,5 +246,79 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(EventEffectKind.DiplomacyRelation, (EventEffectKind)12);
             Assert.AreEqual(EventEffectKind.DiplomacyTrust, (EventEffectKind)13);
         }
+
+        [Test]
+        public void MultiTargetEvent_ClampsDeduplicatesAndPersistsTargets()
+        {
+            var def = new EventDefinition
+            {
+                id = "editmode.multi",
+                weight = 5,
+                targetPolicy = EventTargetPolicy.ForeignRuler,
+                maxTargets = 3,
+                conditions = new List<EventConditionDefinition> { new EventConditionDefinition { kind = EventConditionKind.TargetExists } },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ok", label = "确定",
+                        resolution = TabletopChoiceResolution.Deterministic,
+                        deterministicResultCode = "ok_result",
+                        outcomes = new List<TabletopChoiceBranch>
+                        {
+                            new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok_result" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+            var bad = new EventDefinition { id = "editmode.bad_multi", weight = 1, maxTargets = 9 };
+            Assert.IsFalse(bad.Validate(out error) && error.Contains("maxTargets"));
+            var legacy = new EventDefinition { id = "editmode.legacy", weight = 1, maxTargets = 0 };
+            Assert.IsTrue(legacy.Validate(out error), "旧内容未写 maxTargets 时按 0 兼容单目标");
+
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var realm = new EventRealmFacts { realmId = 1 };
+            var targets = new List<EventActorFacts>
+            {
+                new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true },
+                new EventActorFacts { characterId = 3, realmId = 3, isAlive = true, isRuler = true },
+                new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true },
+                new EventActorFacts { characterId = 4, realmId = 4, isAlive = true, isRuler = true },
+                new EventActorFacts { characterId = 5, realmId = 5, isAlive = false, isRuler = true },
+                new EventActorFacts { characterId = 6, realmId = 6, isAlive = true, isRuler = true }
+            };
+            var targetRealms = new List<EventRealmFacts>
+            {
+                new EventRealmFacts { realmId = 2 }, new EventRealmFacts { realmId = 3 },
+                new EventRealmFacts { realmId = 2 }, new EventRealmFacts { realmId = 4 },
+                new EventRealmFacts { realmId = 5 }, new EventRealmFacts { realmId = 6 }
+            };
+            var director = new EventDirector();
+            Assert.IsTrue(director.Register(def, out error), error);
+            var pending = director.TryEnqueueMulti(def, 1, actor, targets, realm, 10, targetRealms);
+            Assert.IsNotNull(pending);
+            Assert.AreEqual(3, pending.targetCharacterIds.Count);
+            Assert.AreEqual(3, pending.targetRealmIds.Count);
+            Assert.AreEqual(2, pending.targetCharacterId);
+            Assert.AreEqual(2, pending.targetRealmId);
+            CollectionAssert.AreEqual(new[] { 2, 3, 4 }, pending.targetCharacterIds.ToArray());
+            CollectionAssert.AreEqual(new[] { 2, 3, 4 }, pending.targetRealmIds.ToArray());
+
+            var data = director.Capture();
+            var restored = new EventDirector();
+            Assert.IsTrue(restored.Register(def, out error), error);
+            restored.Restore(data);
+            PendingChoiceEvent restoredPending = restored.FindPending(pending.instanceId);
+            Assert.IsNotNull(restoredPending);
+            Assert.AreEqual(3, restoredPending.targetCharacterIds.Count);
+            var outcome = restored.Resolve(pending.instanceId, new TabletopChoiceResolutionResult
+            {
+                isResolved = true, optionId = "ok", resultCode = "ok_result"
+            }, 10);
+            Assert.IsTrue(outcome.isResolved);
+            CollectionAssert.AreEqual(new[] { 2, 3, 4 }, outcome.targetCharacterIds.ToArray());
+            Assert.AreEqual(EventEffectSubject.AllTargets, (EventEffectSubject)4);
+        }
     }
 }

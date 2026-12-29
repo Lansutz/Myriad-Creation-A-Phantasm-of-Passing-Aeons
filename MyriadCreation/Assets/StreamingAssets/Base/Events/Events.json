@@ -14,8 +14,12 @@
       "oncePerCharacter": false,
       "priority": 5,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 15 }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        }
       ],
       "options": [
         {
@@ -30,33 +34,174 @@
           "difficulty": 28,
           "situationalModifier": 0,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "failure", "resultSummary": "听讼失当，双方都不服气", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "partial", "resultSummary": "勉强裁断，尚有怨言", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 3, "resultCode": "triumph", "resultSummary": "裁断明快，上下称服", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success_ok", "outcome": 2, "resultCode": "success", "resultSummary": "是非得明，侍从感激", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "failure",
+              "resultSummary": "听讼失当，双方都不服气",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "partial",
+              "resultSummary": "勉强裁断，尚有怨言",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 3,
+              "resultCode": "triumph",
+              "resultSummary": "裁断明快，上下称服",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success_ok",
+              "outcome": 2,
+              "resultCode": "success",
+              "resultSummary": "是非得明，侍从感激",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "failure", "kind": 1, "subject": 0, "amount": 4 },
-            { "resultCode": "failure", "kind": 0, "subject": 0, "amount": 1 },
-            { "resultCode": "failure", "kind": 4, "subject": 0, "amount": -3 },
-            { "resultCode": "failure", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_failed" },
-            { "resultCode": "failure", "kind": 11, "subject": 0, "amount": 20, "detail": "court.petition_rupture" },
-            { "resultCode": "partial", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "partial", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "partial", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "success", "kind": 2, "subject": 0, "amount": 3 },
-            { "resultCode": "success", "kind": 4, "subject": 0, "amount": 6 },
-            { "resultCode": "success", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "success", "kind": 7, "subject": 2, "amount": 0, "detail": "宫廷陈情得到妥善裁断" },
-            { "resultCode": "success", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_settled" },
-            { "resultCode": "success", "kind": 11, "subject": 0, "amount": 45, "detail": "court.petition_aftermath" },
-            { "resultCode": "triumph", "kind": 2, "subject": 0, "amount": 6 },
-            { "resultCode": "triumph", "kind": 4, "subject": 0, "amount": 10 },
-            { "resultCode": "triumph", "kind": 0, "subject": 0, "amount": 1 },
-            { "resultCode": "triumph", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "triumph", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者当廷明断，宫廷传诵" },
-            { "resultCode": "triumph", "kind": 10, "subject": 0, "amount": 0, "detail": "petition_settled" },
-            { "resultCode": "triumph", "kind": 11, "subject": 0, "amount": 45, "detail": "court.petition_aftermath" }
+            {
+              "resultCode": "failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "failure",
+              "kind": 0,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "failure",
+              "kind": 4,
+              "subject": 0,
+              "amount": -3
+            },
+            {
+              "resultCode": "failure",
+              "kind": 10,
+              "subject": 0,
+              "amount": 0,
+              "detail": "petition_failed"
+            },
+            {
+              "resultCode": "failure",
+              "kind": 11,
+              "subject": 0,
+              "amount": 20,
+              "detail": "court.petition_rupture"
+            },
+            {
+              "resultCode": "partial",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "partial",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 6
+            },
+            {
+              "resultCode": "success",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "宫廷陈情得到妥善裁断"
+            },
+            {
+              "resultCode": "success",
+              "kind": 10,
+              "subject": 0,
+              "amount": 0,
+              "detail": "petition_settled"
+            },
+            {
+              "resultCode": "success",
+              "kind": 11,
+              "subject": 0,
+              "amount": 45,
+              "detail": "court.petition_aftermath"
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 2,
+              "subject": 0,
+              "amount": 6
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 4,
+              "subject": 0,
+              "amount": 10
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 0,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "执政者当廷明断，宫廷传诵"
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 10,
+              "subject": 0,
+              "amount": 0,
+              "detail": "petition_settled"
+            },
+            {
+              "resultCode": "triumph",
+              "kind": 11,
+              "subject": 0,
+              "amount": 45,
+              "detail": "court.petition_aftermath"
+            }
           ]
         },
         {
@@ -69,16 +214,49 @@
           "deterministicResultCode": "delegated",
           "deterministicResultSummary": "陈情转交主管官员",
           "requirements": [
-            { "kind": 0, "attribute": 3, "threshold": 60, "hideWhenFailed": false, "failureText": "需要管理至少 60" }
+            {
+              "kind": 0,
+              "attribute": 3,
+              "threshold": 60,
+              "hideWhenFailed": false,
+              "failureText": "需要管理至少 60"
+            }
           ],
           "outcomes": [
-            { "branchId": "delegated", "outcome": 2, "resultCode": "delegated", "resultSummary": "陈情转交主管官员", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "delegated",
+              "outcome": 2,
+              "resultCode": "delegated",
+              "resultSummary": "陈情转交主管官员",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "delegated", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "delegated", "kind": 2, "subject": 0, "amount": 1 },
-            { "resultCode": "delegated", "kind": 4, "subject": 0, "amount": -1 },
-            { "resultCode": "delegated", "kind": 9, "subject": 2, "amount": 1 }
+            {
+              "resultCode": "delegated",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "delegated",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "delegated",
+              "kind": 4,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "delegated",
+              "kind": 9,
+              "subject": 2,
+              "amount": 1
+            }
           ]
         },
         {
@@ -94,21 +272,82 @@
           "targetSkillId": "",
           "winsNeeded": 2,
           "requirements": [
-            { "kind": 0, "attribute": 6, "threshold": 50, "hideWhenFailed": true, "failureText": "需要魅力至少 50" }
+            {
+              "kind": 0,
+              "attribute": 6,
+              "threshold": 50,
+              "hideWhenFailed": true,
+              "failureText": "需要魅力至少 50"
+            }
           ],
           "outcomes": [
-            { "branchId": "won", "outcome": 2, "resultCode": "won", "resultSummary": "对质获胜，众议归附", "effectId": "", "effectAmount": 0 },
-            { "branchId": "lost", "outcome": 0, "resultCode": "lost", "resultSummary": "对质失利，颜面受损", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "won",
+              "outcome": 2,
+              "resultCode": "won",
+              "resultSummary": "对质获胜，众议归附",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "lost",
+              "outcome": 0,
+              "resultCode": "lost",
+              "resultSummary": "对质失利，颜面受损",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "won", "kind": 2, "subject": 0, "amount": 5 },
-            { "resultCode": "won", "kind": 4, "subject": 0, "amount": 8 },
-            { "resultCode": "won", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "won", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "won", "kind": 7, "subject": 2, "amount": 0, "detail": "当廷对质，执政者压服众议" },
-            { "resultCode": "lost", "kind": 1, "subject": 0, "amount": 5 },
-            { "resultCode": "lost", "kind": 0, "subject": 0, "amount": 2 },
-            { "resultCode": "lost", "kind": 4, "subject": 0, "amount": -5 }
+            {
+              "resultCode": "won",
+              "kind": 2,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "won",
+              "kind": 4,
+              "subject": 0,
+              "amount": 8
+            },
+            {
+              "resultCode": "won",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "won",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "won",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "当廷对质，执政者压服众议"
+            },
+            {
+              "resultCode": "lost",
+              "kind": 1,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "lost",
+              "kind": 0,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "lost",
+              "kind": 4,
+              "subject": 0,
+              "amount": -5
+            }
           ]
         },
         {
@@ -121,13 +360,40 @@
           "deterministicResultCode": "dismissed",
           "deterministicResultSummary": "陈情被搁置",
           "outcomes": [
-            { "branchId": "dismissed", "outcome": 2, "resultCode": "dismissed", "resultSummary": "陈情被搁置", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "dismissed",
+              "outcome": 2,
+              "resultCode": "dismissed",
+              "resultSummary": "陈情被搁置",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "dismissed", "kind": 1, "subject": 0, "amount": -2 },
-            { "resultCode": "dismissed", "kind": 0, "subject": 0, "amount": 2 },
-            { "resultCode": "dismissed", "kind": 4, "subject": 0, "amount": -4 },
-            { "resultCode": "dismissed", "kind": 9, "subject": 2, "amount": -1 }
+            {
+              "resultCode": "dismissed",
+              "kind": 1,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "dismissed",
+              "kind": 0,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "dismissed",
+              "kind": 4,
+              "subject": 0,
+              "amount": -4
+            },
+            {
+              "resultCode": "dismissed",
+              "kind": 9,
+              "subject": 2,
+              "amount": -1
+            }
           ]
         }
       ]
@@ -146,8 +412,14 @@
       "oncePerCharacter": false,
       "priority": 8,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 14, "threshold": 150, "negate": true }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 14,
+          "threshold": 150,
+          "negate": true
+        }
       ],
       "options": [
         {
@@ -161,26 +433,126 @@
           "skillId": "",
           "difficulty": 30,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "levy_failure", "resultSummary": "横征暴敛，怨声载道", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "levy_partial", "resultSummary": "勉强征得一部分", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "levy_success", "resultSummary": "税项如期入库", "effectId": "", "effectAmount": 0 },
-            { "branchId": "critical", "outcome": 3, "resultCode": "levy_critical", "resultSummary": "措置得法，府库转危为安", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "levy_failure",
+              "resultSummary": "横征暴敛，怨声载道",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "levy_partial",
+              "resultSummary": "勉强征得一部分",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "levy_success",
+              "resultSummary": "税项如期入库",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "critical",
+              "outcome": 3,
+              "resultCode": "levy_critical",
+              "resultSummary": "措置得法，府库转危为安",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "levy_failure", "kind": 8, "subject": 2, "amount": 40 },
-            { "resultCode": "levy_failure", "kind": 9, "subject": 2, "amount": -8 },
-            { "resultCode": "levy_failure", "kind": 0, "subject": 0, "amount": 4 },
-            { "resultCode": "levy_failure", "kind": 1, "subject": 0, "amount": 4 },
-            { "resultCode": "levy_partial", "kind": 8, "subject": 2, "amount": 70 },
-            { "resultCode": "levy_partial", "kind": 9, "subject": 2, "amount": -5 },
-            { "resultCode": "levy_partial", "kind": 0, "subject": 0, "amount": 2 },
-            { "resultCode": "levy_success", "kind": 8, "subject": 2, "amount": 110 },
-            { "resultCode": "levy_success", "kind": 9, "subject": 2, "amount": -3 },
-            { "resultCode": "levy_success", "kind": 0, "subject": 0, "amount": 1 },
-            { "resultCode": "levy_success", "kind": 7, "subject": 2, "amount": 0, "detail": "临时加征使府库暂渡难关" },
-            { "resultCode": "levy_critical", "kind": 8, "subject": 2, "amount": 150 },
-            { "resultCode": "levy_critical", "kind": 9, "subject": 2, "amount": -1 },
-            { "resultCode": "levy_critical", "kind": 7, "subject": 2, "amount": 0, "detail": "加征措置得法，府库转危为安" }
+            {
+              "resultCode": "levy_failure",
+              "kind": 8,
+              "subject": 2,
+              "amount": 40
+            },
+            {
+              "resultCode": "levy_failure",
+              "kind": 9,
+              "subject": 2,
+              "amount": -8
+            },
+            {
+              "resultCode": "levy_failure",
+              "kind": 0,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "levy_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "levy_partial",
+              "kind": 8,
+              "subject": 2,
+              "amount": 70
+            },
+            {
+              "resultCode": "levy_partial",
+              "kind": 9,
+              "subject": 2,
+              "amount": -5
+            },
+            {
+              "resultCode": "levy_partial",
+              "kind": 0,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "levy_success",
+              "kind": 8,
+              "subject": 2,
+              "amount": 110
+            },
+            {
+              "resultCode": "levy_success",
+              "kind": 9,
+              "subject": 2,
+              "amount": -3
+            },
+            {
+              "resultCode": "levy_success",
+              "kind": 0,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "levy_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "临时加征使府库暂渡难关"
+            },
+            {
+              "resultCode": "levy_critical",
+              "kind": 8,
+              "subject": 2,
+              "amount": 150
+            },
+            {
+              "resultCode": "levy_critical",
+              "kind": 9,
+              "subject": 2,
+              "amount": -1
+            },
+            {
+              "resultCode": "levy_critical",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "加征措置得法，府库转危为安"
+            }
           ]
         },
         {
@@ -194,21 +566,93 @@
           "skillId": "",
           "difficulty": 32,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "borrow_failure", "resultSummary": "筹措无果，威信扫地", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "borrow_partial", "resultSummary": "只借到有限款项", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "borrow_success", "resultSummary": "地方允诺输款", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "borrow_failure",
+              "resultSummary": "筹措无果，威信扫地",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "borrow_partial",
+              "resultSummary": "只借到有限款项",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "borrow_success",
+              "resultSummary": "地方允诺输款",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "borrow_failure", "kind": 8, "subject": 2, "amount": 30 },
-            { "resultCode": "borrow_failure", "kind": 2, "subject": 0, "amount": -3 },
-            { "resultCode": "borrow_failure", "kind": 9, "subject": 2, "amount": -5 },
-            { "resultCode": "borrow_partial", "kind": 8, "subject": 2, "amount": 60 },
-            { "resultCode": "borrow_partial", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "borrow_partial", "kind": 9, "subject": 2, "amount": -2 },
-            { "resultCode": "borrow_success", "kind": 8, "subject": 2, "amount": 95 },
-            { "resultCode": "borrow_success", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "borrow_success", "kind": 9, "subject": 2, "amount": -1 },
-            { "resultCode": "borrow_success", "kind": 7, "subject": 2, "amount": 0, "detail": "政权向官署地方筹得款项" }
+            {
+              "resultCode": "borrow_failure",
+              "kind": 8,
+              "subject": 2,
+              "amount": 30
+            },
+            {
+              "resultCode": "borrow_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -3
+            },
+            {
+              "resultCode": "borrow_failure",
+              "kind": 9,
+              "subject": 2,
+              "amount": -5
+            },
+            {
+              "resultCode": "borrow_partial",
+              "kind": 8,
+              "subject": 2,
+              "amount": 60
+            },
+            {
+              "resultCode": "borrow_partial",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "borrow_partial",
+              "kind": 9,
+              "subject": 2,
+              "amount": -2
+            },
+            {
+              "resultCode": "borrow_success",
+              "kind": 8,
+              "subject": 2,
+              "amount": 95
+            },
+            {
+              "resultCode": "borrow_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "borrow_success",
+              "kind": 9,
+              "subject": 2,
+              "amount": -1
+            },
+            {
+              "resultCode": "borrow_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "政权向官署地方筹得款项"
+            }
           ]
         },
         {
@@ -221,13 +665,40 @@
           "deterministicResultCode": "cut",
           "deterministicResultSummary": "宫廷用度被削减",
           "outcomes": [
-            { "branchId": "cut", "outcome": 2, "resultCode": "cut", "resultSummary": "宫廷用度被削减", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "cut",
+              "outcome": 2,
+              "resultCode": "cut",
+              "resultSummary": "宫廷用度被削减",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "cut", "kind": 8, "subject": 2, "amount": 55 },
-            { "resultCode": "cut", "kind": 2, "subject": 0, "amount": -4 },
-            { "resultCode": "cut", "kind": 1, "subject": 0, "amount": 1 },
-            { "resultCode": "cut", "kind": 9, "subject": 2, "amount": 1 }
+            {
+              "resultCode": "cut",
+              "kind": 8,
+              "subject": 2,
+              "amount": 55
+            },
+            {
+              "resultCode": "cut",
+              "kind": 2,
+              "subject": 0,
+              "amount": -4
+            },
+            {
+              "resultCode": "cut",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "cut",
+              "kind": 9,
+              "subject": 2,
+              "amount": 1
+            }
           ]
         }
       ]
@@ -246,8 +717,15 @@
       "oncePerCharacter": false,
       "priority": 3,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 4, "subject": 1, "skillId": "study", "threshold": 35 }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 4,
+          "subject": 1,
+          "skillId": "study",
+          "threshold": 35
+        }
       ],
       "options": [
         {
@@ -261,20 +739,89 @@
           "skillId": "",
           "difficulty": 30,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "read_failure", "resultSummary": "校阅无所得，反显颜面", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "read_partial", "resultSummary": "略有所得", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "read_success", "resultSummary": "校阅有得，互相引重", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 3, "resultCode": "read_success", "resultSummary": "校阅有得，互相引重", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "read_failure",
+              "resultSummary": "校阅无所得，反显颜面",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "read_partial",
+              "resultSummary": "略有所得",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "read_success",
+              "resultSummary": "校阅有得，互相引重",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 3,
+              "resultCode": "read_success",
+              "resultSummary": "校阅有得，互相引重",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "read_failure", "kind": 1, "subject": 0, "amount": 3 },
-            { "resultCode": "read_failure", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "read_partial", "kind": 2, "subject": 0, "amount": 1 },
-            { "resultCode": "read_partial", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "read_success", "kind": 2, "subject": 0, "amount": 4 },
-            { "resultCode": "read_success", "kind": 4, "subject": 0, "amount": 5 },
-            { "resultCode": "read_success", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "read_success", "kind": 7, "subject": 2, "amount": 0, "detail": "执政者校阅献书，士林传为美谈" }
+            {
+              "resultCode": "read_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "read_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "read_partial",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "read_partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "read_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "read_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "read_success",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "read_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "执政者校阅献书，士林传为美谈"
+            }
           ]
         },
         {
@@ -287,17 +834,55 @@
           "deterministicResultCode": "patronized",
           "deterministicResultSummary": "书稿获资刊行",
           "requirements": [
-            { "kind": 2, "skillId": "study", "threshold": 20, "hideWhenFailed": false, "failureText": "需要学识技能至少 20" }
+            {
+              "kind": 2,
+              "skillId": "study",
+              "threshold": 20,
+              "hideWhenFailed": false,
+              "failureText": "需要学识技能至少 20"
+            }
           ],
           "outcomes": [
-            { "branchId": "patronized", "outcome": 2, "resultCode": "patronized", "resultSummary": "书稿获资刊行", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "patronized",
+              "outcome": 2,
+              "resultCode": "patronized",
+              "resultSummary": "书稿获资刊行",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "patronized", "kind": 3, "subject": 0, "amount": -40 },
-            { "resultCode": "patronized", "kind": 2, "subject": 0, "amount": 3 },
-            { "resultCode": "patronized", "kind": 4, "subject": 0, "amount": 6 },
-            { "resultCode": "patronized", "kind": 5, "subject": 0, "amount": 1 },
-            { "resultCode": "patronized", "kind": 6, "subject": 2, "amount": 1 }
+            {
+              "resultCode": "patronized",
+              "kind": 3,
+              "subject": 0,
+              "amount": -40
+            },
+            {
+              "resultCode": "patronized",
+              "kind": 2,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "patronized",
+              "kind": 4,
+              "subject": 0,
+              "amount": 6
+            },
+            {
+              "resultCode": "patronized",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "patronized",
+              "kind": 6,
+              "subject": 2,
+              "amount": 1
+            }
           ]
         },
         {
@@ -310,11 +895,28 @@
           "deterministicResultCode": "declined",
           "deterministicResultSummary": "献书被婉拒",
           "outcomes": [
-            { "branchId": "declined", "outcome": 2, "resultCode": "declined", "resultSummary": "献书被婉拒", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "declined",
+              "outcome": 2,
+              "resultCode": "declined",
+              "resultSummary": "献书被婉拒",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "declined", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "declined", "kind": 4, "subject": 0, "amount": -2 }
+            {
+              "resultCode": "declined",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "declined",
+              "kind": 4,
+              "subject": 0,
+              "amount": -2
+            }
           ]
         }
       ]
@@ -333,9 +935,17 @@
       "oncePerCharacter": false,
       "priority": 4,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 13 },
-        { "kind": 6, "subject": 0, "threshold": 35 }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 13
+        },
+        {
+          "kind": 6,
+          "subject": 0,
+          "threshold": 35
+        }
       ],
       "options": [
         {
@@ -349,19 +959,80 @@
           "skillId": "",
           "difficulty": 30,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "clarify_failure", "resultSummary": "越描越黑", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "clarify_partial", "resultSummary": "对方半信半疑", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "clarify_success", "resultSummary": "误会冰释，流言渐息", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "clarify_failure",
+              "resultSummary": "越描越黑",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "clarify_partial",
+              "resultSummary": "对方半信半疑",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "clarify_success",
+              "resultSummary": "误会冰释，流言渐息",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "clarify_failure", "kind": 1, "subject": 0, "amount": 3 },
-            { "resultCode": "clarify_failure", "kind": 0, "subject": 0, "amount": 2 },
-            { "resultCode": "clarify_partial", "kind": 1, "subject": 0, "amount": 1 },
-            { "resultCode": "clarify_partial", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "clarify_success", "kind": 1, "subject": 0, "amount": -4 },
-            { "resultCode": "clarify_success", "kind": 0, "subject": 0, "amount": -1 },
-            { "resultCode": "clarify_success", "kind": 4, "subject": 0, "amount": 5 },
-            { "resultCode": "clarify_success", "kind": 5, "subject": 0, "amount": 1 }
+            {
+              "resultCode": "clarify_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "clarify_failure",
+              "kind": 0,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "clarify_partial",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "clarify_partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "clarify_success",
+              "kind": 1,
+              "subject": 0,
+              "amount": -4
+            },
+            {
+              "resultCode": "clarify_success",
+              "kind": 0,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "clarify_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "clarify_success",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            }
           ]
         },
         {
@@ -375,17 +1046,68 @@
           "skillId": "",
           "difficulty": 34,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "investigate_failure", "resultSummary": "查无实据，反遭非议", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "investigate_partial", "resultSummary": "查到一些蛛丝马迹", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "investigate_success", "resultSummary": "找到源头，止住流言", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "investigate_failure",
+              "resultSummary": "查无实据，反遭非议",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "investigate_partial",
+              "resultSummary": "查到一些蛛丝马迹",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "investigate_success",
+              "resultSummary": "找到源头，止住流言",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "investigate_failure", "kind": 1, "subject": 0, "amount": 5 },
-            { "resultCode": "investigate_failure", "kind": 0, "subject": 0, "amount": 3 },
-            { "resultCode": "investigate_partial", "kind": 1, "subject": 0, "amount": 1 },
-            { "resultCode": "investigate_success", "kind": 0, "subject": 0, "amount": -2 },
-            { "resultCode": "investigate_success", "kind": 1, "subject": 0, "amount": -2 },
-            { "resultCode": "investigate_success", "kind": 5, "subject": 0, "amount": 1 }
+            {
+              "resultCode": "investigate_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "investigate_failure",
+              "kind": 0,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "investigate_partial",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "investigate_success",
+              "kind": 0,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "investigate_success",
+              "kind": 1,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "investigate_success",
+              "kind": 5,
+              "subject": 0,
+              "amount": 1
+            }
           ]
         },
         {
@@ -398,12 +1120,34 @@
           "deterministicResultCode": "ignored",
           "deterministicResultSummary": "对流言置之不理",
           "outcomes": [
-            { "branchId": "ignored", "outcome": 2, "resultCode": "ignored", "resultSummary": "对流言置之不理", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "ignored",
+              "outcome": 2,
+              "resultCode": "ignored",
+              "resultSummary": "对流言置之不理",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "ignored", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "ignored", "kind": 0, "subject": 0, "amount": 1 },
-            { "resultCode": "ignored", "kind": 4, "subject": 0, "amount": -2 }
+            {
+              "resultCode": "ignored",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "ignored",
+              "kind": 0,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "ignored",
+              "kind": 4,
+              "subject": 0,
+              "amount": -2
+            }
           ]
         }
       ]
@@ -423,9 +1167,17 @@
       "scheduledOnly": true,
       "priority": 6,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 15 },
-        { "kind": 16, "subject": 0, "id": "petition_settled" }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 16,
+          "subject": 0,
+          "id": "petition_settled"
+        }
       ],
       "options": [
         {
@@ -438,13 +1190,41 @@
           "deterministicResultCode": "rewarded",
           "deterministicResultSummary": "公开嘉许受命者",
           "outcomes": [
-            { "branchId": "rewarded", "outcome": 2, "resultCode": "rewarded", "resultSummary": "公开嘉许受命者", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "rewarded",
+              "outcome": 2,
+              "resultCode": "rewarded",
+              "resultSummary": "公开嘉许受命者",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "rewarded", "kind": 2, "subject": 0, "amount": 2 },
-            { "resultCode": "rewarded", "kind": 4, "subject": 0, "amount": 4 },
-            { "resultCode": "rewarded", "kind": 1, "subject": 0, "amount": 1 },
-            { "resultCode": "rewarded", "kind": 7, "subject": 2, "amount": 0, "detail": "陈情余波：受命者获公开嘉许" }
+            {
+              "resultCode": "rewarded",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "rewarded",
+              "kind": 4,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "rewarded",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "rewarded",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "陈情余波：受命者获公开嘉许"
+            }
           ]
         },
         {
@@ -457,12 +1237,34 @@
           "deterministicResultCode": "reviewed",
           "deterministicResultSummary": "复核执行细则",
           "outcomes": [
-            { "branchId": "reviewed", "outcome": 2, "resultCode": "reviewed", "resultSummary": "复核执行细则", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "reviewed",
+              "outcome": 2,
+              "resultCode": "reviewed",
+              "resultSummary": "复核执行细则",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "reviewed", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "reviewed", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "reviewed", "kind": 9, "subject": 2, "amount": 1 }
+            {
+              "resultCode": "reviewed",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "reviewed",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "reviewed",
+              "kind": 9,
+              "subject": 2,
+              "amount": 1
+            }
           ]
         },
         {
@@ -475,12 +1277,34 @@
           "deterministicResultCode": "let_go",
           "deterministicResultSummary": "不再过问",
           "outcomes": [
-            { "branchId": "let_go", "outcome": 2, "resultCode": "let_go", "resultSummary": "不再过问", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "let_go",
+              "outcome": 2,
+              "resultCode": "let_go",
+              "resultSummary": "不再过问",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "let_go", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "let_go", "kind": 4, "subject": 0, "amount": -2 },
-            { "resultCode": "let_go", "kind": 2, "subject": 0, "amount": -1 }
+            {
+              "resultCode": "let_go",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "let_go",
+              "kind": 4,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "let_go",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            }
           ]
         }
       ]
@@ -500,9 +1324,17 @@
       "scheduledOnly": true,
       "priority": 7,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 15 },
-        { "kind": 16, "subject": 0, "id": "petition_failed" }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 16,
+          "subject": 0,
+          "id": "petition_failed"
+        }
       ],
       "options": [
         {
@@ -517,20 +1349,87 @@
           "difficulty": 30,
           "situationalModifier": 0,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "reopen_failure", "resultSummary": "重审仍失当，怨气更盛", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "reopen_partial", "resultSummary": "勉强平息，仍有余怨", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "reopen_success", "resultSummary": "重审得当，挽回信誉", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "reopen_failure",
+              "resultSummary": "重审仍失当，怨气更盛",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "reopen_partial",
+              "resultSummary": "勉强平息，仍有余怨",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "reopen_success",
+              "resultSummary": "重审得当，挽回信誉",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "reopen_failure", "kind": 1, "subject": 0, "amount": 4 },
-            { "resultCode": "reopen_failure", "kind": 0, "subject": 0, "amount": 2 },
-            { "resultCode": "reopen_failure", "kind": 4, "subject": 0, "amount": -4 },
-            { "resultCode": "reopen_partial", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "reopen_partial", "kind": 4, "subject": 0, "amount": 1 },
-            { "resultCode": "reopen_success", "kind": 2, "subject": 0, "amount": 2 },
-            { "resultCode": "reopen_success", "kind": 4, "subject": 0, "amount": 5 },
-            { "resultCode": "reopen_success", "kind": 1, "subject": 0, "amount": 1 },
-            { "resultCode": "reopen_success", "kind": 7, "subject": 2, "amount": 0, "detail": "旧讼重审，是非终于厘清" }
+            {
+              "resultCode": "reopen_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "reopen_failure",
+              "kind": 0,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "reopen_failure",
+              "kind": 4,
+              "subject": 0,
+              "amount": -4
+            },
+            {
+              "resultCode": "reopen_partial",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "reopen_partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "reopen_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "reopen_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "reopen_success",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "reopen_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "旧讼重审，是非终于厘清"
+            }
           ]
         },
         {
@@ -543,13 +1442,40 @@
           "deterministicResultCode": "silenced",
           "deterministicResultSummary": "强行压制议论",
           "outcomes": [
-            { "branchId": "silenced", "outcome": 2, "resultCode": "silenced", "resultSummary": "强行压制议论", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "silenced",
+              "outcome": 2,
+              "resultCode": "silenced",
+              "resultSummary": "强行压制议论",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "silenced", "kind": 0, "subject": 0, "amount": 3 },
-            { "resultCode": "silenced", "kind": 4, "subject": 0, "amount": -3 },
-            { "resultCode": "silenced", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "silenced", "kind": 9, "subject": 2, "amount": -1 }
+            {
+              "resultCode": "silenced",
+              "kind": 0,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "silenced",
+              "kind": 4,
+              "subject": 0,
+              "amount": -3
+            },
+            {
+              "resultCode": "silenced",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "silenced",
+              "kind": 9,
+              "subject": 2,
+              "amount": -1
+            }
           ]
         },
         {
@@ -562,12 +1488,34 @@
           "deterministicResultCode": "blamed",
           "deterministicResultSummary": "责任归咎经办",
           "outcomes": [
-            { "branchId": "blamed", "outcome": 2, "resultCode": "blamed", "resultSummary": "责任归咎经办", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "blamed",
+              "outcome": 2,
+              "resultCode": "blamed",
+              "resultSummary": "责任归咎经办",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "blamed", "kind": 4, "subject": 0, "amount": -5 },
-            { "resultCode": "blamed", "kind": 0, "subject": 0, "amount": 1 },
-            { "resultCode": "blamed", "kind": 1, "subject": 0, "amount": -2 }
+            {
+              "resultCode": "blamed",
+              "kind": 4,
+              "subject": 0,
+              "amount": -5
+            },
+            {
+              "resultCode": "blamed",
+              "kind": 0,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "blamed",
+              "kind": 1,
+              "subject": 0,
+              "amount": -2
+            }
           ]
         }
       ]
@@ -586,9 +1534,17 @@
       "oncePerCharacter": false,
       "priority": 5,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 15 },
-        { "kind": 14, "subject": 0, "threshold": 80 }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 14,
+          "subject": 0,
+          "threshold": 80
+        }
       ],
       "options": [
         {
@@ -603,21 +1559,95 @@
           "difficulty": 26,
           "situationalModifier": 0,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "warm_failure", "resultSummary": "款待失礼，使者不悦", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "warm_partial", "resultSummary": "礼数尚可，未有深交", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "warm_success", "resultSummary": "宾主尽欢，善意传回", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "warm_failure",
+              "resultSummary": "款待失礼，使者不悦",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "warm_partial",
+              "resultSummary": "礼数尚可，未有深交",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "warm_success",
+              "resultSummary": "宾主尽欢，善意传回",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "warm_failure", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "warm_failure", "kind": 4, "subject": 0, "amount": -3 },
-            { "resultCode": "warm_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "外邦使者受到失礼款待" },
-            { "resultCode": "warm_partial", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "warm_success", "kind": 2, "subject": 0, "amount": 2 },
-            { "resultCode": "warm_success", "kind": 4, "subject": 0, "amount": 6 },
-            { "resultCode": "warm_success", "kind": 12, "subject": 2, "amount": 6, "detail": "外邦使者受到盛情款待" },
-            { "resultCode": "warm_success", "kind": 13, "subject": 2, "amount": 4 },
-            { "resultCode": "warm_success", "kind": 6, "subject": 2, "amount": 0 },
-            { "resultCode": "warm_success", "kind": 7, "subject": 2, "amount": 0, "detail": "外邦使者来访，宾主尽欢" }
+            {
+              "resultCode": "warm_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "warm_failure",
+              "kind": 4,
+              "subject": 0,
+              "amount": -3
+            },
+            {
+              "resultCode": "warm_failure",
+              "kind": 12,
+              "subject": 2,
+              "amount": -3,
+              "detail": "外邦使者受到失礼款待"
+            },
+            {
+              "resultCode": "warm_partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 6
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 12,
+              "subject": 2,
+              "amount": 6,
+              "detail": "外邦使者受到盛情款待"
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 13,
+              "subject": 2,
+              "amount": 4
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 6,
+              "subject": 2,
+              "amount": 0
+            },
+            {
+              "resultCode": "warm_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "外邦使者来访，宾主尽欢"
+            }
           ]
         },
         {
@@ -630,16 +1660,59 @@
           "deterministicResultCode": "gifted",
           "deterministicResultSummary": "向对方政权赠送礼物",
           "outcomes": [
-            { "branchId": "gifted", "outcome": 2, "resultCode": "gifted", "resultSummary": "向对方政权赠送礼物", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "gifted",
+              "outcome": 2,
+              "resultCode": "gifted",
+              "resultSummary": "向对方政权赠送礼物",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "gifted", "kind": 4, "subject": 0, "amount": 5 },
-            { "resultCode": "gifted", "kind": 2, "subject": 0, "amount": 1 },
-            { "resultCode": "gifted", "kind": 12, "subject": 2, "amount": 5, "detail": "收到外邦赠礼" },
-            { "resultCode": "gifted", "kind": 13, "subject": 2, "amount": 3 },
-            { "resultCode": "gifted", "kind": 8, "subject": 3, "amount": 20 },
-            { "resultCode": "gifted", "kind": 8, "subject": 2, "amount": -25 },
-            { "resultCode": "gifted", "kind": 6, "subject": 3, "amount": 0 }
+            {
+              "resultCode": "gifted",
+              "kind": 4,
+              "subject": 0,
+              "amount": 5
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 12,
+              "subject": 2,
+              "amount": 5,
+              "detail": "收到外邦赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 13,
+              "subject": 2,
+              "amount": 3
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 8,
+              "subject": 3,
+              "amount": 20
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 8,
+              "subject": 2,
+              "amount": -25
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 6,
+              "subject": 3,
+              "amount": 0
+            }
           ]
         },
         {
@@ -657,21 +1730,93 @@
           "targetSituationalModifier": 0,
           "winsNeeded": 2,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "negotiate_failure", "resultSummary": "谈判失势，颜面受损", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "negotiate_success", "resultSummary": "谈判得手，条款有利", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "negotiate_failure",
+              "resultSummary": "谈判失势，颜面受损",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "negotiate_success",
+              "resultSummary": "谈判得手，条款有利",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "negotiate_failure", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "negotiate_failure", "kind": 4, "subject": 0, "amount": -3 },
-            { "resultCode": "negotiate_failure", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "negotiate_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "谈判破裂" },
-            { "resultCode": "negotiate_success", "kind": 2, "subject": 0, "amount": 2 },
-            { "resultCode": "negotiate_success", "kind": 12, "subject": 2, "amount": 4, "detail": "谈判达成条款" },
-            { "resultCode": "negotiate_success", "kind": 13, "subject": 2, "amount": 2 },
-            { "resultCode": "negotiate_success", "kind": 4, "subject": 0, "amount": 4 },
-            { "resultCode": "negotiate_success", "kind": 8, "subject": 2, "amount": 25 },
-            { "resultCode": "negotiate_success", "kind": 6, "subject": 3, "amount": 0 },
-            { "resultCode": "negotiate_success", "kind": 7, "subject": 2, "amount": 0, "detail": "外邦使者来访，谈判得手" }
+            {
+              "resultCode": "negotiate_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "negotiate_failure",
+              "kind": 4,
+              "subject": 0,
+              "amount": -3
+            },
+            {
+              "resultCode": "negotiate_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "negotiate_failure",
+              "kind": 12,
+              "subject": 2,
+              "amount": -3,
+              "detail": "谈判破裂"
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 12,
+              "subject": 2,
+              "amount": 4,
+              "detail": "谈判达成条款"
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 13,
+              "subject": 2,
+              "amount": 2
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 8,
+              "subject": 2,
+              "amount": 25
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 6,
+              "subject": 3,
+              "amount": 0
+            },
+            {
+              "resultCode": "negotiate_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "外邦使者来访，谈判得手"
+            }
           ]
         },
         {
@@ -684,14 +1829,47 @@
           "deterministicResultCode": "refused",
           "deterministicResultSummary": "拒绝接见来使",
           "outcomes": [
-            { "branchId": "refused", "outcome": 2, "resultCode": "refused", "resultSummary": "拒绝接见来使", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "refused",
+              "outcome": 2,
+              "resultCode": "refused",
+              "resultSummary": "拒绝接见来使",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "refused", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "refused", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "refused", "kind": 4, "subject": 0, "amount": -4 },
-            { "resultCode": "refused", "kind": 12, "subject": 2, "amount": -5, "detail": "使者被拒见" },
-            { "resultCode": "refused", "kind": 13, "subject": 2, "amount": -3 }
+            {
+              "resultCode": "refused",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "refused",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "refused",
+              "kind": 4,
+              "subject": 0,
+              "amount": -4
+            },
+            {
+              "resultCode": "refused",
+              "kind": 12,
+              "subject": 2,
+              "amount": -5,
+              "detail": "使者被拒见"
+            },
+            {
+              "resultCode": "refused",
+              "kind": 13,
+              "subject": 2,
+              "amount": -3
+            }
           ]
         }
       ]
@@ -710,10 +1888,21 @@
       "oncePerCharacter": false,
       "priority": 6,
       "conditions": [
-        { "kind": 11 },
-        { "kind": 15 },
-        { "kind": 22, "subject": 3 },
-        { "kind": 19, "subject": 3, "threshold": 25 }
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 22,
+          "subject": 3
+        },
+        {
+          "kind": 19,
+          "subject": 3,
+          "threshold": 25
+        }
       ],
       "options": [
         {
@@ -728,20 +1917,90 @@
           "difficulty": 27,
           "situationalModifier": 0,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "patrol_failure", "resultSummary": "提议被冷遇，摩擦扩大", "effectId": "", "effectAmount": 0 },
-            { "branchId": "partial", "outcome": 1, "resultCode": "patrol_partial", "resultSummary": "勉强同意，互信有限", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "patrol_success", "resultSummary": "两国同意联合巡查", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "patrol_failure",
+              "resultSummary": "提议被冷遇，摩擦扩大",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "patrol_partial",
+              "resultSummary": "勉强同意，互信有限",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "patrol_success",
+              "resultSummary": "两国同意联合巡查",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "patrol_failure", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "patrol_failure", "kind": 12, "subject": 2, "amount": -3, "detail": "联合巡查提议被拒" },
-            { "resultCode": "patrol_partial", "kind": 12, "subject": 2, "amount": 2, "detail": "边境巡查勉强成行" },
-            { "resultCode": "patrol_partial", "kind": 4, "subject": 0, "amount": 2 },
-            { "resultCode": "patrol_success", "kind": 2, "subject": 0, "amount": 2 },
-            { "resultCode": "patrol_success", "kind": 4, "subject": 0, "amount": 4 },
-            { "resultCode": "patrol_success", "kind": 12, "subject": 2, "amount": 8, "detail": "联合巡查化解边境摩擦" },
-            { "resultCode": "patrol_success", "kind": 13, "subject": 2, "amount": 5 },
-            { "resultCode": "patrol_success", "kind": 7, "subject": 2, "amount": 0, "detail": "边境摩擦以联合巡查化解" }
+            {
+              "resultCode": "patrol_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "patrol_failure",
+              "kind": 12,
+              "subject": 2,
+              "amount": -3,
+              "detail": "联合巡查提议被拒"
+            },
+            {
+              "resultCode": "patrol_partial",
+              "kind": 12,
+              "subject": 2,
+              "amount": 2,
+              "detail": "边境巡查勉强成行"
+            },
+            {
+              "resultCode": "patrol_partial",
+              "kind": 4,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 4,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 12,
+              "subject": 2,
+              "amount": 8,
+              "detail": "联合巡查化解边境摩擦"
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 13,
+              "subject": 2,
+              "amount": 5
+            },
+            {
+              "resultCode": "patrol_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "边境摩擦以联合巡查化解"
+            }
           ]
         },
         {
@@ -754,13 +2013,41 @@
           "deterministicResultCode": "protested",
           "deterministicResultSummary": "向邻国遣使抗议",
           "outcomes": [
-            { "branchId": "protested", "outcome": 2, "resultCode": "protested", "resultSummary": "向邻国遣使抗议", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "protested",
+              "outcome": 2,
+              "resultCode": "protested",
+              "resultSummary": "向邻国遣使抗议",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "protested", "kind": 2, "subject": 0, "amount": 1 },
-            { "resultCode": "protested", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "protested", "kind": 12, "subject": 2, "amount": -5, "detail": "收到邻国抗议" },
-            { "resultCode": "protested", "kind": 13, "subject": 2, "amount": -3 }
+            {
+              "resultCode": "protested",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "protested",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "protested",
+              "kind": 12,
+              "subject": 2,
+              "amount": -5,
+              "detail": "收到邻国抗议"
+            },
+            {
+              "resultCode": "protested",
+              "kind": 13,
+              "subject": 2,
+              "amount": -3
+            }
           ]
         },
         {
@@ -773,13 +2060,41 @@
           "deterministicResultCode": "conceded",
           "deterministicResultSummary": "主动退让安抚邻国",
           "outcomes": [
-            { "branchId": "conceded", "outcome": 2, "resultCode": "conceded", "resultSummary": "主动退让安抚邻国", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "conceded",
+              "outcome": 2,
+              "resultCode": "conceded",
+              "resultSummary": "主动退让安抚邻国",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "conceded", "kind": 2, "subject": 0, "amount": -1 },
-            { "resultCode": "conceded", "kind": 1, "subject": 0, "amount": -1 },
-            { "resultCode": "conceded", "kind": 12, "subject": 2, "amount": 6, "detail": "邻国得到退让" },
-            { "resultCode": "conceded", "kind": 13, "subject": 2, "amount": 4 }
+            {
+              "resultCode": "conceded",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "conceded",
+              "kind": 1,
+              "subject": 0,
+              "amount": -1
+            },
+            {
+              "resultCode": "conceded",
+              "kind": 12,
+              "subject": 2,
+              "amount": 6,
+              "detail": "邻国得到退让"
+            },
+            {
+              "resultCode": "conceded",
+              "kind": 13,
+              "subject": 2,
+              "amount": 4
+            }
           ]
         },
         {
@@ -797,17 +2112,272 @@
           "targetSituationalModifier": 0,
           "winsNeeded": 2,
           "outcomes": [
-            { "branchId": "failure", "outcome": 0, "resultCode": "claim_failure", "resultSummary": "争辩失利，颜面受损", "effectId": "", "effectAmount": 0 },
-            { "branchId": "success", "outcome": 2, "resultCode": "claim_success", "resultSummary": "争辩得胜，边界暂安", "effectId": "", "effectAmount": 0 }
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "claim_failure",
+              "resultSummary": "争辩失利，颜面受损",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "claim_success",
+              "resultSummary": "争辩得胜，边界暂安",
+              "effectId": "",
+              "effectAmount": 0
+            }
           ],
           "effects": [
-            { "resultCode": "claim_failure", "kind": 2, "subject": 0, "amount": -2 },
-            { "resultCode": "claim_failure", "kind": 1, "subject": 0, "amount": 2 },
-            { "resultCode": "claim_failure", "kind": 12, "subject": 2, "amount": -6, "detail": "边界争辩破裂" },
-            { "resultCode": "claim_success", "kind": 2, "subject": 0, "amount": 3 },
-            { "resultCode": "claim_success", "kind": 12, "subject": 2, "amount": 2, "detail": "边界争辩得胜" },
-            { "resultCode": "claim_success", "kind": 13, "subject": 2, "amount": 3 },
-            { "resultCode": "claim_success", "kind": 7, "subject": 2, "amount": 0, "detail": "边境摩擦经当廷对质暂告平息" }
+            {
+              "resultCode": "claim_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "claim_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "claim_failure",
+              "kind": 12,
+              "subject": 2,
+              "amount": -6,
+              "detail": "边界争辩破裂"
+            },
+            {
+              "resultCode": "claim_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 3
+            },
+            {
+              "resultCode": "claim_success",
+              "kind": 12,
+              "subject": 2,
+              "amount": 2,
+              "detail": "边界争辩得胜"
+            },
+            {
+              "resultCode": "claim_success",
+              "kind": 13,
+              "subject": 2,
+              "amount": 3
+            },
+            {
+              "resultCode": "claim_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "边境摩擦经当廷对质暂告平息"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.regional_consultation",
+      "category": "diplomacy",
+      "title": "区域磋商",
+      "body": "你国拟召集周边邻国执政者共商区域事务。若能同时争取多国善意，将提升你的声望；但各国未必都愿意买账。",
+      "scope": 0,
+      "targetPolicy": 8,
+      "maxTargets": 3,
+      "weight": 4,
+      "cooldownDays": 400,
+      "expiresInDays": 50,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 22,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "draft_pact",
+          "label": "共同立约",
+          "description": "召集各国使节共立区域盟约；你的交涉手腕决定各国是否愿意签署。",
+          "tone": "careful",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 28,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "pact_failure",
+              "resultSummary": "磋商破裂，各国不欢而散",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "pact_partial",
+              "resultSummary": "部分邻国口头应允",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "pact_success",
+              "resultSummary": "各国共立盟约",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "pact_failure",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "pact_failure",
+              "kind": 12,
+              "subject": 4,
+              "amount": -2,
+              "detail": "区域磋商破裂"
+            },
+            {
+              "resultCode": "pact_partial",
+              "kind": 12,
+              "subject": 4,
+              "amount": 2,
+              "detail": "区域磋商部分达成"
+            },
+            {
+              "resultCode": "pact_partial",
+              "kind": 13,
+              "subject": 4,
+              "amount": 1
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 12,
+              "subject": 4,
+              "amount": 5,
+              "detail": "区域盟约缔结"
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 13,
+              "subject": 4,
+              "amount": 4
+            },
+            {
+              "resultCode": "pact_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "区域磋商共立盟约"
+            }
+          ]
+        },
+        {
+          "optionId": "individual_messages",
+          "label": "逐一遣使",
+          "description": "不召开大会，而是分别向每个邻国遣使致意；稳妥但耗时费力。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "messaged",
+          "deterministicResultSummary": "分别向邻国遣使致意",
+          "outcomes": [
+            {
+              "branchId": "messaged",
+              "outcome": 2,
+              "resultCode": "messaged",
+              "resultSummary": "分别向邻国遣使致意",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "messaged",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "messaged",
+              "kind": 12,
+              "subject": 4,
+              "amount": 2,
+              "detail": "收到邻国致意"
+            },
+            {
+              "resultCode": "messaged",
+              "kind": 13,
+              "subject": 4,
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "optionId": "offer_concessions",
+          "label": "以利相诱",
+          "description": "从国库拨出一笔财货分赠邻国以换取善意；确实能买来短期和睦，但开销不小。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "concessioned",
+          "deterministicResultSummary": "以财货分赠邻国",
+          "outcomes": [
+            {
+              "branchId": "concessioned",
+              "outcome": 2,
+              "resultCode": "concessioned",
+              "resultSummary": "以财货分赠邻国",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "concessioned",
+              "kind": 8,
+              "subject": 2,
+              "amount": -30
+            },
+            {
+              "resultCode": "concessioned",
+              "kind": 12,
+              "subject": 4,
+              "amount": 4,
+              "detail": "邻国收到财货"
+            },
+            {
+              "resultCode": "concessioned",
+              "kind": 13,
+              "subject": 4,
+              "amount": 2
+            }
           ]
         }
       ]

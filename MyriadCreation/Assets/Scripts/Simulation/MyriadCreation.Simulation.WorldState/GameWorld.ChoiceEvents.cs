@@ -51,6 +51,8 @@ namespace MyriadCreation.Simulation.WorldState
                     realmId = item.realmId,
                     actorCharacterId = item.actorCharacterId,
                     targetCharacterId = item.targetCharacterId,
+                    targetCharacterIds = item.targetCharacterIds != null ? new List<int>(item.targetCharacterIds) : new List<int>(),
+                    targetRealmIds = item.targetRealmIds != null ? new List<int>(item.targetRealmIds) : new List<int>(),
                     createdDay = item.createdDay,
                     expiresDay = item.expiresDay,
                     priority = item.priority,
@@ -150,21 +152,30 @@ namespace MyriadCreation.Simulation.WorldState
                 EventRealmFacts realmFacts = BuildEventRealmFacts(realm);
                 System.Random rng = DeterministicRandom.Create(randomSeed, absoluteDay, unchecked(realm.realmId * 31 + 811));
 
-                var candidates = new List<(EventDefinition definition, CharacterData target, EventActorFacts targetFacts,
-                    RealmData targetRealm, EventRealmFacts targetRealmFacts, int weight)>();
+                var candidates = new List<(EventDefinition definition, List<EventActorFacts> targetFactsList,
+                    List<EventRealmFacts> targetRealmFactsList, int weight)>();
                 int totalWeight = 0;
                 foreach (EventDefinition definition in director.Definitions)
                 {
                     if (definition == null || definition.scope != EventScopeType.Realm || definition.scheduledOnly) continue;
-                    CharacterData target = PickChoiceEventTarget(realm, ruler, definition.targetPolicy, rng);
-                    RealmData targetRealm = ResolveTargetRealm(realm, target);
-                    EventActorFacts targetFacts = target != null ? BuildEventActorFacts(target, targetRealm) : null;
-                    EventRealmFacts targetRealmFacts = targetRealm != null && targetRealm.realmId != realm.realmId
-                        ? BuildEventRealmFacts(targetRealm, realm)
-                        : realmFacts;
-                    int weight = director.EvaluateWeight(definition, actorFacts, targetFacts, realmFacts, absoluteDay, targetRealmFacts);
+                    List<CharacterData> targets = PickChoiceEventTargets(realm, ruler, definition.targetPolicy, definition.maxTargets, rng);
+                    int takeCount = Math.Min(targets != null ? targets.Count : 0, definition.maxTargets < 1 ? 1 : definition.maxTargets);
+                    List<EventActorFacts> targetFactsList = new List<EventActorFacts>(takeCount);
+                    List<EventRealmFacts> targetRealmFactsList = new List<EventRealmFacts>(takeCount);
+                    for (int t = 0; t < takeCount; t++)
+                    {
+                        CharacterData target = targets[t];
+                        RealmData targetRealm = ResolveTargetRealm(realm, target);
+                        targetFactsList.Add(BuildEventActorFacts(target, targetRealm));
+                        targetRealmFactsList.Add(targetRealm != null && targetRealm.realmId != realm.realmId
+                            ? BuildEventRealmFacts(targetRealm, realm)
+                            : realmFacts);
+                    }
+                    EventActorFacts primaryFacts = targetFactsList.Count > 0 ? targetFactsList[0] : null;
+                    EventRealmFacts primaryRealmFacts = targetRealmFactsList.Count > 0 ? targetRealmFactsList[0] : realmFacts;
+                    int weight = director.EvaluateWeight(definition, actorFacts, primaryFacts, realmFacts, absoluteDay, primaryRealmFacts);
                     if (weight <= 0) continue;
-                    candidates.Add((definition, target, targetFacts, targetRealm, targetRealmFacts, weight));
+                    candidates.Add((definition, targetFactsList, targetRealmFactsList, weight));
                     totalWeight += weight;
                 }
                 if (candidates.Count == 0 || totalWeight <= 0) continue;
@@ -172,22 +183,20 @@ namespace MyriadCreation.Simulation.WorldState
                 int roll = rng.Next(totalWeight);
                 int cursor = 0;
                 EventDefinition picked = candidates[0].definition;
-                CharacterData pickedTarget = candidates[0].target;
-                EventActorFacts pickedTargetFacts = candidates[0].targetFacts;
-                EventRealmFacts pickedTargetRealmFacts = candidates[0].targetRealmFacts;
+                List<EventActorFacts> pickedTargetFacts = candidates[0].targetFactsList;
+                List<EventRealmFacts> pickedTargetRealmFacts = candidates[0].targetRealmFactsList;
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     cursor += candidates[i].weight;
                     if (roll < cursor)
                     {
                         picked = candidates[i].definition;
-                        pickedTarget = candidates[i].target;
-                        pickedTargetFacts = candidates[i].targetFacts;
-                        pickedTargetRealmFacts = candidates[i].targetRealmFacts;
+                        pickedTargetFacts = candidates[i].targetFactsList;
+                        pickedTargetRealmFacts = candidates[i].targetRealmFactsList;
                         break;
                     }
                 }
-                PendingChoiceEvent queued = director.TryEnqueue(picked, realm.realmId, actorFacts, pickedTargetFacts,
+                PendingChoiceEvent queued = director.TryEnqueueMulti(picked, realm.realmId, actorFacts, pickedTargetFacts,
                     realmFacts, absoluteDay, pickedTargetRealmFacts);
                 if (queued != null)
                 {
@@ -316,52 +325,70 @@ namespace MyriadCreation.Simulation.WorldState
 
         private CharacterData PickChoiceEventTarget(RealmData realm, CharacterData ruler, EventTargetPolicy policy, System.Random rng = null)
         {
-            if (policy == EventTargetPolicy.None || ruler == null || _characterManager == null) return null;
+            List<CharacterData> picked = PickChoiceEventTargets(realm, ruler, policy, 1, rng);
+            return picked != null && picked.Count > 0 ? picked[0] : null;
+        }
+
+        /// <summary>按策略枚举全部合法候选，确定性排序；返回值不含重复人物。</summary>
+        private List<CharacterData> CollectChoiceEventTargets(RealmData realm, CharacterData ruler, EventTargetPolicy policy)
+        {
+            List<CharacterData> result = new List<CharacterData>();
+            if (policy == EventTargetPolicy.None || ruler == null || _characterManager == null || realm == null) return result;
+            HashSet<int> seen = new HashSet<int>();
             switch (policy)
             {
                 case EventTargetPolicy.Spouse:
-                    return ruler.spouseId > 0 ? _characterManager.GetCharacter(ruler.spouseId) : null;
+                    if (ruler.spouseId > 0)
+                    {
+                        CharacterData spouse = _characterManager.GetCharacter(ruler.spouseId);
+                        if (spouse != null && spouse.isAlive && spouse.characterId != ruler.characterId) result.Add(spouse);
+                    }
+                    break;
                 case EventTargetPolicy.Acquainted:
                 {
-                    if (ruler.acquaintances == null || ruler.acquaintances.Count == 0) return null;
+                    if (ruler.acquaintances == null) break;
                     List<int> ids = new List<int>(ruler.acquaintances.Keys);
                     ids.Sort();
                     for (int i = 0; i < ids.Count; i++)
                     {
                         CharacterData candidate = _characterManager.GetCharacter(ids[i]);
-                        if (candidate != null && candidate.isAlive && candidate.characterId != ruler.characterId) return candidate;
+                        if (candidate != null && candidate.isAlive && candidate.characterId != ruler.characterId
+                            && seen.Add(candidate.characterId)) result.Add(candidate);
                     }
-                    return null;
+                    break;
                 }
                 case EventTargetPolicy.OfficeHolder:
                 {
-                    if (realm.officeHolders == null) return null;
+                    if (realm.officeHolders == null) break;
                     List<int> slots = new List<int>(realm.officeHolders.Keys);
                     slots.Sort();
                     for (int i = 0; i < slots.Count; i++)
                     {
                         CharacterData candidate = _characterManager.GetCharacter(realm.officeHolders[slots[i]]);
-                        if (candidate != null && candidate.isAlive && candidate.characterId != ruler.characterId) return candidate;
+                        if (candidate != null && candidate.isAlive && candidate.characterId != ruler.characterId
+                            && seen.Add(candidate.characterId)) result.Add(candidate);
                     }
-                    return null;
+                    result.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+                    break;
                 }
                 case EventTargetPolicy.AdminDivisionHolder:
                 {
-                    if (realm.adminDivisions == null) return null;
+                    if (realm.adminDivisions == null) break;
                     for (int i = 0; i < realm.adminDivisions.Count; i++)
                     {
                         AdminDivision division = realm.adminDivisions[i];
                         if (division == null || division.holderCharacterId <= 0 || division.holderCharacterId == ruler.characterId) continue;
                         CharacterData candidate = _characterManager.GetCharacter(division.holderCharacterId);
-                        if (candidate != null && candidate.isAlive) return candidate;
+                        if (candidate != null && candidate.isAlive && seen.Add(candidate.characterId)) result.Add(candidate);
                     }
-                    return null;
+                    result.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+                    break;
                 }
                 case EventTargetPolicy.Courtier:
                 case EventTargetPolicy.AnyAdult:
                 {
                     List<CharacterData> pool = _characterManager.GetCharactersByRealm(realm.realmId);
-                    if (pool == null) return null;
+                    if (pool == null) break;
                     for (int i = 0; i < pool.Count; i++)
                     {
                         CharacterData candidate = pool[i];
@@ -372,59 +399,91 @@ namespace MyriadCreation.Simulation.WorldState
                         {
                             continue;
                         }
-                        return candidate;
+                        if (seen.Add(candidate.characterId)) result.Add(candidate);
                     }
-                    return null;
+                    result.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+                    break;
                 }
                 case EventTargetPolicy.ForeignRuler:
-                {
-                    if (realms == null) return null;
-                    List<int> realmIds = new List<int>();
-                    foreach (RealmData other in realms.Values)
-                    {
-                        if (other == null || other.realmId == realm.realmId) continue;
-                        realmIds.Add(other.realmId);
-                    }
-                    return PickForeignRuler(realmIds, ruler, rng);
-                }
                 case EventTargetPolicy.NeighborRuler:
-                {
-                    if (realms == null || !_choiceEventNeighborCache.TryGetValue(realm.realmId, out HashSet<int> neighborSet)) return null;
-                    return PickForeignRuler(new List<int>(neighborSet), ruler, rng);
-                }
                 case EventTargetPolicy.HostileRuler:
                 {
-                    if (realms == null || _diplomacyManager == null) return null;
+                    if (realms == null) break;
                     List<int> realmIds = new List<int>();
-                    foreach (RealmData other in realms.Values)
+                    if (policy == EventTargetPolicy.ForeignRuler)
                     {
-                        if (other == null || other.realmId == realm.realmId) continue;
-                        if (_diplomacyManager.AreAtWar(realm.realmId, other.realmId)) realmIds.Add(other.realmId);
+                        foreach (RealmData other in realms.Values)
+                        {
+                            if (other != null && other.realmId != realm.realmId) realmIds.Add(other.realmId);
+                        }
                     }
-                    return PickForeignRuler(realmIds, ruler, rng);
+                    else if (policy == EventTargetPolicy.NeighborRuler)
+                    {
+                        if (_choiceEventNeighborCache.TryGetValue(realm.realmId, out HashSet<int> neighborSet)) realmIds.AddRange(neighborSet);
+                    }
+                    else if (_diplomacyManager != null)
+                    {
+                        foreach (RealmData other in realms.Values)
+                        {
+                            if (other != null && other.realmId != realm.realmId
+                                && _diplomacyManager.AreAtWar(realm.realmId, other.realmId)) realmIds.Add(other.realmId);
+                        }
+                    }
+                    result = CollectForeignRulers(realmIds, ruler);
+                    break;
                 }
                 default:
-                    return null;
+                    break;
             }
+            return result;
+        }
+
+        /// <summary>按 maxTargets 从候选池无放回抽样（当日确定性 RNG）；无 RNG 时取排序后的前 N 个。</summary>
+        private List<CharacterData> PickChoiceEventTargets(RealmData realm, CharacterData ruler, EventTargetPolicy policy,
+            int maxTargets, System.Random rng = null)
+        {
+            List<CharacterData> candidates = CollectChoiceEventTargets(realm, ruler, policy);
+            int count = maxTargets < 1 ? 1 : Math.Min(maxTargets, 8);
+            if (candidates.Count > 1 && rng != null)
+            {
+                for (int i = candidates.Count - 1; i > 0; i--)
+                {
+                    int j = rng.Next(i + 1);
+                    CharacterData swap = candidates[i];
+                    candidates[i] = candidates[j];
+                    candidates[j] = swap;
+                }
+            }
+            if (candidates.Count > count) candidates.RemoveRange(count, candidates.Count - count);
+            return candidates;
         }
 
         private CharacterData PickForeignRuler(List<int> realmIds, CharacterData ruler, System.Random rng)
         {
-            if (realmIds == null || realmIds.Count == 0 || realms == null || _characterManager == null) return null;
+            List<CharacterData> candidates = CollectForeignRulers(realmIds, ruler);
+            if (candidates.Count == 0) return null;
+            int index = rng != null ? rng.Next(candidates.Count) : 0;
+            return candidates[index];
+        }
+
+        private List<CharacterData> CollectForeignRulers(List<int> realmIds, CharacterData ruler)
+        {
+            List<CharacterData> result = new List<CharacterData>();
+            if (realmIds == null || realmIds.Count == 0 || realms == null || _characterManager == null) return result;
             realmIds.Sort();
-            List<int> valid = new List<int>();
+            HashSet<int> seen = new HashSet<int>();
             for (int i = 0; i < realmIds.Count; i++)
             {
                 if (!realms.TryGetValue(realmIds[i], out RealmData other) || other == null) continue;
                 CharacterData otherRuler = _characterManager.GetCharacter(other.GetSupremeRulerId());
-                if (otherRuler != null && otherRuler.isAlive && (ruler == null || otherRuler.characterId != ruler.characterId))
+                if (otherRuler != null && otherRuler.isAlive && (ruler == null || otherRuler.characterId != ruler.characterId)
+                    && seen.Add(otherRuler.characterId))
                 {
-                    valid.Add(otherRuler.characterId);
+                    result.Add(otherRuler);
                 }
             }
-            if (valid.Count == 0) return null;
-            int index = rng != null ? rng.Next(valid.Count) : 0;
-            return _characterManager.GetCharacter(valid[index]);
+            result.Sort((a, b) => a.characterId.CompareTo(b.characterId));
+            return result;
         }
 
         private EventActorFacts BuildEventActorFacts(CharacterData character, RealmData realm)
@@ -583,116 +642,168 @@ namespace MyriadCreation.Simulation.WorldState
         {
             if (outcome == null || outcome.effects == null) return;
             CharacterData actor = _characterManager?.GetCharacter(outcome.actorCharacterId);
-            CharacterData target = outcome.targetCharacterId >= 0 ? _characterManager?.GetCharacter(outcome.targetCharacterId) : null;
-            int absoluteDay = OfficeSystem.AbsoluteDay(currentYear, currentDay);
+            List<int> targetCharacters = outcome.targetCharacterIds != null && outcome.targetCharacterIds.Count > 0
+                ? outcome.targetCharacterIds
+                : (outcome.targetCharacterId >= 0 ? new List<int> { outcome.targetCharacterId } : new List<int>());
+            List<int> targetRealms = outcome.targetRealmIds != null && outcome.targetRealmIds.Count > 0
+                ? outcome.targetRealmIds
+                : (outcome.targetRealmId >= 0 ? new List<int> { outcome.targetRealmId } : new List<int>());
             for (int i = 0; i < outcome.effects.Count; i++)
             {
                 EventEffectDefinition effect = outcome.effects[i];
                 if (effect == null) continue;
-                CharacterData subject = effect.subject == EventEffectSubject.Target ? target : effect.subject == EventEffectSubject.Actor ? actor : null;
-                switch (effect.kind)
+                if (effect.subject != EventEffectSubject.AllTargets)
                 {
-                    case EventEffectKind.Notoriety:
-                        subject?.ModifyNotoriety(effect.amount);
-                        break;
-                    case EventEffectKind.Stress:
-                        if (subject != null) subject.stress = UnityEngine.Mathf.Clamp(subject.stress + effect.amount, 0f, 100f);
-                        break;
-                    case EventEffectKind.Prestige:
-                        if (subject != null) subject.prestige += effect.amount;
-                        break;
-                    case EventEffectKind.Gold:
-                        if (subject != null) subject.gold = UnityEngine.Mathf.Max(0f, subject.gold + effect.amount);
-                        break;
-                    case EventEffectKind.OpinionActorToTarget:
-                        if (actor != null && target != null && target.isAlive)
-                        {
-                            actor.ModifyRelation(target.characterId, effect.amount, "event:" + outcome.eventId);
-                        }
-                        break;
-                    case EventEffectKind.Acquaintance:
-                        if (actor != null && target != null)
-                        {
-                            CharacterAcquaintanceSystem.Meet(actor, target, absoluteDay, "event:" + outcome.eventId);
-                        }
-                        break;
-                    case EventEffectKind.RealmKnowledge:
-                        if (effect.subject == EventEffectSubject.TargetRealm)
-                        {
-                            // 目标政权通过事件/交往得知发起者（viaTitle 空，与头衔挂接区分）。
-                            if (actor != null && outcome.targetRealmId >= 0)
-                            {
-                                CharacterKnowledgeRegistry.Learn(outcome.targetRealmId, actor, absoluteDay, "event:" + outcome.eventId, "");
-                            }
-                        }
-                        else if (target != null && outcome.realmId >= 0)
-                        {
-                            // 事件/传闻渠道得知的人物：不带头衔挂接来源（viaTitle 空），与“官职/头衔挂接”区分。
-                            CharacterKnowledgeRegistry.Learn(outcome.realmId, target, absoluteDay, "event:" + outcome.eventId, "");
-                        }
-                        break;
-                    case EventEffectKind.RealmTreasury:
-                    {
-                        int treasuryRealmId = effect.subject == EventEffectSubject.TargetRealm ? outcome.targetRealmId : outcome.realmId;
-                        if (realms != null && treasuryRealmId >= 0 && realms.TryGetValue(treasuryRealmId, out RealmData treasuryRealm))
-                        {
-                            treasuryRealm.treasury = UnityEngine.Mathf.Max(0f, treasuryRealm.treasury + effect.amount);
-                        }
-                        break;
-                    }
-                    case EventEffectKind.RealmStability:
-                    {
-                        int stabilityRealmId = effect.subject == EventEffectSubject.TargetRealm ? outcome.targetRealmId : outcome.realmId;
-                        if (realms != null && stabilityRealmId >= 0 && realms.TryGetValue(stabilityRealmId, out RealmData stabilityRealm))
-                        {
-                            stabilityRealm.stability = UnityEngine.Mathf.Clamp(stabilityRealm.stability + effect.amount, 0f, 100f);
-                        }
-                        break;
-                    }
-                    case EventEffectKind.Chronicle:
-                        if (outcome.realmId >= 0)
-                        {
-                            string text = string.IsNullOrEmpty(effect.detail) ? outcome.eventId : effect.detail;
-                            GetChronicle()?.Add("choice_event." + outcome.eventId, text, true, outcome.realmId);
-                        }
-                        break;
-                    case EventEffectKind.DiplomacyRelation:
-                        if (_diplomacyManager != null && outcome.realmId >= 0 && outcome.targetRealmId >= 0
-                            && outcome.targetRealmId != outcome.realmId)
-                        {
-                            string reason = string.IsNullOrEmpty(effect.detail) ? "event:" + outcome.eventId : effect.detail;
-                            _diplomacyManager.ModifyRelation(outcome.realmId, outcome.targetRealmId, effect.amount, reason);
-                        }
-                        break;
-                    case EventEffectKind.DiplomacyTrust:
-                        if (_diplomacyManager != null && outcome.realmId >= 0 && outcome.targetRealmId >= 0
-                            && outcome.targetRealmId != outcome.realmId)
-                        {
-                            _diplomacyManager.ModifyTrust(outcome.realmId, outcome.targetRealmId, effect.amount);
-                        }
-                        break;
-                    case EventEffectKind.SetMemoryFlag:
-                        if (!string.IsNullOrEmpty(effect.detail))
-                        {
-                            bool targetRealmScope = effect.subject == EventEffectSubject.TargetRealm;
-                            int flagRealm = targetRealmScope ? outcome.targetRealmId : outcome.realmId;
-                            int flagOwner = effect.subject == EventEffectSubject.Realm || targetRealmScope ? -1
-                                : subject != null ? subject.characterId : -1;
-                            if (flagRealm >= 0) ChoiceEvents.SetMemoryFlag(flagRealm, flagOwner, effect.detail);
-                        }
-                        break;
-                    case EventEffectKind.ScheduleEvent:
-                        if (outcome.realmId >= 0 && !string.IsNullOrEmpty(effect.detail)
-                            && ChoiceEvents.TryGetDefinition(effect.detail, out EventDefinition followUp))
-                        {
-                            int delayDays = effect.amount > 0f ? (int)Math.Round(effect.amount) : 0;
-                            int followTarget = followUp.targetPolicy == EventTargetPolicy.None ? -1 : outcome.targetCharacterId;
-                            int followTargetRealm = followTarget >= 0 ? outcome.targetRealmId : -1;
-                            ChoiceEvents.Schedule(followUp, outcome.realmId, outcome.actorCharacterId, followTarget,
-                                absoluteDay + delayDays, followUp.priority, followTargetRealm);
-                        }
-                        break;
+                    CharacterData singleTarget = outcome.targetCharacterId >= 0 ? _characterManager?.GetCharacter(outcome.targetCharacterId) : null;
+                    ApplySingleChoiceEventEffect(outcome, effect, actor, singleTarget, outcome.targetRealmId, effect.subject);
+                    continue;
                 }
+                if (effect.kind == EventEffectKind.Chronicle || effect.kind == EventEffectKind.ScheduleEvent)
+                {
+                    CharacterData primaryTarget = outcome.targetCharacterId >= 0 ? _characterManager?.GetCharacter(outcome.targetCharacterId) : null;
+                    ApplySingleChoiceEventEffect(outcome, effect, actor, primaryTarget, outcome.targetRealmId, EventEffectSubject.TargetRealm);
+                    continue;
+                }
+                if (IsRealmScopedChoiceEffect(effect.kind))
+                {
+                    HashSet<int> appliedRealms = new HashSet<int>();
+                    for (int t = 0; t < targetRealms.Count; t++)
+                    {
+                        int targetRealmId = targetRealms[t];
+                        if (targetRealmId < 0 || !appliedRealms.Add(targetRealmId)) continue;
+                        ApplySingleChoiceEventEffect(outcome, effect, actor, null, targetRealmId, EventEffectSubject.TargetRealm);
+                    }
+                }
+                else
+                {
+                    HashSet<int> appliedCharacters = new HashSet<int>();
+                    for (int t = 0; t < targetCharacters.Count; t++)
+                    {
+                        int targetCharacterId = targetCharacters[t];
+                        if (targetCharacterId < 0 || !appliedCharacters.Add(targetCharacterId)) continue;
+                        CharacterData target = _characterManager?.GetCharacter(targetCharacterId);
+                        int targetRealmId = t < targetRealms.Count ? targetRealms[t] : outcome.targetRealmId;
+                        ApplySingleChoiceEventEffect(outcome, effect, actor, target, targetRealmId, EventEffectSubject.Target);
+                    }
+                }
+            }
+        }
+
+        private static bool IsRealmScopedChoiceEffect(EventEffectKind kind)
+        {
+            return kind == EventEffectKind.RealmKnowledge || kind == EventEffectKind.RealmTreasury
+                || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
+                || kind == EventEffectKind.DiplomacyTrust;
+        }
+
+        private void ApplySingleChoiceEventEffect(EventResolutionOutcome outcome, EventEffectDefinition effect, CharacterData actor,
+            CharacterData target, int targetRealmId, EventEffectSubject subjectKind)
+        {
+            int absoluteDay = OfficeSystem.AbsoluteDay(currentYear, currentDay);
+            CharacterData subject = subjectKind == EventEffectSubject.Target ? target
+                : subjectKind == EventEffectSubject.Actor ? actor : null;
+            switch (effect.kind)
+            {
+                case EventEffectKind.Notoriety:
+                    subject?.ModifyNotoriety(effect.amount);
+                    break;
+                case EventEffectKind.Stress:
+                    if (subject != null) subject.stress = UnityEngine.Mathf.Clamp(subject.stress + effect.amount, 0f, 100f);
+                    break;
+                case EventEffectKind.Prestige:
+                    if (subject != null) subject.prestige += effect.amount;
+                    break;
+                case EventEffectKind.Gold:
+                    if (subject != null) subject.gold = UnityEngine.Mathf.Max(0f, subject.gold + effect.amount);
+                    break;
+                case EventEffectKind.OpinionActorToTarget:
+                    if (actor != null && target != null && target.isAlive)
+                    {
+                        actor.ModifyRelation(target.characterId, effect.amount, "event:" + outcome.eventId);
+                    }
+                    break;
+                case EventEffectKind.Acquaintance:
+                    if (actor != null && target != null)
+                    {
+                        CharacterAcquaintanceSystem.Meet(actor, target, absoluteDay, "event:" + outcome.eventId);
+                    }
+                    break;
+                case EventEffectKind.RealmKnowledge:
+                    if (subjectKind == EventEffectSubject.TargetRealm)
+                    {
+                        // 目标政权通过事件/交往得知发起者（viaTitle 空，与头衔挂接区分）。
+                        if (actor != null && targetRealmId >= 0)
+                        {
+                            CharacterKnowledgeRegistry.Learn(targetRealmId, actor, absoluteDay, "event:" + outcome.eventId, "");
+                        }
+                    }
+                    else if (target != null && outcome.realmId >= 0)
+                    {
+                        // 事件/传闻渠道得知的人物：不带头衔挂接来源（viaTitle 空），与“官职/头衔挂接”区分。
+                        CharacterKnowledgeRegistry.Learn(outcome.realmId, target, absoluteDay, "event:" + outcome.eventId, "");
+                    }
+                    break;
+                case EventEffectKind.RealmTreasury:
+                {
+                    int treasuryRealmId = subjectKind == EventEffectSubject.TargetRealm ? targetRealmId : outcome.realmId;
+                    if (realms != null && treasuryRealmId >= 0 && realms.TryGetValue(treasuryRealmId, out RealmData treasuryRealm))
+                    {
+                        treasuryRealm.treasury = UnityEngine.Mathf.Max(0f, treasuryRealm.treasury + effect.amount);
+                    }
+                    break;
+                }
+                case EventEffectKind.RealmStability:
+                {
+                    int stabilityRealmId = subjectKind == EventEffectSubject.TargetRealm ? targetRealmId : outcome.realmId;
+                    if (realms != null && stabilityRealmId >= 0 && realms.TryGetValue(stabilityRealmId, out RealmData stabilityRealm))
+                    {
+                        stabilityRealm.stability = UnityEngine.Mathf.Clamp(stabilityRealm.stability + effect.amount, 0f, 100f);
+                    }
+                    break;
+                }
+                case EventEffectKind.Chronicle:
+                    if (outcome.realmId >= 0)
+                    {
+                        string text = string.IsNullOrEmpty(effect.detail) ? outcome.eventId : effect.detail;
+                        GetChronicle()?.Add("choice_event." + outcome.eventId, text, true, outcome.realmId);
+                    }
+                    break;
+                case EventEffectKind.DiplomacyRelation:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        string reason = string.IsNullOrEmpty(effect.detail) ? "event:" + outcome.eventId : effect.detail;
+                        _diplomacyManager.ModifyRelation(outcome.realmId, targetRealmId, effect.amount, reason);
+                    }
+                    break;
+                case EventEffectKind.DiplomacyTrust:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        _diplomacyManager.ModifyTrust(outcome.realmId, targetRealmId, effect.amount);
+                    }
+                    break;
+                case EventEffectKind.SetMemoryFlag:
+                    if (!string.IsNullOrEmpty(effect.detail))
+                    {
+                        bool targetRealmScope = subjectKind == EventEffectSubject.TargetRealm;
+                        int flagRealm = targetRealmScope ? targetRealmId : outcome.realmId;
+                        int flagOwner = subjectKind == EventEffectSubject.Realm || targetRealmScope ? -1
+                            : subject != null ? subject.characterId : -1;
+                        if (flagRealm >= 0) ChoiceEvents.SetMemoryFlag(flagRealm, flagOwner, effect.detail);
+                    }
+                    break;
+                case EventEffectKind.ScheduleEvent:
+                    if (outcome.realmId >= 0 && !string.IsNullOrEmpty(effect.detail)
+                        && ChoiceEvents.TryGetDefinition(effect.detail, out EventDefinition followUp))
+                    {
+                        int delayDays = effect.amount > 0f ? (int)Math.Round(effect.amount) : 0;
+                        int followTarget = followUp.targetPolicy == EventTargetPolicy.None ? -1 : outcome.targetCharacterId;
+                        int followTargetRealm = followTarget >= 0 ? outcome.targetRealmId : -1;
+                        ChoiceEvents.Schedule(followUp, outcome.realmId, outcome.actorCharacterId, followTarget,
+                            absoluteDay + delayDays, followUp.priority, followTargetRealm);
+                    }
+                    break;
             }
         }
     }

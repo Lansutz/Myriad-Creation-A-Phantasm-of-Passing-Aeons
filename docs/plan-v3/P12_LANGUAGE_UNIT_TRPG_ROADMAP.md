@@ -100,6 +100,15 @@
 - 内容：`diplomacy.envoy_visit` 补关系/信任效果；新增 `diplomacy.border_incident`（targetPolicy=8，邻接+关系<25 条件，联合巡查单检/遣使抗议/退让安抚/当廷对质拼点），共 8 事件。
 - 验收：v49 Debug/Release `DIPLOMATIC_REALM_EVENT_CHECK_OK assertions=138 wiring=17`；v33–v48 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。多目标/多国组织/UI/真实 Unity 未做；D215 兵种顺延。
 
+## D222 事件多目标参与者与 AllTargets 逐目标结算（2026-12-28）
+
+- `EventDefinition.maxTargets`（默认 1，允许 0..8，0 兼容旧内容单目标）；多目标策略沿用既有候选池。
+- `CollectChoiceEventTargets` 枚举并排序去重，`PickChoiceEventTargets` 用当日确定性 RNG 无放回打乱取前 N；单目标入口与 `PickForeignRuler` 兼容保留。
+- `PendingChoiceEvent/EventResolutionOutcome/ChoiceEventInboxItem` 增 `targetCharacterIds/targetRealmIds`；`EventDirector.TryEnqueueMulti` 截断/去重/跳过死亡/主目标镜像，`TryEnqueue` 原签名包装，`Capture/Restore` 经 `ClonePending` 保留清单。
+- `EventEffectSubject.AllTargets=4`：人物/政权类效果按去重后的目标清单逐个执行，`Chronicle/ScheduleEvent` 只执行一次；旧主体语义不变。
+- 内容：新增 `diplomacy.regional_consultation`（`NeighborRuler`、`maxTargets=3`、共同立约单检/逐一遣使/以利相诱），`Events.json` 共 9 事件。
+- 验收：v50 Debug/Release `MULTI_TARGET_EVENT_CHECK_OK assertions=157 wiring=20`；v46–v49 仍通过；v33–v50 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。多目标条件/多人分别检定、多目标延迟链、多国组织/UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

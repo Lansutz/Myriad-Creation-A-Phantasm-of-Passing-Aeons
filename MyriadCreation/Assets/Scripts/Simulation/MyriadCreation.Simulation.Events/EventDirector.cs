@@ -182,6 +182,9 @@ namespace MyriadCreation.Simulation.Events
         public int targetCharacterId = -1;
         /// <summary>目标人物所属政权；-1 表示无目标或与 actor 同政权。跨政权事件用于目标政权事实/效果。</summary>
         public int targetRealmId = -1;
+        /// <summary>多目标事件的完整目标人物/目标政权清单（首项与 targetCharacterId/targetRealmId 一致）。</summary>
+        public List<int> targetCharacterIds = new List<int>();
+        public List<int> targetRealmIds = new List<int>();
         public int createdDay;
         public int expiresDay;
         public int priority;
@@ -248,6 +251,8 @@ namespace MyriadCreation.Simulation.Events
         public int actorCharacterId = -1;
         public int targetCharacterId = -1;
         public int targetRealmId = -1;
+        public List<int> targetCharacterIds = new List<int>();
+        public List<int> targetRealmIds = new List<int>();
         public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
     }
 
@@ -360,15 +365,52 @@ namespace MyriadCreation.Simulation.Events
         }
 
         /// <summary>
-        /// 尝试入队。优先级只用于待决队列满时替换低优先级项，不改变条件判定，也不允许高优先级事件绕过冷却。
+        /// 尝试入队（单目标兼容入口）。优先级只用于待决队列满时替换低优先级项，不改变条件判定，也不允许高优先级事件绕过冷却。
         /// </summary>
         public PendingChoiceEvent TryEnqueue(EventDefinition definition, int realmId, EventActorFacts actor,
             EventActorFacts target, EventRealmFacts realm, int day, EventRealmFacts targetRealm = null)
         {
+            List<EventActorFacts> targets = target != null ? new List<EventActorFacts> { target } : new List<EventActorFacts>();
+            List<EventRealmFacts> targetRealms = targetRealm != null ? new List<EventRealmFacts> { targetRealm } : new List<EventRealmFacts>();
+            return TryEnqueueMulti(definition, realmId, actor, targets, realm, day, targetRealms);
+        }
+
+        /// <summary>
+        /// 多目标入队：按定义 maxTargets 截断（1..8），去重、过滤死亡目标；首目标同时作为条件/权重的主目标。
+        /// targetRealms 与 targets 按下标对应，缺失项按 target.realmId 推导。
+        /// </summary>
+        public PendingChoiceEvent TryEnqueueMulti(EventDefinition definition, int realmId, EventActorFacts actor,
+            IList<EventActorFacts> targets, EventRealmFacts realm, int day, IList<EventRealmFacts> targetRealms = null)
+        {
             if (definition == null || actor == null) return null;
             EventRealmFacts effectiveRealm = realm ?? new EventRealmFacts { realmId = realmId };
             if (!actor.isAlive) return null;
-            int weight = EvaluateWeight(definition, actor, target, effectiveRealm, day, targetRealm);
+            List<EventActorFacts> selectedTargets = new List<EventActorFacts>();
+            List<int> selectedRealmIds = new List<int>();
+            HashSet<int> seenCharacters = new HashSet<int>();
+            int limit = definition.maxTargets < 1 ? 1 : Math.Min(definition.maxTargets, 8);
+            if (targets != null)
+            {
+                for (int i = 0; i < targets.Count && selectedTargets.Count < limit; i++)
+                {
+                    EventActorFacts candidate = targets[i];
+                    if (candidate == null || candidate.characterId < 0) continue;
+                    if (definition.targetPolicy != EventTargetPolicy.None && !candidate.isAlive) continue;
+                    if (!seenCharacters.Add(candidate.characterId)) continue;
+                    int candidateRealmId = -1;
+                    if (targetRealms != null && i < targetRealms.Count && targetRealms[i] != null)
+                        candidateRealmId = targetRealms[i].realmId;
+                    else if (candidate.realmId >= 0) candidateRealmId = candidate.realmId;
+                    else candidateRealmId = realmId;
+                    selectedTargets.Add(candidate);
+                    selectedRealmIds.Add(candidateRealmId);
+                }
+            }
+            EventActorFacts primaryTarget = selectedTargets.Count > 0 ? selectedTargets[0] : null;
+            EventRealmFacts primaryTargetRealm = targetRealms != null && targetRealms.Count > 0 ? targetRealms[0] : null;
+            if (primaryTargetRealm == null && definition.targetPolicy == EventTargetPolicy.None) primaryTargetRealm = effectiveRealm;
+            if (definition.targetPolicy != EventTargetPolicy.None && (primaryTarget == null || !primaryTarget.isAlive)) return null;
+            int weight = EvaluateWeight(definition, actor, primaryTarget, effectiveRealm, day, primaryTargetRealm);
             if (weight <= 0) return null;
             if (HasPendingEvent(definition.id, realmId, actor.characterId)) return null;
             if (MaxPendingPerRealm <= 0 || MaxPendingTotal <= 0) return null;
@@ -380,12 +422,17 @@ namespace MyriadCreation.Simulation.Events
                 eventId = definition.id,
                 realmId = realmId,
                 actorCharacterId = actor.characterId,
-                targetCharacterId = target != null ? target.characterId : -1,
-                targetRealmId = target != null ? (target.realmId >= 0 ? target.realmId : realmId) : -1,
+                targetCharacterId = primaryTarget != null ? primaryTarget.characterId : -1,
+                targetRealmId = primaryTarget != null ? (primaryTarget.realmId >= 0 ? primaryTarget.realmId : realmId) : -1,
                 createdDay = day,
                 expiresDay = definition.expiresInDays > 0 ? day + definition.expiresInDays : 0,
                 priority = definition.priority
             };
+            for (int i = 0; i < selectedTargets.Count; i++)
+            {
+                pending.targetCharacterIds.Add(selectedTargets[i].characterId);
+                pending.targetRealmIds.Add(selectedRealmIds[i]);
+            }
             _pending.Add(pending);
             return pending;
         }
@@ -471,6 +518,8 @@ namespace MyriadCreation.Simulation.Events
             outcome.actorCharacterId = pending.actorCharacterId;
             outcome.targetCharacterId = pending.targetCharacterId;
             outcome.targetRealmId = pending.targetRealmId;
+            if (pending.targetCharacterIds != null) outcome.targetCharacterIds.AddRange(pending.targetCharacterIds);
+            if (pending.targetRealmIds != null) outcome.targetRealmIds.AddRange(pending.targetRealmIds);
             outcome.eventId = pending.eventId;
             if (!_definitions.TryGetValue(pending.eventId, out EventDefinition definition))
             {
@@ -768,13 +817,16 @@ namespace MyriadCreation.Simulation.Events
 
         private static PendingChoiceEvent ClonePending(PendingChoiceEvent item)
         {
-            return new PendingChoiceEvent
+            PendingChoiceEvent clone = new PendingChoiceEvent
             {
                 instanceId = item.instanceId, eventId = item.eventId, realmId = item.realmId,
                 actorCharacterId = item.actorCharacterId, targetCharacterId = item.targetCharacterId,
                 targetRealmId = item.targetRealmId,
                 createdDay = item.createdDay, expiresDay = item.expiresDay, priority = item.priority
             };
+            if (item.targetCharacterIds != null) clone.targetCharacterIds.AddRange(item.targetCharacterIds);
+            if (item.targetRealmIds != null) clone.targetRealmIds.AddRange(item.targetRealmIds);
+            return clone;
         }
 
         private static string CooldownKey(string eventId, int realmId, int actorCharacterId)
@@ -804,6 +856,8 @@ namespace MyriadCreation.Simulation.Events
         public int realmId = -1;
         public int actorCharacterId = -1;
         public int targetCharacterId = -1;
+        public List<int> targetCharacterIds = new List<int>();
+        public List<int> targetRealmIds = new List<int>();
         public int createdDay;
         public int expiresDay;
         public int priority;

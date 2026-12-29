@@ -98,7 +98,9 @@ namespace MyriadCreation.Simulation.Events
         Target = 1,
         Realm = 2,
         /// <summary>目标所属政权（跨政权事件影响他国国库/稳定/记忆旗标）。</summary>
-        TargetRealm = 3
+        TargetRealm = 3,
+        /// <summary>对本次事件选中的全部目标逐一生效（多目标事件；单目标时等同 Target/TargetRealm）。</summary>
+        AllTargets = 4
     }
 
     /// <summary>
@@ -201,6 +203,8 @@ namespace MyriadCreation.Simulation.Events
         public string body = string.Empty;
         public EventScopeType scope;
         public EventTargetPolicy targetPolicy;
+        /// <summary>按 targetPolicy 候选池最多选取的目标数（1..8；1 = 旧单目标行为）。</summary>
+        public int maxTargets = 1;
         public int weight = 1;
         /// <summary>同一政权+角色再次触发的最小间隔天数；0 = 不限制。</summary>
         public int cooldownDays;
@@ -240,6 +244,12 @@ namespace MyriadCreation.Simulation.Events
             if (cooldownDays < 0 || expiresInDays < 0)
             {
                 error = "event " + id + " has negative cooldownDays/expiresInDays";
+                return false;
+            }
+            // 旧内容未写 maxTargets 时反序列化为 0，按单目标（1）兼容；显式配置限定 0..8。
+            if (maxTargets < 0 || maxTargets > 8)
+            {
+                error = "event " + id + " maxTargets must be between 0 and 8";
                 return false;
             }
             if (options == null || options.Count == 0)
