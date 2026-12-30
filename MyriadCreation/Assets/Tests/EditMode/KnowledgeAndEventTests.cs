@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using MyriadCreation.Content.Definitions;
 using MyriadCreation.Simulation.Events;
 using MyriadCreation.Simulation.Planning;
 using MyriadCreation.Simulation.State;
@@ -603,6 +604,24 @@ namespace MyriadCreation.Tests.EditMode
                 }
             };
             Assert.IsTrue(def.Validate(out string error), error);
+        }
+
+        [Test]
+        public void AllianceTypeKeys_ParseFormatAndRealmFactsDefaults()
+        {
+            Assert.AreEqual("non_aggression", AllianceTypeKeys.ToKey(AllianceType.NonAggressionPact));
+            Assert.AreEqual("defensive", AllianceTypeKeys.ToKey(AllianceType.DefensiveAlliance));
+            Assert.AreEqual("offensive", AllianceTypeKeys.ToKey(AllianceType.OffensiveAlliance));
+            Assert.AreEqual("total", AllianceTypeKeys.ToKey(AllianceType.TotalAlliance));
+            Assert.AreEqual("faction", AllianceTypeKeys.ToKey(AllianceType.Faction));
+            Assert.AreEqual(AllianceType.Faction, AllianceTypeKeys.ParseOrDefault(" FACTION "));
+            Assert.AreEqual(AllianceType.NonAggressionPact, AllianceTypeKeys.ParseOrDefault("non-aggression"));
+            Assert.AreEqual(AllianceType.DefensiveAlliance, AllianceTypeKeys.ParseOrDefault("unknown"));
+            Assert.IsFalse(AllianceTypeKeys.TryParse("all", out _));
+            var facts = new EventRealmFacts();
+            Assert.AreEqual(0, facts.activeAllianceTypes.Count);
+            facts.activeAllianceTypes.Add(AllianceTypeKeys.ToKey(AllianceType.DefensiveAlliance));
+            Assert.IsTrue(facts.activeAllianceTypes.Contains("defensive"));
         }
     }
 }

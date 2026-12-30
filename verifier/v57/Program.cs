@@ -1179,7 +1179,7 @@ internal static class Program
             && choice.Contains("ResolveAllianceEventType") && choice.Contains("AllianceType.NonAggressionPact")
             && choice.Contains("AllianceType.OffensiveAlliance") && choice.Contains("AllianceType.TotalAlliance")
             && choice.Contains("AllianceType.Faction") && choice.Contains("_diplomacyManager.BreakAlliance")
-            && choice.Contains("breakKey == \"all\""),
+            && choice.Contains("AllianceTypeKeys.All"),
             "世界层按 detail 解析同盟类型并支持缔结/解除全部类型盟约");
         Wire(Read("MyriadCreation/Assets/Tests/EditMode/KnowledgeAndEventTests.cs").Contains("DiplomaticBreakAllianceEffect_ValidatesAndUsesDetailType"),
             "EditMode 覆盖解除同盟与同盟类型参数校验");

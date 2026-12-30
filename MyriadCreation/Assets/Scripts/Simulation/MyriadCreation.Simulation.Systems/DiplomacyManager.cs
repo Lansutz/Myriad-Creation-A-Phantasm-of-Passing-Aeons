@@ -109,6 +109,20 @@ public class DiplomacyManager
 		return GetRelation(fromRealm, throughRealm)?.activeAlliances.Exists((Alliance a) => a.isActive && a.militaryAccess) ?? false;
 	}
 
+	/// <summary>各类同盟提案所需的最低关系值；ProposeAlliance 与事件选项可见性预检共用此规则。</summary>
+	public static float GetAllianceRelationRequirement(AllianceType type)
+	{
+		return type switch
+		{
+			AllianceType.NonAggressionPact => -20f,
+			AllianceType.DefensiveAlliance => 30f,
+			AllianceType.OffensiveAlliance => 50f,
+			AllianceType.TotalAlliance => 70f,
+			AllianceType.Faction => 80f,
+			_ => 0f,
+		};
+	}
+
 	public Alliance ProposeAlliance(int realmA, int realmB, AllianceType type)
 	{
 		DiplomaticRelation relation = GetRelation(realmA, realmB);
@@ -116,15 +130,7 @@ public class DiplomacyManager
 		{
 			return null;
 		}
-		float num = type switch
-		{
-			AllianceType.NonAggressionPact => -20f, 
-			AllianceType.DefensiveAlliance => 30f, 
-			AllianceType.OffensiveAlliance => 50f, 
-			AllianceType.TotalAlliance => 70f, 
-			AllianceType.Faction => 80f, 
-			_ => 0f, 
-		};
+		float num = GetAllianceRelationRequirement(type);
 		if (relation.relation < num)
 		{
 			return null;

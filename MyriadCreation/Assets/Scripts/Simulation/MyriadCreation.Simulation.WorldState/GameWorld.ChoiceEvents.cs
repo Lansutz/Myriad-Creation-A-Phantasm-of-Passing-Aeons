@@ -239,7 +239,7 @@ namespace MyriadCreation.Simulation.WorldState
                             if (otherRealmId == realm.realmId)
                             {
                                 facts.isAlliedWithActor = true;
-                                break;
+                                facts.activeAllianceTypes.Add(AllianceTypeKeys.ToKey(alliance.type));
                             }
                         }
                     }
@@ -657,12 +657,133 @@ namespace MyriadCreation.Simulation.WorldState
                 }
                 if (evaluation == null) continue;
                 evaluation.perTargetResolution = option.perTargetResolution;
-                if (!option.perTargetResolution) continue;
-                // 顶层 preview 仍按主目标展示，兼容旧 UI；逐目标选项额外为每个目标单独评估概率与可用性。
-                evaluation.targetPreviews = PlanChecks.EvaluateChoiceForTargets(pending.actorCharacterId, targetCharacters,
-                    targetRealms, options, option.optionId);
+                if (option.perTargetResolution)
+                {
+                    // 顶层 preview 仍按主目标展示，兼容旧 UI；逐目标选项额外为每个目标单独评估概率与可用性。
+                    evaluation.targetPreviews = PlanChecks.EvaluateChoiceForTargets(pending.actorCharacterId, targetCharacters,
+                        targetRealms, options, option.optionId);
+                }
+                ApplyDiplomaticActionOptionAvailability(pending, option, evaluation, targetCharacters, targetRealms);
             }
             return evaluations;
+        }
+
+        /// <summary>
+        /// 外交动作选项（建立使馆/缔结同盟/解除同盟）的运行时门槛预检：外交管理器的真实前置条件若无法满足，
+        /// 在选项预览与收件箱中直接禁用并给出稳定原因码，而不是让玩家选后静默失败（AI 的 ChooseWeighted 也会跳过）。
+        /// </summary>
+        private void ApplyDiplomaticActionOptionAvailability(PendingChoiceEvent pending, EventOptionDefinition option,
+            TabletopChoiceEvaluation evaluation, List<int> targetCharacters, List<int> targetRealmIds)
+        {
+            if (pending == null || option == null || evaluation == null || option.effects == null || option.effects.Count == 0) return;
+            bool hasDiplomaticAction = false;
+            for (int i = 0; i < option.effects.Count; i++)
+            {
+                EventEffectKind kind = option.effects[i].kind;
+                if (kind == EventEffectKind.DiplomacyEmbassy || kind == EventEffectKind.DiplomacyAlliance
+                    || kind == EventEffectKind.DiplomacyBreakAlliance)
+                {
+                    hasDiplomaticAction = true;
+                    break;
+                }
+            }
+            if (!hasDiplomaticAction) return;
+
+            RealmData actorRealm = null;
+            if (realms != null) realms.TryGetValue(pending.realmId, out actorRealm);
+            List<string> reasons = new List<string>();
+            int count = targetCharacters != null ? targetCharacters.Count : 0;
+            for (int t = 0; t < count; t++)
+            {
+                int targetRealmId = targetRealmIds != null && t < targetRealmIds.Count ? targetRealmIds[t] : pending.targetRealmId;
+                EventRealmFacts targetFacts = BuildEventTargetRealmFacts(actorRealm, pending.realmId, targetRealmId);
+                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, targetRealmId, targetFacts));
+            }
+            if (count == 0)
+            {
+                EventRealmFacts targetFacts = BuildEventTargetRealmFacts(actorRealm, pending.realmId, pending.targetRealmId);
+                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, pending.targetRealmId, targetFacts));
+            }
+
+            string primaryReason = reasons.Count > 0 ? reasons[0] : string.Empty;
+            if (evaluation.isEnabled && !string.IsNullOrEmpty(primaryReason))
+            {
+                evaluation.isEnabled = false;
+                evaluation.disabledReason = primaryReason;
+            }
+            if (option.perTargetResolution)
+            {
+                // 逐目标选项对整个目标清单只选一次：任一目标不满足门槛即禁用整个选项，并在各目标预览中标注各自原因。
+                for (int t = 0; t < reasons.Count; t++)
+                {
+                    if (string.IsNullOrEmpty(reasons[t])) continue;
+                    if (evaluation.isEnabled)
+                    {
+                        evaluation.isEnabled = false;
+                        evaluation.disabledReason = reasons[t];
+                    }
+                    if (evaluation.targetPreviews != null && t < evaluation.targetPreviews.Count
+                        && evaluation.targetPreviews[t] != null && evaluation.targetPreviews[t].isEnabled)
+                    {
+                        evaluation.targetPreviews[t].isEnabled = false;
+                        evaluation.targetPreviews[t].disabledReason = reasons[t];
+                    }
+                }
+            }
+        }
+
+        private EventRealmFacts BuildEventTargetRealmFacts(RealmData actorRealm, int actorRealmId, int targetRealmId)
+        {
+            if (realms == null || targetRealmId < 0 || targetRealmId == actorRealmId) return null;
+            if (!realms.TryGetValue(targetRealmId, out RealmData targetRealm) || targetRealm == null) return null;
+            return BuildEventRealmFacts(targetRealm, actorRealm);
+        }
+
+        /// <summary>检查一个选项内全部外交动作效果；返回首个不满足的前置条件原因码，全部可执行返回空串。</summary>
+        private static string EvaluateDiplomaticActionEffects(EventOptionDefinition option, int actorRealmId, int targetRealmId,
+            EventRealmFacts targetFacts)
+        {
+            if (option == null || option.effects == null) return string.Empty;
+            for (int i = 0; i < option.effects.Count; i++)
+            {
+                EventEffectDefinition effect = option.effects[i];
+                if (effect == null) continue;
+                string reason = EvaluateDiplomaticActionEffect(effect, actorRealmId, targetRealmId, targetFacts);
+                if (!string.IsNullOrEmpty(reason)) return reason;
+            }
+            return string.Empty;
+        }
+
+        private static string EvaluateDiplomaticActionEffect(EventEffectDefinition effect, int actorRealmId, int targetRealmId,
+            EventRealmFacts targetFacts)
+        {
+            if (effect.kind != EventEffectKind.DiplomacyEmbassy && effect.kind != EventEffectKind.DiplomacyAlliance
+                && effect.kind != EventEffectKind.DiplomacyBreakAlliance) return string.Empty;
+            if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
+                return "invalid_target_realm";
+            if (effect.kind == EventEffectKind.DiplomacyEmbassy)
+            {
+                return targetFacts.hasDiplomaticRelations ? "already_has_diplomacy" : string.Empty;
+            }
+            string detail = (effect.detail ?? string.Empty).Trim();
+            if (effect.kind == EventEffectKind.DiplomacyBreakAlliance)
+            {
+                if (string.Equals(detail, AllianceTypeKeys.All, StringComparison.OrdinalIgnoreCase))
+                {
+                    return targetFacts.activeAllianceTypes == null || targetFacts.activeAllianceTypes.Count == 0
+                        ? "no_such_alliance" : string.Empty;
+                }
+                string breakKey = AllianceTypeKeys.ToKey(AllianceTypeKeys.ParseOrDefault(detail));
+                return targetFacts.activeAllianceTypes != null && targetFacts.activeAllianceTypes.Contains(breakKey)
+                    ? string.Empty : "no_such_alliance";
+            }
+            AllianceType type = AllianceTypeKeys.ParseOrDefault(detail);
+            if (targetFacts.isAtWar) return "at_war";
+            if (targetFacts.relationToActor < DiplomacyManager.GetAllianceRelationRequirement(type))
+                return "relation_too_low";
+            if (targetFacts.activeAllianceTypes != null && targetFacts.activeAllianceTypes.Contains(AllianceTypeKeys.ToKey(type)))
+                return "alliance_exists";
+            return string.Empty;
         }
 
         public EventResolutionOutcome ResolvePendingChoiceEvent(string instanceId, string optionId, int choiceIndex = 0)
@@ -845,25 +966,10 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance;
         }
 
-        /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（兼容大小写/下划线；未知值回落防御同盟）。</summary>
+        /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
         private static AllianceType ResolveAllianceEventType(string detail)
         {
-            string key = (detail ?? string.Empty).Trim().ToLowerInvariant();
-            switch (key)
-            {
-                case "non_aggression":
-                case "nonaggression":
-                case "non-aggression":
-                    return AllianceType.NonAggressionPact;
-                case "offensive":
-                    return AllianceType.OffensiveAlliance;
-                case "total":
-                    return AllianceType.TotalAlliance;
-                case "faction":
-                    return AllianceType.Faction;
-                default:
-                    return AllianceType.DefensiveAlliance;
-            }
+            return AllianceTypeKeys.ParseOrDefault(detail);
         }
 
         private void ApplySingleChoiceEventEffect(EventResolutionOutcome outcome, EventEffectDefinition effect, CharacterData actor,
@@ -971,8 +1077,7 @@ namespace MyriadCreation.Simulation.WorldState
                     if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
                         && targetRealmId != outcome.realmId)
                     {
-                        string breakKey = (effect.detail ?? string.Empty).Trim().ToLowerInvariant();
-                        if (breakKey == "all")
+                        if (string.Equals((effect.detail ?? string.Empty).Trim(), AllianceTypeKeys.All, StringComparison.OrdinalIgnoreCase))
                         {
                             _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.NonAggressionPact);
                             _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.DefensiveAlliance);

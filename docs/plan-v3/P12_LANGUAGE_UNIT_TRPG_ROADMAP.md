@@ -160,6 +160,12 @@
 - 内容：`diplomacy.pact_negotiation.sign_pact` 显式 `detail:"defensive"`；新增 `diplomacy.faction_summit`（关系≥80、`detail:"faction"`）与 `diplomacy.alliance_crisis`（同盟且关系<50、`detail:"all"`），共 14 事件。
 - 验收：v57 Debug/Release `ALLIANCE_TYPE_ACTION_EVENT_CHECK_OK assertions=259 wiring=36`；v46–v56 仍通过；v33–v57 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。选项可见性未预检运行时同盟门槛；宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D230 外交动作选项运行时门槛预检（2026-12-30）
+
+- 新增 `AllianceTypeKeys`（五种类型键与反向解析，`All="all"` 仅解除专用）；`DiplomacyManager.GetAllianceRelationRequirement` 提取公开并与 `ProposeAlliance` 共用；`EventRealmFacts.activeAllianceTypes` 由 `BuildEventRealmFacts` 按有效未过期同盟填充；`ResolveAllianceEventType` 委托 `AllianceTypeKeys`。
+- 世界层 `EvaluatePendingChoiceEventOptions` 增 `ApplyDiplomaticActionOptionAvailability`：对含使馆/同盟/解除同盟效果的选项逐目标构造政权事实并预检，原因码 `invalid_target_realm/already_has_diplomacy/at_war/relation_too_low/alliance_exists/no_such_alliance`；非逐目标看主目标，逐目标任一目标不满足即禁用整项并标注 `targetPreviews[t]`；不覆盖既有角色要求原因。
+- 验收：v58 Debug/Release `ALLIANCE_PRECHECK_EVENT_CHECK_OK assertions=265 wiring=39`；v46–v57 仍通过；v33–v58 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。未按 resultCode 区分成功分支效果；宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

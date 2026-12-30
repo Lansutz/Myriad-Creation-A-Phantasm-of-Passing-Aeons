@@ -80,6 +80,8 @@ namespace MyriadCreation.Simulation.Events
         public bool isNeighbor;
         /// <summary>TargetRealm 与 Actor 政权存在有效（活跃且未过期）同盟/阵营关系。</summary>
         public bool isAlliedWithActor;
+        /// <summary>TargetRealm 与 Actor 政权之间有效同盟的类型键集合（non_aggression/defensive/offensive/total/faction）。</summary>
+        public HashSet<string> activeAllianceTypes = new HashSet<string>();
     }
 
     public static class EventConditionEvaluator
