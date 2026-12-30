@@ -2687,7 +2687,8 @@
               "resultCode": "pact_success",
               "kind": 15,
               "subject": 3,
-              "amount": 0
+              "amount": 0,
+              "detail": "defensive"
             },
             {
               "resultCode": "pact_success",
@@ -2925,6 +2926,326 @@
               "subject": 3,
               "amount": -1,
               "detail": "婉拒通好"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.faction_summit",
+      "category": "diplomacy",
+      "title": "阵营峰会",
+      "body": "与我国交情深厚的盟友派来使者，提议将两国同盟升格为阵营，以协调攻守与通行。你可以顺势提议结盟为阵营，或先以礼巩固关系。",
+      "scope": 0,
+      "targetPolicy": 10,
+      "weight": 3,
+      "cooldownDays": 480,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 24,
+          "subject": 3
+        },
+        {
+          "kind": 18,
+          "subject": 3,
+          "threshold": 80
+        }
+      ],
+      "options": [
+        {
+          "optionId": "propose_faction",
+          "label": "提议结为阵营",
+          "description": "正式提议将同盟升格为阵营，协调攻守并互相开放军道；成败取决于你的社交手腕与既有交情。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 26,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "faction_failure",
+              "resultSummary": "对方婉拒结为阵营",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "faction_partial",
+              "resultSummary": "对方愿意继续磋商，暂不结盟",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "faction_success",
+              "resultSummary": "双方结为阵营",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "faction_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "阵营提议受挫"
+            },
+            {
+              "resultCode": "faction_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "阵营磋商留有回旋"
+            },
+            {
+              "resultCode": "faction_success",
+              "kind": 15,
+              "subject": 3,
+              "amount": 0,
+              "detail": "faction"
+            },
+            {
+              "resultCode": "faction_success",
+              "kind": 2,
+              "subject": 0,
+              "amount": 4
+            },
+            {
+              "resultCode": "faction_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "与盟友结为阵营"
+            }
+          ]
+        },
+        {
+          "optionId": "send_gift",
+          "label": "以礼巩固关系",
+          "description": "暂不提阵营，先送一份厚礼巩固既有交情，为日后升格铺路。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "gifted",
+          "deterministicResultSummary": "向盟友赠送礼物",
+          "outcomes": [
+            {
+              "branchId": "gifted",
+              "outcome": 2,
+              "resultCode": "gifted",
+              "resultSummary": "向盟友赠送礼物",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "gifted",
+              "kind": 8,
+              "subject": 2,
+              "amount": -30,
+              "detail": "阵营磋商赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 12,
+              "subject": 3,
+              "amount": 4,
+              "detail": "阵营磋商赠礼"
+            },
+            {
+              "resultCode": "gifted",
+              "kind": 13,
+              "subject": 3,
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.alliance_crisis",
+      "category": "diplomacy",
+      "title": "同盟生隙",
+      "body": "近来与盟友关系转冷，盟约已成鸡肋。你可以公开解除盟约、遣使修补关系，或暂且置之不理。",
+      "scope": 0,
+      "targetPolicy": 10,
+      "weight": 3,
+      "cooldownDays": 480,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 24,
+          "subject": 3
+        },
+        {
+          "kind": 19,
+          "subject": 3,
+          "threshold": 50
+        }
+      ],
+      "options": [
+        {
+          "optionId": "dissolve_alliance",
+          "label": "解除盟约",
+          "description": "公开宣布解除与对方政权的全部同盟关系；这会伤害关系与信任，但可卸下盟约负担。",
+          "tone": "cold",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "dissolved",
+          "deterministicResultSummary": "解除与对方的全部盟约",
+          "outcomes": [
+            {
+              "branchId": "dissolved",
+              "outcome": 2,
+              "resultCode": "dissolved",
+              "resultSummary": "解除与对方的全部盟约",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "dissolved",
+              "kind": 16,
+              "subject": 3,
+              "amount": 0,
+              "detail": "all"
+            },
+            {
+              "resultCode": "dissolved",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "解除与盟友的盟约"
+            }
+          ]
+        },
+        {
+          "optionId": "mend_fences",
+          "label": "遣使修补",
+          "description": "派遣能言善辩的使者前往对方宫廷，修补日趋冷淡的同盟关系。",
+          "tone": "warm",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 24,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "mend_failure",
+              "resultSummary": "使者碰了一鼻子灰，关系更冷",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "mend_partial",
+              "resultSummary": "关系略有缓和",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "mend_success",
+              "resultSummary": "盟友态度回暖，互信恢复",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "mend_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "同盟修补失败"
+            },
+            {
+              "resultCode": "mend_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "同盟修补"
+            },
+            {
+              "resultCode": "mend_partial",
+              "kind": 13,
+              "subject": 3,
+              "amount": 1
+            },
+            {
+              "resultCode": "mend_success",
+              "kind": 12,
+              "subject": 3,
+              "amount": 5,
+              "detail": "同盟修补"
+            },
+            {
+              "resultCode": "mend_success",
+              "kind": 13,
+              "subject": 3,
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "optionId": "let_cool",
+          "label": "暂且置之不理",
+          "description": "不采取任何行动，任由同盟关系继续冷却。",
+          "tone": "cold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "ignored",
+          "deterministicResultSummary": "暂且置之不理",
+          "outcomes": [
+            {
+              "branchId": "ignored",
+              "outcome": 2,
+              "resultCode": "ignored",
+              "resultSummary": "暂且置之不理",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "ignored",
+              "kind": 12,
+              "subject": 3,
+              "amount": -1,
+              "detail": "未理会同盟危机"
             }
           ]
         }

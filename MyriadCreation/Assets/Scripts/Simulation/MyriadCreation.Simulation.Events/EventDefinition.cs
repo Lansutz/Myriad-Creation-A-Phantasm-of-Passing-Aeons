@@ -98,8 +98,10 @@ namespace MyriadCreation.Simulation.Events
         DiplomacyTrust = 13,
         /// <summary>与 TargetRealm 建立外交关系（使馆）；调用 DiplomacyManager.EstablishEmbassy。</summary>
         DiplomacyEmbassy = 14,
-        /// <summary>与 TargetRealm 缔结防御同盟；仅在尚未持有所需关系时尝试，调用 DiplomacyManager.ProposeAlliance。</summary>
-        DiplomacyAlliance = 15
+        /// <summary>与 TargetRealm 缔结同盟；detail 选择类型（non_aggression/defensive/offensive/total/faction，空=defensive），调用 DiplomacyManager.ProposeAlliance。</summary>
+        DiplomacyAlliance = 15,
+        /// <summary>与 TargetRealm 解除同盟；detail 选择类型（同上，空=defensive），detail="all" 依次解除全部类型；调用 DiplomacyManager.BreakAlliance。</summary>
+        DiplomacyBreakAlliance = 16
     }
 
     public enum EventEffectSubject

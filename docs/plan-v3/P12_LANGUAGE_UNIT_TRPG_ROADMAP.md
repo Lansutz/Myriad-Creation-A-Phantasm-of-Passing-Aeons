@@ -153,6 +153,13 @@
 - 内容：`diplomacy.embassy_mission`（遣使通好：未建交且非战争；互设使馆/设馆赠礼/婉言送客）与 `diplomacy.pact_negotiation`（同盟谈判：已建交、非战争、关系≥30；缔结防御同盟/以礼固交/暂且观望），共 12 事件。
 - 验收：v56 Debug/Release `DIPLOMATIC_ACTION_EVENT_CHECK_OK assertions=252 wiring=34`；v46–v55 仍通过；v33–v56 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。`DiplomacyAlliance` 固定防御同盟、未做宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D229 同盟类型参数化与解除同盟效果（2026-12-30）
+
+- `DiplomacyAlliance(15)` 按 `detail` 支持 `non_aggression/defensive/offensive/total/faction`（空/未知回落 defensive）；新增 `DiplomacyBreakAlliance=16`（同类型键，`detail="all"` 依次解除五类）；两者纳入 `IsRealmScopedChoiceEffect`。
+- 世界层 `ResolveAllianceEventType`；`ApplySingleChoiceEventEffect` 调 `ProposeAlliance`/`BreakAlliance`，限定外交管理器存在且双方政权合法不同。
+- 内容：`diplomacy.pact_negotiation.sign_pact` 显式 `detail:"defensive"`；新增 `diplomacy.faction_summit`（关系≥80、`detail:"faction"`）与 `diplomacy.alliance_crisis`（同盟且关系<50、`detail:"all"`），共 14 事件。
+- 验收：v57 Debug/Release `ALLIANCE_TYPE_ACTION_EVENT_CHECK_OK assertions=259 wiring=36`；v46–v56 仍通过；v33–v57 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。选项可见性未预检运行时同盟门槛；宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

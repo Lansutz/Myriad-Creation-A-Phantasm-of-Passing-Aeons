@@ -2108,3 +2108,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **A. 效果与执行**：新增 `EventEffectKind.DiplomacyEmbassy=14`（调 `DiplomacyManager.EstablishEmbassy`）与 `EventEffectKind.DiplomacyAlliance=15`（调 `DiplomacyManager.ProposeAlliance(..., AllianceType.DefensiveAlliance)`）；两者加入 `IsRealmScopedChoiceEffect`，按 `TargetRealm` 归属；`ApplySingleChoiceEventEffect` 仅在外交管理器存在且双方政权 id 合法不同时调用。
 - **B. 内容**：`Events.json` 新增 `diplomacy.embassy_mission`（遣使通好：未建交且非战争，互设使馆/设馆赠礼/婉言送客）与 `diplomacy.pact_negotiation`（同盟谈判：已建交、非战争、关系≥30，缔结防御同盟/以礼固交/暂且观望），共 12 事件；不写皇帝/可汗等专名。
 - **C. 文档/测试/验证**：设计文档 `docs/plan-v3/D228_DIPLOMATIC_ACTION_EFFECTS.md`；`KnowledgeAndEventTests` 增 `DiplomaticActionEffects_ValidateOnDiplomacyEvent`；新增 `verifier/v56/DiplomaticActionEventCheck`（Debug/Release `DIPLOMATIC_ACTION_EVENT_CHECK_OK assertions=252 wiring=34`）；v46–v55 仍通过；v33–v56 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v56-runs.log`、`verifier/v56/ACCEPTANCE.md`。`DiplomacyAlliance` 固定防御同盟、未按参数选类型、未校验可见性关系门槛；宣战/计划联动、独立多国组织模型、事件 UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D229 同盟类型参数化与解除同盟效果（2026-12-30，核心验证通过／未验收）
+
+- **目标**：D228 的同盟效果固定防御同盟且无解除能力；本批让 `detail` 参数选择同盟类型、新增解除同盟效果，并补阵营峰会/同盟生隙事件。
+- **A. 效果**：`DiplomacyAlliance(15)` 的 `detail` 支持 `non_aggression/defensive/offensive/total/faction`（大小写/连字符兼容，空/未知回落 defensive）；新增 `DiplomacyBreakAlliance=16`，`detail="all"` 依次解除五类同盟；两者纳入 `IsRealmScopedChoiceEffect`。
+- **B. 世界层**：新增私有 `ResolveAllianceEventType`；`ApplySingleChoiceEventEffect` 按解析类型调用 `ProposeAlliance`/`BreakAlliance`，仍限定外交管理器存在且双方政权 id 合法不同。
+- **C. 内容**：`diplomacy.pact_negotiation.sign_pact` 显式 `detail:"defensive"`；新增 `diplomacy.faction_summit`（`AllyRuler`、关系≥80、`kind:15 detail:"faction"`）与 `diplomacy.alliance_crisis`（`AllyRuler`、同盟且关系<50、`kind:16 detail:"all"`），共 14 事件。
+- **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D229_ALLIANCE_TYPE_ACTIONS.md`；`KnowledgeAndEventTests` 增 `DiplomaticBreakAllianceEffect_ValidatesAndUsesDetailType`；新增 `verifier/v57/AllianceTypeActionEventCheck`（Debug/Release `ALLIANCE_TYPE_ACTION_EVENT_CHECK_OK assertions=259 wiring=36`）；v46–v56 仍通过；v33–v57 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v57-runs.log`、`verifier/v57/ACCEPTANCE.md`。选项可见性未预检运行时同盟门槛、`dissolve_alliance` 解除全部类型；宣战/计划联动、多国组织/议会、事件 UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

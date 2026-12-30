@@ -842,7 +842,28 @@ namespace MyriadCreation.Simulation.WorldState
             return kind == EventEffectKind.RealmKnowledge || kind == EventEffectKind.RealmTreasury
                 || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
                 || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
-                || kind == EventEffectKind.DiplomacyAlliance;
+                || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance;
+        }
+
+        /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（兼容大小写/下划线；未知值回落防御同盟）。</summary>
+        private static AllianceType ResolveAllianceEventType(string detail)
+        {
+            string key = (detail ?? string.Empty).Trim().ToLowerInvariant();
+            switch (key)
+            {
+                case "non_aggression":
+                case "nonaggression":
+                case "non-aggression":
+                    return AllianceType.NonAggressionPact;
+                case "offensive":
+                    return AllianceType.OffensiveAlliance;
+                case "total":
+                    return AllianceType.TotalAlliance;
+                case "faction":
+                    return AllianceType.Faction;
+                default:
+                    return AllianceType.DefensiveAlliance;
+            }
         }
 
         private void ApplySingleChoiceEventEffect(EventResolutionOutcome outcome, EventEffectDefinition effect, CharacterData actor,
@@ -943,7 +964,26 @@ namespace MyriadCreation.Simulation.WorldState
                     if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
                         && targetRealmId != outcome.realmId)
                     {
-                        _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, AllianceType.DefensiveAlliance);
+                        _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, ResolveAllianceEventType(effect.detail));
+                    }
+                    break;
+                case EventEffectKind.DiplomacyBreakAlliance:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        string breakKey = (effect.detail ?? string.Empty).Trim().ToLowerInvariant();
+                        if (breakKey == "all")
+                        {
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.NonAggressionPact);
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.DefensiveAlliance);
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.OffensiveAlliance);
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.TotalAlliance);
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, AllianceType.Faction);
+                        }
+                        else
+                        {
+                            _diplomacyManager.BreakAlliance(outcome.realmId, targetRealmId, ResolveAllianceEventType(effect.detail));
+                        }
                     }
                     break;
                 case EventEffectKind.SetMemoryFlag:

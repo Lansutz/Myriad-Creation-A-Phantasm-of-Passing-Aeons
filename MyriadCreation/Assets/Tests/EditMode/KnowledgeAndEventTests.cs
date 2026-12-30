@@ -580,5 +580,29 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void DiplomaticBreakAllianceEffect_ValidatesAndUsesDetailType()
+        {
+            Assert.AreEqual(16, (int)EventEffectKind.DiplomacyBreakAlliance);
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.break", weight = 3, targetPolicy = EventTargetPolicy.AllyRuler,
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "dissolve", deterministicResultCode = "dissolved",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "dissolved" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "dissolved", kind = EventEffectKind.DiplomacyBreakAlliance, subject = EventEffectSubject.TargetRealm, detail = "all" },
+                            new EventEffectDefinition { resultCode = "dissolved", kind = EventEffectKind.DiplomacyAlliance, subject = EventEffectSubject.TargetRealm, detail = "faction" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }
