@@ -2131,3 +2131,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 世界层**：`DiplomacyWar` 纳入 `IsRealmScopedChoiceEffect`；`ApplySingleChoiceEventEffect` 调 `DeclareWar(outcome.realmId, targetRealmId, reason)`，限定外交管理器存在且双方政权合法不同；D230 预检新增 `already_at_war` / `truce_active` 原因码并纳入外交动作识别。
 - **C. 内容**：新增 `diplomacy.border_ultimatum`（`NeighborRuler`、关系<20、非战争、无停战；`issue_ultimatum` 军事单检成功触发宣战、`hold_back`），共 15 事件。
 - **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D231_WAR_ULTIMATUM.md`；`KnowledgeAndEventTests` 增 `DiplomacyWarEffect_AndTruceConditionValidate`；新增 `verifier/v59/WarUltimatumEventCheck`（Debug/Release `WAR_ULTIMATUM_EVENT_CHECK_OK assertions=278 wiring=41`）；v46–v58 仍通过；v33–v59 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v59-runs.log`、`verifier/v59/ACCEPTANCE.md`。未走战争正当性/战争目标流程、未联动计划系统与军队动员；独立多国组织/议会、事件 UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D232 多国组织模型与组织议事事件（2026-12-30，核心验证通过／未验收）
+
+- **目标**：补上长期未做的独立多国组织/议会成员模型，并在事件系统中提供组织成员事实/目标/条件与示例事件。
+- **A. 模型与管理器**：State 层新增 `DiplomaticOrganizationMember`（realmId/joinedDay/roleKey/isActive）与 `DiplomaticOrganization`（id/kindKey/nameKey/founderRealmId/leaderRealmId/foundedDay/isActive/members）；Systems 层新增 `DiplomaticOrganizationManager`（创建、幂等加入、退出、解散、查询、`HasSharedOrganization`、`Capture/Restore/Clear`）；世界层 `GameWorld.Organizations` 初始化；`SaveData.diplomaticOrganizations` 捕获/恢复（旧档 null 清空）。
+- **B. 事件接入**：`EventRealmFacts.organizationIds` 由 `BuildEventRealmFacts` 按管理器填充；新增 `EventConditionKind.TargetRealmSharesOrganization=26`（双方共享活跃组织；空集合或缺失不成立，支持 negate）与 `EventTargetPolicy.OrganizationMemberRuler=11`（枚举同组织其它政权执政者）。
+- **C. 内容**：新增 `diplomacy.organization_council`（`targetPolicy=11`、条件 `IsRuler/TargetExists/TargetRealmSharesOrganization`；`propose_motion` 社交单检、`listen` 确定性），共 16 事件；无现实专名。
+- **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D232_DIPLOMATIC_ORGANIZATION_MODEL.md`；`KnowledgeAndEventTests` 增 `DiplomaticOrganization_MembershipSharedConditionAndRestore`；新增 `verifier/v60/OrganizationEventCheck`（Debug/Release `ORGANIZATION_EVENT_CHECK_OK assertions=319 wiring=43`）；v46–v59 仍通过；v33–v60 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v60-runs.log`、`verifier/v60/ACCEPTANCE.md`。基础玩法/AI 尚未主动创建组织；投票/等级规则、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

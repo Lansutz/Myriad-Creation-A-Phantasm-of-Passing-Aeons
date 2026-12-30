@@ -28,7 +28,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>与本政权处于战争状态的政权执政者。</summary>
         HostileRuler = 9,
         /// <summary>与本政权存在有效同盟/阵营关系的政权执政者（按外交关系中的活跃且未过期 Alliance 判定）。</summary>
-        AllyRuler = 10
+        AllyRuler = 10,
+        /// <summary>与本政权同属至少一个活跃多国组织的其它政权执政者（按组织成员表确定性选择）。</summary>
+        OrganizationMemberRuler = 11
     }
 
     public enum EventConditionSubject
@@ -75,7 +77,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>TargetRealm 与 Actor 存在有效同盟/阵营关系。</summary>
         TargetRealmAllied = 24,
         /// <summary>TargetRealm 与 Actor 处于停战期（当前日早于 truceUntilDay）。</summary>
-        TargetRealmHasTruce = 25
+        TargetRealmHasTruce = 25,
+        /// <summary>TargetRealm 与 Actor 同属至少一个活跃多国组织。</summary>
+        TargetRealmSharesOrganization = 26
     }
 
     public enum EventEffectKind

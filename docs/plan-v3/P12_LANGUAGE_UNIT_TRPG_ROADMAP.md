@@ -173,6 +173,13 @@
 - 内容：`diplomacy.border_ultimatum`（`NeighborRuler`、关系<20、非战争、无停战；`issue_ultimatum` 军事单检成功宣战、`hold_back`），共 15 事件。
 - 验收：v59 Debug/Release `WAR_ULTIMATUM_EVENT_CHECK_OK assertions=278 wiring=41`；v46–v58 仍通过；v33–v59 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。未走战争正当性/战争目标/计划联动；多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D232 多国组织模型与组织议事事件（2026-12-30）
+
+- 新增 `DiplomaticOrganization/Member` 与 `DiplomaticOrganizationManager`（创建/加入/退出/解散/查询/`HasSharedOrganization`/`Capture Restore Clear`）；`GameWorld.Organizations` 与存档 `diplomaticOrganizations` 接入。
+- 事件：`EventRealmFacts.organizationIds`（`BuildEventRealmFacts` 按管理器填充）、`EventConditionKind.TargetRealmSharesOrganization=26`（共享活跃组织，缺失/空不成立，支持 negate）、`EventTargetPolicy.OrganizationMemberRuler=11`（同组织其它政权执政者）。
+- 内容：`diplomacy.organization_council`（`targetPolicy=11`、共享组织条件、`propose_motion` 社交单检、`listen` 确定性），共 16 事件，无现实专名。
+- 验收：v60 Debug/Release `ORGANIZATION_EVENT_CHECK_OK assertions=319 wiring=43`；v46–v59 仍通过；v33–v60 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。基础玩法/AI 建组织、投票/等级规则、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

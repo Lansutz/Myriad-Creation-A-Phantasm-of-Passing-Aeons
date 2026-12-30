@@ -451,6 +451,7 @@ namespace MyriadCreation.Infrastructure.Save
                 data.diplomaticRelations = diplomacy.CaptureRelations();
                 data.diplomaticSubordinations = diplomacy.CaptureSubordinations();
             }
+            data.diplomaticOrganizations = world.Organizations?.Capture();
 
             data.plans = world.Plans.CapturePlans();
             world.EnsureChoiceEventDefinitions();
@@ -700,6 +701,12 @@ namespace MyriadCreation.Infrastructure.Save
                 CharacterKnowledgeRegistry.Clear(); // 旧档无知识段：清掉上一局/上一世界的静态残留
             // D217：读档后补齐由当前君主/配偶/官职/行政区划头衔挂接的政权人物知识（旧档不丢既有条目）。
             RealmCharacterKnowledge.SyncAll(world.realms, characters, world.currentDay);
+
+            if (world.Organizations != null)
+            {
+                if (data.diplomaticOrganizations != null) world.Organizations.Restore(data.diplomaticOrganizations);
+                else world.Organizations.Clear();
+            }
 
             // D217：事件与事件选项运行态恢复（旧档无此段则保持空待决队列）；定义来自 EventCatalog，不随档存。
             world.EnsureChoiceEventDefinitions();

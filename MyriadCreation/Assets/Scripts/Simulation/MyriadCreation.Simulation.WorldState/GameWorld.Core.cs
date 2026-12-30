@@ -204,6 +204,8 @@ public partial class GameWorld : MonoBehaviour
 
 	private DiplomacyManager _diplomacyManager;
 
+	private DiplomaticOrganizationManager _organizations;
+
 	private CharacterManager _characterManager;
 
 	private ThoughtManager _thoughtManager;
@@ -282,6 +284,8 @@ public partial class GameWorld : MonoBehaviour
 	private const int FaithFervorInterval = 30;
 
 	public PlanSystem Plans => _planSystem ?? (_planSystem = CreatePlanSystem());
+
+	public DiplomaticOrganizationManager Organizations => _organizations ?? (_organizations = new DiplomaticOrganizationManager());
 
 	/// <summary>规划大系统的统一 TRPG 检定/拼点入口（D216）；由各计划执行器复用。</summary>
 	public PlanCheckSystem PlanChecks => _planCheckSystem ?? (_planCheckSystem = new PlanCheckSystem(this));
@@ -796,6 +800,7 @@ public partial class GameWorld : MonoBehaviour
 		_politicalManager = new PoliticalManager(tiles, realms);
 		_combatManager = new CombatManager(tiles, unitDefs, _seaLandGenerator, SimulationEvents, mapWidth);
 		_diplomacyManager = new DiplomacyManager(realms);
+		_organizations = new DiplomaticOrganizationManager();
 		_characterManager = new CharacterManager();
 		DetectionContactService.CommanderResolver = (int characterId) => _characterManager?.GetCharacter(characterId);
 		_characterManager.Races = races;

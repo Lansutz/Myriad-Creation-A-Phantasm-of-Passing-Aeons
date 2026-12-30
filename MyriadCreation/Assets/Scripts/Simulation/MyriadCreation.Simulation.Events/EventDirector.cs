@@ -84,6 +84,8 @@ namespace MyriadCreation.Simulation.Events
         public HashSet<string> activeAllianceTypes = new HashSet<string>();
         /// <summary>TargetRealm 与 Actor 政权处于停战期（当前日早于 truceUntilDay）。</summary>
         public bool isTruceActive;
+        /// <summary>该政权所属活跃多国组织 id 集合（由世界层根据 DiplomaticOrganizationManager 填充）。</summary>
+        public HashSet<int> organizationIds = new HashSet<int>();
     }
 
     public static class EventConditionEvaluator
@@ -179,6 +181,15 @@ namespace MyriadCreation.Simulation.Events
                     return selectedRealm != null && selectedRealm.isAlliedWithActor;
                 case EventConditionKind.TargetRealmHasTruce:
                     return selectedRealm != null && selectedRealm.isTruceActive;
+                case EventConditionKind.TargetRealmSharesOrganization:
+                    if (targetRealm == null || realm == null || targetRealm.organizationIds == null
+                        || realm.organizationIds == null || targetRealm.organizationIds.Count == 0
+                        || realm.organizationIds.Count == 0) return false;
+                    foreach (int organizationId in targetRealm.organizationIds)
+                    {
+                        if (realm.organizationIds.Contains(organizationId)) return true;
+                    }
+                    return false;
                 case EventConditionKind.TargetCountAtLeast:
                 {
                     int count = allTargets != null ? allTargets.Count : (target != null && target.isAlive ? 1 : 0);

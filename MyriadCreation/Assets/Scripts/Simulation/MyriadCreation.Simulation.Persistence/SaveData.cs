@@ -93,6 +93,9 @@ namespace MyriadCreation.Infrastructure.Save
         public List<DiplomaticRelation> diplomaticRelations;
         public List<Subordination> diplomaticSubordinations;
 
+        // ===== 多国组织（D232；旧档为 null，读档保持空组织表）=====
+        public List<DiplomaticOrganization> diplomaticOrganizations;
+
         // ===== 计划运行态（P0.1；旧档为 null，读档保持空计划表）=====
         public List<PlanSaveData> plans;
 

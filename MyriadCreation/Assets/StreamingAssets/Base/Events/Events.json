@@ -3402,6 +3402,144 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_council",
+      "category": "diplomacy",
+      "title": "多国组织议事",
+      "body": "组织轮值议事再启。同属该组织的各方执政者齐聚一堂，就共同事务交换意见；你可以提出动议、倾听各方诉求，或将议题暂且搁置。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 4,
+      "cooldownDays": 180,
+      "expiresInDays": 30,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "propose_motion",
+          "label": "提出动议",
+          "description": "在议事中正式提出一项共同动议，争取与会各方支持。成效取决于你的社交手腕。",
+          "tone": "measured",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 20,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "motion_failure",
+              "resultSummary": "动议无人响应，颜面受损",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "motion_partial",
+              "resultSummary": "动议得到部分附和，仍待磋商",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "motion_success",
+              "resultSummary": "动议获得广泛认同",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "motion_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "motion_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "组织动议受挫"
+            },
+            {
+              "resultCode": "motion_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": 1,
+              "detail": "组织动议磋商"
+            },
+            {
+              "resultCode": "motion_success",
+              "kind": 12,
+              "subject": 3,
+              "amount": 4,
+              "detail": "组织动议获认同"
+            },
+            {
+              "resultCode": "motion_success",
+              "kind": 13,
+              "subject": 3,
+              "amount": 3,
+              "detail": "组织动议获认同"
+            }
+          ]
+        },
+        {
+          "optionId": "listen",
+          "label": "倾听各方",
+          "description": "少说多听，记录各方在议事中的关切与分歧。",
+          "tone": "cautious",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "listened",
+          "deterministicResultSummary": "倾听各方",
+          "outcomes": [
+            {
+              "branchId": "listened",
+              "outcome": 2,
+              "resultCode": "listened",
+              "resultSummary": "倾听各方",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "listened",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "组织议事倾听"
+            },
+            {
+              "resultCode": "listened",
+              "kind": 13,
+              "subject": 3,
+              "amount": 1,
+              "detail": "组织议事倾听"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

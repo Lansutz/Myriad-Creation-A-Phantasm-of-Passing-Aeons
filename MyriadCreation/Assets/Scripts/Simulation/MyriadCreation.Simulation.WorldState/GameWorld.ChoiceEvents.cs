@@ -219,6 +219,11 @@ namespace MyriadCreation.Simulation.WorldState
                 List<string> flags = _choiceEvents.GetMemoryFlags(realm.realmId, -1);
                 for (int i = 0; i < flags.Count; i++) facts.memoryFlags.Add(flags[i]);
             }
+            if (_organizations != null)
+            {
+                HashSet<int> organizationIds = _organizations.GetOrganizationIdsOfRealm(realm.realmId);
+                foreach (int organizationId in organizationIds) facts.organizationIds.Add(organizationId);
+            }
             if (actorRealm != null && actorRealm.realmId != realm.realmId)
             {
                 if (_diplomacyManager != null)
@@ -437,6 +442,7 @@ namespace MyriadCreation.Simulation.WorldState
                 case EventTargetPolicy.NeighborRuler:
                 case EventTargetPolicy.HostileRuler:
                 case EventTargetPolicy.AllyRuler:
+                case EventTargetPolicy.OrganizationMemberRuler:
                 {
                     if (realms == null) break;
                     List<int> realmIds = new List<int>();
@@ -467,6 +473,26 @@ namespace MyriadCreation.Simulation.WorldState
                                     if (otherRealmId >= 0 && otherRealmId != realm.realmId && !realmIds.Contains(otherRealmId))
                                     {
                                         realmIds.Add(otherRealmId);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else if (policy == EventTargetPolicy.OrganizationMemberRuler)
+                    {
+                        if (_organizations != null)
+                        {
+                            List<MyriadCreation.Simulation.State.DiplomaticOrganization> organizations =
+                                _organizations.GetOrganizationsOfRealm(realm.realmId);
+                            for (int i = 0; i < organizations.Count; i++)
+                            {
+                                List<int> memberRealmIds = _organizations.GetMemberRealmIds(organizations[i].organizationId);
+                                for (int j = 0; j < memberRealmIds.Count; j++)
+                                {
+                                    int memberRealmId = memberRealmIds[j];
+                                    if (memberRealmId >= 0 && memberRealmId != realm.realmId && !realmIds.Contains(memberRealmId))
+                                    {
+                                        realmIds.Add(memberRealmId);
                                     }
                                 }
                             }

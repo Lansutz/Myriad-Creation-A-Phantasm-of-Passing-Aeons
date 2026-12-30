@@ -659,5 +659,48 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void DiplomaticOrganization_MembershipSharedConditionAndRestore()
+        {
+            Assert.AreEqual(11, (int)EventTargetPolicy.OrganizationMemberRuler);
+            Assert.AreEqual(26, (int)EventConditionKind.TargetRealmSharesOrganization);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "组织议事", 1, 1, 10);
+            Assert.IsNotNull(org);
+            Assert.AreEqual(1, org.organizationId);
+            Assert.IsTrue(manager.AddMember(org.organizationId, 2, 12));
+            Assert.IsTrue(manager.IsMember(org.organizationId, 2));
+            Assert.IsTrue(manager.HasSharedOrganization(1, 2));
+            Assert.IsFalse(manager.HasSharedOrganization(1, 3));
+            Assert.AreEqual(2, manager.GetMemberRealmIds(org.organizationId).Count);
+            Assert.IsTrue(manager.RemoveMember(org.organizationId, 2));
+            Assert.IsFalse(manager.HasSharedOrganization(1, 2));
+            var snapshot = manager.Capture();
+            var restored = new DiplomaticOrganizationManager();
+            restored.Restore(snapshot);
+            Assert.AreEqual(1, restored.GetOrganizationsOfRealm(1).Count);
+            Assert.IsTrue(restored.DissolveOrganization(org.organizationId));
+            Assert.AreEqual(0, restored.GetOrganizationsOfRealm(1).Count);
+            restored.Clear();
+            Assert.AreEqual(0, restored.Count);
+
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1 };
+            actorRealm.organizationIds.Add(7);
+            var sharedRealm = new EventRealmFacts { realmId = 2 };
+            sharedRealm.organizationIds.Add(7);
+            var otherRealm = new EventRealmFacts { realmId = 3 };
+            otherRealm.organizationIds.Add(8);
+            var condition = new EventConditionDefinition
+            {
+                kind = EventConditionKind.TargetRealmSharesOrganization,
+                subject = EventConditionSubject.TargetRealm
+            };
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, sharedRealm));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, otherRealm));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
+        }
     }
 }
