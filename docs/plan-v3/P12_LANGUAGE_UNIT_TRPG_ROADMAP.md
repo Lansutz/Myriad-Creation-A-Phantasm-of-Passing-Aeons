@@ -166,6 +166,13 @@
 - 世界层 `EvaluatePendingChoiceEventOptions` 增 `ApplyDiplomaticActionOptionAvailability`：对含使馆/同盟/解除同盟效果的选项逐目标构造政权事实并预检，原因码 `invalid_target_realm/already_has_diplomacy/at_war/relation_too_low/alliance_exists/no_such_alliance`；非逐目标看主目标，逐目标任一目标不满足即禁用整项并标注 `targetPreviews[t]`；不覆盖既有角色要求原因。
 - 验收：v58 Debug/Release `ALLIANCE_PRECHECK_EVENT_CHECK_OK assertions=265 wiring=39`；v46–v57 仍通过；v33–v58 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。未按 resultCode 区分成功分支效果；宣战/计划联动、多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D231 宣战事件效果与边境最后通牒（2026-12-30）
+
+- 新增 `EventEffectKind.DiplomacyWar=17`（`DeclareWar`，detail 为宣战理由）、`EventConditionKind.TargetRealmHasTruce=25`、`EventRealmFacts.isTruceActive`；`BuildEventRealmFacts` 按 `truceUntilDay/CurrentDay` 填充停战事实；条件缺失不成立、支持 negate。
+- `DiplomacyWar` 纳入 `IsRealmScopedChoiceEffect` 与外交动作预检（`already_at_war/truce_active`）；`ApplySingleChoiceEventEffect` 调 `DeclareWar`，限定外交管理器存在且双方政权合法不同。
+- 内容：`diplomacy.border_ultimatum`（`NeighborRuler`、关系<20、非战争、无停战；`issue_ultimatum` 军事单检成功宣战、`hold_back`），共 15 事件。
+- 验收：v59 Debug/Release `WAR_ULTIMATUM_EVENT_CHECK_OK assertions=278 wiring=41`；v46–v58 仍通过；v33–v59 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。未走战争正当性/战争目标/计划联动；多国组织/议会、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

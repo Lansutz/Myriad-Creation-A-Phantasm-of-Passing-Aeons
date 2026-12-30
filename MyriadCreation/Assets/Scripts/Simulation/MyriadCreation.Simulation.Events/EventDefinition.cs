@@ -73,7 +73,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>本次事件实际选中的目标数量 ≥ threshold（多目标门槛；无目标事实时按主目标 0/1 计）。</summary>
         TargetCountAtLeast = 23,
         /// <summary>TargetRealm 与 Actor 存在有效同盟/阵营关系。</summary>
-        TargetRealmAllied = 24
+        TargetRealmAllied = 24,
+        /// <summary>TargetRealm 与 Actor 处于停战期（当前日早于 truceUntilDay）。</summary>
+        TargetRealmHasTruce = 25
     }
 
     public enum EventEffectKind
@@ -101,7 +103,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>与 TargetRealm 缔结同盟；detail 选择类型（non_aggression/defensive/offensive/total/faction，空=defensive），调用 DiplomacyManager.ProposeAlliance。</summary>
         DiplomacyAlliance = 15,
         /// <summary>与 TargetRealm 解除同盟；detail 选择类型（同上，空=defensive），detail="all" 依次解除全部类型；调用 DiplomacyManager.BreakAlliance。</summary>
-        DiplomacyBreakAlliance = 16
+        DiplomacyBreakAlliance = 16,
+        /// <summary>向 TargetRealm 宣战；detail 可作宣战理由文本（空则使用 event:事件id），调用 DiplomacyManager.DeclareWar。</summary>
+        DiplomacyWar = 17
     }
 
     public enum EventEffectSubject

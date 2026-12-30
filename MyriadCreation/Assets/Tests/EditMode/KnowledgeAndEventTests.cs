@@ -623,5 +623,41 @@ namespace MyriadCreation.Tests.EditMode
             facts.activeAllianceTypes.Add(AllianceTypeKeys.ToKey(AllianceType.DefensiveAlliance));
             Assert.IsTrue(facts.activeAllianceTypes.Contains("defensive"));
         }
+
+        [Test]
+        public void DiplomacyWarEffect_AndTruceConditionValidate()
+        {
+            Assert.AreEqual(17, (int)EventEffectKind.DiplomacyWar);
+            Assert.AreEqual(25, (int)EventConditionKind.TargetRealmHasTruce);
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1 };
+            var truceRealm = new EventRealmFacts { realmId = 2, isTruceActive = true, hasDiplomaticRelations = true };
+            var peaceRealm = new EventRealmFacts { realmId = 2, isTruceActive = false, hasDiplomaticRelations = true };
+            var truceCondition = new EventConditionDefinition
+            {
+                kind = EventConditionKind.TargetRealmHasTruce,
+                subject = EventConditionSubject.TargetRealm
+            };
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(truceCondition, actor, target, actorRealm, truceRealm));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(truceCondition, actor, target, actorRealm, peaceRealm));
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.war", weight = 4, targetPolicy = EventTargetPolicy.NeighborRuler,
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "ultimatum", deterministicResultCode = "war",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "war" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "war", kind = EventEffectKind.DiplomacyWar, subject = EventEffectSubject.TargetRealm, detail = "border_ultimatum" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }

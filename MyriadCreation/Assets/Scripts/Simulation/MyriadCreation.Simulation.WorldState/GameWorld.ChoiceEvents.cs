@@ -227,6 +227,8 @@ namespace MyriadCreation.Simulation.WorldState
                     facts.relationToActor = relation != null ? relation.relation : 0f;
                     facts.hasDiplomaticRelations = relation != null && relation.hasDiplomaticRelations;
                     facts.isAtWar = _diplomacyManager.AreAtWar(actorRealm.realmId, realm.realmId);
+                    facts.isTruceActive = relation != null && relation.truceUntilDay >= 0
+                        && _diplomacyManager.CurrentDay < relation.truceUntilDay;
                     List<Alliance> actorAlliances = _diplomacyManager.GetAlliancesOfRealm(actorRealm.realmId);
                     if (actorAlliances != null)
                     {
@@ -681,7 +683,7 @@ namespace MyriadCreation.Simulation.WorldState
             {
                 EventEffectKind kind = option.effects[i].kind;
                 if (kind == EventEffectKind.DiplomacyEmbassy || kind == EventEffectKind.DiplomacyAlliance
-                    || kind == EventEffectKind.DiplomacyBreakAlliance)
+                    || kind == EventEffectKind.DiplomacyBreakAlliance || kind == EventEffectKind.DiplomacyWar)
                 {
                     hasDiplomaticAction = true;
                     break;
@@ -758,12 +760,19 @@ namespace MyriadCreation.Simulation.WorldState
             EventRealmFacts targetFacts)
         {
             if (effect.kind != EventEffectKind.DiplomacyEmbassy && effect.kind != EventEffectKind.DiplomacyAlliance
-                && effect.kind != EventEffectKind.DiplomacyBreakAlliance) return string.Empty;
+                && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar)
+                return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
             if (effect.kind == EventEffectKind.DiplomacyEmbassy)
             {
                 return targetFacts.hasDiplomaticRelations ? "already_has_diplomacy" : string.Empty;
+            }
+            if (effect.kind == EventEffectKind.DiplomacyWar)
+            {
+                if (targetFacts.isAtWar) return "already_at_war";
+                if (targetFacts.isTruceActive) return "truce_active";
+                return string.Empty;
             }
             string detail = (effect.detail ?? string.Empty).Trim();
             if (effect.kind == EventEffectKind.DiplomacyBreakAlliance)
@@ -963,7 +972,8 @@ namespace MyriadCreation.Simulation.WorldState
             return kind == EventEffectKind.RealmKnowledge || kind == EventEffectKind.RealmTreasury
                 || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
                 || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
-                || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance;
+                || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance
+                || kind == EventEffectKind.DiplomacyWar;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1071,6 +1081,14 @@ namespace MyriadCreation.Simulation.WorldState
                         && targetRealmId != outcome.realmId)
                     {
                         _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, ResolveAllianceEventType(effect.detail));
+                    }
+                    break;
+                case EventEffectKind.DiplomacyWar:
+                    if (_diplomacyManager != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        string warReason = string.IsNullOrEmpty(effect.detail) ? "event:" + outcome.eventId : effect.detail;
+                        _diplomacyManager.DeclareWar(outcome.realmId, targetRealmId, warReason);
                     }
                     break;
                 case EventEffectKind.DiplomacyBreakAlliance:

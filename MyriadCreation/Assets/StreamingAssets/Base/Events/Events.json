@@ -3250,6 +3250,158 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.border_ultimatum",
+      "category": "diplomacy",
+      "title": "边境最后通牒",
+      "body": "边境摩擦不断，国内主战之声渐起。你可以向邻国发出最后通牒，若对方不肯退让便正式宣战；也可以暂且按兵不动，另寻缓和之机。",
+      "scope": 0,
+      "targetPolicy": 8,
+      "weight": 4,
+      "cooldownDays": 360,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 22,
+          "subject": 3
+        },
+        {
+          "kind": 19,
+          "subject": 3,
+          "threshold": 20
+        },
+        {
+          "kind": 20,
+          "subject": 3,
+          "negate": true
+        },
+        {
+          "kind": 25,
+          "subject": 3,
+          "negate": true
+        }
+      ],
+      "options": [
+        {
+          "optionId": "issue_ultimatum",
+          "label": "发出最后通牒",
+          "description": "以军事威势向邻国发出最后通牒，迫使对方在边境问题上让步；若对方拒绝，便以此为借口宣战。成败取决于你的军事手腕。",
+          "tone": "aggressive",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 2,
+          "skillId": "",
+          "difficulty": 24,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "failure",
+              "outcome": 0,
+              "resultCode": "ultimatum_failure",
+              "resultSummary": "通牒被对方嗤之以鼻，我国威望受损",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "partial",
+              "outcome": 1,
+              "resultCode": "ultimatum_partial",
+              "resultSummary": "对方态度强硬，关系进一步恶化",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "success",
+              "outcome": 2,
+              "resultCode": "ultimatum_success",
+              "resultSummary": "对方拒不退让，我国正式宣战",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "ultimatum_failure",
+              "kind": 2,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "ultimatum_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -3,
+              "detail": "最后通牒被拒"
+            },
+            {
+              "resultCode": "ultimatum_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": -4,
+              "detail": "最后通牒引发的争执"
+            },
+            {
+              "resultCode": "ultimatum_success",
+              "kind": 17,
+              "subject": 3,
+              "amount": 0,
+              "detail": "边境最后通牒"
+            },
+            {
+              "resultCode": "ultimatum_success",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "向邻国发出最后通牒并宣战"
+            }
+          ]
+        },
+        {
+          "optionId": "hold_back",
+          "label": "暂且按兵不动",
+          "description": "压下主战之声，暂不发出通牒，维持边境现状。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "held_back",
+          "deterministicResultSummary": "暂且按兵不动",
+          "outcomes": [
+            {
+              "branchId": "held_back",
+              "outcome": 2,
+              "resultCode": "held_back",
+              "resultSummary": "暂且按兵不动",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "held_back",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "held_back",
+              "kind": 12,
+              "subject": 3,
+              "amount": 1,
+              "detail": "边境局势暂时缓和"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

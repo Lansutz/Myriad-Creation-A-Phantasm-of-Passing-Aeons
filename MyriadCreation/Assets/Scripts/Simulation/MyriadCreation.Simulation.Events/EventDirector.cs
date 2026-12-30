@@ -82,6 +82,8 @@ namespace MyriadCreation.Simulation.Events
         public bool isAlliedWithActor;
         /// <summary>TargetRealm 与 Actor 政权之间有效同盟的类型键集合（non_aggression/defensive/offensive/total/faction）。</summary>
         public HashSet<string> activeAllianceTypes = new HashSet<string>();
+        /// <summary>TargetRealm 与 Actor 政权处于停战期（当前日早于 truceUntilDay）。</summary>
+        public bool isTruceActive;
     }
 
     public static class EventConditionEvaluator
@@ -175,6 +177,8 @@ namespace MyriadCreation.Simulation.Events
                     return selectedRealm != null && selectedRealm.isNeighbor;
                 case EventConditionKind.TargetRealmAllied:
                     return selectedRealm != null && selectedRealm.isAlliedWithActor;
+                case EventConditionKind.TargetRealmHasTruce:
+                    return selectedRealm != null && selectedRealm.isTruceActive;
                 case EventConditionKind.TargetCountAtLeast:
                 {
                     int count = allTargets != null ? allTargets.Count : (target != null && target.isAlive ? 1 : 0);
