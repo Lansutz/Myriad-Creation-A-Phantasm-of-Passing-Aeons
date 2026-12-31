@@ -4045,6 +4045,150 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_challenge",
+      "category": "diplomacy",
+      "title": "组织内领导权之争",
+      "body": "你与组织内一位同僚的角力已近白热。对方眼下握有组织领导权，你可以在议事中公开挑战其领导地位，也可以暂且按兵不动。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 2,
+      "cooldownDays": 720,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "challenge_leadership",
+          "label": "公开挑战领导权",
+          "description": "在议事中公开挑战对方在组织中的领导地位，以社交手腕与对方角逐，胜者将执掌组织领导权。",
+          "tone": "bold",
+          "aiWeight": 2,
+          "resolution": 2,
+          "attribute": 1,
+          "skillId": "",
+          "targetAttribute": 1,
+          "targetSkillId": "",
+          "winsNeeded": 2,
+          "situationalModifier": 0,
+          "targetSituationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "won",
+              "outcome": 2,
+              "resultCode": "won",
+              "resultSummary": "挑战获胜，夺得组织领导权",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "lost",
+              "outcome": 0,
+              "resultCode": "lost",
+              "resultSummary": "挑战失利，颜面受损",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "won",
+              "kind": 22,
+              "subject": 3,
+              "amount": 0,
+              "detail": ""
+            },
+            {
+              "resultCode": "won",
+              "kind": 12,
+              "subject": 3,
+              "amount": -6,
+              "detail": "组织内夺权"
+            },
+            {
+              "resultCode": "won",
+              "kind": 2,
+              "subject": 0,
+              "amount": 2
+            },
+            {
+              "resultCode": "won",
+              "kind": 7,
+              "subject": 2,
+              "amount": 0,
+              "detail": "在组织内挑战并夺得领导权"
+            },
+            {
+              "resultCode": "lost",
+              "kind": 12,
+              "subject": 3,
+              "amount": -4,
+              "detail": "组织内夺权失败"
+            },
+            {
+              "resultCode": "lost",
+              "kind": 2,
+              "subject": 0,
+              "amount": -2
+            },
+            {
+              "resultCode": "lost",
+              "kind": 1,
+              "subject": 0,
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "optionId": "bide_time",
+          "label": "暂且按兵不动",
+          "description": "不公开挑战对方，继续在组织内积累人望与支持。",
+          "tone": "cautious",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "bided_time",
+          "deterministicResultSummary": "暂且按兵不动",
+          "outcomes": [
+            {
+              "branchId": "bided_time",
+              "outcome": 2,
+              "resultCode": "bided_time",
+              "resultSummary": "暂且按兵不动",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "bided_time",
+              "kind": 12,
+              "subject": 3,
+              "amount": 1,
+              "detail": "组织内虚与委蛇"
+            },
+            {
+              "resultCode": "bided_time",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -198,6 +198,12 @@
 - 内容：`diplomacy.organization_leadership`（`nominate_successor/remain_leader`，共 20 事件）。
 - 验收：v63 Debug/Release `ORGANIZATION_LEADERSHIP_EVENT_CHECK_OK assertions=360 wiring=46`；v46–v62 仍通过；v33–v63 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/弹劾/等级席位、AI 独立领导决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D236 组织领导权争夺与组织内领导权之争事件（2026-12-31）
+
+- 新增 `OrganizationSeizeLeadership=22`（detail 按 kindKey 过滤，世界层仅对目标政权领导的共享组织调用 `SetLeaderRealm(id, actorRealm)`）；预检新增 `target_not_organization_leader`。
+- 内容：`diplomacy.organization_challenge`（`challenge_leadership` Contest 社交 vs 社交 `winsNeeded=2`，胜 `kind:22` + 关系 -6 + 威望 +2；败关系 -4/威望 -2/压力 +2；`bide_time`），共 21 事件。
+- 验收：v64 Debug/Release `ORGANIZATION_CHALLENGE_EVENT_CHECK_OK assertions=370 wiring=47`；v46–v63 仍通过；v33–v64 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/表决/竞选/席位等级/弹劾、AI 独立夺权决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

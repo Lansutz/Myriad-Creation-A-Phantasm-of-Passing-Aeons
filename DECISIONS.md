@@ -2162,3 +2162,10 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 效果与预检**：新增 `EventEffectKind.OrganizationTransferLeadership=21`（action 方将自身领导的共享组织移交给目标政权；detail 空=全部/非空按 kindKey 过滤）；纳入 `IsRealmScopedChoiceEffect`；世界层仅对行动方领导的共享组织调用 `SetLeaderRealm`；预检共用组织门禁并沿用 `not_organization_leader`。
 - **C. 内容**：新增 `diplomacy.organization_leadership`（`nominate_successor/remain_leader`，共 20 事件）。
 - **D. 文档/测试/验证**：`docs/plan-v3/D235_ORGANIZATION_LEADERSHIP.md`；`KnowledgeAndEventTests` 增 `OrganizationLeadershipTransfer_RequiresMemberAndValidates`；新增 `verifier/v63/OrganizationLeadershipEventCheck`（Debug/Release `ORGANIZATION_LEADERSHIP_EVENT_CHECK_OK assertions=360 wiring=46`）；v46–v62 仍通过；v33–v63 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v63-runs.log`、`verifier/v63/ACCEPTANCE.md`。组织投票/弹劾/等级席位、AI 独立领导决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D236 组织领导权争夺与组织内领导权之争事件（2026-12-31，核心验证通过／未验收）
+
+- **目标**：补领导权挑战途径，并用 TRPG 拼点层实现组织内领导权角逐。
+- **A. 效果与预检**：新增 `EventEffectKind.OrganizationSeizeLeadership=22`（行动方夺取由目标政权领导且与之共享的组织；detail 空=全部/非空按 kindKey 过滤）；纳入 `IsRealmScopedChoiceEffect`；世界层仅对 `GetLeaderRealm == targetRealm` 的匹配共享组织调用 `SetLeaderRealm(id, actorRealm)`；预检新增 `target_not_organization_leader`。
+- **B. 内容**：新增 `diplomacy.organization_challenge`（`challenge_leadership` Contest 社交 vs 社交 `winsNeeded=2`，胜 `kind:22` + 关系 -6 + 威望 +2 + 编年史，败关系 -4/威望 -2/压力 +2；`bide_time` 确定性），共 21 事件。
+- **C. 文档/测试/验证**：`docs/plan-v3/D236_ORGANIZATION_CHALLENGE.md`；`KnowledgeAndEventTests` 增 `OrganizationSeizeLeadership_ContestEffectValidates`；新增 `verifier/v64/OrganizationChallengeEventCheck`（Debug/Release `ORGANIZATION_CHALLENGE_EVENT_CHECK_OK assertions=370 wiring=47`）；v46–v63 仍通过；v33–v64 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v64-runs.log`、`verifier/v64/ACCEPTANCE.md`。组织投票/表决/竞选/席位等级/弹劾、AI 独立夺权决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

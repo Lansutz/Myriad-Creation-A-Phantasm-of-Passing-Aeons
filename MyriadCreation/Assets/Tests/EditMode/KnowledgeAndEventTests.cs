@@ -824,5 +824,43 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void OrganizationSeizeLeadership_ContestEffectValidates()
+        {
+            Assert.AreEqual(22, (int)EventEffectKind.OrganizationSeizeLeadership);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "议事组织", 2, 2, 10);
+            manager.AddMember(org.organizationId, 1, 12);
+            Assert.AreEqual(2, manager.GetLeaderRealm(org.organizationId));
+            Assert.IsTrue(manager.SetLeaderRealm(org.organizationId, 1));
+            Assert.AreEqual(1, manager.GetLeaderRealm(org.organizationId));
+
+            var option = new EventOptionDefinition
+            {
+                optionId = "challenge_leadership", resolution = TabletopChoiceResolution.Contest,
+                attribute = TabletopAttribute.Social, targetAttribute = TabletopAttribute.Social, winsNeeded = 2,
+                outcomes = new List<TabletopChoiceBranch>
+                {
+                    new TabletopChoiceBranch { branchId = "won", outcome = TabletopOutcome.Success, resultCode = "won" },
+                    new TabletopChoiceBranch { branchId = "lost", outcome = TabletopOutcome.Failure, resultCode = "lost" }
+                },
+                effects = new List<EventEffectDefinition>
+                {
+                    new EventEffectDefinition { resultCode = "won", kind = EventEffectKind.OrganizationSeizeLeadership, subject = EventEffectSubject.TargetRealm }
+                }
+            };
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_challenge", weight = 2,
+                targetPolicy = EventTargetPolicy.OrganizationMemberRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm }
+                },
+                options = new List<EventOptionDefinition> { option }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }

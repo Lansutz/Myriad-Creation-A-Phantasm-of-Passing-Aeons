@@ -791,22 +791,30 @@ namespace MyriadCreation.Simulation.WorldState
                 && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar
                 && effect.kind != EventEffectKind.OrganizationFound && effect.kind != EventEffectKind.OrganizationLeave
                 && effect.kind != EventEffectKind.OrganizationDissolve
-                && effect.kind != EventEffectKind.OrganizationTransferLeadership)
+                && effect.kind != EventEffectKind.OrganizationTransferLeadership
+                && effect.kind != EventEffectKind.OrganizationSeizeLeadership)
                 return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
             if (effect.kind == EventEffectKind.OrganizationLeave || effect.kind == EventEffectKind.OrganizationDissolve
-                || effect.kind == EventEffectKind.OrganizationTransferLeadership)
+                || effect.kind == EventEffectKind.OrganizationTransferLeadership
+                || effect.kind == EventEffectKind.OrganizationSeizeLeadership)
             {
                 List<int> sharedIds = FindSharedOrganizations(actorRealmId, targetRealmId, effect.detail);
                 if (effect.kind == EventEffectKind.OrganizationLeave)
                     return sharedIds.Count > 0 ? string.Empty : "no_shared_organization";
                 for (int i = 0; i < sharedIds.Count; i++)
                 {
-                    if (_organizations != null && _organizations.GetLeaderRealm(sharedIds[i]) == actorRealmId)
-                        return string.Empty;
+                    if (_organizations == null) continue;
+                    int leaderRealmId = _organizations.GetLeaderRealm(sharedIds[i]);
+                    if (effect.kind == EventEffectKind.OrganizationSeizeLeadership)
+                    {
+                        if (leaderRealmId == targetRealmId) return string.Empty;
+                    }
+                    else if (leaderRealmId == actorRealmId) return string.Empty;
                 }
-                return "not_organization_leader";
+                return effect.kind == EventEffectKind.OrganizationSeizeLeadership
+                    ? "target_not_organization_leader" : "not_organization_leader";
             }
             if (effect.kind == EventEffectKind.OrganizationFound)
             {
@@ -1066,7 +1074,8 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance
                 || kind == EventEffectKind.DiplomacyWar || kind == EventEffectKind.OrganizationFound
                 || kind == EventEffectKind.OrganizationLeave || kind == EventEffectKind.OrganizationDissolve
-                || kind == EventEffectKind.OrganizationTransferLeadership;
+                || kind == EventEffectKind.OrganizationTransferLeadership
+                || kind == EventEffectKind.OrganizationSeizeLeadership;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1184,6 +1193,20 @@ namespace MyriadCreation.Simulation.WorldState
                         for (int i = 0; i < sharedIds.Count; i++)
                         {
                             _organizations.RemoveMember(sharedIds[i], outcome.realmId);
+                        }
+                    }
+                    break;
+                case EventEffectKind.OrganizationSeizeLeadership:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        List<int> sharedIds = FindSharedOrganizations(outcome.realmId, targetRealmId, effect.detail);
+                        for (int i = 0; i < sharedIds.Count; i++)
+                        {
+                            if (_organizations.GetLeaderRealm(sharedIds[i]) == targetRealmId)
+                            {
+                                _organizations.SetLeaderRealm(sharedIds[i], outcome.realmId);
+                            }
                         }
                     }
                     break;
