@@ -2223,3 +2223,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`SituationApproachDefinition`、`SituationDriftContribution`、`SituationDefinition.approaches`、`SituationState.approachKey`；`EventSituationDirector` 增 `TryGetApproach/SetApproach/GetActiveDrift/GetDriftBreakdown/GetActiveStates`，`Tick` 使用基础+应对有效漂移，快照保留 approachKey。
 - **C. 世界/内容**：新增 `EventEffectKind.SituationSetApproach=27`（detail `"situationId|approachKey"`），预检增 `unknown_approach`；`TickEventSituations` 按日扣 `treasuryPerDay`、不足自动清空 approach，`Resolved/Failed` 写编年史；`Situations.json` 两条事态各增 2 个 approach；`court.faction_compromise` 两个选项追加 approach 设置效果，事件总数仍 26。
 - **D. 测试/验证**：EditMode 增 `SituationApproaches_DriftBreakdownCostAndValidation`；新增 `verifier/v71/SituationApproachesCheck`（Debug/Release `SITUATION_APPROACHES_CHECK_OK assertions=31 wiring=5`）；`docs/plan-v3/D243_SITUATION_APPROACHES.md`；v33–v71 全过、A2 正常；`verifier/runs/v71-runs.log`、`verifier/v71/ACCEPTANCE.md`。Approach UI/取舍预览、结构化故事筛选器、真实 Unity 验收未做（D244+ / D213）；D215 兵种独立顺延。
+
+## D244 事件候选显著性评分与可审计抽取（2026-12-31，核心验证通过／未验收）
+
+- **目标**：承接 D243 未做的结构化故事筛选/显著性评分；按 §0.6–0.7 先盘点现有事件调度缺口与 CK3 事件重复/刷屏问题，再以纯规则实现“同类近期/待决重复衰减 + 可解释评分明细”。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 增第 9 节（Kreminski storylet 内容选择架构、Yarn Spinner Saliency、CK3 Dev Diary #147 事件频率/冷却/角色随机屏蔽/消息分级讨论与内容量权衡）。
+- **B. 核心**：新增 `Simulation.Events/EventSalience.cs`：`EventSaliencePolicy`（window 180 天、每条同类 20%、上限 60%、正权重下限 1）、`EventCandidateInput/EventCategoryRecency/EventCandidateScore/EventSelectionResult`、`EventCandidateSelector.Score/TotalWeight/Pick/Select`；无分类不衰减；越界 roll 不选中；同输入同 roll 确定性一致。
+- **C. 世界接线**：`GameWorld.ChoiceEvents` 增 `EventSalience` 策略与 `BuildEventCategoryRecency`（统计该政权窗口内 History 同分类数 + 同政权待决同分类数）；每日候选改为 `EventCandidateSelector.Score → rng.Next(totalEffectiveWeight) → Pick`，替换内联轮盘；不改变事件条件、冷却、一次标记或效果执行。
+- **D. 测试/验证/文档**：EditMode 增 `EventSalience_DampensRepeatedCategoryAndExplainsSelection`；新增 `verifier/v72/EventSalienceCheck`（Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`）；`docs/plan-v3/D244_EVENT_SALIENCE_SELECTION.md`；v33–v72 全过、A2 正常；`verifier/runs/v72-runs.log`、`verifier/v72/ACCEPTANCE.md`。显著性策略目录/Mod 配置、UI 明细展示、特质/关系/事态加权 salience、真实 Unity 验收未做（D245+ / D213）；D215 兵种系统独立顺延。

@@ -25,6 +25,9 @@ namespace MyriadCreation.Simulation.WorldState
         private int _choiceEventNeighborCacheDay = int.MinValue;
         private const int ChoiceEventMinDaysBetweenPerRealm = 30;
 
+        /// <summary>D244：候选显著性策略（同分类近期/待决重复衰减），只影响抽取权重，不改变条件与冷却。</summary>
+        public EventSaliencePolicy EventSalience { get; } = new EventSaliencePolicy();
+
         public EventDirector ChoiceEvents => _choiceEvents ?? (_choiceEvents = new EventDirector());
 
         /// <summary>D241：持续事态运行态（定义来自 SituationCatalog，每日 Tick 推进）。</summary>
@@ -177,7 +180,7 @@ namespace MyriadCreation.Simulation.WorldState
 
                 var candidates = new List<(EventDefinition definition, List<EventActorFacts> targetFactsList,
                     List<EventRealmFacts> targetRealmFactsList, int weight)>();
-                int totalWeight = 0;
+                var candidateInputs = new List<EventCandidateInput>();
                 foreach (EventDefinition definition in director.Definitions)
                 {
                     if (definition == null || definition.scope != EventScopeType.Realm || definition.scheduledOnly) continue;
@@ -199,26 +202,26 @@ namespace MyriadCreation.Simulation.WorldState
                     int weight = director.EvaluateWeight(definition, actorFacts, primaryFacts, realmFacts, absoluteDay, primaryRealmFacts, targetFactsList);
                     if (weight <= 0) continue;
                     candidates.Add((definition, targetFactsList, targetRealmFactsList, weight));
-                    totalWeight += weight;
-                }
-                if (candidates.Count == 0 || totalWeight <= 0) continue;
-
-                int roll = rng.Next(totalWeight);
-                int cursor = 0;
-                EventDefinition picked = candidates[0].definition;
-                List<EventActorFacts> pickedTargetFacts = candidates[0].targetFactsList;
-                List<EventRealmFacts> pickedTargetRealmFacts = candidates[0].targetRealmFactsList;
-                for (int i = 0; i < candidates.Count; i++)
-                {
-                    cursor += candidates[i].weight;
-                    if (roll < cursor)
+                    candidateInputs.Add(new EventCandidateInput
                     {
-                        picked = candidates[i].definition;
-                        pickedTargetFacts = candidates[i].targetFactsList;
-                        pickedTargetRealmFacts = candidates[i].targetRealmFactsList;
-                        break;
-                    }
+                        eventId = definition.id,
+                        category = definition.category,
+                        baseWeight = weight,
+                        priority = definition.priority
+                    });
                 }
+                if (candidates.Count == 0) continue;
+
+                List<EventCandidateScore> scores = EventCandidateSelector.Score(candidateInputs,
+                    BuildEventCategoryRecency(director, realm.realmId, absoluteDay), EventSalience);
+                int totalEffectiveWeight = EventCandidateSelector.TotalWeight(scores);
+                if (totalEffectiveWeight <= 0) continue;
+                int roll = rng.Next(totalEffectiveWeight);
+                EventCandidateScore pickedScore = EventCandidateSelector.Pick(scores, roll);
+                if (pickedScore == null || pickedScore.candidateIndex < 0 || pickedScore.candidateIndex >= candidates.Count) continue;
+                EventDefinition picked = candidates[pickedScore.candidateIndex].definition;
+                List<EventActorFacts> pickedTargetFacts = candidates[pickedScore.candidateIndex].targetFactsList;
+                List<EventRealmFacts> pickedTargetRealmFacts = candidates[pickedScore.candidateIndex].targetRealmFactsList;
                 PendingChoiceEvent queued = director.TryEnqueueMulti(picked, realm.realmId, actorFacts, pickedTargetFacts,
                     realmFacts, absoluteDay, pickedTargetRealmFacts);
                 if (queued != null)
@@ -226,6 +229,47 @@ namespace MyriadCreation.Simulation.WorldState
                     _choiceEventLastScheduleDay[realm.realmId] = absoluteDay;
                 }
             }
+        }
+
+        /// <summary>统计某政权在当前回溯窗口内的同分类已结算事件与待决事件数量，供 D244 显著性评分消费。</summary>
+        private List<EventCategoryRecency> BuildEventCategoryRecency(EventDirector director, int realmId, int absoluteDay)
+        {
+            Dictionary<string, EventCategoryRecency> byCategory = new Dictionary<string, EventCategoryRecency>(StringComparer.Ordinal);
+            EventCategoryRecency Get(string category)
+            {
+                if (!byCategory.TryGetValue(category, out EventCategoryRecency entry))
+                {
+                    entry = new EventCategoryRecency { category = category };
+                    byCategory[category] = entry;
+                }
+                return entry;
+            }
+            int window = EventSalience != null ? EventSalience.repeatWindowDays : 0;
+            if (director.History != null)
+            {
+                for (int i = 0; i < director.History.Count; i++)
+                {
+                    EventHistoryRecord record = director.History[i];
+                    if (record == null || string.IsNullOrWhiteSpace(record.eventId)) continue;
+                    if (window > 0 && (absoluteDay < record.resolvedDay || absoluteDay - record.resolvedDay > window)) continue;
+                    if (window <= 0) continue;
+                    if (!director.TryGetDefinition(record.eventId, out EventDefinition definition) || definition == null
+                        || string.IsNullOrWhiteSpace(definition.category)) continue;
+                    Get(definition.category).recentCount++;
+                }
+            }
+            if (director.Pending != null)
+            {
+                for (int i = 0; i < director.Pending.Count; i++)
+                {
+                    PendingChoiceEvent pending = director.Pending[i];
+                    if (pending == null || pending.realmId != realmId) continue;
+                    if (!director.TryGetDefinition(pending.eventId, out EventDefinition definition) || definition == null
+                        || string.IsNullOrWhiteSpace(definition.category)) continue;
+                    Get(definition.category).pendingCount++;
+                }
+            }
+            return new List<EventCategoryRecency>(byCategory.Values);
         }
 
         private EventRealmFacts BuildEventRealmFacts(RealmData realm, RealmData actorRealm = null)

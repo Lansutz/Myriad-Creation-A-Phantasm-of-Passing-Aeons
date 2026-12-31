@@ -254,6 +254,14 @@
 - 内容：两条事态各加 2 个 approach；`court.faction_compromise` 调停/施压选项追加 approach 效果。
 - 验证：v71 Debug/Release `SITUATION_APPROACHES_CHECK_OK assertions=31 wiring=5`；v33–v71 全过；A2 正常。未做：Approach UI/取舍预览、结构化故事筛选器、真实 Unity 验收。
 
+## D244 事件候选显著性评分与可审计抽取（2026-12-31）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 第 9 节补 storylet 内容选择架构、Yarn Spinner Saliency、CK3 Dev Diary #147 事件频率/冷却/角色随机屏蔽/消息分级讨论与内容量权衡。
+- 核心：新增 `EventSaliencePolicy`（窗口 180 天、每条同类历史/待决衰减 20%、上限 60%、正权重下限 1）与 `EventCandidateSelector.Score/TotalWeight/Pick/Select`，无分类不衰减、越界 roll 不选中、逐候选输出可解释评分明细。
+- 世界：`GameWorld.ChoiceEvents` 增 `EventSalience` 策略与 `BuildEventCategoryRecency`，每日候选改为 `EventCandidateSelector.Score → rng.Next(totalEffectiveWeight) → Pick`；条件/冷却/一次标记/历史与效果不变。
+- 验证：v72 Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`；v33–v72 全过；A2 正常；EditMode 增 `EventSalience_DampensRepeatedCategoryAndExplainsSelection`。
+- 未做：显著性策略写入 JSON/Mod 配置、UI 评分明细展示、特质/关系/事态加权 salience、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

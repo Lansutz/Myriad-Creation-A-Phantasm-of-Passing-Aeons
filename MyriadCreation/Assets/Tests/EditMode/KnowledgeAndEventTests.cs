@@ -1174,4 +1174,43 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual("compromise", restored.GetState(def.id, 1).approachKey);
     }
 
+    [Test]
+    public void EventSalience_DampensRepeatedCategoryAndExplainsSelection()
+    {
+        var policy = new EventSaliencePolicy
+        {
+            repeatWindowDays = 180, repeatDampenPercentPerEntry = 20, maxRepeatDampenPercent = 60,
+            minimumEffectiveWeight = 1
+        };
+        Assert.AreEqual(8, EventCandidateSelector.ComputeEffectiveWeight(10, 1, 0, policy, out int dampen));
+        Assert.AreEqual(20, dampen);
+        Assert.AreEqual(4, EventCandidateSelector.ComputeEffectiveWeight(10, 4, 0, policy, out dampen));
+        Assert.AreEqual(60, dampen, "衰减上限 60%");
+        Assert.AreEqual(1, EventCandidateSelector.ComputeEffectiveWeight(1, 5, 0, policy, out _), "正权重至少保留 1");
+        Assert.AreEqual(0, EventCandidateSelector.ComputeEffectiveWeight(0, 5, 0, policy, out _), "零权重仍为 0");
+
+        var candidates = new List<EventCandidateInput>
+        {
+            new EventCandidateInput { eventId = "court.a", category = "court", baseWeight = 10, priority = 5 },
+            new EventCandidateInput { eventId = "diplomacy.b", category = "diplomacy", baseWeight = 10, priority = 5 }
+        };
+        var recency = new List<EventCategoryRecency>
+        {
+            new EventCategoryRecency { category = "court", recentCount = 2, pendingCount = 1 }
+        };
+        var result = EventCandidateSelector.Select(candidates, recency, policy, 0);
+        Assert.IsTrue(result.hasSelection);
+        Assert.AreEqual("court.a", result.selectedEventId);
+        Assert.AreEqual(4, result.scores[0].effectiveWeight, "10*(1-60%)=4");
+        Assert.AreEqual(10, result.scores[1].effectiveWeight, "不同分类不受影响");
+        Assert.AreEqual(14, result.totalEffectiveWeight);
+        Assert.IsTrue(result.scores[0].explanation.Contains("近窗口同类=2") && result.scores[0].explanation.Contains("待决同类=1"));
+        Assert.AreEqual("diplomacy.b", EventCandidateSelector.Select(candidates, recency, policy, 10).selectedEventId,
+            "roll=10 落在第二候选区间");
+        Assert.IsFalse(EventCandidateSelector.Select(candidates, recency, policy, 14).hasSelection, "越界 roll 不选中");
+        var again = EventCandidateSelector.Select(candidates, recency, policy, 10);
+        Assert.AreEqual(result.totalEffectiveWeight, again.totalEffectiveWeight, "同输入同总权重");
+        Assert.AreEqual("diplomacy.b", again.selectedEventId, "确定性可复现");
+    }
+
 }

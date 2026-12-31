@@ -137,3 +137,18 @@
 - **能读到的（数据驱动设计层）**：事件/决议/角色互动/故事周期的结构与触发链；`on_action` 分派树（触发条件→效果→事件/子 action）；`trigger`/`limit`/迭代器/`order_by` 表达的目标筛选与逐目标结算；scripted triggers/effects 的复用与参数化；`ai_chance`/`random_events`/`mtth` 的 AI 与权重调度；特质、修正、关系、资源与变量如何被脚本当作条件与效果读写。这些正对应 Myriad 的事件、持续事态、选项检定与 AI 评分设计。
 - **读不到的（引擎硬编码/运行时）**：C++ 核心循环、性能优化实现、完整 AI 效用网络、数值平衡意图与未公开的 3D/UI 管线；社区仓库是 mod 与原版脚本摘录，不等同于完整引擎实现，且版本差异可能引入 mod 兼容补丁。
 - **用法**：做事件/事态/互动/决议/AI 选项等模块时，把 CK3 社区仓库当“可执行的设计样本”阅读，提取结构模式与边界条件，再用 Myriad 的 C#/JSON schema、确定性 RNG、显著性调度与性能约束重新实现；不把脚本语法或数值体系搬进来。
+
+## 9. 事件候选显著性、重复控制与故事体选择（D244 资料补充，2026-12-31）
+
+### 9.1 参考要点
+
+- **故事体（storylet）内容选择架构**：Kreminski《Sketching a Map of the Storylets Design Space》把内容选择分为玩家自选、简单随机、加权随机、salience-based selection（按当前状态与故事体标签匹配度选择）、路径搜索与 drama manager 等；加权随机是“按状态计算权重”，salience 则比较当前状态与故事体理想状态。可借鉴“可用条件先过滤，再按状态评分/权重选择”，并保留解释性。<RichMediaReference>["https://mkremins.github.io/publications/Storylets_SketchingAMap.pdf"]</RichMediaReference>
+- **Yarn Spinner 的 Saliency 入门**：saliency 决定“此刻哪个故事体最相关”，常见做法是条件过滤 + 质量/标签/引导式 saliency；其本质是动态排序而非作者写死序列。<RichMediaReference>["https://docs.yarnspinner.dev/next/yarn-spinner-for-unity/unity-samples/storylets-and-saliency-a-primer"]</RichMediaReference>
+- **CK3 官方对事件频率的讨论（Dev Diary #147）**：游戏总监承认容易触发的通用事件会在同一角色/历代角色上高频重复，提出的缓解包括提高冷却、对部分事件按角色随机屏蔽（但不适于所有事件，例如必须可用的生活方式事件）、以及为通知/消息提供分级设置，减少刷屏；同时官方也警告这会减少部分事件池内容量。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/dev-diary-147-some-words-from-our-game-director.1673686/page-15"]</RichMediaReference><RichMediaReference>["https://store.steampowered.com/news/posts/?feed=steam_community_announcements&appids=1158310&enddate=1715155602"]</RichMediaReference>
+
+### 9.2 对 D244 的约束
+
+1. 先保留现有 `EventDirector` 的硬过滤（条件/冷却/一次标记/待决去重）与确定性 RNG；显著性只作用于通过过滤后的候选的加权轮盘，不改变历史因果。
+2. 不采用“按角色随机永久屏蔽事件”的黑箱做法；改用可见的“同分类历史/待决重复衰减”，设 60% 上限与正权重下限 1，保证稀有事件不会被压死。
+3. 输出逐候选评分明细（基础权重、近窗口计数、待决计数、衰减、有效权重、解释），供验证器/未来 UI/调试审计；不靠隐藏通知来掩盖重复。
+4. 后续可扩展方向：目录/Mod 配置显著性策略、角色特质/关系/当前事态加权的 Indexter 式事件索引显著性（见 `myriad-system-design-research-standard` 中 Indexter 相关检索）、事件消息分级设置。
