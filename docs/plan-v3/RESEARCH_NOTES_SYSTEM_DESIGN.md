@@ -72,3 +72,34 @@
 2. 进度漂移必须可分解（基础漂移 + 应对方式），禁止只展示一个黑箱总变化。
 3. 事态解决/失败写入编年史，保留结构化事件以便后续故事筛选/显著性排序。
 4. 运行时确定性不变；LLM 不参与核心。
+
+## 7. RPG 重点参考：CK3、D&D/TRPG、Baldur's Gate 3（2026-12-31，按用户定位补充）
+
+> 用户校准：Myriad 是“历史模拟 + 较重 RPG 属性”的混合体；参考重心优先 CK3、D&D/TRPG、Baldur's Gate 3 等 RPG 作品；对其被诟病之处不百分百否定，要贴合自身定位与其他系统做取舍。
+
+### 7.1 Baldur's Gate 3
+
+- **做得好的**：对话中的技能检定以标签显示（如 `[Animal Handling]`），玩家知道这是哪类检定；掷骰时展示可使用的修正值与成功概率；环境探索检定（Survival/Wilderness/Perception）用醒目但不过度的提示模拟“GM 暗掷”；战斗掷骰近乎隐形。<RichMediaReference>["https://www.gamehistory.com/design/what-works-and-doesn-t-work-about-baldur-s-gate-3-s-use-of-d-d-systems"]</RichMediaReference>
+- **反应性与后果**：游戏追踪大量选择并在关键节点结算（如 Shadowheart/Nightsong 取决于此前互动）；高反应性让玩家感到“此前做过什么”而非只问“现在选什么”。<RichMediaReference>["https://escholarship.org/content/qt51j6g3d1/qt51j6g3d1.pdf?v=lg"]</RichMediaReference>
+- **不直接给结果图标/数值**：对话只标注所需检定技能，不显示结果好坏，迫使玩家依据对 NPC 性格/价值观的理解做扮演选择；这是沉浸与扮演的优点，但也可能增加后果不可预期性。<RichMediaReference>["https://escholarship.org/content/qt51j6g3d1/qt51j6g3d1.pdf"]</RichMediaReference>
+- **被诟病/需注意**：部分选择可能意外阻断剧情线；主线“虚假紧迫感”；EA 期“red check”+低容错导致频繁读档；部分剧情/恋爱节奏仓促。<RichMediaReference>["http://www.shturl.cc/073fde9a76fc038de0cc486bca8890a9"]</RichMediaReference><RichMediaReference>["https://nga.178.com/read.php?tid=23733878"]</RichMediaReference>
+- **对 Myriad**：保留“选项标注检定类型/属性/难度/概率预览与修正因素”，保留失败仍有后续（不把失败做成死胡同）；不照搬“隐藏一切后果导致规划任意感”，也不把 RPG 变成纯对话树。
+
+### 7.2 D&D 5e / TRPG 规则
+
+- **检定触发**：D&D 2024 建议只在“既有成功可能也有失败可能，且失败有有意义后果”时才要求 d20 检定；DC 典型档位 5/10/15/20/25/30。<RichMediaReference>["https://roll20.net/compendium/dnd5e/Rules:Resolving%20Outcomes?expansion=33359"]</RichMediaReference>
+- **被动检定**：反复尝试或 DM 暗判时用 10 + 修正（优势 +5/劣势 -5），避免反复掷骰与读档；团体检定按半数成员成功算整体成功。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/using-ability-scores"]</RichMediaReference><RichMediaReference>["https://www.5esrd.com/tools-resources/system-reference-document-5-1-1/ability-scores/"]</RichMediaReference>
+- **被诟病/争议**：bounded accuracy 在技能检定上 DC 指导与等级/修正不匹配，专家可能被杂兵级随机性“抢戏”；5e 技能系统被批评过度依赖 DM 临场裁定、缺乏结构化深度。<RichMediaReference>["https://thealexandrian.net/wordpress/48414/roleplaying-games/1dd-the-5e-skill-system-is-bad"]</RichMediaReference><RichMediaReference>["https://www.dndlounge.com/bounded-accuracy-5e/"]</RichMediaReference>
+- **对 Myriad**：已有 `TabletopCheckRules`（默认 1d20、属性/技能修正、大成功/部分成功区间）与预览；应继续保持“只在有意义的失败后果时检定”、明确难度/修正来源、失败有部分成功/后续；不照搬 5e 的 DM 临场裁定，保持规则确定性与可审计；被动/团体检定可作为后续扩展（避免重复读档）。
+
+### 7.3 Crusader Kings 3
+
+- **做得好的**：性格特质影响事件/选项与压力（违背性格获得压力），同/反特质影响好感与互动；特质可继承、儿童期可塑；事件与角色关系网络构成涌现叙事。<RichMediaReference>["https://productionwiki-ck3.paradoxwikis.com/Leveled_traits"]</RichMediaReference>
+- **被诟病/需注意**：事件与玩家正在做的事脱节、刷屏、结果琐碎；大量机制围绕弹窗而非持续过程（Paradox 论坛讨论）；性格特质一旦成年往往终身固定、缺乏随经历渐进变化，被玩家批评为错失角色成长空间。<RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/lets-talk-about-event-and-activity-spam.1624305/"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/the-problem-with-personality-traits-and-their-acquisition.1542189/"]</RichMediaReference>
+- **对 Myriad**：保留“特质影响选项可用性/检定/关系与压力”，保留角色关系网与事件反应性；用持续事态/显著性调度/过程优先替代纯弹窗；特质变化要以经历/条件为因果，不做“随机洗点”或纯惩罚标签。
+
+### 7.4 本轮校准结论
+
+1. 后续 RPG 相关系统优先级：CK3（角色/特质/关系/事件）≈ D&D/TRPG（检定/骰点/DC/被动/团体）≈ BG3（展示/反应性/失败分支）> 大战略参考（EU4/Stellaris/Victoria 3）> 通用设计理论。
+2. 我们已有的 TRPG 选项层（D216/D216b、D225–D226）已经具备“难度/修正/结果档概率/逐目标”基础，不应重复造轮子；后续重点是把**检定展示、被动/团体检定、失败后续、特质反应性**接到现有事件/事态/关系系统。
+3. 对批评的态度：CK3 事件刷屏、BG3 red check 读档、D&D bounded accuracy 争议都只作为设计风险清单，不当作“百分百否定”；结合 Myriad 的定位（RPG 角色视角 + 确定历史模拟/上帝视角、确定性、可解释、过程优先）逐条取舍。
