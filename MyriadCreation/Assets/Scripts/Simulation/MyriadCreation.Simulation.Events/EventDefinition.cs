@@ -109,7 +109,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>与 TargetRealm 解除同盟；detail 选择类型（同上，空=defensive），detail="all" 依次解除全部类型；调用 DiplomacyManager.BreakAlliance。</summary>
         DiplomacyBreakAlliance = 16,
         /// <summary>向 TargetRealm 宣战；detail 可作宣战理由文本（空则使用 event:事件id），调用 DiplomacyManager.DeclareWar。</summary>
-        DiplomacyWar = 17
+        DiplomacyWar = 17,
+        /// <summary>与 TargetRealm 共同创立多国组织；detail 格式为 "kindKey|nameKey"（无分隔符时仅作 kindKey，空则 kindKey=organization）。</summary>
+        OrganizationFound = 18
     }
 
     public enum EventEffectSubject

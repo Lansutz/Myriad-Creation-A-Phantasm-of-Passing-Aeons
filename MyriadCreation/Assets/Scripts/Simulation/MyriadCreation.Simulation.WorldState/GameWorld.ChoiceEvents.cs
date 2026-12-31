@@ -720,17 +720,19 @@ namespace MyriadCreation.Simulation.WorldState
             RealmData actorRealm = null;
             if (realms != null) realms.TryGetValue(pending.realmId, out actorRealm);
             List<string> reasons = new List<string>();
+            HashSet<int> actorOrganizationIds = _organizations != null
+                ? _organizations.GetOrganizationIdsOfRealm(pending.realmId) : new HashSet<int>();
             int count = targetCharacters != null ? targetCharacters.Count : 0;
             for (int t = 0; t < count; t++)
             {
                 int targetRealmId = targetRealmIds != null && t < targetRealmIds.Count ? targetRealmIds[t] : pending.targetRealmId;
                 EventRealmFacts targetFacts = BuildEventTargetRealmFacts(actorRealm, pending.realmId, targetRealmId);
-                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, targetRealmId, targetFacts));
+                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, targetRealmId, targetFacts, actorOrganizationIds));
             }
             if (count == 0)
             {
                 EventRealmFacts targetFacts = BuildEventTargetRealmFacts(actorRealm, pending.realmId, pending.targetRealmId);
-                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, pending.targetRealmId, targetFacts));
+                reasons.Add(EvaluateDiplomaticActionEffects(option, pending.realmId, pending.targetRealmId, targetFacts, actorOrganizationIds));
             }
 
             string primaryReason = reasons.Count > 0 ? reasons[0] : string.Empty;
@@ -769,27 +771,39 @@ namespace MyriadCreation.Simulation.WorldState
 
         /// <summary>检查一个选项内全部外交动作效果；返回首个不满足的前置条件原因码，全部可执行返回空串。</summary>
         private static string EvaluateDiplomaticActionEffects(EventOptionDefinition option, int actorRealmId, int targetRealmId,
-            EventRealmFacts targetFacts)
+            EventRealmFacts targetFacts, HashSet<int> actorOrganizationIds)
         {
             if (option == null || option.effects == null) return string.Empty;
             for (int i = 0; i < option.effects.Count; i++)
             {
                 EventEffectDefinition effect = option.effects[i];
                 if (effect == null) continue;
-                string reason = EvaluateDiplomaticActionEffect(effect, actorRealmId, targetRealmId, targetFacts);
+                string reason = EvaluateDiplomaticActionEffect(effect, actorRealmId, targetRealmId, targetFacts, actorOrganizationIds);
                 if (!string.IsNullOrEmpty(reason)) return reason;
             }
             return string.Empty;
         }
 
         private static string EvaluateDiplomaticActionEffect(EventEffectDefinition effect, int actorRealmId, int targetRealmId,
-            EventRealmFacts targetFacts)
+            EventRealmFacts targetFacts, HashSet<int> actorOrganizationIds)
         {
             if (effect.kind != EventEffectKind.DiplomacyEmbassy && effect.kind != EventEffectKind.DiplomacyAlliance
-                && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar)
+                && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar
+                && effect.kind != EventEffectKind.OrganizationFound)
                 return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
+            if (effect.kind == EventEffectKind.OrganizationFound)
+            {
+                if (actorOrganizationIds != null && targetFacts.organizationIds != null)
+                {
+                    foreach (int organizationId in targetFacts.organizationIds)
+                    {
+                        if (actorOrganizationIds.Contains(organizationId)) return "organization_exists";
+                    }
+                }
+                return string.Empty;
+            }
             if (effect.kind == EventEffectKind.DiplomacyEmbassy)
             {
                 return targetFacts.hasDiplomaticRelations ? "already_has_diplomacy" : string.Empty;
@@ -993,13 +1007,30 @@ namespace MyriadCreation.Simulation.WorldState
             }
         }
 
+        private static void ParseOrganizationEffectDetail(string detail, out string kindKey, out string nameKey)
+        {
+            string text = (detail ?? string.Empty).Trim();
+            int separator = text.IndexOf('|');
+            if (separator < 0)
+            {
+                kindKey = text.Length > 0 ? text : "organization";
+                nameKey = string.Empty;
+            }
+            else
+            {
+                kindKey = text.Substring(0, separator).Trim();
+                nameKey = text.Substring(separator + 1).Trim();
+                if (kindKey.Length == 0) kindKey = "organization";
+            }
+        }
+
         private static bool IsRealmScopedChoiceEffect(EventEffectKind kind)
         {
             return kind == EventEffectKind.RealmKnowledge || kind == EventEffectKind.RealmTreasury
                 || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
                 || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
                 || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance
-                || kind == EventEffectKind.DiplomacyWar;
+                || kind == EventEffectKind.DiplomacyWar || kind == EventEffectKind.OrganizationFound;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1107,6 +1138,16 @@ namespace MyriadCreation.Simulation.WorldState
                         && targetRealmId != outcome.realmId)
                     {
                         _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, ResolveAllianceEventType(effect.detail));
+                    }
+                    break;
+                case EventEffectKind.OrganizationFound:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        ParseOrganizationEffectDetail(effect.detail, out string organizationKind, out string organizationName);
+                        DiplomaticOrganization organization = _organizations.CreateOrganization(
+                            organizationKind, organizationName, outcome.realmId, outcome.realmId, absoluteDay);
+                        if (organization != null) _organizations.AddMember(organization.organizationId, targetRealmId, absoluteDay);
                     }
                     break;
                 case EventEffectKind.DiplomacyWar:

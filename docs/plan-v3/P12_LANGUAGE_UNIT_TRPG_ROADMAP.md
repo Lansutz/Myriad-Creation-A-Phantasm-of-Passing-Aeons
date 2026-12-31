@@ -180,6 +180,12 @@
 - 内容：`diplomacy.organization_council`（`targetPolicy=11`、共享组织条件、`propose_motion` 社交单检、`listen` 确定性），共 16 事件，无现实专名。
 - 验收：v60 Debug/Release `ORGANIZATION_EVENT_CHECK_OK assertions=319 wiring=43`；v46–v59 仍通过；v33–v60 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。基础玩法/AI 建组织、投票/等级规则、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D233 组织创设事件效果与共议组建事件（2026-12-31）
+
+- 新增 `EventEffectKind.OrganizationFound=18`（detail `"kind|name"`，`ParseOrganizationEffectDetail` 解析），世界层创建组织并 `AddMember(targetRealm)`；纳入 `IsRealmScopedChoiceEffect`；外交动作预检新增 `organization_exists` 并传入行动方组织 id 集合。
+- 内容：`diplomacy.organization_proposal`（`ForeignRuler`、关系≥20、`TargetRealmSharesOrganization` 取反；`found_organization` 成功 `kind:18 detail:"council|共议组织"`、`not_now`），共 17 事件，与 `diplomacy.organization_council` 成链。
+- 验收：v61 Debug/Release `ORGANIZATION_FOUND_EVENT_CHECK_OK assertions=329 wiring=44`；v46–v60 仍通过；v33–v61 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。AI 独立组织决策、组织退出/解散玩法、议事规则、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

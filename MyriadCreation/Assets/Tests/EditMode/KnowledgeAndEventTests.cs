@@ -702,5 +702,37 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, otherRealm));
             Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
         }
+
+        [Test]
+        public void OrganizationFoundEffect_ValidatesAndCreatesSharedOrganization()
+        {
+            Assert.AreEqual(18, (int)EventEffectKind.OrganizationFound);
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_proposal", weight = 3, targetPolicy = EventTargetPolicy.ForeignRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmRelationAtLeast, subject = EventConditionSubject.TargetRealm, threshold = 20 },
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm, negate = true }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "found", deterministicResultCode = "found_ok",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "found_ok" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "found_ok", kind = EventEffectKind.OrganizationFound, subject = EventEffectSubject.TargetRealm, detail = "council|共议组织" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "共议组织", 1, 1, 20);
+            Assert.IsTrue(manager.AddMember(org.organizationId, 2, 20));
+            Assert.IsTrue(manager.HasSharedOrganization(1, 2));
+        }
     }
 }

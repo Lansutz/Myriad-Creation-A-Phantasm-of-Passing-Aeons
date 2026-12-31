@@ -22,7 +22,7 @@
 | `INTEGRATION_PLAN.md` | WP1–WP6 | 跨系统耦合矩阵 + 六问门禁 + 四轴 + 命名事件 |
 | `NAMING_SEMANTICS_SYSTEM.md` | P3.6 / S11（D203–D212） | 语言—命名—语义：语义概念目录与命名空间白名单、语言词库、姓名格式与合法组合校验（含 compound 复合语素、suffix 派生后缀、title 头衔词形来源）、人物名与聚落名消费者接线、头衔↔名字双向桥（TitleNaming/RealmTitleEvolution）、姓名格式原型库（NameFormatArchetypes.json，样本→抽象格式）、神职/神格语义（society.belief.office.*，神祇以神格而非专名入库）、古今文明姓名类型学样本、家庭上下文与派生方式（root/truncate + alternateForms）、姓前式显示、非人物命名消费者（D211）、头衔词形补全/Mod 语义合并/旧档迁移（D212，不内置虚构语言包） |
 | `SEMANTICS_ROADMAP.md` | P3.6 / S11（D212 后规划） | 语义—命名后续路线图：D209 神职/神格进姓名语法（已完成）→ D210 家庭上下文/派生/姓前显示（已完成）→ D211 AnchorGenerator/物产消费者（已完成）→ D212 头衔词形/Mod/存档与内置语言政策（已完成）→ D214 语言引擎（已完成）→ D213 Unity 验收与独立复核 |
-| `P12_LANGUAGE_UNIT_TRPG_ROADMAP.md` | P3.6 / S11（D214 起） | 用户手写三轨：D214 语言学自动化/可模组化内部引擎（已完成）→ D216/D216b 规划大系统 TRPG 检定/拼点与 CK3 风格选项层、科研/学习/密谋接线（已完成）→ D217/D218 知识分层与事件选项框架（核心验证通过，未验收）→ D219 事件链（核心验证通过）→ D220 跨政权目标（核心验证通过）→ D221 外交关系联动（核心验证通过）→ D222 多目标事件（核心验证通过）→ D223 多目标条件与延迟链（核心验证通过）→ D224 限时记忆旗标（核心验证通过）→ D225 选项逐目标独立检定（核心验证通过）→ D226 逐目标选项预览（核心验证通过）→ D227 盟友目标与同盟事件（核心验证通过）→ D228 事件外交动作效果（核心验证通过）→ D229 同盟类型参数与解除同盟效果（核心验证通过）→ D230 外交动作选项门槛预检（核心验证通过）→ D231 宣战效果与边境最后通牒（核心验证通过）→ D232 多国组织模型与组织议事（核心验证通过）→ D215 兵种系统改进（顺延下一批）；D213 收口仍未关闭 |
+| `P12_LANGUAGE_UNIT_TRPG_ROADMAP.md` | P3.6 / S11（D214 起） | 用户手写三轨：D214 语言学自动化/可模组化内部引擎（已完成）→ D216/D216b 规划大系统 TRPG 检定/拼点与 CK3 风格选项层、科研/学习/密谋接线（已完成）→ D217/D218 知识分层与事件选项框架（核心验证通过，未验收）→ D219 事件链（核心验证通过）→ D220 跨政权目标（核心验证通过）→ D221 外交关系联动（核心验证通过）→ D222 多目标事件（核心验证通过）→ D223 多目标条件与延迟链（核心验证通过）→ D224 限时记忆旗标（核心验证通过）→ D225 选项逐目标独立检定（核心验证通过）→ D226 逐目标选项预览（核心验证通过）→ D227 盟友目标与同盟事件（核心验证通过）→ D228 事件外交动作效果（核心验证通过）→ D229 同盟类型参数与解除同盟效果（核心验证通过）→ D230 外交动作选项门槛预检（核心验证通过）→ D231 宣战效果与边境最后通牒（核心验证通过）→ D232 多国组织模型与组织议事（核心验证通过）→ D233 组织创设与共议组建（核心验证通过）→ D215 兵种系统改进（顺延下一批）；D213 收口仍未关闭 |
 | `D217_KNOWLEDGE_AND_EVENTS_DESIGN.md` | P3.6 / S15 / S19（D217–D218） | 知识四层（正式关系/个人认识/政权人物知识/地图知识分层）与事件选项框架设计：CK3 缺陷对照、鬼谷式认识层、头衔挂接来源、待决收件箱与效果白名单、种子事件与边界 |
 | `D219_EVENT_CHAINS_AND_INBOX.md` | P3.6 / S15（D219） | 事件链与记忆旗标：`scheduledOnly` 延迟后续事件、记忆旗标作用域与入档、队列满顺延、待决收件箱/历史/安排只读视图、陈情成功/失败两条种子链 |
 | `D220_FOREIGN_REALM_EVENTS.md` | P3.6 / S15（D220） | 跨政权/外交事件：`ForeignRuler` 目标、`TargetRealm` 条件/效果主体、目标政权归属入队/结算/延迟安排/存档保留、外邦使者来访事件 |
@@ -38,6 +38,7 @@
 | `D230_DIPLOMATIC_OPTION_PRECHECK.md` | P3.6 / S15（D230） | 外交动作选项门槛预检：`AllianceTypeKeys`、`activeAllianceTypes`、外交管理器规则复用与禁用原因码 |
 | `D231_WAR_ULTIMATUM.md` | P3.6 / S15（D231） | 宣战事件效果与停战条件：`DiplomacyWar=17`、`TargetRealmHasTruce=25`、`diplomacy.border_ultimatum` |
 | `D232_DIPLOMATIC_ORGANIZATION_MODEL.md` | P3.6 / S15（D232） | 多国组织模型：`DiplomaticOrganizationManager`、存档、`TargetRealmSharesOrganization=26`、`OrganizationMemberRuler=11`、`diplomacy.organization_council` |
+| `D233_ORGANIZATION_FOUND_EVENT.md` | P3.6 / S15（D233） | 组织创设效果：`OrganizationFound=18`、预检 `organization_exists`、`diplomacy.organization_proposal` |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

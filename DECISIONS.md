@@ -2139,3 +2139,10 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 事件接入**：`EventRealmFacts.organizationIds` 由 `BuildEventRealmFacts` 按管理器填充；新增 `EventConditionKind.TargetRealmSharesOrganization=26`（双方共享活跃组织；空集合或缺失不成立，支持 negate）与 `EventTargetPolicy.OrganizationMemberRuler=11`（枚举同组织其它政权执政者）。
 - **C. 内容**：新增 `diplomacy.organization_council`（`targetPolicy=11`、条件 `IsRuler/TargetExists/TargetRealmSharesOrganization`；`propose_motion` 社交单检、`listen` 确定性），共 16 事件；无现实专名。
 - **D. 文档/测试/验证**：设计文档 `docs/plan-v3/D232_DIPLOMATIC_ORGANIZATION_MODEL.md`；`KnowledgeAndEventTests` 增 `DiplomaticOrganization_MembershipSharedConditionAndRestore`；新增 `verifier/v60/OrganizationEventCheck`（Debug/Release `ORGANIZATION_EVENT_CHECK_OK assertions=319 wiring=43`）；v46–v59 仍通过；v33–v60 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v60-runs.log`、`verifier/v60/ACCEPTANCE.md`。基础玩法/AI 尚未主动创建组织；投票/等级规则、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D233 组织创设事件效果与共议组建事件（2026-12-31，核心验证通过／未验收）
+
+- **目标**：补齐 D232 组织模型在正常玩法中不可达的问题：事件选项可创立多国组织，并新增共议组建事件与预检。
+- **A. 效果与预检**：新增 `EventEffectKind.OrganizationFound=18`，`detail` 为 `"kindKey|nameKey"`（空/无分隔符有兜底）；`ParseOrganizationEffectDetail` 解析；世界层 `ApplySingleChoiceEventEffect` 调 `CreateOrganization` 并 `AddMember(targetRealm)`，纳入 `IsRealmScopedChoiceEffect`；外交动作预检纳入该效果并新增 `organization_exists`，调用链传入行动方组织 id 集合。
+- **B. 内容**：新增 `diplomacy.organization_proposal`（`ForeignRuler`、关系≥20、`TargetRealmSharesOrganization` 取反；`found_organization` 社交单检成功触发 `kind:18 detail:"council|共议组织"` + 关系/信任，`not_now`），共 17 事件；成功后与 `diplomacy.organization_council` 成链。
+- **C. 文档/测试/验证**：`docs/plan-v3/D233_ORGANIZATION_FOUND_EVENT.md`；`KnowledgeAndEventTests` 增 `OrganizationFoundEffect_ValidatesAndCreatesSharedOrganization`；新增 `verifier/v61/OrganizationFoundEventCheck`（Debug/Release `ORGANIZATION_FOUND_EVENT_CHECK_OK assertions=329 wiring=44`）；v46–v60 仍通过；v33–v61 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v61-runs.log`、`verifier/v61/ACCEPTANCE.md`。AI 独立组织决策、组织退出/解散玩法、议事规则、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
