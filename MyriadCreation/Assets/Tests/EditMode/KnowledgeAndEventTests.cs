@@ -906,5 +906,39 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void OrganizationRoleCondition_RequiresSharedOrganizationAndRole()
+        {
+            Assert.AreEqual(27, (int)EventConditionKind.TargetRealmHasOrganizationRole);
+            var actor = new EventActorFacts { characterId = 1, realmId = 1, isAlive = true, isRuler = true };
+            var target = new EventActorFacts { characterId = 2, realmId = 2, isAlive = true, isRuler = true };
+            var actorRealm = new EventRealmFacts { realmId = 1 };
+            actorRealm.organizationIds.Add(7);
+            var targetRealm = new EventRealmFacts { realmId = 2 };
+            targetRealm.organizationIds.Add(7);
+            targetRealm.organizationRoles[7] = new HashSet<string> { "Chair" };
+            var condition = new EventConditionDefinition
+            {
+                kind = EventConditionKind.TargetRealmHasOrganizationRole,
+                subject = EventConditionSubject.TargetRealm,
+                id = "chair"
+            };
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            condition.id = " CHAIR ";
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            condition.id = "observer";
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            condition.id = "";
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, targetRealm));
+            condition.id = "chair";
+            var otherOrg = new EventRealmFacts { realmId = 3 };
+            otherOrg.organizationIds.Add(8);
+            otherOrg.organizationRoles[8] = new HashSet<string> { "chair" };
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, otherOrg));
+            Assert.IsFalse(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, null));
+            condition.negate = true;
+            Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, otherOrg));
+        }
     }
 }

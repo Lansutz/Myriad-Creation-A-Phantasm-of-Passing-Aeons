@@ -211,6 +211,12 @@
 - 内容：`diplomacy.organization_appointment`（`appoint_chair/appoint_observer/decline_appointment`，共 22 事件）。
 - 验收：v65 Debug/Release `ORGANIZATION_ROLE_EVENT_CHECK_OK assertions=388 wiring=48`；v46–v64 仍通过；v33–v65 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。角色权限语义/表决/弹劾/席位等级、AI 独立授职、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D238 组织角色事件条件与与主席议事事件（2026-12-31）
+
+- `EventRealmFacts.organizationRoles`（orgId→角色集合）由 `BuildEventRealmFacts` 填充；新增 `TargetRealmHasOrganizationRole=27`（共享活跃组织内指定角色，去空白忽略大小写，空/非共有/缺映射不成立，支持 negate）。
+- 内容：`diplomacy.organization_chair_consultation`（`kind:27 id:"chair"`；`consult_chair/bypass_chair`，共 23 事件），衔接 D237 授职角色键。
+- 验收：v66 Debug/Release `ORGANIZATION_ROLE_CONDITION_EVENT_CHECK_OK assertions=403 wiring=49`；v46–v65 仍通过；v33–v66 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。角色权限语义/投票/弹劾/竞选/席位等级、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

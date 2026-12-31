@@ -4317,6 +4317,110 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_chair_consultation",
+      "category": "diplomacy",
+      "title": "与组织主席议事",
+      "body": "组织中的主席席位由对方执掌。你可以依照惯例与其会商组织事务，也可以绕过主席直接推动议程。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 2,
+      "cooldownDays": 360,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 3,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        },
+        {
+          "kind": 27,
+          "subject": 3,
+          "id": "chair"
+        }
+      ],
+      "options": [
+        {
+          "optionId": "consult_chair",
+          "label": "依例会商",
+          "description": "依照组织惯例，与执掌主席席位的对方会商共同事务，以示尊重。",
+          "tone": "measured",
+          "aiWeight": 3,
+          "resolution": 0,
+          "deterministicResultCode": "consulted_chair",
+          "deterministicResultSummary": "与组织主席会商",
+          "outcomes": [
+            {
+              "branchId": "consulted_chair",
+              "outcome": 2,
+              "resultCode": "consulted_chair",
+              "resultSummary": "与组织主席会商",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "consulted_chair",
+              "kind": 12,
+              "subject": 3,
+              "amount": 3,
+              "detail": "与组织主席会商"
+            },
+            {
+              "resultCode": "consulted_chair",
+              "kind": 13,
+              "subject": 3,
+              "amount": 2,
+              "detail": "与组织主席会商"
+            }
+          ]
+        },
+        {
+          "optionId": "bypass_chair",
+          "label": "绕过主席",
+          "description": "绕开执掌主席席位的对方，直接联络其他成员推动议程。",
+          "tone": "bold",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "bypassed_chair",
+          "deterministicResultSummary": "绕过组织主席",
+          "outcomes": [
+            {
+              "branchId": "bypassed_chair",
+              "outcome": 2,
+              "resultCode": "bypassed_chair",
+              "resultSummary": "绕过组织主席",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "bypassed_chair",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "bypassed_chair",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "绕过组织主席"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

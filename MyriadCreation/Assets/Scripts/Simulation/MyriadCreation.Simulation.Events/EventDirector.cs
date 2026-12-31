@@ -86,6 +86,8 @@ namespace MyriadCreation.Simulation.Events
         public bool isTruceActive;
         /// <summary>该政权所属活跃多国组织 id 集合（由世界层根据 DiplomaticOrganizationManager 填充）。</summary>
         public HashSet<int> organizationIds = new HashSet<int>();
+        /// <summary>该政权在各活跃多国组织中的角色键（组织 id → 角色键集合；由世界层填充）。</summary>
+        public Dictionary<int, HashSet<string>> organizationRoles = new Dictionary<int, HashSet<string>>();
     }
 
     public static class EventConditionEvaluator
@@ -190,6 +192,23 @@ namespace MyriadCreation.Simulation.Events
                         if (realm.organizationIds.Contains(organizationId)) return true;
                     }
                     return false;
+                case EventConditionKind.TargetRealmHasOrganizationRole:
+                {
+                    if (targetRealm == null || realm == null || targetRealm.organizationRoles == null
+                        || realm.organizationIds == null || string.IsNullOrEmpty(condition.id)) return false;
+                    string roleKey = condition.id.Trim();
+                    if (roleKey.Length == 0) return false;
+                    foreach (var pair in targetRealm.organizationRoles)
+                    {
+                        if (!realm.organizationIds.Contains(pair.Key) || pair.Value == null) continue;
+                        foreach (string role in pair.Value)
+                        {
+                            if (string.Equals((role ?? string.Empty).Trim(), roleKey, StringComparison.OrdinalIgnoreCase))
+                                return true;
+                        }
+                    }
+                    return false;
+                }
                 case EventConditionKind.TargetCountAtLeast:
                 {
                     int count = allTargets != null ? allTargets.Count : (target != null && target.isAlive ? 1 : 0);

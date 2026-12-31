@@ -221,8 +221,23 @@ namespace MyriadCreation.Simulation.WorldState
             }
             if (_organizations != null)
             {
-                HashSet<int> organizationIds = _organizations.GetOrganizationIdsOfRealm(realm.realmId);
-                foreach (int organizationId in organizationIds) facts.organizationIds.Add(organizationId);
+                List<DiplomaticOrganization> realmOrganizations = _organizations.GetOrganizationsOfRealm(realm.realmId);
+                for (int i = 0; i < realmOrganizations.Count; i++)
+                {
+                    DiplomaticOrganization organization = realmOrganizations[i];
+                    if (organization == null) continue;
+                    facts.organizationIds.Add(organization.organizationId);
+                    string roleKey = _organizations.GetMemberRole(organization.organizationId, realm.realmId);
+                    if (!string.IsNullOrEmpty(roleKey))
+                    {
+                        if (!facts.organizationRoles.TryGetValue(organization.organizationId, out HashSet<string> roles))
+                        {
+                            roles = new HashSet<string>();
+                            facts.organizationRoles[organization.organizationId] = roles;
+                        }
+                        roles.Add(roleKey.Trim());
+                    }
+                }
             }
             if (actorRealm != null && actorRealm.realmId != realm.realmId)
             {

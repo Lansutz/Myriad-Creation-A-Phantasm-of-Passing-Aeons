@@ -79,7 +79,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>TargetRealm 与 Actor 处于停战期（当前日早于 truceUntilDay）。</summary>
         TargetRealmHasTruce = 25,
         /// <summary>TargetRealm 与 Actor 同属至少一个活跃多国组织。</summary>
-        TargetRealmSharesOrganization = 26
+        TargetRealmSharesOrganization = 26,
+        /// <summary>TargetRealm 在与 Actor 共有的某个活跃多国组织中拥有指定角色键（condition.id，去空白、忽略大小写）。</summary>
+        TargetRealmHasOrganizationRole = 27
     }
 
     public enum EventEffectKind
