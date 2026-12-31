@@ -80,3 +80,5 @@
 - 2026-12-31 v72：D244 验收——事件候选显著性：`EventSaliencePolicy` 衰减/上限/下限/零权重/空策略，多候选评分明细与总权重，roll 0/4/13/14/-1 边界与确定性复现；世界层 `EventSalience`/`BuildEventCategoryRecency`/`EventCandidateSelector.Score/Pick`/`rng.Next(totalEffectiveWeight)` 与 EditMode/文档接线；Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`；v33–v72 全过、A2 正常。
 
 - 2026-12-31 v73：D245 验收——显著性策略数据化：`EventSaliencePolicy` Clone/CopyFrom/Validate 与边界，`Events.json` 根 `saliencePolicy` 字段、`salienceGroup` 示例，`EventDefinition`/`EventCatalog`/`GameWorld.ChoiceEvents` 配置加载、同步与分组回落接线及 EditMode 测试登记；Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`；v33–v73 全过、A2 正常。
+
+- 2026-12-31 v74：D246 验收——选项后果预览：确定 1 条、单检 4 档对齐 band/概率/区间并复用 FindBranch 与保底码、拼点胜败 2 条概率和为 1、结算保留 preview；Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`；v33–v74 全过、A2 正常。

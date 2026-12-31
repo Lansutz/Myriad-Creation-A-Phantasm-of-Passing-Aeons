@@ -1251,4 +1251,51 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual(10, scores[1].effectiveWeight, "同 category 但不同 salienceGroup 互不衰减");
     }
 
+    [Test]
+    public void TabletopChoiceOutcomePreviews_ReflectBranchesAndProbabilities()
+    {
+        var rules = TabletopCheckRules.CreateDefault();
+        var actor = new TabletopChoiceActorSnapshot { actorId = "1" };
+        actor.SetAttribute(TabletopAttribute.Social, 50f);
+        actor.SetSkill("diplomacy", 50f);
+        var option = new TabletopChoiceOption
+        {
+            optionId = "preview.opt", resolution = TabletopChoiceResolution.SingleCheck,
+            attribute = TabletopAttribute.Social, skillId = "diplomacy", difficulty = 15,
+            outcomes = new List<TabletopChoiceBranch>
+            {
+                new TabletopChoiceBranch { outcome = TabletopOutcome.Failure, resultCode = "bad", resultSummary = "祸事", effectId = "e_fail", effectAmount = 3 },
+                new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "good", resultSummary = "成事", effectId = "e_ok", effectAmount = 5 }
+            }
+        };
+        TabletopChoicePreview preview = TabletopChoiceEngine.BuildPreview(option, actor, null, rules);
+        Assert.AreEqual(4, preview.outcomePreviews.Count);
+        double sum = 0;
+        for (int i = 0; i < preview.outcomePreviews.Count; i++)
+        {
+            Assert.AreEqual(preview.bands[i].bandId, preview.outcomePreviews[i].bandId);
+            Assert.AreEqual(preview.bands[i].probability, preview.outcomePreviews[i].probability, 1e-12);
+            sum += preview.outcomePreviews[i].probability;
+        }
+        Assert.AreEqual(1.0, sum, 1e-9);
+        var crit = preview.outcomePreviews.Find(x => x.bandId == "critical_success");
+        Assert.IsNotNull(crit);
+        Assert.AreEqual(TabletopOutcome.CriticalSuccess, crit.outcome);
+        Assert.AreEqual("good", crit.resultCode, "大成功回落成功分支");
+        Assert.AreEqual("e_ok", crit.effectId);
+        var fail = preview.outcomePreviews.Find(x => x.bandId == "failure");
+        Assert.AreEqual("bad", fail.resultCode);
+        Assert.AreEqual("祸事", fail.resultSummary);
+
+        option.resolution = TabletopChoiceResolution.Contest;
+        option.targetAttribute = TabletopAttribute.Social;
+        option.targetSkillId = "diplomacy";
+        option.winsNeeded = 1;
+        TabletopChoicePreview contest = TabletopChoiceEngine.BuildPreview(option, actor, actor, rules);
+        Assert.AreEqual(2, contest.outcomePreviews.Count);
+        Assert.AreEqual(1.0, contest.outcomePreviews[0].probability + contest.outcomePreviews[1].probability, 1e-9);
+        Assert.AreEqual("good", contest.outcomePreviews[0].resultCode);
+        Assert.AreEqual("bad", contest.outcomePreviews[1].resultCode);
+    }
+
 }

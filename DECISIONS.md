@@ -2239,3 +2239,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心/目录**：`EventSaliencePolicy` 加 `[Serializable]`、`Clone/CopyFrom/Validate`（窗口/衰减/下限非负、上限 0..90）；`EventDefinition.salienceGroup` 可选；`EventCatalog.SaliencePolicy` 从 `Events.json` 根 `saliencePolicy` 加载校验，Mod 同名文件可覆盖，坏配置告警保留旧值，`Reset` 重置默认。
 - **C. 内容/世界**：`Events.json` 增 `saliencePolicy`（180/20/60/1），`court.faction_tension`/`court.faction_compromise` 设 `salienceGroup="court.faction"`；`GameWorld.ChoiceEvents` 首次注册时 `EventSalience.CopyFrom(EventCatalog.SaliencePolicy)`，候选输入与近期/待决统计统一经 `GetEventSalienceKey`（salienceGroup 优先，否则 category）。
 - **D. 测试/验证/文档**：EditMode 增 `EventSaliencePolicy_ConfigCloneAndValidation`；新增 `verifier/v73/EventSalienceConfigCheck`（Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`）；`docs/plan-v3/D245_EVENT_SALIENCE_CONFIG.md`；v33–v73 全过、A2 正常；`verifier/runs/v73-runs.log`、`verifier/v73/ACCEPTANCE.md`。Mod 局部覆盖语义、UI 明细、特质/关系/事态加权 salience、真实 Unity 验收未做（D246+ / D213）；D215 兵种独立顺延。
+
+## D246 选项后果预览与检定透明化（2026-12-31，核心验证通过／未验收）
+
+- **目标**：让事件/谋划选项的选择前预览不仅显示概率，还显示各结果档对应的分支摘要/效果载荷，并保证与结算同源。
+- **A. 资料**：沿用研究笔记 §7.1–7.2（BG3 检定展示与 red check 批评、D&D 有意义检定/DC/被动与团体检定、bounded accuracy 争议），新增 §10 设计落点。
+- **B. 核心**：`TabletopChoiceOutcomePreview` + `TabletopChoicePreview.outcomePreviews`；`BuildPreview` 为确定选项生成 1 条、单检按 `bands` 生成 4 条（复用 `FindBranch`，无分支走 `ApplyFallbackResult` 保底码）、拼点生成 `contest_win/contest_loss` 2 条（概率为 `successProbability` 与 `1-successProbability`）；结算逻辑与 RNG 不变。
+- **C. 覆盖**：`EvaluateOption/EvaluateChoices/EvaluateChoiceForTargets/TabletopChoiceResolutionResult.preview` 自动携带 `outcomePreviews`。
+- **D. 测试/验证/文档**：EditMode 增 `TabletopChoiceOutcomePreviews_ReflectBranchesAndProbabilities`；新增 `verifier/v74/OutcomePreviewCheck`（Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`）；`docs/plan-v3/D246_CHOICE_OUTCOME_PREVIEW.md`；v33–v74 全过、A2 正常；`verifier/runs/v74-runs.log`、`verifier/v74/ACCEPTANCE.md`。UI 控件绘制、被动/团体检定、优势/劣势、真实 Unity 验收未做（D247+ / D213）；D215 兵种独立顺延。

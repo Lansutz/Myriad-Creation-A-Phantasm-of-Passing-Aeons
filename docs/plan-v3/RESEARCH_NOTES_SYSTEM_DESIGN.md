@@ -158,3 +158,9 @@
 - CK3 Event modding 文档显示事件定义本身可带 `cooldown`、`weight_multiplier`，由 `on_action` 的 `random_events` 权重抽取；权重与冷却分散在事件/脚本值中，Mod 复用同名文件覆盖。<RichMediaReference>["https://ck3.paradoxwikis.com/index.php?curid=1235&diff=40134&oldid=40133&title=Event_modding"]</RichMediaReference><RichMediaReference>["https://ck3.paradoxwikis.com/index.php?curid=1235&diff=40165&oldid=40154&title=Event_modding"]</RichMediaReference>
 - 对 Myriad 的取舍：保留“数据驱动、Mod 同名覆盖”的方向，但不照搬分散的脚本权重表达式；把全局显著性策略集中在 `Events.json` 根节点 `saliencePolicy`，并给事件可选 `salienceGroup` 表达跨分类同主题抗重复池（未设则回落 `category`），由纯规则 `EventCandidateSelector` 统一解释与验证。
 
+## 10. RPG 检定后果透明化（D246 资料落点）
+
+- 沿用 §7.1 BG3 的证据：对话/开锁检定展示大骰面与可用修正、环境检定只给提示；玩家可以知道“需要哪项检定”，但部分版本不直接展示后果好坏，批评者指出 red check 读档焦虑与隐蔽后果导致规划任意感。<RichMediaReference>["https://www.gamehistory.com/design/what-works-and-doesn-t-work-about-baldur-s-gate-3-s-use-of-d-d-systems"]</RichMediaReference>
+- 沿用 §7.2 D&D 5e/2024 的证据：只在失败有意义时要求检定，DC 典型档位明确，被动检定用 10+修正、团体检定按半数成员成功；批评集中在 bounded accuracy 与技能 DC 指导脱节、过度依赖 DM 临场裁定。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/using-ability-scores"]</RichMediaReference><RichMediaReference>["https://www.thealexandrian.net/wordpress/48414/roleplaying-games/1dd-the-5e-skill-system-is-bad"]</RichMediaReference>
+- 对 Myriad 的取舍：不照搬“隐藏后果制造紧张”，也不把一切变成纯数值最优解；在 `TabletopChoicePreview` 暴露各结果档的分支摘要/效果载荷，复用实际结算的 `FindBranch` 规则，做到“概率与后果同源、可解释、可审计”，同时保留角色判断与扮演空间（摘要不是完整剧情脚本）。
+

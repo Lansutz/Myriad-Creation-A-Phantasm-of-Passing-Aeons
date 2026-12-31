@@ -135,7 +135,23 @@ namespace MyriadCreation.Simulation.Planning
         public List<TabletopChoiceBranch> outcomes = new List<TabletopChoiceBranch>();
     }
 
-    /// <summary>选择前预览：显示可用性、所属检定画像、各结果档概率或拼点系列赛胜率。</summary>
+    /// <summary>D246：选择前可见的单个结果分支预览（结果档/胜败 + 概率 + 结果码/摘要/效果载荷）。</summary>
+    [Serializable]
+    public sealed class TabletopChoiceOutcomePreview
+    {
+        public TabletopOutcome outcome;
+        public string bandId = string.Empty;
+        public int minTotal;
+        public int maxTotal;
+        public double probability;
+        public bool isFullSuccess;
+        public string resultCode = string.Empty;
+        public string resultSummary = string.Empty;
+        public string effectId = string.Empty;
+        public int effectAmount;
+    }
+
+    /// <summary>选择前预览：显示可用性、所属检定画像、各结果档概率、拼点系列赛胜率与逐结果后果摘要。</summary>
     [Serializable]
     public sealed class TabletopChoicePreview
     {
@@ -146,6 +162,8 @@ namespace MyriadCreation.Simulation.Planning
         public List<TabletopOutcomeBand> bands = new List<TabletopOutcomeBand>();
         public double successProbability;
         public TabletopContestProbabilityResult contestProbabilities;
+        /// <summary>与 bands / 拼点胜败对应的结果分支预览；数值与结算共用 FindBranch 规则，不额外隐藏后果。</summary>
+        public List<TabletopChoiceOutcomePreview> outcomePreviews = new List<TabletopChoiceOutcomePreview>();
     }
 
     /// <summary>逐目标选项的单目标预览（D226）：每个目标各自的可用性、AI 权重与检定/胜率概率。</summary>
@@ -218,6 +236,9 @@ namespace MyriadCreation.Simulation.Planning
             if (option.resolution == TabletopChoiceResolution.Deterministic)
             {
                 preview.successProbability = 1.0;
+                TabletopChoiceBranch deterministicBranch = FindDeterministicBranch(option);
+                preview.outcomePreviews.Add(BuildOutcomePreview(option, deterministicBranch, "deterministic",
+                    TabletopOutcome.Success, 0, 0, 1.0, true));
                 return preview;
             }
 
@@ -229,6 +250,14 @@ namespace MyriadCreation.Simulation.Planning
             {
                 preview.bands = TabletopCheckEngine.BuildBands(preview.actorProfile, option.difficulty, rules);
                 preview.successProbability = TabletopCheckEngine.CalculateSuccessProbability(preview.actorProfile, option.difficulty, rules);
+                for (int i = 0; i < preview.bands.Count; i++)
+                {
+                    TabletopOutcomeBand band = preview.bands[i];
+                    if (band == null) continue;
+                    TabletopChoiceBranch branch = FindBranch(option, band.outcome);
+                    preview.outcomePreviews.Add(BuildOutcomePreview(option, branch, band.bandId, band.outcome,
+                        band.minTotal, band.maxTotal, band.probability, band.isFullSuccess));
+                }
                 return preview;
             }
 
@@ -249,7 +278,61 @@ namespace MyriadCreation.Simulation.Planning
             preview.successProbability = preview.contestProbabilities.seriesWinProbabilities.Count > 0
                 ? preview.contestProbabilities.seriesWinProbabilities[0]
                 : 0.0;
+            double lossProbability = 1.0 - preview.successProbability;
+            if (lossProbability < 0.0) lossProbability = 0.0;
+            if (lossProbability > 1.0) lossProbability = 1.0;
+            preview.outcomePreviews.Add(BuildOutcomePreview(option, FindBranch(option, TabletopOutcome.Success),
+                "contest_win", TabletopOutcome.Success, 0, 0, preview.successProbability, true));
+            preview.outcomePreviews.Add(BuildOutcomePreview(option, FindBranch(option, TabletopOutcome.Failure),
+                "contest_loss", TabletopOutcome.Failure, 0, 0, lossProbability, false));
             return preview;
+        }
+
+        /// <summary>
+        /// D246：把实际结算使用的 FindBranch / ApplyFallbackResult 规则映射到预览，保证 UI 看到的结果码与结算一致。
+        /// 无匹配分支时使用与 ApplyFallbackResult 相同的保底结果码，不显示空白。
+        /// </summary>
+        private static TabletopChoiceOutcomePreview BuildOutcomePreview(TabletopChoiceOption option, TabletopChoiceBranch branch,
+            string bandId, TabletopOutcome outcome, int minTotal, int maxTotal, double probability, bool isFullSuccess)
+        {
+            var item = new TabletopChoiceOutcomePreview
+            {
+                outcome = outcome,
+                bandId = bandId ?? string.Empty,
+                minTotal = minTotal,
+                maxTotal = maxTotal,
+                probability = probability,
+                isFullSuccess = isFullSuccess
+            };
+            if (branch != null)
+            {
+                item.resultCode = branch.resultCode ?? string.Empty;
+                item.resultSummary = branch.resultSummary ?? string.Empty;
+                item.effectId = branch.effectId ?? string.Empty;
+                item.effectAmount = branch.effectAmount;
+                return item;
+            }
+            if (bandId == "deterministic" && option != null)
+            {
+                item.resultCode = option.deterministicResultCode ?? string.Empty;
+                item.resultSummary = option.deterministicResultSummary ?? string.Empty;
+                return item;
+            }
+            switch (outcome)
+            {
+                case TabletopOutcome.CriticalSuccess:
+                case TabletopOutcome.Success:
+                    item.resultCode = "success";
+                    break;
+                case TabletopOutcome.PartialSuccess:
+                    item.resultCode = "partial_success";
+                    break;
+                default:
+                    item.resultCode = "failure";
+                    break;
+            }
+            item.resultSummary = item.resultCode;
+            return item;
         }
 
         public static TabletopChoiceEvaluation EvaluateOption(TabletopChoiceOption option, TabletopChoiceActorSnapshot actor,

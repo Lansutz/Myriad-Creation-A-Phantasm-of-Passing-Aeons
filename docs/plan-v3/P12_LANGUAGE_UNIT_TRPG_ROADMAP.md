@@ -270,6 +270,13 @@
 - 验证：v73 Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`；v33–v73 全过；A2 正常；EditMode 增 `EventSaliencePolicy_ConfigCloneAndValidation`。
 - 未做：Mod 只覆盖部分策略字段语义、UI 明细、特质/关系/事态加权 salience、真实 Unity 验收。
 
+## D246 选项后果预览与检定透明化（2026-12-31）
+
+- 资料：沿用研究笔记 §7.1–7.2（BG3 检定展示/red check 批评、D&D 有意义检定/DC/被动与团体检定、bounded accuracy 争议），增 §10 落点。
+- 核心：新增 `TabletopChoiceOutcomePreview` 与 `TabletopChoicePreview.outcomePreviews`；BuildPreview 为确定选项生成 1 条、单检按 bands 生成 4 条（复用 FindBranch，无分支走 ApplyFallbackResult 保底码）、拼点生成 contest_win/contest_loss 2 条（概率 successProbability 与 1-successProbability）；结算与 RNG 不变。
+- 验证：v74 Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`；v33–v74 全过；A2 正常；EditMode 增 `TabletopChoiceOutcomePreviews_ReflectBranchesAndProbabilities`。
+- 未做：UI 控件绘制、被动/团体检定、优势/劣势骰、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。
