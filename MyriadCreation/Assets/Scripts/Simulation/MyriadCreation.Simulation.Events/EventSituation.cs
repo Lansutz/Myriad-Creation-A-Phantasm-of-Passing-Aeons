@@ -11,6 +11,26 @@ namespace MyriadCreation.Simulation.Events
         public string eventId = string.Empty;
     }
 
+    /// <summary>持续事态应对方式（D243）：以持续漂移修正与每时段物质成本表达取舍。</summary>
+    [Serializable]
+    public sealed class SituationApproachDefinition
+    {
+        public string key = string.Empty;
+        public string name = string.Empty;
+        public string summary = string.Empty;
+        public float driftDelta;
+        public float treasuryPerDay;
+    }
+
+    /// <summary>可解释的进度漂移来源（D243）：基础漂移、应对方式等逐项列出，供 UI/审计。</summary>
+    [Serializable]
+    public sealed class SituationDriftContribution
+    {
+        public string sourceKey = string.Empty;
+        public string label = string.Empty;
+        public float amount;
+    }
+
     /// <summary>
     /// 持续事态定义（D240）：以进度钟（progress clock）表达需要时间与多方拉扯的过程/议题，
     /// 而非瞬时数值弹窗。进度在 min..max 间被每日漂移与事件/选项调整推动；
@@ -25,6 +45,8 @@ namespace MyriadCreation.Simulation.Events
         public float startProgress;
         public float dailyDrift;
         public List<SituationStageDefinition> stages = new List<SituationStageDefinition>();
+        /// <summary>可选应对方式；空列表表示只有基础漂移。</summary>
+        public List<SituationApproachDefinition> approaches = new List<SituationApproachDefinition>();
 
         public bool Validate(out string error)
         {
@@ -75,6 +97,31 @@ namespace MyriadCreation.Simulation.Events
                     lastThreshold = stage.threshold;
                 }
             }
+            if (approaches != null)
+            {
+                var seenKeys = new HashSet<string>(StringComparer.Ordinal);
+                for (int i = 0; i < approaches.Count; i++)
+                {
+                    SituationApproachDefinition approach = approaches[i];
+                    if (approach == null || string.IsNullOrWhiteSpace(approach.key))
+                    {
+                        error = "situation approach key is required";
+                        return false;
+                    }
+                    if (!seenKeys.Add(approach.key))
+                    {
+                        error = "duplicate situation approach key: " + approach.key;
+                        return false;
+                    }
+                    if (float.IsNaN(approach.driftDelta) || float.IsInfinity(approach.driftDelta)
+                        || float.IsNaN(approach.treasuryPerDay) || float.IsInfinity(approach.treasuryPerDay)
+                        || approach.treasuryPerDay < 0f)
+                    {
+                        error = "situation approach drift/cost must be finite and cost >= 0";
+                        return false;
+                    }
+                }
+            }
             return true;
         }
     }
@@ -90,6 +137,8 @@ namespace MyriadCreation.Simulation.Events
         public int startedDay = -1;
         public int lastTickDay = -1;
         public bool isActive;
+        /// <summary>当前应对方式 key；空串表示采用基础漂移。</summary>
+        public string approachKey = string.Empty;
     }
 
     public enum SituationTransitionKind
@@ -154,6 +203,86 @@ namespace MyriadCreation.Simulation.Events
         public SituationState GetState(string definitionId, int realmId)
         {
             return _states.TryGetValue(Key(definitionId, realmId), out SituationState state) ? state : null;
+        }
+
+        public bool TryGetApproach(string definitionId, string approachKey, out SituationApproachDefinition approach)
+        {
+            approach = null;
+            if (!_definitions.TryGetValue(definitionId ?? string.Empty, out SituationDefinition definition)
+                || definition.approaches == null || string.IsNullOrEmpty(approachKey)) return false;
+            for (int i = 0; i < definition.approaches.Count; i++)
+            {
+                SituationApproachDefinition candidate = definition.approaches[i];
+                if (candidate != null && string.Equals(candidate.key, approachKey, StringComparison.Ordinal))
+                {
+                    approach = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>为活跃事态选择/清空应对方式（空串回到基础漂移）；未知事态、非活跃、未知 approach 返回 false。</summary>
+        public bool SetApproach(string definitionId, int realmId, string approachKey)
+        {
+            if (!_states.TryGetValue(Key(definitionId, realmId), out SituationState state)
+                || state == null || !state.isActive) return false;
+            if (!_definitions.TryGetValue(state.definitionId, out SituationDefinition definition)) return false;
+            string normalized = approachKey ?? string.Empty;
+            if (normalized.Length > 0 && !TryGetApproach(state.definitionId, normalized, out _)) return false;
+            // 已结束时不允许切换；未知 key 不写入；空串总是允许。
+            state.approachKey = normalized;
+            return true;
+        }
+
+        /// <summary>当前有效日漂移 = 基础漂移 + 当前应对方式漂移修正。</summary>
+        public float GetActiveDrift(string definitionId, int realmId)
+        {
+            if (!_definitions.TryGetValue(definitionId ?? string.Empty, out SituationDefinition definition)) return 0f;
+            float drift = definition.dailyDrift;
+            SituationState state = GetState(definitionId, realmId);
+            if (state != null && !string.IsNullOrEmpty(state.approachKey)
+                && TryGetApproach(definitionId, state.approachKey, out SituationApproachDefinition approach))
+            {
+                drift += approach.driftDelta;
+            }
+            return drift;
+        }
+
+        /// <summary>可解释的漂移因素清单（基础 + 当前应对方式），供 UI/审计展示。</summary>
+        public List<SituationDriftContribution> GetDriftBreakdown(string definitionId, int realmId)
+        {
+            var result = new List<SituationDriftContribution>();
+            if (!_definitions.TryGetValue(definitionId ?? string.Empty, out SituationDefinition definition)) return result;
+            result.Add(new SituationDriftContribution
+            {
+                sourceKey = "base",
+                label = "base",
+                amount = definition.dailyDrift
+            });
+            SituationState state = GetState(definitionId, realmId);
+            if (state != null && !string.IsNullOrEmpty(state.approachKey)
+                && TryGetApproach(definitionId, state.approachKey, out SituationApproachDefinition approach))
+            {
+                result.Add(new SituationDriftContribution
+                {
+                    sourceKey = "approach:" + approach.key,
+                    label = string.IsNullOrEmpty(approach.name) ? approach.key : approach.name,
+                    amount = approach.driftDelta
+                });
+            }
+            return result;
+        }
+
+        public List<SituationState> GetActiveStates()
+        {
+            var result = new List<SituationState>();
+            for (int i = 0; i < _stateOrder.Count; i++)
+            {
+                SituationState state = _states[_stateOrder[i]];
+                if (state != null && state.isActive) result.Add(state);
+            }
+            return result;
         }
 
         public List<SituationState> GetStatesOfRealm(int realmId, bool includeInactive = false)
@@ -228,9 +357,15 @@ namespace MyriadCreation.Simulation.Events
                 }
                 int elapsedDays = day - state.lastTickDay;
                 state.lastTickDay = day;
-                if (definition.dailyDrift != 0f)
+                float activeDrift = definition.dailyDrift;
+                if (!string.IsNullOrEmpty(state.approachKey)
+                    && TryGetApproach(state.definitionId, state.approachKey, out SituationApproachDefinition approach))
                 {
-                    state.progress = Clamp(state.progress + definition.dailyDrift * elapsedDays,
+                    activeDrift += approach.driftDelta;
+                }
+                if (activeDrift != 0f)
+                {
+                    state.progress = Clamp(state.progress + activeDrift * elapsedDays,
                         definition.minProgress, definition.maxProgress);
                 }
                 Evaluate(state, definition, day, transitions);
@@ -349,7 +484,8 @@ namespace MyriadCreation.Simulation.Events
                 lastTriggeredStage = source.lastTriggeredStage,
                 startedDay = source.startedDay,
                 lastTickDay = source.lastTickDay,
-                isActive = source.isActive
+                isActive = source.isActive,
+                approachKey = source.approachKey ?? string.Empty
             };
         }
 

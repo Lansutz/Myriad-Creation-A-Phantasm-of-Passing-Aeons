@@ -129,7 +129,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>在行动方政权启动持续事态；detail=事态定义 id（须存在于 SituationCatalog）。</summary>
         SituationStart = 25,
         /// <summary>调整行动方政权活跃持续事态的进度；detail=事态定义 id，amount=进度变化量（可为负）。</summary>
-        SituationAdjust = 26
+        SituationAdjust = 26,
+        /// <summary>为行动方政权活跃持续事态选择/切换应对方式；detail 格式为 "situationId|approachKey"（逐日漂移修正与物质成本见定义）。</summary>
+        SituationSetApproach = 27
     }
 
     public enum EventEffectSubject
@@ -334,7 +336,8 @@ namespace MyriadCreation.Simulation.Events
                             error = "event " + id + " option " + option.optionId + " SetMemoryFlag needs detail";
                             return false;
                         }
-                        if ((effect.kind == EventEffectKind.SituationStart || effect.kind == EventEffectKind.SituationAdjust)
+                        if ((effect.kind == EventEffectKind.SituationStart || effect.kind == EventEffectKind.SituationAdjust
+                            || effect.kind == EventEffectKind.SituationSetApproach)
                             && string.IsNullOrWhiteSpace(effect.detail))
                         {
                             error = "event " + id + " option " + option.optionId + " " + effect.kind + " needs detail situationId";

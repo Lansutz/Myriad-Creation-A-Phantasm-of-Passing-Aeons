@@ -4659,6 +4659,13 @@
               "subject": 0,
               "amount": 0.0,
               "detail": "派系争议经调停暂缓"
+            },
+            {
+              "resultCode": "compromise",
+              "kind": 27,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "court.faction_dispute|compromise"
             }
           ]
         },
@@ -4686,6 +4693,13 @@
               "subject": 0,
               "amount": 0.0,
               "detail": "派系争议被进一步激化"
+            },
+            {
+              "resultCode": "pressed",
+              "kind": 27,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "court.faction_dispute|pressure"
             }
           ]
         },

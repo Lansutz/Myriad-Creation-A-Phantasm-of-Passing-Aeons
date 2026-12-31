@@ -58,3 +58,17 @@
 3. **低耦合高内聚**：`EventSituationDirector` 纯规则、世界层只做编排；`SituationCatalog` 数据驱动、Mod 可覆盖；新增文明/事态不改 C# 分支。
 4. **涌现与显著性**：阶段事件由阈值触发（有因），避免随机刷屏；世界层把阶段转变结构化入队，未来可接编年史故事筛选。
 5. **确定性**：核心无随机；LLM/生成式工具不进入运行时真源。
+
+## 6. D243 补充资料：应对方式、取舍与可解释反馈（2026-12-31）
+
+- **Stellaris Situation（Dev Diary #245）**：玩家通过 Approach 回应事态；Approach 通常有持续效果（如“每月消耗 X Unity 换取更快进度”）；tooltip 列出所有贡献因素；支持从中间开始的双向进度条。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/stellaris-dev-diary-245-we-have-a-situation.1514701/page-9"]</RichMediaReference>
+- **意义明确的决策（Guybrush Studios, 2026）**：决策需要真实取舍，否则只是核对清单；选项必须清晰可读（可预期奖励/风险/后果链），反馈要在选择前、后果发展中、结果后三个时刻解释；不要用大量货币/升级堆出很少的真实选择。<RichMediaReference>["https://guybrush.studio/blog/how-we-design-meaningful-decisions-in-strategy-games"]</RichMediaReference>
+- **选择过载与取舍（2026）**：有意义的选择通常需要放弃某物；没有清晰信息、取舍与反馈，选择会变成焦虑或查 Wiki；好的设计给清晰信息、可见取舍、渐进复杂度和诚实后果。<RichMediaReference>["https://simplyputpsych.co.uk/gaming-psych/why-too-much-choice-makes-games-feel-like-work"]</RichMediaReference>
+- **故事筛选与显著性**：FDG 2025 增量故事筛选器在运行中维护部分匹配池，从大量模拟事件中筛选故事模式；SELEcT THE UNEXPECTED（Kreminski 2022）以统计意外性挑选更有故事性的匹配。<RichMediaReference>["https://dl.acm.org/doi/pdf/10.1145/3723498.3723809"]</RichMediaReference><RichMediaReference>["https://mkremins.github.io/publications/StU_ICIDS2022.pdf"]</RichMediaReference>
+- **可解释模拟界面**：透明盒模拟器通过因果结构图与结构化反馈让学习者看到决策的原因与结果，而非黑箱；WhatIf（UIST 2026）将 LLM 决策理由与确定性空间引擎分离，保持可检查性与性能。<RichMediaReference>["http://www.shturl.cc/3cbb50b29512cfab6426099a9c0557c94"]</RichMediaReference><RichMediaReference>["https://dl.acm.org/doi/10.1145/3830398.3830720"]</RichMediaReference>
+
+**对 D243 的约束**：
+1. 应对方式必须真实取舍：有漂移收益也有持续物质成本（先接现有 `RealmData.treasury`，不造新抽象货币）。
+2. 进度漂移必须可分解（基础漂移 + 应对方式），禁止只展示一个黑箱总变化。
+3. 事态解决/失败写入编年史，保留结构化事件以便后续故事筛选/显著性排序。
+4. 运行时确定性不变；LLM 不参与核心。

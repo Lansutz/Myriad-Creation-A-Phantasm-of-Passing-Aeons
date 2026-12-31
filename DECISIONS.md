@@ -2215,3 +2215,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 世界执行/预检**：`ApplySingleChoiceEventEffect` 按行动方政权调用 `EventSituations.Start/Adjust`；`EvaluatePendingChoiceEventOptions` 增 `ApplySituationOptionAvailability`，原因码 `missing_situation_id/unknown_situation/situation_already_active/situation_not_active`。
 - **C. 内容**：`Events.json` 增 `court.faction_tension`（启动 `court.faction_dispute`）与 `court.faction_compromise`（调停 -2 / 施压 +1 / 观望），共 26 事件。
 - **D. 测试/验证/文档**：EditMode 增 `SituationEffects_ValidateAndDriveProgress`；新增 `verifier/v70/SituationEffectsCheck`（Debug/Release `SITUATION_EFFECTS_CHECK_OK assertions=14 wiring=4`）；`docs/plan-v3/D242_SITUATION_EVENT_EFFECTS.md`；`DESIGN_CHARTER.md` 增 §0.6 统一工作标准；v33–v70 全过；A2 正常；`verifier/runs/v70-runs.log`、`verifier/v70/ACCEPTANCE.md`。Approach、编年史/故事筛选、UI、真实 Unity 验收未做（D243+ / D213）。
+
+## D243 持续事态应对方式、漂移分解与结果编年史（2026-12-31，核心验证通过／未验收）
+
+- **目标**：按 §0.6 标准先补资料再实施：应对方式须有真实取舍与持续成本、进度变化可分解、事态结果进入编年史并保留故事筛选接口。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 增第 6 节（Stellaris Approach/tooltip 贡献因素、Guybrush 2026 明确选择/反馈三时刻、2026 选择过载与取舍、FDG 2025 增量故事筛选、SELEcT THE UNEXPECTED、透明盒模拟器、WhatIf UIST 2026）。
+- **B. 核心**：`SituationApproachDefinition`、`SituationDriftContribution`、`SituationDefinition.approaches`、`SituationState.approachKey`；`EventSituationDirector` 增 `TryGetApproach/SetApproach/GetActiveDrift/GetDriftBreakdown/GetActiveStates`，`Tick` 使用基础+应对有效漂移，快照保留 approachKey。
+- **C. 世界/内容**：新增 `EventEffectKind.SituationSetApproach=27`（detail `"situationId|approachKey"`），预检增 `unknown_approach`；`TickEventSituations` 按日扣 `treasuryPerDay`、不足自动清空 approach，`Resolved/Failed` 写编年史；`Situations.json` 两条事态各增 2 个 approach；`court.faction_compromise` 两个选项追加 approach 设置效果，事件总数仍 26。
+- **D. 测试/验证**：EditMode 增 `SituationApproaches_DriftBreakdownCostAndValidation`；新增 `verifier/v71/SituationApproachesCheck`（Debug/Release `SITUATION_APPROACHES_CHECK_OK assertions=31 wiring=5`）；`docs/plan-v3/D243_SITUATION_APPROACHES.md`；v33–v71 全过、A2 正常；`verifier/runs/v71-runs.log`、`verifier/v71/ACCEPTANCE.md`。Approach UI/取舍预览、结构化故事筛选器、真实 Unity 验收未做（D244+ / D213）；D215 兵种独立顺延。

@@ -1115,4 +1115,63 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual("court.petition", transitions[0].eventId);
     }
 
+
+    [Test]
+    public void SituationApproaches_DriftBreakdownCostAndValidation()
+    {
+        var director = new EventSituationDirector();
+        var def = new SituationDefinition
+        {
+            id = "editmode.situation.approach", minProgress = 0f, maxProgress = 8f, startProgress = 4f,
+            dailyDrift = -0.25f,
+            approaches = new List<SituationApproachDefinition>
+            {
+                new SituationApproachDefinition { key = "compromise", name = "调停", driftDelta = -0.2f, treasuryPerDay = 0.05f },
+                new SituationApproachDefinition { key = "pressure", name = "施压", driftDelta = 0.25f, treasuryPerDay = 0.05f }
+            }
+        };
+        Assert.IsTrue(def.Validate(out string error), error);
+        var bad = new SituationDefinition
+        {
+            id = "editmode.situation.badapproach", maxProgress = 8f,
+            approaches = new List<SituationApproachDefinition>
+            {
+                new SituationApproachDefinition { key = "dup", driftDelta = 0f },
+                new SituationApproachDefinition { key = "dup", driftDelta = 0f }
+            }
+        };
+        Assert.IsFalse(bad.Validate(out _), "重复 approach key 被拒绝");
+        var badCost = new SituationDefinition
+        {
+            id = "editmode.situation.badcost", maxProgress = 8f,
+            approaches = new List<SituationApproachDefinition>
+            {
+                new SituationApproachDefinition { key = "x", driftDelta = 0f, treasuryPerDay = -1f }
+            }
+        };
+        Assert.IsFalse(badCost.Validate(out _), "负 treasuryPerDay 被拒绝");
+
+        Assert.IsTrue(director.Register(def, out _));
+        Assert.IsNotNull(director.Start(def.id, 1, 0));
+        Assert.IsFalse(director.SetApproach(def.id, 1, "missing"), "未知 approach 不能设置");
+        Assert.IsTrue(director.SetApproach(def.id, 1, "pressure"));
+        Assert.AreEqual(0f, director.GetActiveDrift(def.id, 1), 1e-5f);
+        var breakdown = director.GetDriftBreakdown(def.id, 1);
+        Assert.AreEqual(2, breakdown.Count);
+        Assert.AreEqual(-0.25f, breakdown[0].amount, 1e-5f);
+        Assert.AreEqual(0.25f, breakdown[1].amount, 1e-5f);
+        Assert.AreEqual("施压", breakdown[1].label);
+        var tx = director.Tick(1);
+        Assert.AreEqual(0, tx.Count);
+        Assert.AreEqual(4f, director.GetState(def.id, 1).progress, 1e-5f);
+        Assert.IsTrue(director.SetApproach(def.id, 1, "compromise"));
+        Assert.AreEqual(-0.45f, director.GetActiveDrift(def.id, 1), 1e-5f);
+        var snapshot = director.Capture();
+        Assert.AreEqual("compromise", snapshot[0].approachKey);
+        var restored = new EventSituationDirector();
+        Assert.IsTrue(restored.Register(def, out _));
+        restored.Restore(snapshot);
+        Assert.AreEqual("compromise", restored.GetState(def.id, 1).approachKey);
+    }
+
 }

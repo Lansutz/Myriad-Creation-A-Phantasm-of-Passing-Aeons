@@ -15,6 +15,22 @@
           "threshold": 6,
           "eventId": "court.petition"
         }
+      ],
+      "approaches": [
+        {
+          "key": "compromise",
+          "name": "调停斡旋",
+          "summary": "居中协调，以车马费与酬酢换取争议降温。",
+          "driftDelta": -0.2,
+          "treasuryPerDay": 0.05
+        },
+        {
+          "key": "pressure",
+          "name": "借势施压",
+          "summary": "动用资源造势，推动争议走向摊牌。",
+          "driftDelta": 0.25,
+          "treasuryPerDay": 0.05
+        }
       ]
     },
     {
@@ -31,6 +47,22 @@
         {
           "threshold": 6,
           "eventId": "diplomacy.border_ultimatum"
+        }
+      ],
+      "approaches": [
+        {
+          "key": "negotiate",
+          "name": "外交周旋",
+          "summary": "持续派员交涉，以礼物与盘缠换取边境降温。",
+          "driftDelta": -0.125,
+          "treasuryPerDay": 0.05
+        },
+        {
+          "key": "mobilize",
+          "name": "陈兵施压",
+          "summary": "维持边军动员，让对峙向升级方向移动。",
+          "driftDelta": 0.125,
+          "treasuryPerDay": 0.1
         }
       ]
     }

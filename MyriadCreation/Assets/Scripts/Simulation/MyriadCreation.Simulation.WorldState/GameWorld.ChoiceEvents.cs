@@ -345,11 +345,41 @@ namespace MyriadCreation.Simulation.WorldState
         /// <summary>D241：推进持续事态；阶段转变按 eventId 排入延迟事件队列（当日到期即入待决收件箱）。</summary>
         private void TickEventSituations(int absoluteDay)
         {
+            // 1) 扣除当前应对方式的逐日物质成本；付不起则自动退回基础应对方式（不静默负国库）。
+            if (realms != null && _eventSituations != null)
+            {
+                List<SituationState> activeStates = EventSituations.GetActiveStates();
+                for (int i = 0; i < activeStates.Count; i++)
+                {
+                    SituationState state = activeStates[i];
+                    if (state == null || string.IsNullOrEmpty(state.approachKey)) continue;
+                    if (!EventSituations.TryGetApproach(state.definitionId, state.approachKey, out SituationApproachDefinition approach)
+                        || approach.treasuryPerDay <= 0f) continue;
+                    if (!realms.TryGetValue(state.realmId, out RealmData costRealm) || costRealm == null) continue;
+                    if (costRealm.treasury >= approach.treasuryPerDay)
+                    {
+                        costRealm.treasury -= approach.treasuryPerDay;
+                    }
+                    else
+                    {
+                        EventSituations.SetApproach(state.definitionId, state.realmId, string.Empty);
+                    }
+                }
+            }
+
             List<SituationTransition> transitions = EventSituations.Tick(absoluteDay);
             for (int i = 0; i < transitions.Count; i++)
             {
                 SituationTransition transition = transitions[i];
-                if (transition == null || transition.kind != SituationTransitionKind.Stage
+                if (transition == null) continue;
+                if (transition.kind == SituationTransitionKind.Resolved || transition.kind == SituationTransitionKind.Failed)
+                {
+                    string suffix = transition.kind == SituationTransitionKind.Resolved ? ".resolved" : ".failed";
+                    GetChronicle()?.Add("situation." + transition.definitionId + suffix,
+                        transition.definitionId, true, transition.realmId);
+                    continue;
+                }
+                if (transition.kind != SituationTransitionKind.Stage
                     || string.IsNullOrEmpty(transition.eventId)) continue;
                 if (!ChoiceEvents.TryGetDefinition(transition.eventId, out EventDefinition definition)) continue;
                 if (realms == null || !realms.TryGetValue(transition.realmId, out RealmData realm) || realm == null) continue;
@@ -762,8 +792,14 @@ namespace MyriadCreation.Simulation.WorldState
             {
                 EventEffectDefinition effect = option.effects[i];
                 if (effect == null) continue;
-                if (effect.kind != EventEffectKind.SituationStart && effect.kind != EventEffectKind.SituationAdjust) continue;
+                if (effect.kind != EventEffectKind.SituationStart && effect.kind != EventEffectKind.SituationAdjust
+                    && effect.kind != EventEffectKind.SituationSetApproach) continue;
                 string situationId = (effect.detail ?? string.Empty).Trim();
+                string approachKey = string.Empty;
+                if (effect.kind == EventEffectKind.SituationSetApproach)
+                {
+                    ParseSituationApproachDetail(effect.detail, out situationId, out approachKey);
+                }
                 if (situationId.Length == 0)
                 {
                     evaluation.isEnabled = false;
@@ -784,13 +820,35 @@ namespace MyriadCreation.Simulation.WorldState
                     evaluation.disabledReason = "situation_already_active";
                     return;
                 }
-                if (effect.kind == EventEffectKind.SituationAdjust && !active)
+                if ((effect.kind == EventEffectKind.SituationAdjust || effect.kind == EventEffectKind.SituationSetApproach) && !active)
                 {
                     evaluation.isEnabled = false;
                     evaluation.disabledReason = "situation_not_active";
                     return;
                 }
+                if (effect.kind == EventEffectKind.SituationSetApproach && approachKey.Length > 0
+                    && !EventSituations.TryGetApproach(situationId, approachKey, out _))
+                {
+                    evaluation.isEnabled = false;
+                    evaluation.disabledReason = "unknown_approach";
+                    return;
+                }
             }
+        }
+
+        /// <summary>解析 SituationSetApproach 的 detail："situationId|approachKey"。</summary>
+        private static void ParseSituationApproachDetail(string detail, out string situationId, out string approachKey)
+        {
+            string text = detail ?? string.Empty;
+            int separator = text.IndexOf('|');
+            if (separator < 0)
+            {
+                situationId = text.Trim();
+                approachKey = string.Empty;
+                return;
+            }
+            situationId = text.Substring(0, separator).Trim();
+            approachKey = text.Substring(separator + 1).Trim();
         }
 
         /// <summary>
@@ -1242,7 +1300,8 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.OrganizationAppointRole
                 || kind == EventEffectKind.OrganizationSetVotingWeight
                 || kind == EventEffectKind.SituationStart
-                || kind == EventEffectKind.SituationAdjust;
+                || kind == EventEffectKind.SituationAdjust
+                || kind == EventEffectKind.SituationSetApproach;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1360,6 +1419,16 @@ namespace MyriadCreation.Simulation.WorldState
                         for (int i = 0; i < sharedIds.Count; i++)
                         {
                             _organizations.RemoveMember(sharedIds[i], outcome.realmId);
+                        }
+                    }
+                    break;
+                case EventEffectKind.SituationSetApproach:
+                    if (outcome.realmId >= 0)
+                    {
+                        ParseSituationApproachDetail(effect.detail, out string approachSituationId, out string approachKey);
+                        if (approachSituationId.Length > 0)
+                        {
+                            EventSituations.SetApproach(approachSituationId, outcome.realmId, approachKey);
                         }
                     }
                     break;

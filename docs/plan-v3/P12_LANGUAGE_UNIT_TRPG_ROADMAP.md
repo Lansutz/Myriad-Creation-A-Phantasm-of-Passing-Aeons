@@ -246,6 +246,14 @@
 - 大宪章增 §0.6：以后所有系统须先查前沿学术资料与参考游戏、写证据笔记和设计文档、说明真实性与可玩性平衡及耦合/解耦、再实现验证。
 - 未做：Approach 应对方式、事态解决/失败编年史与故事筛选、UI、真实 Unity 验收；D215 兵种独立顺延。
 
+## D243 持续事态应对方式、漂移分解与编年史（2026-12-31）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 第 6 节补 Stellaris Approach/tooltip、真实取舍与反馈三时刻、故事筛选意外性、透明盒模拟器、WhatIf 可检查分离。
+- 核心：`SituationApproachDefinition`（漂移修正+逐日财政成本）、`SituationDriftContribution`、`SituationState.approachKey`；`SetApproach/GetActiveDrift/GetDriftBreakdown/GetActiveStates`；`Tick` 用有效漂移，快照保留应对方式。
+- 世界：`SituationSetApproach=27`（`"situationId|approachKey"`，预检 `unknown_approach`）；`TickEventSituations` 逐日扣 `treasuryPerDay`，不足自动清空；Resolved/Failed 写编年史。
+- 内容：两条事态各加 2 个 approach；`court.faction_compromise` 调停/施压选项追加 approach 效果。
+- 验证：v71 Debug/Release `SITUATION_APPROACHES_CHECK_OK assertions=31 wiring=5`；v33–v71 全过；A2 正常。未做：Approach UI/取舍预览、结构化故事筛选器、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。
