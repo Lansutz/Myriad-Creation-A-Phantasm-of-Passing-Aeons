@@ -75,7 +75,7 @@
 
 ## 7. RPG 重点参考：CK3、D&D/TRPG、Baldur's Gate 3（2026-12-31，按用户定位补充）
 
-> 用户校准：Myriad 是“历史模拟 + 较重 RPG 属性”的混合体；参考重心优先 CK3、D&D/TRPG、Baldur's Gate 3 等 RPG 作品；对其被诟病之处不百分百否定，要贴合自身定位与其他系统做取舍。
+> 用户校准（2026-12-31 二次）：Myriad 是大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG 的复合体；**不是把项目窄化成“历史模拟 + RPG”**。RPG 参考只是当前角色检定/事件层较重的一条线；完整参考路由见 `DESIGN_CHARTER.md §0.7`——先盘点自身模块与代码，再决定查哪类参考。本节记录 RPG 线（CK3/D&D/BG3）的证据，供事件/角色/检定模块使用，不覆盖大战略、世界模拟、上帝模拟、模拟经营线。
 
 ### 7.1 Baldur's Gate 3
 
@@ -100,6 +100,6 @@
 
 ### 7.4 本轮校准结论
 
-1. 后续 RPG 相关系统优先级：CK3（角色/特质/关系/事件）≈ D&D/TRPG（检定/骰点/DC/被动/团体）≈ BG3（展示/反应性/失败分支）> 大战略参考（EU4/Stellaris/Victoria 3）> 通用设计理论。
-2. 我们已有的 TRPG 选项层（D216/D216b、D225–D226）已经具备“难度/修正/结果档概率/逐目标”基础，不应重复造轮子；后续重点是把**检定展示、被动/团体检定、失败后续、特质反应性**接到现有事件/事态/关系系统。
-3. 对批评的态度：CK3 事件刷屏、BG3 red check 读档、D&D bounded accuracy 争议都只作为设计风险清单，不当作“百分百否定”；结合 Myriad 的定位（RPG 角色视角 + 确定历史模拟/上帝视角、确定性、可解释、过程优先）逐条取舍。
+1. **参考不设固定全局优先级**：先按任务涉及的现有模块（如 `Simulation.Planning`、`Simulation.Events`、`Simulation.WorldState`、`Simulation.Economy`、`Simulation.Diplomacy`、`Simulation.Warfare`、`Simulation.Settlement`、`Simulation.Faith`、`Simulation.Culture`、`Simulation.Laws`、`Simulation.Innovation`、`Simulation.Units`、`Simulation.AI` 等）判断它属于大战略策略/世界模拟/上帝模拟/模拟经营/RPG 的哪几条线，再选对应参考游戏与学术文献；RPG 线只负责角色、检定、特质、关系、事件选项等模块。
+2. 我们已有的 TRPG 选项层（D216/D216b、D225–D226）已经具备“难度/修正/结果档概率/逐目标”基础，不应重复造轮子；RPG 线的后续重点是把**检定展示、被动/团体检定、失败后续、特质反应性**接到现有事件/事态/关系系统；但其他线（大战略/聚落经营/世界演化）各自有独立缺口，不能用 RPG 线替代。
+3. 对批评的态度：CK3 事件刷屏、BG3 red check 读档、D&D bounded accuracy 争议、EU4/Stellaris 抽象数值与后期滚雪球、Victoria 3 微观管理疲劳，都只作为设计风险清单，不当作“百分百否定”；结合 Myriad 的“大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG”复合定位与确定性、可解释、过程优先逐条取舍。
