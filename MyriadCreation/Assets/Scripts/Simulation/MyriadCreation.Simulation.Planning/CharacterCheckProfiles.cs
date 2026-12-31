@@ -53,10 +53,11 @@ namespace MyriadCreation.Simulation.Planning
 
         public static TabletopCheckProfile Build(CharacterData character, TabletopAttribute attribute, string skillId,
             TabletopCheckRules rules, int situationalModifier, TabletopDiceExpression? diceOverride,
-            TabletopRollMode rollMode = TabletopRollMode.Normal)
+            TabletopRollMode rollMode = TabletopRollMode.Normal, System.Collections.Generic.IEnumerable<TabletopRollMode> additionalRollModes = null)
         {
             rules = rules ?? TabletopCheckRules.CreateDefault();
             TabletopDiceExpression dice = diceOverride ?? rules.ResolveDefaultDice();
+            rollMode = TabletopRollModeRules.Resolve(rollMode, additionalRollModes).mode;
             if (rollMode != TabletopRollMode.Normal) dice.rollMode = rollMode;
             float attributeValue = GetAttributeValue(character, attribute);
             float skillValue = GetSkillValue(character, skillId);
@@ -79,10 +80,11 @@ namespace MyriadCreation.Simulation.Planning
         /// <summary>只给定点数修正的通用画像（用于非人物参与方或敌方简化值）。</summary>
         public static TabletopCheckProfile BuildFromValues(float attributeValue, float skillValue, TabletopCheckRules rules,
             int situationalModifier = 0, TabletopDiceExpression? diceOverride = null,
-            TabletopRollMode rollMode = TabletopRollMode.Normal)
+            TabletopRollMode rollMode = TabletopRollMode.Normal, System.Collections.Generic.IEnumerable<TabletopRollMode> additionalRollModes = null)
         {
             rules = rules ?? TabletopCheckRules.CreateDefault();
             TabletopDiceExpression dice = diceOverride ?? rules.ResolveDefaultDice();
+            rollMode = TabletopRollModeRules.Resolve(rollMode, additionalRollModes).mode;
             if (rollMode != TabletopRollMode.Normal) dice.rollMode = rollMode;
             int attributeModifier = rules.AttributeModifier(attributeValue);
             int skillModifier = rules.SkillModifier(skillValue);

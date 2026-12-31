@@ -308,6 +308,14 @@
 - 验证：v78 Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`；v33–v78 全过；A2 正常；EditMode 增 `PassiveAndGroupChecks_FollowHalfMajorityAndPassiveAdjustments`。
 - 未做：接入事件/规划门槛、协助规则、真实 Unity 验收。
 
+## D251 多来源优势/劣势抵消（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §15（D&amp;D 5.2.1 SRD 优势/劣势规则）。
+- 核心：`TabletopRollModeSource`/`TabletopRollModeResolution`/`TabletopRollModeRules.Resolve`；任意优+任意劣=普通并 cancelled，按类别计数而非逐条折叠，保留来源 id。
+- 接线：`CharacterCheckProfiles.Build/BuildFromValues` 增 `additionalRollModes` 并统一合并。
+- 验证：v79 Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过；A2 正常；EditMode 增 `RollModeSources_AnyAdvantageAndAnyDisadvantageCancelRegardlessOfCount`。
+- 未做：特质/关系/事件来源生成器、UI 抵消说明、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -184,3 +184,8 @@
 - D&amp;D 基本规则：被动检定不掷骰，等于 10 + 全部修正（优势 +5、劣势 -5）；团体检定由队内每人各掷一次，至少半数成员成功即团体成功。<RichMediaReference>["https://www.dndbeyond.com/sources/dnd/free-rules/playing-the-game"]</RichMediaReference>
 - 对 BG3 的批评（研究笔记 §7）：高技能角色一人代过全队、低魅力同伴在队内检定中被绕过，削弱队伍构成取舍。Myriad 取舍：团体检定逐人真实掷骰并公开每人结果与阈值，弱势成员照常计数，不用“领袖代过”；同时记录 `successes/neededSuccesses`，允许调用方做部分后果，不二元清零；被动检定复用同一套档位规则与修正体系，保证与世界层可见的主动检定同一语言。
 
+## 15. 多来源优势/劣势抵消（D251 资料落点）
+
+- D&amp;D 5.2.1 SRD 优势/劣势规则：多次优势不叠加；只要同时存在优势与劣势来源，不论各有几条，均互相抵消为普通掷骰。<RichMediaReference>["https://upload.wikimedia.org/wikipedia/commons/e/e2/Dungeons_%26_Dragons_System_Reference_Document_v5.2.1_%282025%29.pdf"]</RichMediaReference>
+- 对 Myriad 的取舍：保留“不叠加 + 任一反向来源即抵消”的规则以保护 d20 概率曲线不被叠穿；但实现上显式统计“是否出现优势来源/劣势来源”，不采用逐条二元折叠（非结合律，三来源会算错）；每条来源保留 `sourceId` 以便 UI/日志解释“哪些因素互相抵消”。D247 已有单条 `rollMode` 与优势/劣势骰分布保持不变。
+

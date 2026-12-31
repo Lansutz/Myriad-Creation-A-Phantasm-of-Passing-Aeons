@@ -90,3 +90,5 @@
 - 2027-01-01 v77：D249 验收——事件通知分级：tier 解析与非法拒绝、ambient 远端/临界升级、无过期日不升级、urgent 不降级、默认 standard、空定义、字段/校验/收件箱/世界接线；Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`；v33–v77 全过、A2 正常。
 
 - 2027-01-01 v78：D250 验收——被动检定与团体检定：被动 10+修正/优势+5/劣势-5/档位/概率/自定义；所需成功数 ceil(n/2)；2 人 0.75、3 人 0.5、混合独立概率、空集 0；多数/少数/全胜/空团/单人；Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`；v33–v78 全过、A2 正常。
+
+- 2027-01-01 v79：D251 验收——多来源优势/劣势抵消：空/单优/单劣/双优不叠加/优+劣抵消/两劣一优仍抵消/来源 id 与 null 忽略/显式模式参与/两个画像构建器接线；Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过、A2 正常。

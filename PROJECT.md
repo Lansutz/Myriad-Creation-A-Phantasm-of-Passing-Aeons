@@ -437,3 +437,5 @@
 - 2027-01-01 **事件通知分级（D249）**：新增 `EventMessageTier`/`EventNotificationPresentation`/`EventNotificationRules` 与 `EventDefinition.messageTier`（默认 standard，校验拒绝非法值）；ambient 距过期 ≤2 天升级为 standard，urgent 永不降级；`ChoiceEventInboxItem` 暴露 tier/escalated/reason 并由世界层收件箱填充。v77 Debug/Release 通过；v33–v77 全过、A2 正常；EditMode 增 1 例。UI 呈现与玩家自定义分级未做，D215 顺延。详见 D249。
 
 - 2027-01-01 **被动检定与团体检定（D250）**：`TabletopCheckRules` 增 `passiveBase=10/passiveAdvantageBonus=5`；新增 `TabletopPassiveCheck`（10+修正±优劣势，复用同一档位与概率）与 `TabletopGroupCheck`（所需成功数=ceil(n/2)、独立二项概率、逐人公开掷骰结果与阈值）。v78 Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`；v33–v78 全过、A2 正常；EditMode 增 1 例。尚未接入事件/规划门槛，D215 顺延。详见 D250。
+
+- 2027-01-01 **多来源优势/劣势抵消（D251）**：新增 `TabletopRollModeRules`（按是否出现优/劣来源判定：同时出现即抵消为普通，不叠加，保留 `sourceId` 可审计）；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `additionalRollModes` 并统一合并。v79 Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过、A2 正常；EditMode 增 1 例。特质/关系/事件来源生成器未接，D215 顺延。详见 D251。

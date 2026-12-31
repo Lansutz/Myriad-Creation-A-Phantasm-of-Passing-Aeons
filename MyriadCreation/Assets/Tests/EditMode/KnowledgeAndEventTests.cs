@@ -1427,4 +1427,25 @@ namespace MyriadCreation.Tests.EditMode
         Assert.IsFalse(group.allSucceeded);
     }
 
+    [Test]
+    public void RollModeSources_AnyAdvantageAndAnyDisadvantageCancelRegardlessOfCount()
+    {
+        TabletopRollModeResolution both = TabletopRollModeRules.Resolve(new List<TabletopRollMode>
+        {
+            TabletopRollMode.Disadvantage, TabletopRollMode.Disadvantage, TabletopRollMode.Advantage
+        });
+        Assert.AreEqual(TabletopRollMode.Normal, both.mode);
+        Assert.IsTrue(both.cancelled);
+        Assert.AreEqual("cancelled_advantage_and_disadvantage", both.reason);
+        Assert.AreEqual(1, both.advantageSourceIds.Count);
+        Assert.AreEqual(2, both.disadvantageSourceIds.Count);
+        TabletopRollModeResolution onlyAdv = TabletopRollModeRules.Resolve(TabletopRollMode.Advantage,
+            new List<TabletopRollMode> { TabletopRollMode.Advantage });
+        Assert.AreEqual(TabletopRollMode.Advantage, onlyAdv.mode);
+        Assert.IsFalse(onlyAdv.cancelled);
+        TabletopCheckProfile profile = CharacterCheckProfiles.BuildFromValues(60f, 50f, TabletopCheckRules.CreateDefault(),
+            0, null, TabletopRollMode.Advantage, new List<TabletopRollMode> { TabletopRollMode.Disadvantage });
+        Assert.AreEqual(TabletopRollMode.Normal, profile.dice.rollMode);
+    }
+
 }

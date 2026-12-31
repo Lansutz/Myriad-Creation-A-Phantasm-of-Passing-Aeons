@@ -2279,3 +2279,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopCheckRules.passiveBase/passiveAdvantageBonus`；`TabletopPassiveCheck.Evaluate`/`TabletopPassiveCheckResult`；`TabletopGroupCheck`（`NeededSuccesses=ceil(n/2)`、`ComputeSuccessProbability` 二项卷积、`Resolve`+`TabletopGroupCheckResult`/`TabletopGroupCheckParticipantResult`）。
 - **C. 接线**：规则核心，未接入事件/规划门槛（后续 D251+）。
 - **D. 测试/验证/文档**：EditMode `PassiveAndGroupChecks_FollowHalfMajorityAndPassiveAdjustments`；新增 `verifier/v78/GroupPassiveCheck`（Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`）；`docs/plan-v3/D250_PASSIVE_AND_GROUP_CHECKS.md`；v33–v78 全过、A2 正常。真实 Unity、D215 顺延。
+
+## D251 多来源优势/劣势抵消（2027-01-01，核心验证通过／未验收）
+
+- **目标**：给 D247 的单值 rollMode 补上多来源合并：不叠加，任一优势+任一劣势抵消为普通。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §15（D&amp;D 5.2.1 SRD 优势/劣势规则）。
+- **B. 核心**：`TabletopRollModeSource`/`TabletopRollModeResolution`/`TabletopRollModeRules.Resolve`（三种重载，按类别计数而非逐条折叠，保留 sourceId）；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `additionalRollModes` 并经规则合并。
+- **C. 接线**：画像构建器已接；特质/关系/事件来源生成器未接。
+- **D. 测试/验证/文档**：EditMode `RollModeSources_AnyAdvantageAndAnyDisadvantageCancelRegardlessOfCount`；新增 `verifier/v79/RollModeSourcesCheck`（Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`）；`docs/plan-v3/D251_ROLL_MODE_SOURCES.md`；v33–v79 全过、A2 正常。D215 顺延。
