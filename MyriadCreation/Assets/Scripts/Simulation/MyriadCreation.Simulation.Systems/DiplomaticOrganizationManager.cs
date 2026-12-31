@@ -168,6 +168,15 @@ namespace MyriadCreation.Simulation.Systems
             return result;
         }
 
+        public bool SetLeaderRealm(int organizationId, int newLeaderRealmId)
+        {
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive || newLeaderRealmId < 0) return false;
+            if (!IsMemberIn(organization, newLeaderRealmId)) return false;
+            organization.leaderRealmId = newLeaderRealmId;
+            return true;
+        }
+
         public int GetLeaderRealm(int organizationId)
         {
             return _organizations.TryGetValue(organizationId, out var organization) && organization != null && organization.isActive

@@ -3939,6 +3939,112 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_leadership",
+      "category": "diplomacy",
+      "title": "推举组织领袖",
+      "body": "你在共享组织中的领导地位引来各方瞩目。有同僚试探你是否愿意将领导权移交给对方；也有人劝你继续留任。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 2,
+      "cooldownDays": 720,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 3,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "nominate_successor",
+          "label": "移交领导权",
+          "description": "将你在与对方共享组织中的领导权正式移交给对方，以示信任与礼让。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "leadership_transferred",
+          "deterministicResultSummary": "移交组织领导权",
+          "outcomes": [
+            {
+              "branchId": "leadership_transferred",
+              "outcome": 2,
+              "resultCode": "leadership_transferred",
+              "resultSummary": "移交组织领导权",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "leadership_transferred",
+              "kind": 21,
+              "subject": 3,
+              "amount": 0,
+              "detail": ""
+            },
+            {
+              "resultCode": "leadership_transferred",
+              "kind": 12,
+              "subject": 3,
+              "amount": 6,
+              "detail": "移交组织领导权"
+            },
+            {
+              "resultCode": "leadership_transferred",
+              "kind": 13,
+              "subject": 3,
+              "amount": 4,
+              "detail": "移交组织领导权"
+            }
+          ]
+        },
+        {
+          "optionId": "remain_leader",
+          "label": "继续留任",
+          "description": "婉拒对方的试探，继续担任组织领导政权。",
+          "tone": "cautious",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "remained_leader",
+          "deterministicResultSummary": "继续留任组织领导",
+          "outcomes": [
+            {
+              "branchId": "remained_leader",
+              "outcome": 2,
+              "resultCode": "remained_leader",
+              "resultSummary": "继续留任组织领导",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "remained_leader",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "remained_leader",
+              "kind": 12,
+              "subject": 3,
+              "amount": -1,
+              "detail": "领导权留任"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

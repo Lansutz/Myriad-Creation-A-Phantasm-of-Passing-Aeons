@@ -784,5 +784,45 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void OrganizationLeadershipTransfer_RequiresMemberAndValidates()
+        {
+            Assert.AreEqual(21, (int)EventEffectKind.OrganizationTransferLeadership);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "议事组织", 1, 1, 10);
+            Assert.AreEqual(1, manager.GetLeaderRealm(org.organizationId));
+            Assert.IsFalse(manager.SetLeaderRealm(org.organizationId, 2));
+            Assert.AreEqual(1, manager.GetLeaderRealm(org.organizationId));
+            Assert.IsTrue(manager.AddMember(org.organizationId, 2, 12));
+            Assert.IsTrue(manager.SetLeaderRealm(org.organizationId, 2));
+            Assert.AreEqual(2, manager.GetLeaderRealm(org.organizationId));
+            Assert.IsFalse(manager.SetLeaderRealm(org.organizationId, 3));
+            Assert.IsFalse(manager.SetLeaderRealm(999, 2));
+            Assert.IsTrue(manager.DissolveOrganization(org.organizationId));
+            Assert.IsFalse(manager.SetLeaderRealm(org.organizationId, 1));
+
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_leadership", weight = 2, targetPolicy = EventTargetPolicy.OrganizationMemberRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "nominate_successor", deterministicResultCode = "transferred",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "transferred" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "transferred", kind = EventEffectKind.OrganizationTransferLeadership, subject = EventEffectSubject.TargetRealm }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }

@@ -192,6 +192,12 @@
 - 内容：`diplomacy.organization_withdrawal`、`diplomacy.organization_crisis`（共 19 事件），与 D232/D233 构成「组建→议事→退出/解散」闭环。
 - 验收：v62 Debug/Release `ORGANIZATION_LIFECYCLE_EVENT_CHECK_OK assertions=345 wiring=45`；v46–v61 仍通过；v33–v62 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/等级/领导权规则、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D235 组织领导权移交与推举领袖事件（2026-12-31）
+
+- `DiplomaticOrganizationManager.SetLeaderRealm`（活跃组织 + 活跃成员）；新增 `OrganizationTransferLeadership=21`（detail 按 kindKey 过滤，世界层仅移交行动方领导的组织，预检沿用 `not_organization_leader`）。
+- 内容：`diplomacy.organization_leadership`（`nominate_successor/remain_leader`，共 20 事件）。
+- 验收：v63 Debug/Release `ORGANIZATION_LEADERSHIP_EVENT_CHECK_OK assertions=360 wiring=46`；v46–v62 仍通过；v33–v63 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/弹劾/等级席位、AI 独立领导决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

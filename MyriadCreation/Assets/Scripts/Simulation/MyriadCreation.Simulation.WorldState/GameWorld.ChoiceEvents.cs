@@ -790,11 +790,13 @@ namespace MyriadCreation.Simulation.WorldState
             if (effect.kind != EventEffectKind.DiplomacyEmbassy && effect.kind != EventEffectKind.DiplomacyAlliance
                 && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar
                 && effect.kind != EventEffectKind.OrganizationFound && effect.kind != EventEffectKind.OrganizationLeave
-                && effect.kind != EventEffectKind.OrganizationDissolve)
+                && effect.kind != EventEffectKind.OrganizationDissolve
+                && effect.kind != EventEffectKind.OrganizationTransferLeadership)
                 return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
-            if (effect.kind == EventEffectKind.OrganizationLeave || effect.kind == EventEffectKind.OrganizationDissolve)
+            if (effect.kind == EventEffectKind.OrganizationLeave || effect.kind == EventEffectKind.OrganizationDissolve
+                || effect.kind == EventEffectKind.OrganizationTransferLeadership)
             {
                 List<int> sharedIds = FindSharedOrganizations(actorRealmId, targetRealmId, effect.detail);
                 if (effect.kind == EventEffectKind.OrganizationLeave)
@@ -1063,7 +1065,8 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
                 || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance
                 || kind == EventEffectKind.DiplomacyWar || kind == EventEffectKind.OrganizationFound
-                || kind == EventEffectKind.OrganizationLeave || kind == EventEffectKind.OrganizationDissolve;
+                || kind == EventEffectKind.OrganizationLeave || kind == EventEffectKind.OrganizationDissolve
+                || kind == EventEffectKind.OrganizationTransferLeadership;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1181,6 +1184,20 @@ namespace MyriadCreation.Simulation.WorldState
                         for (int i = 0; i < sharedIds.Count; i++)
                         {
                             _organizations.RemoveMember(sharedIds[i], outcome.realmId);
+                        }
+                    }
+                    break;
+                case EventEffectKind.OrganizationTransferLeadership:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        List<int> sharedIds = FindSharedOrganizations(outcome.realmId, targetRealmId, effect.detail);
+                        for (int i = 0; i < sharedIds.Count; i++)
+                        {
+                            if (_organizations.GetLeaderRealm(sharedIds[i]) == outcome.realmId)
+                            {
+                                _organizations.SetLeaderRealm(sharedIds[i], targetRealmId);
+                            }
                         }
                     }
                     break;

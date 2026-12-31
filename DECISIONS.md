@@ -2154,3 +2154,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 效果与预检**：新增 `EventEffectKind.OrganizationLeave=19`（行动方退出共享组织，detail 空=全部，非空按 kindKey 过滤）与 `OrganizationDissolve=20`（行动方解散其领导的共享组织）；纳入 `IsRealmScopedChoiceEffect`；世界层 `FindSharedOrganizations` + `RemoveMember`/`DissolveOrganization`；预检改为实例方法并新增 `no_shared_organization`、`not_organization_leader`。
 - **C. 内容**：新增 `diplomacy.organization_withdrawal`（退出组织：`leave_organization/stay_in_organization`）与 `diplomacy.organization_crisis`（组织濒临瓦解：`dissolve_organization/mend_fences`），共 19 事件。
 - **D. 文档/测试/验证**：`docs/plan-v3/D234_ORGANIZATION_LIFECYCLE_EVENTS.md`；`KnowledgeAndEventTests` 增 `OrganizationLifecycleEffects_LeaveAndDissolveValidate`；新增 `verifier/v62/OrganizationLifecycleEventCheck`（Debug/Release `ORGANIZATION_LIFECYCLE_EVENT_CHECK_OK assertions=345 wiring=45`）；v46–v61 仍通过；v33–v62 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v62-runs.log`、`verifier/v62/ACCEPTANCE.md`。组织投票/等级/领导权规则、AI 独立撤出/解散决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D235 组织领导权移交与推举领袖事件（2026-12-31，核心验证通过／未验收）
+
+- **目标**：补组织线缺失的领导权规则与玩法入口。
+- **A. 管理器**：`DiplomaticOrganizationManager.SetLeaderRealm(organizationId, newLeaderRealmId)`，要求组织活跃且新领导为活跃成员；失败不改动。
+- **B. 效果与预检**：新增 `EventEffectKind.OrganizationTransferLeadership=21`（action 方将自身领导的共享组织移交给目标政权；detail 空=全部/非空按 kindKey 过滤）；纳入 `IsRealmScopedChoiceEffect`；世界层仅对行动方领导的共享组织调用 `SetLeaderRealm`；预检共用组织门禁并沿用 `not_organization_leader`。
+- **C. 内容**：新增 `diplomacy.organization_leadership`（`nominate_successor/remain_leader`，共 20 事件）。
+- **D. 文档/测试/验证**：`docs/plan-v3/D235_ORGANIZATION_LEADERSHIP.md`；`KnowledgeAndEventTests` 增 `OrganizationLeadershipTransfer_RequiresMemberAndValidates`；新增 `verifier/v63/OrganizationLeadershipEventCheck`（Debug/Release `ORGANIZATION_LEADERSHIP_EVENT_CHECK_OK assertions=360 wiring=46`）；v46–v62 仍通过；v33–v63 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v63-runs.log`、`verifier/v63/ACCEPTANCE.md`。组织投票/弹劾/等级席位、AI 独立领导决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

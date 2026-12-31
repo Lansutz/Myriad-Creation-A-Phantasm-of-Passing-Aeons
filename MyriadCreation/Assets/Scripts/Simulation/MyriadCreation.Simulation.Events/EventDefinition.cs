@@ -115,7 +115,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>行动方政权退出与 TargetRealm 共享的组织；detail 为空表示全部共享组织，非空时按 kindKey 过滤。</summary>
         OrganizationLeave = 19,
         /// <summary>行动方政权解散其领导且与 TargetRealm 共享的组织；detail 为空表示全部，非空时按 kindKey 过滤；仅领导政权可解散。</summary>
-        OrganizationDissolve = 20
+        OrganizationDissolve = 20,
+        /// <summary>行动方政权把其在共享组织中的领导权移交给 TargetRealm（目标须为组织成员）；detail 空=全部，非空按 kindKey 过滤。</summary>
+        OrganizationTransferLeadership = 21
     }
 
     public enum EventEffectSubject
