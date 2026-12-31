@@ -115,6 +115,8 @@
 - `jesec/ck3-modding-wiki`：Event modding / Scripting / Triggers 页面，说明事件触发（on_actions/story cycles/decisions/interactions）、命名空间、叶子作用域、脚本化触发器/效果及带参数 `$TARGET$` 的复用写法。<RichMediaReference>["https://github.com/jesec/ck3-modding-wiki/wiki/Event_modding"]</RichMediaReference><RichMediaReference>["https://github.com/jesec/ck3-modding-wiki/wiki/Scripting/5cffc306144c15fd827a540f8f9a6da00c27a240"]</RichMediaReference>
 - `my-mods/awesome-ck3`：社区脚本教程，梳理事件块（trigger、immediate、options、after、ai_chance、hidden events）及 common/ 目录（on_action、script values、scripted triggers/effects）。<RichMediaReference>["https://github.com/my-mods/awesome-ck3/wiki/scripting"]</RichMediaReference><RichMediaReference>["https://github.com/my-mods/awesome-ck3/wiki/scripting_2_common"]</RichMediaReference>
 
+> 读法：这些仓库是 CK3 原文件/脚本与社区文档，可用来**反推 CK3 的系统设计全貌**（触发源→条件→事件作用域→选项/效果→AI 评分→后续链路的组织方式），而不只是抄某个脚本写法；反推结果要落到对 Myriad 现有模块的“保留/改造/拒绝”判断上。
+
 ### 8.2 可借鉴的结构要点
 
 1. **事件触发分离**：事件本身不自动触发，由 `on_action`、故事周期、决议、互动等分派；on_action 可分支到子 on_action，避免把触发条件散落在事件文件里。
