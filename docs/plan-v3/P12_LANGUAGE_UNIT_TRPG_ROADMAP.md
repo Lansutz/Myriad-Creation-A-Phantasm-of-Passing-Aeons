@@ -262,6 +262,14 @@
 - 验证：v72 Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`；v33–v72 全过；A2 正常；EditMode 增 `EventSalience_DampensRepeatedCategoryAndExplainsSelection`。
 - 未做：显著性策略写入 JSON/Mod 配置、UI 评分明细展示、特质/关系/事态加权 salience、真实 Unity 验收。
 
+## D245 事件显著性策略配置化与分组键（2026-12-31）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §9.3 补 CK3 Event modding 的 cooldown/weight_multiplier/random_events/同名文件覆盖。
+- 核心/目录：`EventSaliencePolicy` 加 `[Serializable]/Clone/CopyFrom/Validate`；`EventDefinition.salienceGroup`；`EventCatalog.SaliencePolicy` 解析 `Events.json` 根 `saliencePolicy`（Mod 同名文件覆盖、坏配置告警保留旧值、Reset 重置默认）。
+- 内容/世界：`Events.json` 默认策略 180/20/60/1，派系事件链 `court.faction` 分组；世界层首次注册同步目录策略，候选/近期/待决统计经 `GetEventSalienceKey`（salienceGroup 优先，否则 category）。
+- 验证：v73 Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`；v33–v73 全过；A2 正常；EditMode 增 `EventSaliencePolicy_ConfigCloneAndValidation`。
+- 未做：Mod 只覆盖部分策略字段语义、UI 明细、特质/关系/事态加权 salience、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

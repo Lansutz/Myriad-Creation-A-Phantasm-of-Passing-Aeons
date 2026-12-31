@@ -7,6 +7,7 @@ namespace MyriadCreation.Simulation.Events
     /// D244 事件候选显著性策略：只调节“同类事件短时间重复出现”的抽取权重，不改变事件条件、冷却或历史因果。
     /// 重复来自已结算历史（窗口内）与当前待决队列中的同分类事件；无分类事件不参与衰减。
     /// </summary>
+    [Serializable]
     public sealed class EventSaliencePolicy
     {
         /// <summary>同分类历史回溯窗口（天）；0 表示不按历史衰减。</summary>
@@ -17,6 +18,41 @@ namespace MyriadCreation.Simulation.Events
         public int maxRepeatDampenPercent = 60;
         /// <summary>生效权重下限：基础权重为正的候选至少保留 1。</summary>
         public int minimumEffectiveWeight = 1;
+
+        public EventSaliencePolicy Clone()
+        {
+            return new EventSaliencePolicy
+            {
+                repeatWindowDays = repeatWindowDays,
+                repeatDampenPercentPerEntry = repeatDampenPercentPerEntry,
+                maxRepeatDampenPercent = maxRepeatDampenPercent,
+                minimumEffectiveWeight = minimumEffectiveWeight
+            };
+        }
+
+        public void CopyFrom(EventSaliencePolicy other)
+        {
+            if (other == null) return;
+            repeatWindowDays = other.repeatWindowDays;
+            repeatDampenPercentPerEntry = other.repeatDampenPercentPerEntry;
+            maxRepeatDampenPercent = other.maxRepeatDampenPercent;
+            minimumEffectiveWeight = other.minimumEffectiveWeight;
+        }
+
+        /// <summary>校验策略字段范围；用于目录加载坏配置告警并保留默认策略。</summary>
+        public bool Validate(out string error)
+        {
+            error = string.Empty;
+            if (repeatWindowDays < 0) { error = "repeatWindowDays 不能为负"; return false; }
+            if (repeatDampenPercentPerEntry < 0) { error = "repeatDampenPercentPerEntry 不能为负"; return false; }
+            if (maxRepeatDampenPercent < 0 || maxRepeatDampenPercent > 90)
+            {
+                error = "maxRepeatDampenPercent 必须在 0..90";
+                return false;
+            }
+            if (minimumEffectiveWeight < 0) { error = "minimumEffectiveWeight 不能为负"; return false; }
+            return true;
+        }
     }
 
     /// <summary>候选事件的输入（只含抽取需要的字段，便于世界层与验证器独立使用）。</summary>

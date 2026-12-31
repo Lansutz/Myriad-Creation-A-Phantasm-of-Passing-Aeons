@@ -15,10 +15,13 @@ namespace MyriadCreation.Simulation.Events
         public const string RelativePath = "Events/Events.json";
 
         private static readonly Dictionary<string, EventDefinition> _events = new Dictionary<string, EventDefinition>(StringComparer.Ordinal);
+        private static EventSaliencePolicy _saliencePolicy = new EventSaliencePolicy();
 
         public static bool IsLoaded { get; private set; }
         public static int Count => _events.Count;
         public static IReadOnlyDictionary<string, EventDefinition> All => _events;
+        /// <summary>D245：当前生效的事件显著性策略；Base 的 Events.json 可配置，Mod 同名文件可覆盖，坏配置告警并保留旧值。</summary>
+        public static EventSaliencePolicy SaliencePolicy => _saliencePolicy;
 
         public static void Initialize(string streamingAssetsRoot)
         {
@@ -38,6 +41,7 @@ namespace MyriadCreation.Simulation.Events
         public static void Reset()
         {
             _events.Clear();
+            _saliencePolicy = new EventSaliencePolicy();
             IsLoaded = false;
         }
 
@@ -50,6 +54,7 @@ namespace MyriadCreation.Simulation.Events
         private sealed class EventDefinitionCollection
         {
             public List<EventDefinition> events = new List<EventDefinition>();
+            public EventSaliencePolicy saliencePolicy;
         }
 
         /// <summary>跨定义校验：延迟后续事件引用的 eventId 必须存在；缺失只告警不阻断加载。</summary>
@@ -82,7 +87,19 @@ namespace MyriadCreation.Simulation.Events
             try
             {
                 EventDefinitionCollection collection = JsonUtility.FromJson<EventDefinitionCollection>(File.ReadAllText(path));
-                if (collection?.events == null) return;
+                if (collection == null) return;
+                if (collection.saliencePolicy != null)
+                {
+                    if (collection.saliencePolicy.Validate(out string policyError))
+                    {
+                        _saliencePolicy = collection.saliencePolicy.Clone();
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[EventCatalog] 跳过无效显著性策略 " + path + "：" + policyError);
+                    }
+                }
+                if (collection.events == null) return;
                 for (int i = 0; i < collection.events.Count; i++)
                 {
                     EventDefinition definition = collection.events[i];

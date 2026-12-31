@@ -4618,7 +4618,8 @@
             }
           ]
         }
-      ]
+      ],
+      "salienceGroup": "court.faction"
     },
     {
       "id": "court.faction_compromise",
@@ -4723,7 +4724,14 @@
             }
           ]
         }
-      ]
+      ],
+      "salienceGroup": "court.faction"
     }
-  ]
+  ],
+  "saliencePolicy": {
+    "repeatWindowDays": 180,
+    "repeatDampenPercentPerEntry": 20,
+    "maxRepeatDampenPercent": 60,
+    "minimumEffectiveWeight": 1
+  }
 }

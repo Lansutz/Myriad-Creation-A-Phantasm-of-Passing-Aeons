@@ -78,3 +78,5 @@
 - 2026-12-31 v71：D243 验收——持续事态应对方式：定义校验、`SetApproach` 边界、有效漂移与 `GetDriftBreakdown`、Tick 按有效漂移、快照保留 approachKey；内容两条事态各 2 个 approach 与 `SituationSetApproach=27` 事件效果；世界层预检/逐日成本/解决失败编年史与 EditMode/D243 文档接线；Debug/Release `SITUATION_APPROACHES_CHECK_OK assertions=31 wiring=5`；v33–v71 全过、A2 正常。
 
 - 2026-12-31 v72：D244 验收——事件候选显著性：`EventSaliencePolicy` 衰减/上限/下限/零权重/空策略，多候选评分明细与总权重，roll 0/4/13/14/-1 边界与确定性复现；世界层 `EventSalience`/`BuildEventCategoryRecency`/`EventCandidateSelector.Score/Pick`/`rng.Next(totalEffectiveWeight)` 与 EditMode/文档接线；Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`；v33–v72 全过、A2 正常。
+
+- 2026-12-31 v73：D245 验收——显著性策略数据化：`EventSaliencePolicy` Clone/CopyFrom/Validate 与边界，`Events.json` 根 `saliencePolicy` 字段、`salienceGroup` 示例，`EventDefinition`/`EventCatalog`/`GameWorld.ChoiceEvents` 配置加载、同步与分组回落接线及 EditMode 测试登记；Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`；v33–v73 全过、A2 正常。

@@ -2231,3 +2231,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：新增 `Simulation.Events/EventSalience.cs`：`EventSaliencePolicy`（window 180 天、每条同类 20%、上限 60%、正权重下限 1）、`EventCandidateInput/EventCategoryRecency/EventCandidateScore/EventSelectionResult`、`EventCandidateSelector.Score/TotalWeight/Pick/Select`；无分类不衰减；越界 roll 不选中；同输入同 roll 确定性一致。
 - **C. 世界接线**：`GameWorld.ChoiceEvents` 增 `EventSalience` 策略与 `BuildEventCategoryRecency`（统计该政权窗口内 History 同分类数 + 同政权待决同分类数）；每日候选改为 `EventCandidateSelector.Score → rng.Next(totalEffectiveWeight) → Pick`，替换内联轮盘；不改变事件条件、冷却、一次标记或效果执行。
 - **D. 测试/验证/文档**：EditMode 增 `EventSalience_DampensRepeatedCategoryAndExplainsSelection`；新增 `verifier/v72/EventSalienceCheck`（Debug/Release `EVENT_SALIENCE_CHECK_OK assertions=31 wiring=6`）；`docs/plan-v3/D244_EVENT_SALIENCE_SELECTION.md`；v33–v72 全过、A2 正常；`verifier/runs/v72-runs.log`、`verifier/v72/ACCEPTANCE.md`。显著性策略目录/Mod 配置、UI 明细展示、特质/关系/事态加权 salience、真实 Unity 验收未做（D245+ / D213）；D215 兵种系统独立顺延。
+
+## D245 事件显著性策略配置化、分组键与 Mod 覆盖（2026-12-31，核心验证通过／未验收）
+
+- **目标**：承接 D244，把硬编码显著性策略落到事件数据与 Mod 覆盖，并支持跨分类的同主题抗重复分组键，符合大宪章原则 6。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 增 §9.3（CK3 Event modding 的 cooldown/weight_multiplier/random_events/同名文件覆盖做法与取舍）。
+- **B. 核心/目录**：`EventSaliencePolicy` 加 `[Serializable]`、`Clone/CopyFrom/Validate`（窗口/衰减/下限非负、上限 0..90）；`EventDefinition.salienceGroup` 可选；`EventCatalog.SaliencePolicy` 从 `Events.json` 根 `saliencePolicy` 加载校验，Mod 同名文件可覆盖，坏配置告警保留旧值，`Reset` 重置默认。
+- **C. 内容/世界**：`Events.json` 增 `saliencePolicy`（180/20/60/1），`court.faction_tension`/`court.faction_compromise` 设 `salienceGroup="court.faction"`；`GameWorld.ChoiceEvents` 首次注册时 `EventSalience.CopyFrom(EventCatalog.SaliencePolicy)`，候选输入与近期/待决统计统一经 `GetEventSalienceKey`（salienceGroup 优先，否则 category）。
+- **D. 测试/验证/文档**：EditMode 增 `EventSaliencePolicy_ConfigCloneAndValidation`；新增 `verifier/v73/EventSalienceConfigCheck`（Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`）；`docs/plan-v3/D245_EVENT_SALIENCE_CONFIG.md`；v33–v73 全过、A2 正常；`verifier/runs/v73-runs.log`、`verifier/v73/ACCEPTANCE.md`。Mod 局部覆盖语义、UI 明细、特质/关系/事态加权 salience、真实 Unity 验收未做（D246+ / D213）；D215 兵种独立顺延。

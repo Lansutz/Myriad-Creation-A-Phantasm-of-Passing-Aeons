@@ -243,6 +243,8 @@ namespace MyriadCreation.Simulation.Events
     {
         public string id = string.Empty;
         public string category = string.Empty;
+        /// <summary>D245：可选显著性分组键；为空时回落到 category，用于跨分类把同一事件链/主题归入同一抗重复池。</summary>
+        public string salienceGroup = string.Empty;
         public string title = string.Empty;
         public string body = string.Empty;
         public EventScopeType scope;

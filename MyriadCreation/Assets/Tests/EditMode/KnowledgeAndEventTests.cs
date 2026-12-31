@@ -1213,4 +1213,42 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual("diplomacy.b", again.selectedEventId, "确定性可复现");
     }
 
+    [Test]
+    public void EventSaliencePolicy_ConfigCloneAndValidation()
+    {
+        var policy = new EventSaliencePolicy
+        {
+            repeatWindowDays = 240, repeatDampenPercentPerEntry = 25,
+            maxRepeatDampenPercent = 75, minimumEffectiveWeight = 2
+        };
+        Assert.IsTrue(policy.Validate(out string error), error);
+        EventSaliencePolicy clone = policy.Clone();
+        clone.repeatWindowDays = 30;
+        Assert.AreEqual(240, policy.repeatWindowDays, "Clone 互不影响");
+        Assert.AreEqual(75, clone.maxRepeatDampenPercent);
+        var target = new EventSaliencePolicy();
+        target.CopyFrom(policy);
+        Assert.AreEqual(25, target.repeatDampenPercentPerEntry);
+        Assert.AreEqual(2, target.minimumEffectiveWeight);
+
+        Assert.IsFalse(new EventSaliencePolicy { repeatWindowDays = -1 }.Validate(out _), "负窗口非法");
+        Assert.IsFalse(new EventSaliencePolicy { repeatDampenPercentPerEntry = -1 }.Validate(out _), "负衰减非法");
+        Assert.IsFalse(new EventSaliencePolicy { maxRepeatDampenPercent = 91 }.Validate(out _), "上限>90 非法");
+        Assert.IsFalse(new EventSaliencePolicy { minimumEffectiveWeight = -1 }.Validate(out _), "负下限非法");
+
+        // D245 分组键：传入分组后的 recency 仍复用 D244 评分，未归组时由调用方回落到 category
+        var candidates = new List<EventCandidateInput>
+        {
+            new EventCandidateInput { eventId = "court.faction_tension", category = "court.faction", baseWeight = 10 },
+            new EventCandidateInput { eventId = "court.petition", category = "court", baseWeight = 10 }
+        };
+        var recency = new List<EventCategoryRecency>
+        {
+            new EventCategoryRecency { category = "court.faction", recentCount = 1, pendingCount = 0 }
+        };
+        List<EventCandidateScore> scores = EventCandidateSelector.Score(candidates, recency, new EventSaliencePolicy());
+        Assert.AreEqual(8, scores[0].effectiveWeight);
+        Assert.AreEqual(10, scores[1].effectiveWeight, "同 category 但不同 salienceGroup 互不衰减");
+    }
+
 }

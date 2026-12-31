@@ -152,3 +152,9 @@
 2. 不采用“按角色随机永久屏蔽事件”的黑箱做法；改用可见的“同分类历史/待决重复衰减”，设 60% 上限与正权重下限 1，保证稀有事件不会被压死。
 3. 输出逐候选评分明细（基础权重、近窗口计数、待决计数、衰减、有效权重、解释），供验证器/未来 UI/调试审计；不靠隐藏通知来掩盖重复。
 4. 后续可扩展方向：目录/Mod 配置显著性策略、角色特质/关系/当前事态加权的 Indexter 式事件索引显著性（见 `myriad-system-design-research-standard` 中 Indexter 相关检索）、事件消息分级设置。
+
+### 9.3 D245 配置化补充
+
+- CK3 Event modding 文档显示事件定义本身可带 `cooldown`、`weight_multiplier`，由 `on_action` 的 `random_events` 权重抽取；权重与冷却分散在事件/脚本值中，Mod 复用同名文件覆盖。<RichMediaReference>["https://ck3.paradoxwikis.com/index.php?curid=1235&diff=40134&oldid=40133&title=Event_modding"]</RichMediaReference><RichMediaReference>["https://ck3.paradoxwikis.com/index.php?curid=1235&diff=40165&oldid=40154&title=Event_modding"]</RichMediaReference>
+- 对 Myriad 的取舍：保留“数据驱动、Mod 同名覆盖”的方向，但不照搬分散的脚本权重表达式；把全局显著性策略集中在 `Events.json` 根节点 `saliencePolicy`，并给事件可选 `salienceGroup` 表达跨分类同主题抗重复池（未设则回落 `category`），由纯规则 `EventCandidateSelector` 统一解释与验证。
+

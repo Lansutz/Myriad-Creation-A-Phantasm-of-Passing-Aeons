@@ -113,6 +113,7 @@ namespace MyriadCreation.Simulation.WorldState
             EventDirector director = ChoiceEvents;
             if (director.DefinitionCount == 0)
             {
+                if (EventCatalog.SaliencePolicy != null) EventSalience.CopyFrom(EventCatalog.SaliencePolicy);
                 foreach (EventDefinition definition in EventCatalog.All.Values)
                 {
                     if (!director.Register(definition, out string error))
@@ -205,7 +206,7 @@ namespace MyriadCreation.Simulation.WorldState
                     candidateInputs.Add(new EventCandidateInput
                     {
                         eventId = definition.id,
-                        category = definition.category,
+                        category = GetEventSalienceKey(definition),
                         baseWeight = weight,
                         priority = definition.priority
                     });
@@ -231,6 +232,13 @@ namespace MyriadCreation.Simulation.WorldState
             }
         }
 
+        /// <summary>D245：显著性分组键优先用 salienceGroup，缺失时回落到 category。</summary>
+        private static string GetEventSalienceKey(EventDefinition definition)
+        {
+            if (definition == null) return string.Empty;
+            return string.IsNullOrWhiteSpace(definition.salienceGroup) ? definition.category : definition.salienceGroup;
+        }
+
         /// <summary>统计某政权在当前回溯窗口内的同分类已结算事件与待决事件数量，供 D244 显著性评分消费。</summary>
         private List<EventCategoryRecency> BuildEventCategoryRecency(EventDirector director, int realmId, int absoluteDay)
         {
@@ -253,9 +261,10 @@ namespace MyriadCreation.Simulation.WorldState
                     if (record == null || string.IsNullOrWhiteSpace(record.eventId)) continue;
                     if (window > 0 && (absoluteDay < record.resolvedDay || absoluteDay - record.resolvedDay > window)) continue;
                     if (window <= 0) continue;
-                    if (!director.TryGetDefinition(record.eventId, out EventDefinition definition) || definition == null
-                        || string.IsNullOrWhiteSpace(definition.category)) continue;
-                    Get(definition.category).recentCount++;
+                    if (!director.TryGetDefinition(record.eventId, out EventDefinition definition) || definition == null) continue;
+                    string key = GetEventSalienceKey(definition);
+                    if (string.IsNullOrWhiteSpace(key)) continue;
+                    Get(key).recentCount++;
                 }
             }
             if (director.Pending != null)
@@ -264,9 +273,10 @@ namespace MyriadCreation.Simulation.WorldState
                 {
                     PendingChoiceEvent pending = director.Pending[i];
                     if (pending == null || pending.realmId != realmId) continue;
-                    if (!director.TryGetDefinition(pending.eventId, out EventDefinition definition) || definition == null
-                        || string.IsNullOrWhiteSpace(definition.category)) continue;
-                    Get(definition.category).pendingCount++;
+                    if (!director.TryGetDefinition(pending.eventId, out EventDefinition definition) || definition == null) continue;
+                    string key = GetEventSalienceKey(definition);
+                    if (string.IsNullOrWhiteSpace(key)) continue;
+                    Get(key).pendingCount++;
                 }
             }
             return new List<EventCategoryRecency>(byCategory.Values);
