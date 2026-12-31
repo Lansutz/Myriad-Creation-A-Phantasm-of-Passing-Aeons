@@ -4189,6 +4189,134 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_appointment",
+      "category": "diplomacy",
+      "title": "组织内授职",
+      "body": "作为组织领导政权，你可以在组织内为一位成员安排席位或名分。如何安排，既关乎礼仪，也关乎人心。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 2,
+      "cooldownDays": 360,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 3,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "appoint_chair",
+          "label": "授予主席席位",
+          "description": "在与你共享的组织中，授予对方主席席位，以示倚重。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "appointed_chair",
+          "deterministicResultSummary": "授予组织主席席位",
+          "outcomes": [
+            {
+              "branchId": "appointed_chair",
+              "outcome": 2,
+              "resultCode": "appointed_chair",
+              "resultSummary": "授予组织主席席位",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "appointed_chair",
+              "kind": 23,
+              "subject": 3,
+              "amount": 0,
+              "detail": "|chair"
+            },
+            {
+              "resultCode": "appointed_chair",
+              "kind": 12,
+              "subject": 3,
+              "amount": 3,
+              "detail": "组织内授予主席席位"
+            }
+          ]
+        },
+        {
+          "optionId": "appoint_observer",
+          "label": "授予观察员席位",
+          "description": "在与你共享的组织中，授予对方观察员席位，以维系往来。",
+          "tone": "cautious",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "appointed_observer",
+          "deterministicResultSummary": "授予组织观察员席位",
+          "outcomes": [
+            {
+              "branchId": "appointed_observer",
+              "outcome": 2,
+              "resultCode": "appointed_observer",
+              "resultSummary": "授予组织观察员席位",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "appointed_observer",
+              "kind": 23,
+              "subject": 3,
+              "amount": 0,
+              "detail": "|observer"
+            },
+            {
+              "resultCode": "appointed_observer",
+              "kind": 12,
+              "subject": 3,
+              "amount": 1,
+              "detail": "组织内授予观察员席位"
+            }
+          ]
+        },
+        {
+          "optionId": "decline_appointment",
+          "label": "暂不授职",
+          "description": "暂不在组织内为对方安排席位，维持现状。",
+          "tone": "cautious",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "declined_appointment",
+          "deterministicResultSummary": "暂不授职",
+          "outcomes": [
+            {
+              "branchId": "declined_appointment",
+              "outcome": 2,
+              "resultCode": "declined_appointment",
+              "resultSummary": "暂不授职",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "declined_appointment",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

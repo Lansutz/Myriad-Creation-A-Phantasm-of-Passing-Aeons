@@ -204,6 +204,13 @@
 - 内容：`diplomacy.organization_challenge`（`challenge_leadership` Contest 社交 vs 社交 `winsNeeded=2`，胜 `kind:22` + 关系 -6 + 威望 +2；败关系 -4/威望 -2/压力 +2；`bide_time`），共 21 事件。
 - 验收：v64 Debug/Release `ORGANIZATION_CHALLENGE_EVENT_CHECK_OK assertions=370 wiring=47`；v46–v63 仍通过；v33–v64 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/表决/竞选/席位等级/弹劾、AI 独立夺权决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D237 组织成员角色与组织内授职事件（2026-12-31）
+
+- 管理器新增 `SetMemberRole/GetMemberRole/GetMemberRealmIdsByRole`（活跃组织+活跃成员；按角色忽略大小写去重排序）。
+- 新增 `OrganizationAppointRole=23`（detail `"kindKey|roleKey"`，空 kindKey 不限；世界层仅行动方领导时 `SetMemberRole`）；预检 `missing_role_key`/`not_organization_leader`/`invalid_target_realm`。
+- 内容：`diplomacy.organization_appointment`（`appoint_chair/appoint_observer/decline_appointment`，共 22 事件）。
+- 验收：v65 Debug/Release `ORGANIZATION_ROLE_EVENT_CHECK_OK assertions=388 wiring=48`；v46–v64 仍通过；v33–v65 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。角色权限语义/表决/弹劾/席位等级、AI 独立授职、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -119,7 +119,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>行动方政权把其在共享组织中的领导权移交给 TargetRealm（目标须为组织成员）；detail 空=全部，非空按 kindKey 过滤。</summary>
         OrganizationTransferLeadership = 21,
         /// <summary>行动方政权夺取由 TargetRealm 领导且与之共享的组织领导权（行动方须为组织成员）；detail 空=全部，非空按 kindKey 过滤。</summary>
-        OrganizationSeizeLeadership = 22
+        OrganizationSeizeLeadership = 22,
+        /// <summary>行动方作为组织领导政权，为 TargetRealm 授予组织内角色；detail 格式为 "kindKey|roleKey"（无分隔符时整串作 roleKey 且不限组织类型；kindKey 为空表示不限）。</summary>
+        OrganizationAppointRole = 23
     }
 
     public enum EventEffectSubject

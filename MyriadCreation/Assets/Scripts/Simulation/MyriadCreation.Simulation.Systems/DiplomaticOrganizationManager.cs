@@ -168,6 +168,53 @@ namespace MyriadCreation.Simulation.Systems
             return result;
         }
 
+        public bool SetMemberRole(int organizationId, int realmId, string roleKey)
+        {
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return false;
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member != null && member.isActive && member.realmId == realmId)
+                {
+                    member.roleKey = roleKey ?? string.Empty;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public string GetMemberRole(int organizationId, int realmId)
+        {
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return string.Empty;
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member != null && member.isActive && member.realmId == realmId)
+                    return member.roleKey ?? string.Empty;
+            }
+            return string.Empty;
+        }
+
+        public List<int> GetMemberRealmIdsByRole(int organizationId, string roleKey)
+        {
+            var result = new List<int>();
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return result;
+            string key = (roleKey ?? string.Empty).Trim();
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member == null || !member.isActive || member.realmId < 0) continue;
+                string memberRole = (member.roleKey ?? string.Empty).Trim();
+                if (!string.Equals(memberRole, key, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!result.Contains(member.realmId)) result.Add(member.realmId);
+            }
+            result.Sort();
+            return result;
+        }
+
         public bool SetLeaderRealm(int organizationId, int newLeaderRealmId)
         {
             if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null

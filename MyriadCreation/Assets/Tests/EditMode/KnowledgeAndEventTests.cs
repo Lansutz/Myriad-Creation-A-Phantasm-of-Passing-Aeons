@@ -862,5 +862,49 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
+
+        [Test]
+        public void OrganizationMemberRole_AppointAndValidate()
+        {
+            Assert.AreEqual(23, (int)EventEffectKind.OrganizationAppointRole);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "议事组织", 1, 1, 10);
+            Assert.IsFalse(manager.SetMemberRole(org.organizationId, 2, "chair"));
+            Assert.AreEqual(string.Empty, manager.GetMemberRole(org.organizationId, 2));
+            Assert.IsTrue(manager.AddMember(org.organizationId, 2, 11, "member"));
+            Assert.AreEqual("member", manager.GetMemberRole(org.organizationId, 2));
+            Assert.IsTrue(manager.SetMemberRole(org.organizationId, 2, "chair"));
+            Assert.AreEqual("chair", manager.GetMemberRole(org.organizationId, 2));
+            Assert.AreEqual(1, manager.GetMemberRealmIdsByRole(org.organizationId, "CHAIR").Count);
+            Assert.AreEqual(1, manager.GetMemberRealmIdsByRole(org.organizationId, "member").Count);
+            Assert.IsFalse(manager.SetMemberRole(org.organizationId, 3, "chair"));
+            Assert.IsTrue(manager.DissolveOrganization(org.organizationId));
+            Assert.IsFalse(manager.SetMemberRole(org.organizationId, 1, "chair"));
+            Assert.AreEqual(string.Empty, manager.GetMemberRole(org.organizationId, 1));
+            Assert.AreEqual(0, manager.GetMemberRealmIdsByRole(org.organizationId, "chair").Count);
+
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_appointment", weight = 2,
+                targetPolicy = EventTargetPolicy.OrganizationMemberRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "appoint_chair", deterministicResultCode = "appointed",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "appointed" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "appointed", kind = EventEffectKind.OrganizationAppointRole, subject = EventEffectSubject.TargetRealm, detail = "|chair" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }
