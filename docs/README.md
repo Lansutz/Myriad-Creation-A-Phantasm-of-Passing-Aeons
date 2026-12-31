@@ -45,6 +45,7 @@
 | `D237_ORGANIZATION_ROLE_EVENT.md` | P3.6 / S15（D237） | 组织成员角色：`SetMemberRole/GetMemberRole/GetMemberRealmIdsByRole`、`OrganizationAppointRole=23`、`diplomacy.organization_appointment` |
 | `D238_ORGANIZATION_ROLE_CONDITION.md` | P3.6 / S15（D238） | 组织角色条件：`organizationRoles`、`TargetRealmHasOrganizationRole=27`、`diplomacy.organization_chair_consultation` |
 | `D239_ORGANIZATION_VOTING.md` | P3.6 / S15（D239） | 组织表决：`votingWeight`、`TallyMotion`、`OrganizationSetVotingWeight=24`、`diplomacy.organization_weighting` |
+| `D240_EVENT_SITUATION_DESIGN.md` | P3.6 / S15（D240） | 持续事态设计：进度钟、日漂移、阶段/解决/失败转变、`EventSituationDirector`；对应大宪章原则5/11 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

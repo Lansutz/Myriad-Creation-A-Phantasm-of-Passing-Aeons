@@ -1008,4 +1008,58 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(def.Validate(out string error), error);
         }
     }
+
+    [Test]
+    public void EventSituation_ProgressClockStagesResolveAndFail()
+    {
+        var director = new EventSituationDirector();
+        var def = new SituationDefinition
+        {
+            id = "editmode.situation.crisis",
+            minProgress = 0f,
+            maxProgress = 8f,
+            startProgress = 4f,
+            dailyDrift = -0.5f,
+            stages = new List<SituationStageDefinition>
+            {
+                new SituationStageDefinition { threshold = 3, eventId = "evt.s3" },
+                new SituationStageDefinition { threshold = 6, eventId = "evt.s6" }
+            }
+        };
+        Assert.IsTrue(director.Register(def, out string error), error);
+        Assert.IsFalse(director.Register(def, out _));
+        var state = director.Start(def.id, 3, 10);
+        Assert.IsNotNull(state);
+        Assert.IsTrue(state.isActive);
+        Assert.IsNull(director.Start(def.id, 3, 10), "同一政权不能重复启动同一事态");
+
+        var transitions = director.Adjust(def.id, 3, 2f);
+        Assert.AreEqual(1, transitions.Count);
+        Assert.AreEqual(SituationTransitionKind.Stage, transitions[0].kind);
+        Assert.AreEqual(1, transitions[0].stageIndex);
+        Assert.AreEqual("evt.s6", transitions[0].eventId);
+
+        var drift = director.Tick(12);
+        Assert.AreEqual(0, drift.Count);
+        Assert.AreEqual(5f, state.progress, 1e-5f);
+        var resolved = director.Adjust(def.id, 3, 3f);
+        Assert.AreEqual(1, resolved.Count);
+        Assert.AreEqual(SituationTransitionKind.Resolved, resolved[0].kind);
+        Assert.IsFalse(state.isActive);
+        Assert.AreEqual(0, director.Adjust(def.id, 3, -1f).Count, "已解决事态不再接受调整");
+
+        var failedState = director.Start("editmode.situation.second", 3, 0) ?? director.Start(def.id, 4, 0);
+        Assert.IsNotNull(failedState);
+        var fail = director.Adjust(def.id, 4, -10f);
+        Assert.AreEqual(1, fail.Count);
+        Assert.AreEqual(SituationTransitionKind.Failed, fail[0].kind);
+        Assert.IsFalse(failedState.isActive);
+
+        var snap = director.Capture();
+        var restored = new EventSituationDirector();
+        Assert.IsTrue(restored.Register(def, out _));
+        restored.Restore(snap);
+        Assert.IsNotNull(restored.GetState(def.id, 3));
+    }
+
 }

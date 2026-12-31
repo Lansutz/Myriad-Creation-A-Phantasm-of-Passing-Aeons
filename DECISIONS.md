@@ -2192,3 +2192,10 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 效果与预检**：新增 `EventEffectKind.OrganizationSetVotingWeight=24`，detail `"kindKey|weight"`（不变文化解析）；世界层仅行动方领导时调用 `SetMemberVotingWeight`；预检新增 `invalid_voting_weight`、沿用 `not_organization_leader`/`invalid_target_realm`。
 - **C. 内容**：新增 `diplomacy.organization_weighting`（`increase_weight` `|2`、`reduce_weight` `|0.5`、`keep_weights`，共 24 事件）。
 - **D. 文档/测试/验证**：`docs/plan-v3/D239_ORGANIZATION_VOTING.md`；`KnowledgeAndEventTests` 增 `OrganizationVotingWeight_AndMotionTallyValidate`；新增 `verifier/v67/OrganizationVotingEventCheck`（Debug/Release `ORGANIZATION_VOTING_EVENT_CHECK_OK assertions=428 wiring=50`）；v46–v66 仍通过；v33–v67 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v67-runs.log`、`verifier/v67/ACCEPTANCE.md`。投票/弹劾/竞选流程、法定人数/超级多数/席位等级、AI 独立决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D240 持续事态（Event Situation）设计与进度钟核心（2026-12-31，核心验证通过／未验收）
+
+- **目标**：回到大宪章原则5（反抽象数值驱动）与原则11（过程优先），为事件系统建立“进度钟式持续事态”纯规则核心；先补设计、核心与验证，D241 再接目录/世界/存档。
+- **A. 设计**：结合 CK3 事件系统“事件与正在做的事脱节、结果琐碎”的外部批评、Blades in the Dark 进度钟（含双向拉扯 clock、长期项目多段 clock）、Stellaris Situation（进度上下浮动、阶段触发事件、两端结算）、EU4 Disaster（开始/推进/结束条件）与 Civ7 Emergent Narrative（条件+效果+回指标签）；形成 `docs/plan-v3/D240_EVENT_SITUATION_DESIGN.md`。
+- **B. 核心**：新增 `MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Events/EventSituation.cs`：`SituationDefinition`（min/max/start/dailyDrift/升序 stages，严格校验）、`SituationState`、`SituationTransitionKind`（Stage/Resolved/Failed）、`EventSituationDirector`（Register/Start/Adjust/Tick/GetState/GetStatesOfRealm/Capture/Restore/Clear）。规则：同一政权同一事态只允许一个活跃实例；起始位于 min 不立即失败；阶段向上穿越只触发一次（起始已越过则只记录不补发）；到 max 解决、起始高于 min 时降到 min 失败；`Tick` 按经过天数×日漂移推进，同日/倒退日期不推进，仅遍历活跃状态；全部确定性。
+- **C. 测试/验证**：`KnowledgeAndEventTests` 增 `EventSituation_ProgressClockStagesResolveAndFail`；新增 `verifier/v68/EventSituationCheck`（Debug/Release `EVENT_SITUATION_CHECK_OK assertions=34 wiring=3`）；v46–v67 仍通过；v33–v68 全过；A2 正常；`verifier/runs/v68-runs.log`、`verifier/v68/ACCEPTANCE.md`。目录/世界接线/存档/Approach/UI 未做，下一批 D241。

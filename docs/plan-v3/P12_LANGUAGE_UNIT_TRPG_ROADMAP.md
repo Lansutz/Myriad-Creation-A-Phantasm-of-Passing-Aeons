@@ -224,6 +224,13 @@
 - 内容：`diplomacy.organization_weighting`（`increase_weight` `|2`、`reduce_weight` `|0.5`、`keep_weights`，共 24 事件）。
 - 验收：v67 Debug/Release `ORGANIZATION_VOTING_EVENT_CHECK_OK assertions=428 wiring=50`；v46–v66 仍通过；v33–v67 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。投票/弹劾/竞选流程、法定人数/超级多数/席位等级、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D240 持续事态与进度钟核心（2026-12-31）
+
+- 依大宪章原则5（反抽象数值驱动）与原则11（过程优先），事件系统从“一次性弹窗+数值”转向“持续事态（进度钟）”载体：`SituationDefinition` 定义 min/max/start/dailyDrift/升序 stages；`EventSituationDirector` 提供按政权启动、Adjust 推进/反推、Tick 按日漂移、阶段阈值一次性触发、到 max 解决/到 min 失败、Capture/Restore 快照；全部确定性，Tick 仅遍历活跃事态。
+- 设计对照：CK3 事件与行动脱节的批评、Blades in the Dark 双向 progress clock、Stellaris Situation 阶段与两端结算、EU4 Disaster 起止条件、Civ7 叙事标签。设计文档 `docs/plan-v3/D240_EVENT_SITUATION_DESIGN.md`。
+- 验证：`verifier/v68` Debug/Release `EVENT_SITUATION_CHECK_OK assertions=34 wiring=3`；v33–v68 全过；A2 正常；EditMode 增 `EventSituation_ProgressClockStagesResolveAndFail`。
+- 未做：Situations.json 目录与 Mod 覆盖、GameWorld 每日推进与阶段事件入队、SituationStart/Adjust 事件效果、Approach 应对方式、EventSystemSaveData.situations、UI；D215 兵种独立顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。
