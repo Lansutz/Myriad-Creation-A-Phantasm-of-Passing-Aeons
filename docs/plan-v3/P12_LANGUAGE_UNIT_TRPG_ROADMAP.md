@@ -186,6 +186,12 @@
 - 内容：`diplomacy.organization_proposal`（`ForeignRuler`、关系≥20、`TargetRealmSharesOrganization` 取反；`found_organization` 成功 `kind:18 detail:"council|共议组织"`、`not_now`），共 17 事件，与 `diplomacy.organization_council` 成链。
 - 验收：v61 Debug/Release `ORGANIZATION_FOUND_EVENT_CHECK_OK assertions=329 wiring=44`；v46–v60 仍通过；v33–v61 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。AI 独立组织决策、组织退出/解散玩法、议事规则、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D234 组织退出/解散效果与组织生命周期事件（2026-12-31）
+
+- `DiplomaticOrganizationManager.GetSharedOrganizationIds`；新增 `OrganizationLeave=19`、`OrganizationDissolve=20`（detail 按 kindKey 过滤），世界层 `FindSharedOrganizations` + `RemoveMember`/`DissolveOrganization`；预检新增 `no_shared_organization`/`not_organization_leader`。
+- 内容：`diplomacy.organization_withdrawal`、`diplomacy.organization_crisis`（共 19 事件），与 D232/D233 构成「组建→议事→退出/解散」闭环。
+- 验收：v62 Debug/Release `ORGANIZATION_LIFECYCLE_EVENT_CHECK_OK assertions=345 wiring=45`；v46–v61 仍通过；v33–v62 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。组织投票/等级/领导权规则、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

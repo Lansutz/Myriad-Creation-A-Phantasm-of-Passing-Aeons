@@ -151,6 +151,23 @@ namespace MyriadCreation.Simulation.Systems
             return false;
         }
 
+        public List<int> GetSharedOrganizationIds(int realmA, int realmB)
+        {
+            var result = new List<int>();
+            if (realmA < 0 || realmB < 0 || realmA == realmB) return result;
+            foreach (var pair in _organizations)
+            {
+                var organization = pair.Value;
+                if (organization == null || !organization.isActive) continue;
+                if (IsMemberIn(organization, realmA) && IsMemberIn(organization, realmB))
+                {
+                    result.Add(organization.organizationId);
+                }
+            }
+            result.Sort();
+            return result;
+        }
+
         public int GetLeaderRealm(int organizationId)
         {
             return _organizations.TryGetValue(organizationId, out var organization) && organization != null && organization.isActive

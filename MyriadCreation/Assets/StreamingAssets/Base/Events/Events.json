@@ -3684,6 +3684,261 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_withdrawal",
+      "category": "diplomacy",
+      "title": "退出组织",
+      "body": "组织内部近来龃龉渐生，与同僚的分歧已难以调和。你可以干脆退出与对方共享的组织，也可以顾全大局暂留其中。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 3,
+      "cooldownDays": 540,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 4,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "leave_organization",
+          "label": "退出组织",
+          "description": "正式退出与对方共享的组织，从此不再受其议事约束。",
+          "tone": "aggressive",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "left_organization",
+          "deterministicResultSummary": "退出共享组织",
+          "outcomes": [
+            {
+              "branchId": "left_organization",
+              "outcome": 2,
+              "resultCode": "left_organization",
+              "resultSummary": "退出共享组织",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "left_organization",
+              "kind": 19,
+              "subject": 0,
+              "amount": 0,
+              "detail": ""
+            },
+            {
+              "resultCode": "left_organization",
+              "kind": 12,
+              "subject": 3,
+              "amount": -5,
+              "detail": "退出共享组织"
+            },
+            {
+              "resultCode": "left_organization",
+              "kind": 13,
+              "subject": 3,
+              "amount": -2,
+              "detail": "退出共享组织"
+            }
+          ]
+        },
+        {
+          "optionId": "stay_in_organization",
+          "label": "暂留组织",
+          "description": "顾及组织大局与共同利益，选择留在组织内继续周旋。",
+          "tone": "cautious",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "stayed_in_organization",
+          "deterministicResultSummary": "暂留组织",
+          "outcomes": [
+            {
+              "branchId": "stayed_in_organization",
+              "outcome": 2,
+              "resultCode": "stayed_in_organization",
+              "resultSummary": "暂留组织",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "stayed_in_organization",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "组织内留任"
+            },
+            {
+              "resultCode": "stayed_in_organization",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.organization_crisis",
+      "category": "diplomacy",
+      "title": "组织濒临瓦解",
+      "body": "组织内矛盾已到摊牌关头，与对方的分歧难以调和。若由你领导这一组织，你可以索性将其解散；也可以设法弥合裂痕，维持组织存续。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 3,
+      "cooldownDays": 540,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 5,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        },
+        {
+          "kind": 19,
+          "subject": 3,
+          "threshold": 25
+        }
+      ],
+      "options": [
+        {
+          "optionId": "dissolve_organization",
+          "label": "解散组织",
+          "description": "作为组织领导政权，宣布解散与对方共享的组织，终结这一常设架构。",
+          "tone": "aggressive",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "organization_dissolved",
+          "deterministicResultSummary": "解散共享组织",
+          "outcomes": [
+            {
+              "branchId": "organization_dissolved",
+              "outcome": 2,
+              "resultCode": "organization_dissolved",
+              "resultSummary": "解散共享组织",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "organization_dissolved",
+              "kind": 20,
+              "subject": 2,
+              "amount": 0,
+              "detail": ""
+            },
+            {
+              "resultCode": "organization_dissolved",
+              "kind": 12,
+              "subject": 3,
+              "amount": -8,
+              "detail": "解散共享组织"
+            },
+            {
+              "resultCode": "organization_dissolved",
+              "kind": 2,
+              "subject": 0,
+              "amount": -1
+            }
+          ]
+        },
+        {
+          "optionId": "mend_fences",
+          "label": "弥合裂痕",
+          "description": "放下争执，设法修补与对方的关系，让组织得以延续。",
+          "tone": "measured",
+          "aiWeight": 3,
+          "resolution": 1,
+          "attribute": 1,
+          "skillId": "",
+          "difficulty": 22,
+          "situationalModifier": 0,
+          "outcomes": [
+            {
+              "branchId": "mend_failure",
+              "outcome": 0,
+              "resultCode": "mend_failure",
+              "resultSummary": "游说无果，裂痕依旧",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "mend_partial",
+              "outcome": 1,
+              "resultCode": "mend_partial",
+              "resultSummary": "对方愿意暂缓退出，但心结未解",
+              "effectId": "",
+              "effectAmount": 0
+            },
+            {
+              "branchId": "mend_success",
+              "outcome": 2,
+              "resultCode": "mend_success",
+              "resultSummary": "双方重归于好，组织得以维持",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "mend_failure",
+              "kind": 12,
+              "subject": 3,
+              "amount": -2,
+              "detail": "组织危机斡旋失败"
+            },
+            {
+              "resultCode": "mend_partial",
+              "kind": 12,
+              "subject": 3,
+              "amount": 2,
+              "detail": "组织危机暂时缓和"
+            },
+            {
+              "resultCode": "mend_partial",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            },
+            {
+              "resultCode": "mend_success",
+              "kind": 12,
+              "subject": 3,
+              "amount": 6,
+              "detail": "组织危机化解"
+            },
+            {
+              "resultCode": "mend_success",
+              "kind": 13,
+              "subject": 3,
+              "amount": 3,
+              "detail": "组织危机化解"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

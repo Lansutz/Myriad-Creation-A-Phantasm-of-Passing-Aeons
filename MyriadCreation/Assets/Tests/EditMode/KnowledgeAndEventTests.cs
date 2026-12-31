@@ -734,5 +734,55 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(manager.AddMember(org.organizationId, 2, 20));
             Assert.IsTrue(manager.HasSharedOrganization(1, 2));
         }
+
+        [Test]
+        public void OrganizationLifecycleEffects_LeaveAndDissolveValidate()
+        {
+            Assert.AreEqual(19, (int)EventEffectKind.OrganizationLeave);
+            Assert.AreEqual(20, (int)EventEffectKind.OrganizationDissolve);
+            var manager = new DiplomaticOrganizationManager();
+            var council = manager.CreateOrganization("council", "议事组织", 1, 1, 10);
+            manager.AddMember(council.organizationId, 2, 10);
+            var league = manager.CreateOrganization("league", "盟约组织", 2, 2, 11);
+            manager.AddMember(league.organizationId, 1, 11);
+            List<int> shared = manager.GetSharedOrganizationIds(1, 2);
+            Assert.AreEqual(2, shared.Count);
+            Assert.AreEqual(0, manager.GetSharedOrganizationIds(1, 3).Count);
+            Assert.AreEqual(0, manager.GetSharedOrganizationIds(1, 1).Count);
+            Assert.IsTrue(manager.RemoveMember(council.organizationId, 1));
+            Assert.AreEqual(1, manager.GetSharedOrganizationIds(1, 2).Count);
+            Assert.AreEqual(league.organizationId, manager.GetSharedOrganizationIds(1, 2)[0]);
+
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_lifecycle", weight = 3, targetPolicy = EventTargetPolicy.OrganizationMemberRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "leave", deterministicResultCode = "left",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "left" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "left", kind = EventEffectKind.OrganizationLeave, subject = EventEffectSubject.Actor }
+                        }
+                    },
+                    new EventOptionDefinition
+                    {
+                        optionId = "dissolve", deterministicResultCode = "dissolved",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "dissolved" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "dissolved", kind = EventEffectKind.OrganizationDissolve, subject = EventEffectSubject.TargetRealm, detail = "council" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }

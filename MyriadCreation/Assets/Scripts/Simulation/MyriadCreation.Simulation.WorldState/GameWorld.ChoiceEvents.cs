@@ -770,7 +770,7 @@ namespace MyriadCreation.Simulation.WorldState
         }
 
         /// <summary>检查一个选项内全部外交动作效果；返回首个不满足的前置条件原因码，全部可执行返回空串。</summary>
-        private static string EvaluateDiplomaticActionEffects(EventOptionDefinition option, int actorRealmId, int targetRealmId,
+        private string EvaluateDiplomaticActionEffects(EventOptionDefinition option, int actorRealmId, int targetRealmId,
             EventRealmFacts targetFacts, HashSet<int> actorOrganizationIds)
         {
             if (option == null || option.effects == null) return string.Empty;
@@ -784,15 +784,28 @@ namespace MyriadCreation.Simulation.WorldState
             return string.Empty;
         }
 
-        private static string EvaluateDiplomaticActionEffect(EventEffectDefinition effect, int actorRealmId, int targetRealmId,
+        private string EvaluateDiplomaticActionEffect(EventEffectDefinition effect, int actorRealmId, int targetRealmId,
             EventRealmFacts targetFacts, HashSet<int> actorOrganizationIds)
         {
             if (effect.kind != EventEffectKind.DiplomacyEmbassy && effect.kind != EventEffectKind.DiplomacyAlliance
                 && effect.kind != EventEffectKind.DiplomacyBreakAlliance && effect.kind != EventEffectKind.DiplomacyWar
-                && effect.kind != EventEffectKind.OrganizationFound)
+                && effect.kind != EventEffectKind.OrganizationFound && effect.kind != EventEffectKind.OrganizationLeave
+                && effect.kind != EventEffectKind.OrganizationDissolve)
                 return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
+            if (effect.kind == EventEffectKind.OrganizationLeave || effect.kind == EventEffectKind.OrganizationDissolve)
+            {
+                List<int> sharedIds = FindSharedOrganizations(actorRealmId, targetRealmId, effect.detail);
+                if (effect.kind == EventEffectKind.OrganizationLeave)
+                    return sharedIds.Count > 0 ? string.Empty : "no_shared_organization";
+                for (int i = 0; i < sharedIds.Count; i++)
+                {
+                    if (_organizations != null && _organizations.GetLeaderRealm(sharedIds[i]) == actorRealmId)
+                        return string.Empty;
+                }
+                return "not_organization_leader";
+            }
             if (effect.kind == EventEffectKind.OrganizationFound)
             {
                 if (actorOrganizationIds != null && targetFacts.organizationIds != null)
@@ -1007,6 +1020,25 @@ namespace MyriadCreation.Simulation.WorldState
             }
         }
 
+        private List<int> FindSharedOrganizations(int actorRealmId, int targetRealmId, string kindFilter)
+        {
+            var result = new List<int>();
+            if (_organizations == null) return result;
+            string filter = (kindFilter ?? string.Empty).Trim();
+            List<int> sharedIds = _organizations.GetSharedOrganizationIds(actorRealmId, targetRealmId);
+            for (int i = 0; i < sharedIds.Count; i++)
+            {
+                if (filter.Length > 0)
+                {
+                    DiplomaticOrganization organization = _organizations.GetOrganization(sharedIds[i]);
+                    if (organization == null || !string.Equals((organization.kindKey ?? string.Empty).Trim(), filter, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                }
+                result.Add(sharedIds[i]);
+            }
+            return result;
+        }
+
         private static void ParseOrganizationEffectDetail(string detail, out string kindKey, out string nameKey)
         {
             string text = (detail ?? string.Empty).Trim();
@@ -1030,7 +1062,8 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.RealmStability || kind == EventEffectKind.DiplomacyRelation
                 || kind == EventEffectKind.DiplomacyTrust || kind == EventEffectKind.DiplomacyEmbassy
                 || kind == EventEffectKind.DiplomacyAlliance || kind == EventEffectKind.DiplomacyBreakAlliance
-                || kind == EventEffectKind.DiplomacyWar || kind == EventEffectKind.OrganizationFound;
+                || kind == EventEffectKind.DiplomacyWar || kind == EventEffectKind.OrganizationFound
+                || kind == EventEffectKind.OrganizationLeave || kind == EventEffectKind.OrganizationDissolve;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1138,6 +1171,31 @@ namespace MyriadCreation.Simulation.WorldState
                         && targetRealmId != outcome.realmId)
                     {
                         _diplomacyManager.ProposeAlliance(outcome.realmId, targetRealmId, ResolveAllianceEventType(effect.detail));
+                    }
+                    break;
+                case EventEffectKind.OrganizationLeave:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        List<int> sharedIds = FindSharedOrganizations(outcome.realmId, targetRealmId, effect.detail);
+                        for (int i = 0; i < sharedIds.Count; i++)
+                        {
+                            _organizations.RemoveMember(sharedIds[i], outcome.realmId);
+                        }
+                    }
+                    break;
+                case EventEffectKind.OrganizationDissolve:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        List<int> sharedIds = FindSharedOrganizations(outcome.realmId, targetRealmId, effect.detail);
+                        for (int i = 0; i < sharedIds.Count; i++)
+                        {
+                            if (_organizations.GetLeaderRealm(sharedIds[i]) == outcome.realmId)
+                            {
+                                _organizations.DissolveOrganization(sharedIds[i]);
+                            }
+                        }
                     }
                     break;
                 case EventEffectKind.OrganizationFound:

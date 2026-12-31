@@ -2146,3 +2146,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **A. 效果与预检**：新增 `EventEffectKind.OrganizationFound=18`，`detail` 为 `"kindKey|nameKey"`（空/无分隔符有兜底）；`ParseOrganizationEffectDetail` 解析；世界层 `ApplySingleChoiceEventEffect` 调 `CreateOrganization` 并 `AddMember(targetRealm)`，纳入 `IsRealmScopedChoiceEffect`；外交动作预检纳入该效果并新增 `organization_exists`，调用链传入行动方组织 id 集合。
 - **B. 内容**：新增 `diplomacy.organization_proposal`（`ForeignRuler`、关系≥20、`TargetRealmSharesOrganization` 取反；`found_organization` 社交单检成功触发 `kind:18 detail:"council|共议组织"` + 关系/信任，`not_now`），共 17 事件；成功后与 `diplomacy.organization_council` 成链。
 - **C. 文档/测试/验证**：`docs/plan-v3/D233_ORGANIZATION_FOUND_EVENT.md`；`KnowledgeAndEventTests` 增 `OrganizationFoundEffect_ValidatesAndCreatesSharedOrganization`；新增 `verifier/v61/OrganizationFoundEventCheck`（Debug/Release `ORGANIZATION_FOUND_EVENT_CHECK_OK assertions=329 wiring=44`）；v46–v60 仍通过；v33–v61 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v61-runs.log`、`verifier/v61/ACCEPTANCE.md`。AI 独立组织决策、组织退出/解散玩法、议事规则、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D234 组织退出/解散效果与组织生命周期事件（2026-12-31，核心验证通过／未验收）
+
+- **目标**：补 D233 已知边界中的组织退出/解散玩法入口，让组织生命周期形成「组建→议事→退出/解散」闭环。
+- **A. 管理器**：`DiplomaticOrganizationManager.GetSharedOrganizationIds(actor, target)` 返回排序的共同活跃组织 id。
+- **B. 效果与预检**：新增 `EventEffectKind.OrganizationLeave=19`（行动方退出共享组织，detail 空=全部，非空按 kindKey 过滤）与 `OrganizationDissolve=20`（行动方解散其领导的共享组织）；纳入 `IsRealmScopedChoiceEffect`；世界层 `FindSharedOrganizations` + `RemoveMember`/`DissolveOrganization`；预检改为实例方法并新增 `no_shared_organization`、`not_organization_leader`。
+- **C. 内容**：新增 `diplomacy.organization_withdrawal`（退出组织：`leave_organization/stay_in_organization`）与 `diplomacy.organization_crisis`（组织濒临瓦解：`dissolve_organization/mend_fences`），共 19 事件。
+- **D. 文档/测试/验证**：`docs/plan-v3/D234_ORGANIZATION_LIFECYCLE_EVENTS.md`；`KnowledgeAndEventTests` 增 `OrganizationLifecycleEffects_LeaveAndDissolveValidate`；新增 `verifier/v62/OrganizationLifecycleEventCheck`（Debug/Release `ORGANIZATION_LIFECYCLE_EVENT_CHECK_OK assertions=345 wiring=45`）；v46–v61 仍通过；v33–v62 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v62-runs.log`、`verifier/v62/ACCEPTANCE.md`。组织投票/等级/领导权规则、AI 独立撤出/解散决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
