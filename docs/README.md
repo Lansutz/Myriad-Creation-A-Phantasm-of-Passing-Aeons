@@ -53,6 +53,7 @@
 | `D244_EVENT_SALIENCE_SELECTION.md` | P3.6 / S15（D244） | 事件候选显著性：`EventSaliencePolicy`、`EventCandidateSelector` 同类近期/待决重复衰减、逐候选评分明细与世界层可审计抽取 |
 | `D245_EVENT_SALIENCE_CONFIG.md` | P3.6 / S15（D245） | 事件显著性配置化：`EventSaliencePolicy` 校验/克隆、`EventDefinition.salienceGroup`、`Events.json` 根 `saliencePolicy` + Mod 覆盖、世界层分组回落 |
 | `D246_CHOICE_OUTCOME_PREVIEW.md` | P3.6 / S15（D246） | 选项后果预览：`TabletopChoiceOutcomePreview`、`outcomePreviews` 覆盖确定/单检四档/拼点胜败，复用 `FindBranch` 与保底码 |
+| `D247_ADVANTAGE_DISADVANTAGE.md` | P3.6 / S15（D247） | 优势/劣势骰：`TabletopRollMode`、`TabletopDiceExpression.rollMode` 精确双掷取高/低、选项/事件字段与拼点双方模式接线 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

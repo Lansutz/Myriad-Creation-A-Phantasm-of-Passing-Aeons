@@ -277,6 +277,14 @@
 - 验证：v74 Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`；v33–v74 全过；A2 正常；EditMode 增 `TabletopChoiceOutcomePreviews_ReflectBranchesAndProbabilities`。
 - 未做：UI 控件绘制、被动/团体检定、优势/劣势骰、真实 Unity 验收。
 
+## D247 优势/劣势骰与选项/事件接线（2026-12-31）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §11（D&D 5e/2024 优势/劣势取高/取低、不叠加与抵消规则）。
+- 核心：`TabletopRollMode` + `TabletopDiceExpression.rollMode`，一次检定掷两次取高/低后只加一次 bonus（泛化 NdM），`BuildDistribution` 精确合并分布，`EffectiveDice` 保留模式。
+- 接线：`TabletopChoiceOption.rollMode/targetRollMode` 与 `TabletopChoicePreview` 同名字段；单检/拼点双方各自应用并沿用现有概率/后果预览；`EventOptionDefinition` 增字段并在 `ToChoiceOption` 复制。
+- 验证：v75 Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`；v33–v75 全过；A2 正常；EditMode 增 `RollMode_AdvantageDisadvantageDistributionAndRolls`。
+- 未做：多来源自动抵消、事件 JSON 实际使用、被动/团体检定、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

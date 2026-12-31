@@ -2247,3 +2247,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopChoiceOutcomePreview` + `TabletopChoicePreview.outcomePreviews`；`BuildPreview` 为确定选项生成 1 条、单检按 `bands` 生成 4 条（复用 `FindBranch`，无分支走 `ApplyFallbackResult` 保底码）、拼点生成 `contest_win/contest_loss` 2 条（概率为 `successProbability` 与 `1-successProbability`）；结算逻辑与 RNG 不变。
 - **C. 覆盖**：`EvaluateOption/EvaluateChoices/EvaluateChoiceForTargets/TabletopChoiceResolutionResult.preview` 自动携带 `outcomePreviews`。
 - **D. 测试/验证/文档**：EditMode 增 `TabletopChoiceOutcomePreviews_ReflectBranchesAndProbabilities`；新增 `verifier/v74/OutcomePreviewCheck`（Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`）；`docs/plan-v3/D246_CHOICE_OUTCOME_PREVIEW.md`；v33–v74 全过、A2 正常；`verifier/runs/v74-runs.log`、`verifier/v74/ACCEPTANCE.md`。UI 控件绘制、被动/团体检定、优势/劣势、真实 Unity 验收未做（D247+ / D213）；D215 兵种独立顺延。
+
+## D247 优势/劣势骰与选项/事件接线（2026-12-31，核心验证通过／未验收）
+
+- **目标**：为 TRPG 检定引入优势/劣势（掷两次取高/取低），批判性借鉴 D&D 规则并泛化到现有 NdM 表达式，保持概率/预览/结算同源。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 增 §11（D&D 5e/2024 优势/劣势取高取低、不叠加、优劣势抵消规则与取舍）。
+- **B. 核心**：新增 `TabletopRollMode { Normal, Advantage, Disadvantage }`；`TabletopDiceExpression.rollMode`（默认 Normal），`Roll` 两次取高/低后加一次 bonus，`BuildDistribution` 精确合并两次分布，`Text` 标注优势/劣势；`TabletopCheckProfile.EffectiveDice` 保留模式；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `rollMode`。
+- **C. 接线**：`TabletopChoiceOption.rollMode/targetRollMode` 与 `TabletopChoicePreview` 同名字段；单检应用行动方模式，拼点双方各自应用，后果预览/拼点概率自动沿用；`EventOptionDefinition` 增同名字段并在 `ToChoiceOption` 复制（JSON 数字枚举 0/1/2）。
+- **D. 测试/验证/文档**：EditMode 增 `RollMode_AdvantageDisadvantageDistributionAndRolls`；新增 `verifier/v75/RollModeCheck`（Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`）；`docs/plan-v3/D247_ADVANTAGE_DISADVANTAGE.md`；v33–v75 全过、A2 正常；`verifier/runs/v75-runs.log`、`verifier/v75/ACCEPTANCE.md`。多条优势/劣势来源自动抵消、事件 JSON 实际使用、被动/团体检定、真实 Unity 验收未做（D248+ / D213）；D215 兵种独立顺延。

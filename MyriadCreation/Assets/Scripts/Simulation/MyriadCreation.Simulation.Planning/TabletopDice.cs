@@ -3,8 +3,16 @@ using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.Planning
 {
+    /// <summary>D247：优势/劣势（掷两次取高/取低）；Multiple advantages do not stack，与 D&D d20 优势同构但泛化到 NdM。</summary>
+    public enum TabletopRollMode
+    {
+        Normal = 0,
+        Advantage = 1,
+        Disadvantage = 2
+    }
+
     /// <summary>
-    /// 通用 TRPG 骰点表达式（NdM+K）。只描述“掷什么骰、加多少固定值”，
+    /// 通用 TRPG 骰点表达式（NdM+K，可选优势/劣势）。只描述“掷什么骰、加多少固定值”，
     /// 不绑定任何具体文明的规则；独立概率计算见 <see cref="BuildDistribution"/>。
     /// </summary>
     [Serializable]
@@ -13,12 +21,14 @@ namespace MyriadCreation.Simulation.Planning
         public int count;
         public int sides;
         public int bonus;
+        public TabletopRollMode rollMode;
 
-        public TabletopDiceExpression(int count, int sides, int bonus = 0)
+        public TabletopDiceExpression(int count, int sides, int bonus = 0, TabletopRollMode rollMode = TabletopRollMode.Normal)
         {
             this.count = count < 1 ? 1 : (count > 100 ? 100 : count);
             this.sides = sides < 2 ? 2 : (sides > 1000 ? 1000 : sides);
             this.bonus = bonus;
+            this.rollMode = rollMode;
         }
 
         public string Text
@@ -26,7 +36,9 @@ namespace MyriadCreation.Simulation.Planning
             get
             {
                 string suffix = bonus == 0 ? string.Empty : (bonus > 0 ? "+" + bonus : bonus.ToString());
-                return count + "d" + sides + suffix;
+                string mode = rollMode == TabletopRollMode.Advantage ? " (优势)"
+                    : rollMode == TabletopRollMode.Disadvantage ? " (劣势)" : string.Empty;
+                return count + "d" + sides + suffix + mode;
             }
         }
 
@@ -71,7 +83,19 @@ namespace MyriadCreation.Simulation.Planning
         public int Roll(Random rng)
         {
             if (rng == null) throw new ArgumentNullException(nameof(rng));
-            int sum = bonus;
+            if (rollMode == TabletopRollMode.Normal)
+            {
+                return RollDiceSum(rng) + bonus;
+            }
+            int first = RollDiceSum(rng);
+            int second = RollDiceSum(rng);
+            int kept = rollMode == TabletopRollMode.Advantage ? Math.Max(first, second) : Math.Min(first, second);
+            return kept + bonus;
+        }
+
+        private int RollDiceSum(Random rng)
+        {
+            int sum = 0;
             for (int i = 0; i < count; i++)
             {
                 sum += rng.Next(1, sides + 1);
@@ -79,7 +103,7 @@ namespace MyriadCreation.Simulation.Planning
             return sum;
         }
 
-        /// <summary>逐点精确分布（double 概率）；点数范围小（最多 100×1000），不做近似。</summary>
+        /// <summary>逐点精确分布（double 概率）；点数范围小（最多 100×1000），不做近似。优势/劣势按两次独立掷取高/取低精确合并。</summary>
         public TabletopDistribution BuildDistribution()
         {
             var probabilities = new Dictionary<int, double> { { 0, 1.0 } };
@@ -97,6 +121,22 @@ namespace MyriadCreation.Simulation.Planning
                     }
                 }
                 probabilities = next;
+            }
+            if (rollMode != TabletopRollMode.Normal)
+            {
+                var combined = new Dictionary<int, double>();
+                foreach (KeyValuePair<int, double> first in probabilities)
+                {
+                    foreach (KeyValuePair<int, double> second in probabilities)
+                    {
+                        int value = rollMode == TabletopRollMode.Advantage
+                            ? Math.Max(first.Key, second.Key)
+                            : Math.Min(first.Key, second.Key);
+                        combined.TryGetValue(value, out double existing);
+                        combined[value] = existing + first.Value * second.Value;
+                    }
+                }
+                probabilities = combined;
             }
 
             var points = new List<TabletopPointProbability>(probabilities.Count);

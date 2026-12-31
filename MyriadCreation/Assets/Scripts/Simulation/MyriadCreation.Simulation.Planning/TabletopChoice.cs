@@ -122,10 +122,14 @@ namespace MyriadCreation.Simulation.Planning
         public int difficulty = 10;
         public int situationalModifier;
         public TabletopDiceExpression? diceOverride;
+        /// <summary>D247：行动方优势/劣势；Normal 时保留 diceOverride 自带模式。</summary>
+        public TabletopRollMode rollMode = TabletopRollMode.Normal;
 
         public TabletopAttribute targetAttribute = TabletopAttribute.Overall;
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
+        /// <summary>D247：拼点对手优势/劣势（仅拼点生效）。</summary>
+        public TabletopRollMode targetRollMode = TabletopRollMode.Normal;
         public int winsNeeded = 1;
 
         public string deterministicResultCode = string.Empty;
@@ -162,6 +166,8 @@ namespace MyriadCreation.Simulation.Planning
         public List<TabletopOutcomeBand> bands = new List<TabletopOutcomeBand>();
         public double successProbability;
         public TabletopContestProbabilityResult contestProbabilities;
+        public TabletopRollMode rollMode = TabletopRollMode.Normal;
+        public TabletopRollMode targetRollMode = TabletopRollMode.Normal;
         /// <summary>与 bands / 拼点胜败对应的结果分支预览；数值与结算共用 FindBranch 规则，不额外隐藏后果。</summary>
         public List<TabletopChoiceOutcomePreview> outcomePreviews = new List<TabletopChoiceOutcomePreview>();
     }
@@ -231,7 +237,9 @@ namespace MyriadCreation.Simulation.Planning
             var preview = new TabletopChoicePreview
             {
                 resolution = option.resolution,
-                difficulty = option.difficulty
+                difficulty = option.difficulty,
+                rollMode = option.rollMode,
+                targetRollMode = option.targetRollMode
             };
             if (option.resolution == TabletopChoiceResolution.Deterministic)
             {
@@ -245,7 +253,7 @@ namespace MyriadCreation.Simulation.Planning
             float actorAttr = actor != null ? actor.GetAttribute(option.attribute) : 0f;
             float actorSkill = actor != null ? actor.GetSkill(option.skillId) : 0f;
             preview.actorProfile = CharacterCheckProfiles.BuildFromValues(actorAttr, actorSkill, rules,
-                option.situationalModifier, option.diceOverride);
+                option.situationalModifier, option.diceOverride, option.rollMode);
             if (option.resolution == TabletopChoiceResolution.SingleCheck)
             {
                 preview.bands = TabletopCheckEngine.BuildBands(preview.actorProfile, option.difficulty, rules);
@@ -264,7 +272,7 @@ namespace MyriadCreation.Simulation.Planning
             float targetAttr = target != null ? target.GetAttribute(option.targetAttribute) : 0f;
             float targetSkill = target != null ? target.GetSkill(option.targetSkillId) : 0f;
             preview.targetProfile = CharacterCheckProfiles.BuildFromValues(targetAttr, targetSkill, rules,
-                option.targetSituationalModifier, option.diceOverride);
+                option.targetSituationalModifier, option.diceOverride, option.targetRollMode);
             string actorId = actor != null && !string.IsNullOrEmpty(actor.actorId) ? actor.actorId : "actor";
             string targetId = target != null && !string.IsNullOrEmpty(target.actorId) ? target.actorId : "target";
             if (targetId == actorId) targetId += ".target";

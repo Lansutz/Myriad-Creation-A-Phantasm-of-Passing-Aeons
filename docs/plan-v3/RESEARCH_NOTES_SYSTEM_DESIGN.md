@@ -164,3 +164,8 @@
 - 沿用 §7.2 D&D 5e/2024 的证据：只在失败有意义时要求检定，DC 典型档位明确，被动检定用 10+修正、团体检定按半数成员成功；批评集中在 bounded accuracy 与技能 DC 指导脱节、过度依赖 DM 临场裁定。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/using-ability-scores"]</RichMediaReference><RichMediaReference>["https://www.thealexandrian.net/wordpress/48414/roleplaying-games/1dd-the-5e-skill-system-is-bad"]</RichMediaReference>
 - 对 Myriad 的取舍：不照搬“隐藏后果制造紧张”，也不把一切变成纯数值最优解；在 `TabletopChoicePreview` 暴露各结果档的分支摘要/效果载荷，复用实际结算的 `FindBranch` 规则，做到“概率与后果同源、可解释、可审计”，同时保留角色判断与扮演空间（摘要不是完整剧情脚本）。
 
+## 11. 优势/劣势骰（D247 资料落点）
+
+- D&D 5e/2024 规则：优势/劣势时多掷一颗 d20，优势取高、劣势取低；多个优势不叠加；优势与劣势并存时抵消为普通检定。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/using-ability-scores"]</RichMediaReference><RichMediaReference>["https://www.dndbeyond.com/sources/dnd/free-rules/playing-the-game"]</RichMediaReference>
+- 对 Myriad 的取舍：保留“掷两次取高/取低、不叠加单个状态”的清晰规则，但泛化到现有 `NdM+K` 骰点表达式（两次总和取高/低后加一次 bonus），用精确分布计算而非近似；作为选项的显式状态（`TabletopChoiceOption.rollMode/targetRollMode`）而非隐藏修正，保证预览、概率与结算同源。优势/劣势的自动来源与抵消（例如多个来源同时存在）留待后续接角色特质/情境系统，不在 D247 偷渡 DM 式临场裁定。
+

@@ -1298,4 +1298,38 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual("bad", contest.outcomePreviews[1].resultCode);
     }
 
+    [Test]
+    public void RollMode_AdvantageDisadvantageDistributionAndRolls()
+    {
+        TabletopDistribution adv = new TabletopDiceExpression(1, 20, 0, TabletopRollMode.Advantage).BuildDistribution();
+        TabletopDistribution dis = new TabletopDiceExpression(1, 20, 0, TabletopRollMode.Disadvantage).BuildDistribution();
+        Assert.AreEqual(39.0 / 400.0, adv.ProbabilityOf(20), 1e-12);
+        Assert.AreEqual(1.0 / 400.0, adv.ProbabilityOf(1), 1e-12);
+        Assert.AreEqual(39.0 / 400.0, dis.ProbabilityOf(1), 1e-12);
+        Assert.AreEqual(1.0 / 400.0, dis.ProbabilityOf(20), 1e-12);
+        Assert.AreEqual(13.825, adv.mean, 1e-12);
+        Assert.AreEqual(7.175, dis.mean, 1e-12);
+        Assert.AreEqual(4, new TabletopDiceExpression(1, 20, 3, TabletopRollMode.Advantage).BuildDistribution().minTotal);
+
+        var actor = new TabletopChoiceActorSnapshot { actorId = "1" };
+        actor.SetAttribute(TabletopAttribute.Social, 50f);
+        actor.SetSkill("diplomacy", 50f);
+        var option = new TabletopChoiceOption
+        {
+            optionId = "adv", resolution = TabletopChoiceResolution.SingleCheck,
+            attribute = TabletopAttribute.Social, skillId = "diplomacy", difficulty = 15,
+            rollMode = TabletopRollMode.Advantage
+        };
+        TabletopChoicePreview preview = TabletopChoiceEngine.BuildPreview(option, actor, null, TabletopCheckRules.CreateDefault());
+        Assert.AreEqual(TabletopRollMode.Advantage, preview.rollMode);
+        Assert.AreEqual(TabletopRollMode.Advantage, preview.actorProfile.dice.rollMode);
+        Assert.AreEqual(TabletopRollMode.Advantage, preview.actorProfile.EffectiveDice.rollMode);
+        option.rollMode = TabletopRollMode.Disadvantage;
+        TabletopChoicePreview disPreview = TabletopChoiceEngine.BuildPreview(option, actor, null, TabletopCheckRules.CreateDefault());
+        Assert.Less(disPreview.successProbability, preview.successProbability);
+        var ev = new EventOptionDefinition { optionId = "e", rollMode = TabletopRollMode.Advantage, targetRollMode = TabletopRollMode.Disadvantage };
+        Assert.AreEqual(TabletopRollMode.Advantage, ev.ToChoiceOption().rollMode);
+        Assert.AreEqual(TabletopRollMode.Disadvantage, ev.ToChoiceOption().targetRollMode);
+    }
+
 }

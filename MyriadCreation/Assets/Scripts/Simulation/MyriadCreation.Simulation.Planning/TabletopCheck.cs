@@ -68,7 +68,7 @@ namespace MyriadCreation.Simulation.Planning
         public int MinTotal => distribution != null ? distribution.minTotal + modifier : modifier;
         public int MaxTotal => distribution != null ? distribution.maxTotal + modifier : modifier;
         public double MeanTotal => distribution != null ? distribution.mean + modifier : modifier;
-        public TabletopDiceExpression EffectiveDice => new TabletopDiceExpression(dice.count, dice.sides, dice.bonus + modifier);
+        public TabletopDiceExpression EffectiveDice => new TabletopDiceExpression(dice.count, dice.sides, dice.bonus + modifier, dice.rollMode);
 
         public static TabletopCheckProfile Create(TabletopDiceExpression dice, int modifier)
         {

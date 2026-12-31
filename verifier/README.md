@@ -82,3 +82,5 @@
 - 2026-12-31 v73：D245 验收——显著性策略数据化：`EventSaliencePolicy` Clone/CopyFrom/Validate 与边界，`Events.json` 根 `saliencePolicy` 字段、`salienceGroup` 示例，`EventDefinition`/`EventCatalog`/`GameWorld.ChoiceEvents` 配置加载、同步与分组回落接线及 EditMode 测试登记；Debug/Release `EVENT_SALIENCE_CONFIG_CHECK_OK assertions=29 wiring=7`；v33–v73 全过、A2 正常。
 
 - 2026-12-31 v74：D246 验收——选项后果预览：确定 1 条、单检 4 档对齐 band/概率/区间并复用 FindBranch 与保底码、拼点胜败 2 条概率和为 1、结算保留 preview；Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`；v33–v74 全过、A2 正常。
+
+- 2026-12-31 v75：D247 验收——优势/劣势骰：d20 精确分布（P(20)=39/400、P(1)=1/400、劣势 P(10)=21/400、均值 13.825/7.175）、加值只加一次、2d6 泛化、同种子掷点可复现且优势≥劣势、预览成功率关系与模式携带、EffectiveDice 保留模式、拼点双方模式、EventOptionDefinition 复制；Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`；v33–v75 全过、A2 正常。

@@ -192,9 +192,13 @@ namespace MyriadCreation.Simulation.Events
         public string skillId = string.Empty;
         public int difficulty;
         public int situationalModifier;
+        /// <summary>D247：行动方优势/劣势（0 普通、1 优势、2 劣势）。</summary>
+        public TabletopRollMode rollMode = TabletopRollMode.Normal;
         public TabletopAttribute targetAttribute;
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
+        /// <summary>D247：拼点对手优势/劣势。</summary>
+        public TabletopRollMode targetRollMode = TabletopRollMode.Normal;
         public int winsNeeded = 2;
         /// <summary>true 时对该事件选中的每个目标分别进行一次独立检定/拼点，并按各自结果分别施加目标类效果。</summary>
         public bool perTargetResolution;
@@ -218,9 +222,11 @@ namespace MyriadCreation.Simulation.Events
                 skillId = skillId,
                 difficulty = difficulty,
                 situationalModifier = situationalModifier,
+                rollMode = rollMode,
                 targetAttribute = targetAttribute,
                 targetSkillId = targetSkillId,
                 targetSituationalModifier = targetSituationalModifier,
+                targetRollMode = targetRollMode,
                 winsNeeded = winsNeeded,
                 deterministicResultCode = deterministicResultCode,
                 deterministicResultSummary = deterministicResultSummary,
