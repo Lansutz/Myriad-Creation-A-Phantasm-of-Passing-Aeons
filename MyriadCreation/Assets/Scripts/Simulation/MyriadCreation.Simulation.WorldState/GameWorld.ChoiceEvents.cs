@@ -808,10 +808,23 @@ namespace MyriadCreation.Simulation.WorldState
                 && effect.kind != EventEffectKind.OrganizationDissolve
                 && effect.kind != EventEffectKind.OrganizationTransferLeadership
                 && effect.kind != EventEffectKind.OrganizationSeizeLeadership
-                && effect.kind != EventEffectKind.OrganizationAppointRole)
+                && effect.kind != EventEffectKind.OrganizationAppointRole
+                && effect.kind != EventEffectKind.OrganizationSetVotingWeight)
                 return string.Empty;
             if (actorRealmId < 0 || targetRealmId < 0 || targetRealmId == actorRealmId || targetFacts == null)
                 return "invalid_target_realm";
+            if (effect.kind == EventEffectKind.OrganizationSetVotingWeight)
+            {
+                ParseOrganizationWeightDetail(effect.detail, out string weightKindFilter, out float votingWeight);
+                if (!IsValidOrganizationWeight(votingWeight)) return "invalid_voting_weight";
+                List<int> weightSharedIds = FindSharedOrganizations(actorRealmId, targetRealmId, weightKindFilter);
+                for (int i = 0; i < weightSharedIds.Count; i++)
+                {
+                    if (_organizations != null && _organizations.GetLeaderRealm(weightSharedIds[i]) == actorRealmId)
+                        return string.Empty;
+                }
+                return "not_organization_leader";
+            }
             if (effect.kind == EventEffectKind.OrganizationAppointRole)
             {
                 ParseOrganizationRoleDetail(effect.detail, out string roleKindFilter, out string roleKey);
@@ -1077,6 +1090,30 @@ namespace MyriadCreation.Simulation.WorldState
             return result;
         }
 
+        private static void ParseOrganizationWeightDetail(string detail, out string kindFilter, out float weight)
+        {
+            string text = (detail ?? string.Empty).Trim();
+            int separator = text.IndexOf('|');
+            string weightText;
+            if (separator < 0)
+            {
+                kindFilter = string.Empty;
+                weightText = text;
+            }
+            else
+            {
+                kindFilter = text.Substring(0, separator).Trim();
+                weightText = text.Substring(separator + 1).Trim();
+            }
+            if (!float.TryParse(weightText, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out weight)) weight = float.NaN;
+        }
+
+        private static bool IsValidOrganizationWeight(float weight)
+        {
+            return !float.IsNaN(weight) && !float.IsInfinity(weight) && weight >= 0f;
+        }
+
         private static void ParseOrganizationRoleDetail(string detail, out string kindFilter, out string roleKey)
         {
             string text = (detail ?? string.Empty).Trim();
@@ -1120,7 +1157,8 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.OrganizationLeave || kind == EventEffectKind.OrganizationDissolve
                 || kind == EventEffectKind.OrganizationTransferLeadership
                 || kind == EventEffectKind.OrganizationSeizeLeadership
-                || kind == EventEffectKind.OrganizationAppointRole;
+                || kind == EventEffectKind.OrganizationAppointRole
+                || kind == EventEffectKind.OrganizationSetVotingWeight;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1238,6 +1276,24 @@ namespace MyriadCreation.Simulation.WorldState
                         for (int i = 0; i < sharedIds.Count; i++)
                         {
                             _organizations.RemoveMember(sharedIds[i], outcome.realmId);
+                        }
+                    }
+                    break;
+                case EventEffectKind.OrganizationSetVotingWeight:
+                    if (_organizations != null && outcome.realmId >= 0 && targetRealmId >= 0
+                        && targetRealmId != outcome.realmId)
+                    {
+                        ParseOrganizationWeightDetail(effect.detail, out string weightKindFilter, out float votingWeight);
+                        if (IsValidOrganizationWeight(votingWeight))
+                        {
+                            List<int> sharedIds = FindSharedOrganizations(outcome.realmId, targetRealmId, weightKindFilter);
+                            for (int i = 0; i < sharedIds.Count; i++)
+                            {
+                                if (_organizations.GetLeaderRealm(sharedIds[i]) == outcome.realmId)
+                                {
+                                    _organizations.SetMemberVotingWeight(sharedIds[i], targetRealmId, votingWeight);
+                                }
+                            }
                         }
                     }
                     break;

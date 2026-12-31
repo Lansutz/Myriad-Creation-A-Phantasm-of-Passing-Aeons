@@ -4421,6 +4421,140 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diplomacy.organization_weighting",
+      "category": "diplomacy",
+      "title": "调整组织表决权",
+      "body": "组织内表决权的分配近来成为争议焦点。作为组织领导政权，你可以调整对方在组织中的表决权重；也可以维持现行分配不变。",
+      "scope": 0,
+      "targetPolicy": 11,
+      "weight": 2,
+      "cooldownDays": 360,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 2,
+      "conditions": [
+        {
+          "kind": 11
+        },
+        {
+          "kind": 15
+        },
+        {
+          "kind": 26,
+          "subject": 3
+        }
+      ],
+      "options": [
+        {
+          "optionId": "increase_weight",
+          "label": "加重表决权",
+          "description": "在与你共享的组织中提高对方的表决权重，以换取其在议事中的支持。",
+          "tone": "measured",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "weight_increased",
+          "deterministicResultSummary": "提高对方组织表决权重",
+          "outcomes": [
+            {
+              "branchId": "weight_increased",
+              "outcome": 2,
+              "resultCode": "weight_increased",
+              "resultSummary": "提高对方组织表决权重",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "weight_increased",
+              "kind": 24,
+              "subject": 3,
+              "amount": 0,
+              "detail": "|2"
+            },
+            {
+              "resultCode": "weight_increased",
+              "kind": 12,
+              "subject": 3,
+              "amount": 3,
+              "detail": "组织表决权加重"
+            }
+          ]
+        },
+        {
+          "optionId": "reduce_weight",
+          "label": "削减表决权",
+          "description": "在与你共享的组织中削减对方的表决权重，以巩固领导政权的掌控。",
+          "tone": "aggressive",
+          "aiWeight": 2,
+          "resolution": 0,
+          "deterministicResultCode": "weight_reduced",
+          "deterministicResultSummary": "削减对方组织表决权重",
+          "outcomes": [
+            {
+              "branchId": "weight_reduced",
+              "outcome": 2,
+              "resultCode": "weight_reduced",
+              "resultSummary": "削减对方组织表决权重",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "weight_reduced",
+              "kind": 24,
+              "subject": 3,
+              "amount": 0,
+              "detail": "|0.5"
+            },
+            {
+              "resultCode": "weight_reduced",
+              "kind": 12,
+              "subject": 3,
+              "amount": -3,
+              "detail": "组织表决权削减"
+            },
+            {
+              "resultCode": "weight_reduced",
+              "kind": 2,
+              "subject": 0,
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "optionId": "keep_weights",
+          "label": "维持现状",
+          "description": "不调整组织内现行表决权分配，静观其变。",
+          "tone": "cautious",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "weights_kept",
+          "deterministicResultSummary": "维持组织表决权现状",
+          "outcomes": [
+            {
+              "branchId": "weights_kept",
+              "outcome": 2,
+              "resultCode": "weights_kept",
+              "resultSummary": "维持组织表决权现状",
+              "effectId": "",
+              "effectAmount": 0
+            }
+          ],
+          "effects": [
+            {
+              "resultCode": "weights_kept",
+              "kind": 1,
+              "subject": 0,
+              "amount": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }

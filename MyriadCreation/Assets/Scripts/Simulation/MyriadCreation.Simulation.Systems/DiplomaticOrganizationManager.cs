@@ -215,6 +215,83 @@ namespace MyriadCreation.Simulation.Systems
             return result;
         }
 
+        public bool SetMemberVotingWeight(int organizationId, int realmId, float weight)
+        {
+            if (float.IsNaN(weight) || float.IsInfinity(weight) || weight < 0f) return false;
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return false;
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member != null && member.isActive && member.realmId == realmId)
+                {
+                    member.votingWeight = weight;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public float GetMemberVotingWeight(int organizationId, int realmId)
+        {
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return 0f;
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member != null && member.isActive && member.realmId == realmId) return member.votingWeight;
+            }
+            return 0f;
+        }
+
+        public float GetTotalVotingWeight(int organizationId)
+        {
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return 0f;
+            float total = 0f;
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member != null && member.isActive && member.votingWeight > 0f && !float.IsNaN(member.votingWeight)
+                    && !float.IsInfinity(member.votingWeight)) total += member.votingWeight;
+            }
+            return total;
+        }
+
+        public OrganizationVoteResult TallyMotion(int organizationId, HashSet<int> supportRealmIds,
+            HashSet<int> opposeRealmIds)
+        {
+            var result = new OrganizationVoteResult { organizationId = organizationId };
+            if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
+                || !organization.isActive) return result;
+            HashSet<int> counted = new HashSet<int>();
+            for (int i = 0; i < organization.members.Count; i++)
+            {
+                var member = organization.members[i];
+                if (member == null || !member.isActive || member.realmId < 0 || !counted.Add(member.realmId)) continue;
+                float weight = member.votingWeight > 0f && !float.IsNaN(member.votingWeight)
+                    && !float.IsInfinity(member.votingWeight) ? member.votingWeight : 0f;
+                result.totalWeight += weight;
+                if (supportRealmIds != null && supportRealmIds.Contains(member.realmId))
+                {
+                    result.supportWeight += weight;
+                    result.supportMembers++;
+                }
+                else if (opposeRealmIds != null && opposeRealmIds.Contains(member.realmId))
+                {
+                    result.opposeWeight += weight;
+                    result.opposeMembers++;
+                }
+                else
+                {
+                    result.abstainWeight += weight;
+                    result.abstainMembers++;
+                }
+            }
+            result.passed = result.supportWeight > 0f && result.supportWeight > result.opposeWeight;
+            return result;
+        }
+
         public bool SetLeaderRealm(int organizationId, int newLeaderRealmId)
         {
             if (!_organizations.TryGetValue(organizationId, out var organization) || organization == null
@@ -316,6 +393,7 @@ namespace MyriadCreation.Simulation.Systems
                         realmId = member.realmId,
                         joinedDay = member.joinedDay,
                         roleKey = member.roleKey ?? string.Empty,
+                        votingWeight = member.votingWeight,
                         isActive = member.isActive
                     });
                 }

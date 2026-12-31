@@ -2184,3 +2184,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **A. 事实与条件**：`EventRealmFacts.organizationRoles`（orgId→角色集合）由 `BuildEventRealmFacts` 经 `GetOrganizationsOfRealm` + `GetMemberRole` 填充；新增 `EventConditionKind.TargetRealmHasOrganizationRole=27`（`condition.id` 为角色键，去空白忽略大小写；目标须在双方共有的活跃组织中拥有该角色；缺失/空/非共有不成立，支持 negate）。
 - **B. 内容**：新增 `diplomacy.organization_chair_consultation`（条件含 `kind:27 id:"chair"`；`consult_chair` 关系 +3/信任 +2、`bypass_chair` 压力 +1/关系 -2），共 23 事件。
 - **C. 文档/测试/验证**：`docs/plan-v3/D238_ORGANIZATION_ROLE_CONDITION.md`；`KnowledgeAndEventTests` 增 `OrganizationRoleCondition_RequiresSharedOrganizationAndRole`；新增 `verifier/v66/OrganizationRoleConditionEventCheck`（Debug/Release `ORGANIZATION_ROLE_CONDITION_EVENT_CHECK_OK assertions=403 wiring=49`）；v46–v65 仍通过；v33–v66 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v66-runs.log`、`verifier/v66/ACCEPTANCE.md`。角色权限语义/投票/弹劾/竞选/席位等级、AI 独立决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。
+
+## D239 组织表决权重、动议核算与权重调整事件（2026-12-31，核心验证通过／未验收）
+
+- **目标**：建立组织表决基础模型（成员权重 + 动议计票）并接入事件效果与预检。
+- **A. 模型与管理器**：`DiplomaticOrganizationMember.votingWeight`（默认 1，快照深拷贝保留）；`OrganizationVoteResult`；管理器新增 `SetMemberVotingWeight`（活跃组织活跃成员；拒绝 NaN/Infinity/负值）、`GetMemberVotingWeight`、`GetTotalVotingWeight`、`TallyMotion`（简单多数：`supportWeight>0 && > opposeWeight`；弃权计入总权重不计胜负；平票不通过；重叠票按赞成；已解散/空赞成不通过）。
+- **B. 效果与预检**：新增 `EventEffectKind.OrganizationSetVotingWeight=24`，detail `"kindKey|weight"`（不变文化解析）；世界层仅行动方领导时调用 `SetMemberVotingWeight`；预检新增 `invalid_voting_weight`、沿用 `not_organization_leader`/`invalid_target_realm`。
+- **C. 内容**：新增 `diplomacy.organization_weighting`（`increase_weight` `|2`、`reduce_weight` `|0.5`、`keep_weights`，共 24 事件）。
+- **D. 文档/测试/验证**：`docs/plan-v3/D239_ORGANIZATION_VOTING.md`；`KnowledgeAndEventTests` 增 `OrganizationVotingWeight_AndMotionTallyValidate`；新增 `verifier/v67/OrganizationVotingEventCheck`（Debug/Release `ORGANIZATION_VOTING_EVENT_CHECK_OK assertions=428 wiring=50`）；v46–v66 仍通过；v33–v67 全过；A2 `files=15 asmdefs=19 guids=1591`；轨迹 `verifier/runs/v67-runs.log`、`verifier/v67/ACCEPTANCE.md`。投票/弹劾/竞选流程、法定人数/超级多数/席位等级、AI 独立决策、组织-同盟/战争联动、UI、真实 Unity/PlayMode/整世界存档/WebGL/独立复核未做；D215 兵种仍独立待办。

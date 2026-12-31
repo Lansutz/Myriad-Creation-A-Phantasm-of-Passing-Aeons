@@ -217,6 +217,13 @@
 - 内容：`diplomacy.organization_chair_consultation`（`kind:27 id:"chair"`；`consult_chair/bypass_chair`，共 23 事件），衔接 D237 授职角色键。
 - 验收：v66 Debug/Release `ORGANIZATION_ROLE_CONDITION_EVENT_CHECK_OK assertions=403 wiring=49`；v46–v65 仍通过；v33–v66 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。角色权限语义/投票/弹劾/竞选/席位等级、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
 
+## D239 组织表决权重、动议核算与权重调整事件（2026-12-31）
+
+- 模型：`DiplomaticOrganizationMember.votingWeight`（默认 1，快照保留）、`OrganizationVoteResult`；管理器 `SetMemberVotingWeight/GetMemberVotingWeight/GetTotalVotingWeight/TallyMotion`（简单多数；弃权计总权重不计胜负；平票不通过；重叠票按赞成）。
+- 效果：`OrganizationSetVotingWeight=24`（detail `"kindKey|weight"`，世界层仅行动方领导时设置）；预检新增 `invalid_voting_weight`。
+- 内容：`diplomacy.organization_weighting`（`increase_weight` `|2`、`reduce_weight` `|0.5`、`keep_weights`，共 24 事件）。
+- 验收：v67 Debug/Release `ORGANIZATION_VOTING_EVENT_CHECK_OK assertions=428 wiring=50`；v46–v66 仍通过；v33–v67 全过；A2 `files=15 asmdefs=19 guids=1591`；EditMode 增 1 例。投票/弹劾/竞选流程、法定人数/超级多数/席位等级、AI 独立决策、组织-同盟/战争联动、UI/真实 Unity 未做；D215 兵种顺延。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -123,7 +123,9 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>行动方政权夺取由 TargetRealm 领导且与之共享的组织领导权（行动方须为组织成员）；detail 空=全部，非空按 kindKey 过滤。</summary>
         OrganizationSeizeLeadership = 22,
         /// <summary>行动方作为组织领导政权，为 TargetRealm 授予组织内角色；detail 格式为 "kindKey|roleKey"（无分隔符时整串作 roleKey 且不限组织类型；kindKey 为空表示不限）。</summary>
-        OrganizationAppointRole = 23
+        OrganizationAppointRole = 23,
+        /// <summary>行动方作为组织领导政权，设置 TargetRealm 的组织表决权重；detail 格式为 "kindKey|weight"（无分隔符时整串作 weight，kindKey 为空不限；weight 须为非负有限数）。</summary>
+        OrganizationSetVotingWeight = 24
     }
 
     public enum EventEffectSubject

@@ -940,5 +940,72 @@ namespace MyriadCreation.Tests.EditMode
             condition.negate = true;
             Assert.IsTrue(EventConditionEvaluator.Evaluate(condition, actor, target, actorRealm, otherOrg));
         }
+
+        [Test]
+        public void OrganizationVotingWeight_AndMotionTallyValidate()
+        {
+            Assert.AreEqual(24, (int)EventEffectKind.OrganizationSetVotingWeight);
+            var manager = new DiplomaticOrganizationManager();
+            var org = manager.CreateOrganization("council", "议事组织", 1, 1, 10);
+            manager.AddMember(org.organizationId, 2, 11);
+            manager.AddMember(org.organizationId, 3, 12);
+            Assert.AreEqual(1f, manager.GetMemberVotingWeight(org.organizationId, 1), 1e-6f);
+            Assert.AreEqual(3f, manager.GetTotalVotingWeight(org.organizationId), 1e-6f);
+            Assert.IsFalse(manager.SetMemberVotingWeight(org.organizationId, 1, -1f));
+            Assert.IsFalse(manager.SetMemberVotingWeight(org.organizationId, 1, float.NaN));
+            Assert.IsFalse(manager.SetMemberVotingWeight(org.organizationId, 1, float.PositiveInfinity));
+            Assert.IsFalse(manager.SetMemberVotingWeight(org.organizationId, 4, 2f));
+            Assert.IsTrue(manager.SetMemberVotingWeight(org.organizationId, 2, 2f));
+            Assert.AreEqual(4f, manager.GetTotalVotingWeight(org.organizationId), 1e-6f);
+            var tieOrFail = manager.TallyMotion(org.organizationId, new HashSet<int> { 1 }, new HashSet<int> { 2 });
+            Assert.IsFalse(tieOrFail.passed);
+            Assert.AreEqual(1f, tieOrFail.supportWeight, 1e-6f);
+            Assert.AreEqual(2f, tieOrFail.opposeWeight, 1e-6f);
+            Assert.AreEqual(1f, tieOrFail.abstainWeight, 1e-6f);
+            Assert.AreEqual(1, tieOrFail.supportMembers);
+            Assert.AreEqual(1, tieOrFail.opposeMembers);
+            Assert.AreEqual(1, tieOrFail.abstainMembers);
+            Assert.IsTrue(manager.SetMemberVotingWeight(org.organizationId, 2, 1f));
+            var tied = manager.TallyMotion(org.organizationId, new HashSet<int> { 1 }, new HashSet<int> { 2 });
+            Assert.IsFalse(tied.passed);
+            Assert.IsTrue(manager.SetMemberVotingWeight(org.organizationId, 2, 0.5f));
+            var passed = manager.TallyMotion(org.organizationId, new HashSet<int> { 1 }, new HashSet<int> { 2 });
+            Assert.IsTrue(passed.passed);
+            Assert.AreEqual(1f, passed.supportWeight, 1e-6f);
+            Assert.AreEqual(0.5f, passed.opposeWeight, 1e-6f);
+            var both = manager.TallyMotion(org.organizationId, new HashSet<int> { 1 }, new HashSet<int> { 1 });
+            Assert.AreEqual(1f, both.supportWeight, 1e-6f);
+            Assert.AreEqual(0f, both.opposeWeight, 1e-6f);
+            var snapshot = manager.Capture();
+            var restored = new DiplomaticOrganizationManager();
+            restored.Restore(snapshot);
+            Assert.AreEqual(0.5f, restored.GetMemberVotingWeight(org.organizationId, 2), 1e-6f);
+            Assert.IsTrue(manager.DissolveOrganization(org.organizationId));
+            Assert.AreEqual(0f, manager.GetTotalVotingWeight(org.organizationId), 1e-6f);
+            Assert.IsFalse(manager.TallyMotion(org.organizationId, new HashSet<int> { 1 }, new HashSet<int>()).passed);
+
+            var def = new EventDefinition
+            {
+                id = "editmode.diplomacy.organization_weighting", weight = 2,
+                targetPolicy = EventTargetPolicy.OrganizationMemberRuler,
+                conditions = new List<EventConditionDefinition>
+                {
+                    new EventConditionDefinition { kind = EventConditionKind.TargetRealmSharesOrganization, subject = EventConditionSubject.TargetRealm }
+                },
+                options = new List<EventOptionDefinition>
+                {
+                    new EventOptionDefinition
+                    {
+                        optionId = "increase_weight", deterministicResultCode = "ok",
+                        outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok" } },
+                        effects = new List<EventEffectDefinition>
+                        {
+                            new EventEffectDefinition { resultCode = "ok", kind = EventEffectKind.OrganizationSetVotingWeight, subject = EventEffectSubject.TargetRealm, detail = "|2" }
+                        }
+                    }
+                }
+            };
+            Assert.IsTrue(def.Validate(out string error), error);
+        }
     }
 }
