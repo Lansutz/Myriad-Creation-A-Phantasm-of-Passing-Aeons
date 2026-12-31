@@ -301,6 +301,13 @@
 - 验证：v77 Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`；v33–v77 全过；A2 正常；EditMode 增 `EventNotificationTier_DefaultsToStandardAndEscalatesExpiringAmbient`。
 - 未做：UI 呈现与玩家自定义分级、真实 Unity 验收。
 
+## D250 被动检定与团体检定（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §14（D&amp;D 被动=10+修正、优劣势±5；团体=每人各掷、至少半数；BG3 领袖代过的取舍）。
+- 核心：`TabletopCheckRules.passiveBase/passiveAdvantageBonus`；`TabletopPassiveCheck.Evaluate`；`TabletopGroupCheck.NeededSuccesses/ComputeSuccessProbability/Resolve`（`TabletopGroupCheckResult`、逐人结果公开）。
+- 验证：v78 Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`；v33–v78 全过；A2 正常；EditMode 增 `PassiveAndGroupChecks_FollowHalfMajorityAndPassiveAdjustments`。
+- 未做：接入事件/规划门槛、协助规则、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

@@ -2271,3 +2271,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`EventMessageTier`、`EventNotificationPresentation`、`EventNotificationRules`；`EventDefinition.messageTier` 默认空=standard，非法字符串校验失败；`Resolve`：ambient 距过期 ≤2 天升级为 standard（无过期日不升级），urgent 不降级。
 - **C. 世界层**：`ChoiceEventInboxItem` 增 `messageTier/notificationEscalated/notificationReason`，`GetPendingChoiceEventInbox` 按当前日与 `expiresDay` 解析填充。
 - **D. 测试/验证/文档**：EditMode `EventNotificationTier_DefaultsToStandardAndEscalatesExpiringAmbient`；新增 `verifier/v77/NotificationTierCheck`（Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`）；`docs/plan-v3/D249_EVENT_NOTIFICATION_TIER.md`；v33–v77 全过、A2 正常。UI 呈现/玩家自定义分级/真实 Unity 未做（D250+ / D213）；D215 兵种独立顺延。
+
+## D250 被动检定与团体检定（2027-01-01，核心验证通过／未验收）
+
+- **目标**：补齐 TRPG 检定模块长期挂账的被动检定（不掷骰）与团体检定（至少半数通过），与主动检定共用同一档位/修正/概率体系。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §14（D&amp;D 被动=10+修正、优势+5/劣势-5；团体=每人各掷、至少半数成功；BG3 领袖代过的批评与 Myriad 取舍）。
+- **B. 核心**：`TabletopCheckRules.passiveBase/passiveAdvantageBonus`；`TabletopPassiveCheck.Evaluate`/`TabletopPassiveCheckResult`；`TabletopGroupCheck`（`NeededSuccesses=ceil(n/2)`、`ComputeSuccessProbability` 二项卷积、`Resolve`+`TabletopGroupCheckResult`/`TabletopGroupCheckParticipantResult`）。
+- **C. 接线**：规则核心，未接入事件/规划门槛（后续 D251+）。
+- **D. 测试/验证/文档**：EditMode `PassiveAndGroupChecks_FollowHalfMajorityAndPassiveAdjustments`；新增 `verifier/v78/GroupPassiveCheck`（Debug/Release `GROUP_PASSIVE_CHECK_OK assertions=20 wiring=3`）；`docs/plan-v3/D250_PASSIVE_AND_GROUP_CHECKS.md`；v33–v78 全过、A2 正常。真实 Unity、D215 顺延。

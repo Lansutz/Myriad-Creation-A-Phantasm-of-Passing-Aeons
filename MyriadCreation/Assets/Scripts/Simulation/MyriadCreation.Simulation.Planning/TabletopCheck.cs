@@ -203,4 +203,59 @@ namespace MyriadCreation.Simulation.Planning
             };
         }
     }
+    /// <summary>D250 被动检定结果：不掷骰，按 10 + 修正（+ 优势/劣势调整）与难度求差，复用同一套档位规则。</summary>
+    [Serializable]
+    public sealed class TabletopPassiveCheckResult
+    {
+        public string checkId = string.Empty;
+        public int baseValue;
+        public int modifier;
+        public int rollModeAdjustment;
+        public int total;
+        public int difficulty;
+        public int margin;
+        public TabletopOutcome outcome;
+        public bool isSuccess;
+        public bool isCritical;
+        public double successProbability;
+    }
+
+    public static class TabletopPassiveCheck
+    {
+        public static int RollModeAdjustment(TabletopRollMode mode, TabletopCheckRules rules)
+        {
+            rules = rules ?? TabletopCheckRules.CreateDefault();
+            int bonus = Math.Max(0, rules.passiveAdvantageBonus);
+            if (mode == TabletopRollMode.Advantage) return bonus;
+            if (mode == TabletopRollMode.Disadvantage) return -bonus;
+            return 0;
+        }
+
+        public static TabletopPassiveCheckResult Evaluate(TabletopCheckProfile profile, int difficulty,
+            TabletopCheckRules rules, string checkId = "")
+        {
+            if (profile == null) throw new ArgumentNullException(nameof(profile));
+            rules = rules ?? TabletopCheckRules.CreateDefault();
+            TabletopRollMode mode = profile.dice.rollMode;
+            int adjustment = RollModeAdjustment(mode, rules);
+            int total = rules.passiveBase + profile.modifier + adjustment;
+            int margin = total - difficulty;
+            TabletopOutcome outcome = TabletopCheckEngine.ResolveOutcome(margin, rules);
+            return new TabletopPassiveCheckResult
+            {
+                checkId = checkId ?? string.Empty,
+                baseValue = rules.passiveBase,
+                modifier = profile.modifier,
+                rollModeAdjustment = adjustment,
+                total = total,
+                difficulty = difficulty,
+                margin = margin,
+                outcome = outcome,
+                isSuccess = outcome == TabletopOutcome.Success || outcome == TabletopOutcome.CriticalSuccess,
+                isCritical = outcome == TabletopOutcome.CriticalSuccess,
+                successProbability = TabletopCheckEngine.CalculateSuccessProbability(profile, difficulty, rules)
+            };
+        }
+    }
+
 }

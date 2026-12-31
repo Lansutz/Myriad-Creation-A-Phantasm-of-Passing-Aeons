@@ -179,3 +179,8 @@
 - 沿用 §9 记录的 CK3 Dev Diary #147（游戏总监谈事件频率、消息分级与玩家可控的打断设置）：玩家诟病的不是“有事件”，而是低价值事件以同等注意力成本刷屏。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/148-dev-diary-147-some-words-from-our-game-director.1673686/page-15"]</RichMediaReference>
 - 对 Myriad 的取舍：通知分级（`ambient/standard/urgent`）只是呈现元数据，不进入权重、冷却或结算；未配置默认 `standard`（不静默、也不过度打断）；`ambient` 在临近过期 ≤2 天升级为 `standard`，避免折叠后悄悄过期；`urgent` 永不降级。不照搬 CK3 的玩家全局设置开关，也不在本批新增 UI 控件。
 
+## 14. 被动检定与团体检定（D250 资料落点）
+
+- D&amp;D 基本规则：被动检定不掷骰，等于 10 + 全部修正（优势 +5、劣势 -5）；团体检定由队内每人各掷一次，至少半数成员成功即团体成功。<RichMediaReference>["https://www.dndbeyond.com/sources/dnd/free-rules/playing-the-game"]</RichMediaReference>
+- 对 BG3 的批评（研究笔记 §7）：高技能角色一人代过全队、低魅力同伴在队内检定中被绕过，削弱队伍构成取舍。Myriad 取舍：团体检定逐人真实掷骰并公开每人结果与阈值，弱势成员照常计数，不用“领袖代过”；同时记录 `successes/neededSuccesses`，允许调用方做部分后果，不二元清零；被动检定复用同一套档位规则与修正体系，保证与世界层可见的主动检定同一语言。
+

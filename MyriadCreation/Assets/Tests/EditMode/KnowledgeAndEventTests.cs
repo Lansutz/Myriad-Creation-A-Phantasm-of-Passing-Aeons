@@ -1401,4 +1401,30 @@ namespace MyriadCreation.Tests.EditMode
         Assert.IsFalse(def.Validate(out _));
     }
 
+    [Test]
+    public void PassiveAndGroupChecks_FollowHalfMajorityAndPassiveAdjustments()
+    {
+        TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+        TabletopCheckProfile normal = TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), 4);
+        TabletopPassiveCheckResult passive = TabletopPassiveCheck.Evaluate(normal, 14, rules);
+        Assert.AreEqual(14, passive.total);
+        Assert.IsTrue(passive.isSuccess);
+        TabletopPassiveCheckResult adv = TabletopPassiveCheck.Evaluate(
+            TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20, 0, TabletopRollMode.Advantage), 4), 14, rules);
+        Assert.AreEqual(19, adv.total);
+        Assert.AreEqual(5, adv.rollModeAdjustment);
+        Assert.AreEqual(2, TabletopGroupCheck.NeededSuccesses(3));
+        Assert.AreEqual(2, TabletopGroupCheck.NeededSuccesses(4));
+        double p2 = TabletopGroupCheck.ComputeSuccessProbability(
+            new List<TabletopCheckProfile> { TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), 0), TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), 0) },
+            11, rules);
+        Assert.AreEqual(0.75, p2, 1e-9);
+        TabletopGroupCheckResult group = TabletopGroupCheck.Resolve(
+            new List<TabletopCheckProfile> { TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), 30), TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), 30), TabletopCheckProfile.Create(new TabletopDiceExpression(1, 20), -30) },
+            new List<string> { "a", "b", "c" }, 11, new System.Random(12345), rules);
+        Assert.AreEqual(2, group.successes);
+        Assert.IsTrue(group.groupSucceeds);
+        Assert.IsFalse(group.allSucceeded);
+    }
+
 }

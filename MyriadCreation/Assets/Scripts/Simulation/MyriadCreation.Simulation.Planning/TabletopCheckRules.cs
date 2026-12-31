@@ -19,6 +19,10 @@ namespace MyriadCreation.Simulation.Planning
         public int criticalSuccessMargin = 10;
         public int partialSuccessMargin = 5;
         public int defaultContestWinsNeeded = 2;
+        /// <summary>D250：被动检定基准值（D&amp;D 取 10 + 全部修正）；可由规则配置覆盖。</summary>
+        public int passiveBase = 10;
+        /// <summary>D250：优势/劣势对被动检定的固定调整（D&amp;D 为 ±5）。</summary>
+        public int passiveAdvantageBonus = 5;
 
         public static TabletopCheckRules CreateDefault()
         {
