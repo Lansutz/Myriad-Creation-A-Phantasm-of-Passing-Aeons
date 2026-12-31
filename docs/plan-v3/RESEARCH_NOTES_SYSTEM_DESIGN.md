@@ -103,3 +103,29 @@
 1. **参考不设固定全局优先级**：先按任务涉及的现有模块（如 `Simulation.Planning`、`Simulation.Events`、`Simulation.WorldState`、`Simulation.Economy`、`Simulation.Diplomacy`、`Simulation.Warfare`、`Simulation.Settlement`、`Simulation.Faith`、`Simulation.Culture`、`Simulation.Laws`、`Simulation.Innovation`、`Simulation.Units`、`Simulation.AI` 等）判断它属于大战略策略/世界模拟/上帝模拟/模拟经营/RPG 的哪几条线，再选对应参考游戏与学术文献；RPG 线只负责角色、检定、特质、关系、事件选项等模块。
 2. 我们已有的 TRPG 选项层（D216/D216b、D225–D226）已经具备“难度/修正/结果档概率/逐目标”基础，不应重复造轮子；RPG 线的后续重点是把**检定展示、被动/团体检定、失败后续、特质反应性**接到现有事件/事态/关系系统；但其他线（大战略/聚落经营/世界演化）各自有独立缺口，不能用 RPG 线替代。
 3. 对批评的态度：CK3 事件刷屏、BG3 red check 读档、D&D bounded accuracy 争议、EU4/Stellaris 抽象数值与后期滚雪球、Victoria 3 微观管理疲劳，都只作为设计风险清单，不当作“百分百否定”；结合 Myriad 的“大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG”复合定位与确定性、可解释、过程优先逐条取舍。
+
+## 8. CK3 社区原文件 Git 仓库的用法与边界（2026-12-31）
+
+> 用户授权：本项目大量架构灵感来自 CK3，做较大修改时可以查阅玩家自发整理的 CK3 原文件 Git 项目；但**我们目前依然不照搬 CK3 的系统**，只借鉴实现模式与结构。
+
+### 8.1 可用参考仓库（仅作结构/模式查阅，不复制内容）
+
+- `IhateTrains/IRCK3`（社区大修 mod 仓库）：`common/on_action/00_custom_on_actions.txt` 展示了 on_action 的 `trigger` / `effect` / `random_events` 权重分派、变量条件、跨 scope 操作等写法。<RichMediaReference>["https://github.com/IhateTrains/IRCK3/blob/master/IRCK3/common/on_action/00_custom_on_actions.txt"]</RichMediaReference>
+- `OldEnt/crusader-kings-3-triggers-modifiers-effects-event-scopes-targets-on-actions-code-revisions-list`：按游戏版本整理的 triggers/effects/scopes/targets 参考清单，可查事件与脚本可用操作、scope 约束、`order_by`/`position`/`limit`/迭代器等。<RichMediaReference>["https://github.com/OldEnt/crusader-kings-3-triggers-modifiers-effects-event-scopes-targets-on-actions-code-revisions-list/blob/master/1.5.0_effects.log"]</RichMediaReference>
+- `jesec/ck3-modding-wiki`：Event modding / Scripting / Triggers 页面，说明事件触发（on_actions/story cycles/decisions/interactions）、命名空间、叶子作用域、脚本化触发器/效果及带参数 `$TARGET$` 的复用写法。<RichMediaReference>["https://github.com/jesec/ck3-modding-wiki/wiki/Event_modding"]</RichMediaReference><RichMediaReference>["https://github.com/jesec/ck3-modding-wiki/wiki/Scripting/5cffc306144c15fd827a540f8f9a6da00c27a240"]</RichMediaReference>
+- `my-mods/awesome-ck3`：社区脚本教程，梳理事件块（trigger、immediate、options、after、ai_chance、hidden events）及 common/ 目录（on_action、script values、scripted triggers/effects）。<RichMediaReference>["https://github.com/my-mods/awesome-ck3/wiki/scripting"]</RichMediaReference><RichMediaReference>["https://github.com/my-mods/awesome-ck3/wiki/scripting_2_common"]</RichMediaReference>
+
+### 8.2 可借鉴的结构要点
+
+1. **事件触发分离**：事件本身不自动触发，由 `on_action`、故事周期、决议、互动等分派；on_action 可分支到子 on_action，避免把触发条件散落在事件文件里。
+2. **事件结构**：`namespace` + 事件 ID；事件级 `trigger` 决定是否进入；`immediate` 在打开时执行取 scope/初始化；`option` 有 `trigger` 决定是否显示、`ai_chance` 决定 AI 选择、`after` 在选项后结算；存在不展示给玩家的 `hidden events` 做维护。
+3. **脚本复用**：scripted triggers/effects 可带参数（`$TARGET$` 文本替换），把重复条件与效果抽成命名片段；我们用自身 C#/JSON 的 condition/effect 定义复用，不引入 CK3 的文本替换式宏。
+4. **迭代与排序**：`every/any/random/ordered` + `limit` + `order_by/position` 表达逐目标结算与排序选取；需注意嵌套全图迭代的性能风险（wiki 明示 `every_living_character × every_province` 会造成卡顿）。
+5. **权重随机**：`random_events = { weight = eventId }` 与 `mtth` 类写法可作为事件调度与权重抽取参考；我们使用确定性 RNG 与显著性/冷却/去重，避免 CK3 事件刷屏问题。
+
+### 8.3 使用边界（硬约束）
+
+- **不照搬系统**：只借鉴结构思路（触发分离、条件/效果分离、逐目标迭代、事件块组织、AI 评分等），不把 CK3 的脚本语义、数值体系、事件文案、本地化、美术资源或平衡参数直接搬入 Myriad。
+- **不复制代码/文本**：仓库内容仅作为阅读参考；如确需引用具体片段，必须核对许可证、保留署名并写明来源；默认不复制。
+- **记录来源**：在对应设计文档注明参考仓库、文件路径与查阅日期；避免把社区 mod 的兼容性补丁当作原版规则事实。
+- **保持自身架构**：最终落到 Myriad 的 `Simulation.*` 模块边界、数据驱动 schema、确定性/可解释/性能约束与大宪章原则上，不因参考 CK3 而放松事件节奏、反抽象数值或去辉格要求。

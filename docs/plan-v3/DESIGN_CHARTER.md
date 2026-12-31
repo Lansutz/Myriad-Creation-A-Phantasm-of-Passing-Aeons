@@ -70,6 +70,7 @@
 3. **批判性借鉴**：对任何参考（包括 RPG）都遵循“借鉴机制，不照搬缺陷；被诟病之处不百分百否定，也不无条件接受”。例如 CK3 的事件刷屏/与玩家行动脱节/封建中心视角，BG3 的 red check 读档焦虑/隐藏后果导致规划任意感，D&D 5e 的 DC 指导与 bounded accuracy 争议；EU4/Stellaris 的抽象数值与后期滚雪球、Victoria 3 的微观管理疲劳，同样只是风险清单，须结合 Myriad 的“可解释、确定性、过程优先、非辉格、数据驱动”判断取舍。
 4. **贴合本项目全部系统**：新机制必须接现有角色属性/技能/特质、事件与持续事态、关系/知识/外交/财政/聚落/军事等载体；不能用脱离物质与制度载体的抽象加成或万金油 DC 替代。
 5. **检验方式**：新机制需说明“盘点到的现有模块与缺口、借鉴哪款作品/哪条规则、它被诟病什么、我们保留/改造/拒绝什么、接到哪些现有系统、如何验证”。
+6. **允许查阅玩家自发的 CK3 原文件 Git 仓库（2026-12-31 补充）**：本项目大量架构灵感来自 CK3，因此做较大修改时可查阅社区维护的 CK3 原版脚本/机制 Git 仓库（如 `IhateTrains/IRCK3`、`OldEnt/crusader-kings-3-triggers-modifiers-effects-event-scopes-targets-on-actions-code-revisions-list`、`jesec/ck3-modding-wiki`、`my-mods/awesome-ck3`），用于理解 `on_action` 分派、事件结构（trigger/immediate/options/after/ai_chance/hidden events）、scripted triggers/effects、迭代器与权重随机等实现模式。**边界**：只借鉴结构与方法，不照搬其系统、脚本、文案、本地化或美术资源；遵守仓库许可与署名要求，记录仓库名/路径/版本；我们的 schema、运行时与数据仍以自身架构与原则为准，不因参考 CK3 就恢复其已被识别的问题（事件刷屏、抽象数值、封建中心视角等）。
 
 ## 1. 学术基础 → 机制含义
 
