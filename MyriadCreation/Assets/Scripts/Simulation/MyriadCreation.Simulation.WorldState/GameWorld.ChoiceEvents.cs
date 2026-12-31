@@ -18,12 +18,17 @@ namespace MyriadCreation.Simulation.WorldState
     public partial class GameWorld
     {
         private EventDirector _choiceEvents;
+        private EventSituationDirector _eventSituations;
+        private bool _situationDefinitionsRegistered;
         private readonly Dictionary<int, int> _choiceEventLastScheduleDay = new Dictionary<int, int>();
         private readonly Dictionary<int, HashSet<int>> _choiceEventNeighborCache = new Dictionary<int, HashSet<int>>();
         private int _choiceEventNeighborCacheDay = int.MinValue;
         private const int ChoiceEventMinDaysBetweenPerRealm = 30;
 
         public EventDirector ChoiceEvents => _choiceEvents ?? (_choiceEvents = new EventDirector());
+
+        /// <summary>D241：持续事态运行态（定义来自 SituationCatalog，每日 Tick 推进）。</summary>
+        public EventSituationDirector EventSituations => _eventSituations ?? (_eventSituations = new EventSituationDirector());
 
         public int ChoiceEventPendingCount => ChoiceEvents.PendingCount;
 
@@ -103,12 +108,26 @@ namespace MyriadCreation.Simulation.WorldState
         public void EnsureChoiceEventDefinitions()
         {
             EventDirector director = ChoiceEvents;
-            if (director.DefinitionCount > 0) return;
-            foreach (EventDefinition definition in EventCatalog.All.Values)
+            if (director.DefinitionCount == 0)
             {
-                if (!director.Register(definition, out string error))
+                foreach (EventDefinition definition in EventCatalog.All.Values)
                 {
-                    UnityEngine.Debug.LogWarning("[ChoiceEvents] 跳过无效事件定义：" + error);
+                    if (!director.Register(definition, out string error))
+                    {
+                        UnityEngine.Debug.LogWarning("[ChoiceEvents] 跳过无效事件定义：" + error);
+                    }
+                }
+            }
+            if (!_situationDefinitionsRegistered)
+            {
+                _situationDefinitionsRegistered = true;
+                EventSituationDirector situations = EventSituations;
+                foreach (SituationDefinition definition in SituationCatalog.All.Values)
+                {
+                    if (!situations.Register(definition, out string error))
+                    {
+                        UnityEngine.Debug.LogWarning("[ChoiceEvents] 跳过无效事态定义：" + error);
+                    }
                 }
             }
         }
@@ -119,6 +138,8 @@ namespace MyriadCreation.Simulation.WorldState
             _choiceEventNeighborCache.Clear();
             _choiceEventNeighborCacheDay = int.MinValue;
             _choiceEvents?.Clear();
+            _eventSituations?.Clear();
+            _situationDefinitionsRegistered = false;
         }
 
         private void TickChoiceEvents(int absoluteDay)
@@ -130,6 +151,7 @@ namespace MyriadCreation.Simulation.WorldState
             director.ExpireMemoryFlags(absoluteDay);
             if (_characterManager == null || realms == null) return;
             EnsureChoiceEventNeighbors(absoluteDay);
+            TickEventSituations(absoluteDay);
 
             // 先处理已到期的延迟后续事件（事件链），再考虑新的随机候选。
             List<ScheduledChoiceEvent> dueScheduled = director.CollectDueScheduled(absoluteDay);
@@ -318,6 +340,24 @@ namespace MyriadCreation.Simulation.WorldState
         {
             if (realmA < 0 || realmB < 0 || realmA == realmB) return false;
             return _choiceEventNeighborCache.TryGetValue(realmA, out HashSet<int> set) && set.Contains(realmB);
+        }
+
+        /// <summary>D241：推进持续事态；阶段转变按 eventId 排入延迟事件队列（当日到期即入待决收件箱）。</summary>
+        private void TickEventSituations(int absoluteDay)
+        {
+            List<SituationTransition> transitions = EventSituations.Tick(absoluteDay);
+            for (int i = 0; i < transitions.Count; i++)
+            {
+                SituationTransition transition = transitions[i];
+                if (transition == null || transition.kind != SituationTransitionKind.Stage
+                    || string.IsNullOrEmpty(transition.eventId)) continue;
+                if (!ChoiceEvents.TryGetDefinition(transition.eventId, out EventDefinition definition)) continue;
+                if (realms == null || !realms.TryGetValue(transition.realmId, out RealmData realm) || realm == null) continue;
+                CharacterData ruler = _characterManager.GetCharacter(realm.GetSupremeRulerId());
+                if (ruler == null || !ruler.isAlive) continue;
+                ChoiceEvents.Schedule(definition, transition.realmId, ruler.characterId, ruler.characterId,
+                    absoluteDay, definition.priority);
+            }
         }
 
         private void TryEnqueueScheduledChoiceEvent(ScheduledChoiceEvent scheduled, int absoluteDay)

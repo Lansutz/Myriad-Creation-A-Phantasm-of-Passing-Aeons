@@ -25,6 +25,7 @@
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.State/Alliance.cs" Link="Alliance.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Events/EventDefinition.cs" Link="EventDefinition.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Events/EventDirector.cs" Link="EventDirector.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Events/EventSituation.cs" Link="EventSituation.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/CharacterAcquaintanceSystem.cs" Link="CharacterAcquaintanceSystem.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/CharacterKnowledgeRegistry.cs" Link="CharacterKnowledgeRegistry.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/KnownCharacterInfo.cs" Link="KnownCharacterInfo.cs" />

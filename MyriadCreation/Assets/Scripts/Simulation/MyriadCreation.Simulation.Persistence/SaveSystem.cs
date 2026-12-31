@@ -456,6 +456,7 @@ namespace MyriadCreation.Infrastructure.Save
             data.plans = world.Plans.CapturePlans();
             world.EnsureChoiceEventDefinitions();
             data.choiceEvents = world.ChoiceEvents.Capture();
+            data.choiceEvents.situations = world.EventSituations.Capture();
             data.activeBuildings = world.Buildings?.CaptureBuildings();
             data.aiControllers = world.GetAIManager()?.CaptureState();
             data.judicialSystems = world.CaptureJudicialSystems();
@@ -713,10 +714,12 @@ namespace MyriadCreation.Infrastructure.Save
             if (data.choiceEvents != null)
             {
                 world.ChoiceEvents.Restore(data.choiceEvents);
+                world.EventSituations.Restore(data.choiceEvents.situations);
             }
             else
             {
                 world.ChoiceEvents.Clear();
+                world.EventSituations.Clear();
             }
 
             if (data.mapActors != null && world.MapActors != null)

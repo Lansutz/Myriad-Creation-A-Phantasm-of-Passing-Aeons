@@ -231,6 +231,12 @@
 - 验证：`verifier/v68` Debug/Release `EVENT_SITUATION_CHECK_OK assertions=34 wiring=3`；v33–v68 全过；A2 正常；EditMode 增 `EventSituation_ProgressClockStagesResolveAndFail`。
 - 未做：Situations.json 目录与 Mod 覆盖、GameWorld 每日推进与阶段事件入队、SituationStart/Adjust 事件效果、Approach 应对方式、EventSystemSaveData.situations、UI；D215 兵种独立顺延。
 
+## D241 持续事态目录、世界推进与存档接入（2026-12-31）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 汇总 CK3/EU4/Stellaris/Victoria 3、历史模拟真实性研究、MDA/系统耦合/涌现叙事前沿，并明确运行时确定性、LLM 不入核心、可解释进度因素等约束。
+- 实现：`SituationCatalog`（Base+Mods 覆盖、引用告警）；`Situations.json` 2 条（`court.faction_dispute`、`diplomacy.border_standoff`）；`GameWorld.EventSituations` 每日 Tick，`Stage` 经 `ChoiceEvents.Schedule` 入延迟队列；`EventSystemSaveData.situations` + `SaveSystem` Capture/Restore/Clear。
+- 验证：`verifier/v69` Debug/Release `SITUATION_WORLD_CHECK_OK assertions=40 wiring=7`；v33–v69 全过；A2 正常。未做：`SituationStart/SituationAdjust` 选项效果、Approach、编年史/故事筛选、UI、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

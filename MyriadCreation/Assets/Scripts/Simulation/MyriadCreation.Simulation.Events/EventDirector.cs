@@ -298,6 +298,8 @@ namespace MyriadCreation.Simulation.Events
         public List<string> onceRealmKeys = new List<string>();
         public List<string> onceCharacterKeys = new List<string>();
         public List<EventHistoryRecord> history = new List<EventHistoryRecord>();
+        /// <summary>D241：持续事态运行态快照（定义来自 SituationCatalog，不随档存）。</summary>
+        public List<SituationState> situations = new List<SituationState>();
     }
 
     /// <summary>逐目标独立检定结果：每个目标拥有自己的结果码/结果档位与目标类效果清单。</summary>

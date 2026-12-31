@@ -1,0 +1,38 @@
+{
+  "situations": [
+    {
+      "id": "court.faction_dispute",
+      "minProgress": 0,
+      "maxProgress": 8,
+      "startProgress": 4,
+      "dailyDrift": -0.25,
+      "stages": [
+        {
+          "threshold": 3,
+          "eventId": "court.rumor"
+        },
+        {
+          "threshold": 6,
+          "eventId": "court.petition"
+        }
+      ]
+    },
+    {
+      "id": "diplomacy.border_standoff",
+      "minProgress": 0,
+      "maxProgress": 8,
+      "startProgress": 3,
+      "dailyDrift": -0.125,
+      "stages": [
+        {
+          "threshold": 4,
+          "eventId": "diplomacy.border_incident"
+        },
+        {
+          "threshold": 6,
+          "eventId": "diplomacy.border_ultimatum"
+        }
+      ]
+    }
+  ]
+}

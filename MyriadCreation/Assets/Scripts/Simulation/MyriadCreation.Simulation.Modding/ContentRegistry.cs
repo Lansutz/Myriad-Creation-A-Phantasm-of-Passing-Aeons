@@ -125,6 +125,7 @@ public static class ContentRegistry
 			SemanticConceptCatalog.Initialize(streamingAssetsPath);
 			NameFormatArchetypeCatalog.Initialize(streamingAssetsPath);
 			EventCatalog.Initialize(streamingAssetsPath);
+			SituationCatalog.Initialize(streamingAssetsPath);
 			WarnNameFormatArchetypes();
 			InitializeLanguageEngine();
 			RecipeCatalog.Initialize(streamingAssetsPath);
