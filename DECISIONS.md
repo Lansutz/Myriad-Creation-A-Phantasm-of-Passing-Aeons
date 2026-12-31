@@ -2255,3 +2255,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：新增 `TabletopRollMode { Normal, Advantage, Disadvantage }`；`TabletopDiceExpression.rollMode`（默认 Normal），`Roll` 两次取高/低后加一次 bonus，`BuildDistribution` 精确合并两次分布，`Text` 标注优势/劣势；`TabletopCheckProfile.EffectiveDice` 保留模式；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `rollMode`。
 - **C. 接线**：`TabletopChoiceOption.rollMode/targetRollMode` 与 `TabletopChoicePreview` 同名字段；单检应用行动方模式，拼点双方各自应用，后果预览/拼点概率自动沿用；`EventOptionDefinition` 增同名字段并在 `ToChoiceOption` 复制（JSON 数字枚举 0/1/2）。
 - **D. 测试/验证/文档**：EditMode 增 `RollMode_AdvantageDisadvantageDistributionAndRolls`；新增 `verifier/v75/RollModeCheck`（Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`）；`docs/plan-v3/D247_ADVANTAGE_DISADVANTAGE.md`；v33–v75 全过、A2 正常；`verifier/runs/v75-runs.log`、`verifier/v75/ACCEPTANCE.md`。多条优势/劣势来源自动抵消、事件 JSON 实际使用、被动/团体检定、真实 Unity 验收未做（D248+ / D213）；D215 兵种独立顺延。
+
+## D248 持续事态应对方式取舍预览（2027-01-01，核心验证通过／未验收）
+
+- **目标**：补齐 D243 未做的 Approach 取舍预览，让玩家在切换前看到有效漂移、财政成本可负担性、当前/可用状态与预计到两端天数。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` 增 §12（Stellaris Situation Approach 持续成本/tooltip 贡献因素/双向进度条，及不估算虚假精确预测的取舍）。
+- **B. 核心**：`SituationApproachOptionPreview`、`SituationApproachPreview`；`EventSituationDirector.GetApproachPreview(definitionId, realmId, realmTreasury)`：定义缺失返回 null，未启动/已结束给出原因码，逐项 effectiveDrift=base+delta、isAffordable=treasury>=cost、isCurrent、canClearApproach、daysToResolve/daysToFail（ceil 估算，方向不符或边界返回 -1/0）。
+- **C. 世界层**：`GameWorld.GetSituationApproachPreview(situationId, realmId)` 读取 `realms[realmId].treasury` 委托核心；不改变 Tick/存档/结算。
+- **D. 测试/验证/文档**：EditMode 增 `SituationApproachPreview_ReportsTradeoffsAffordabilityAndEndStates`；新增 `verifier/v76/SituationApproachPreviewCheck`（Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`）；`docs/plan-v3/D248_SITUATION_APPROACH_PREVIEW.md`；v33–v76 全过、A2 正常；`verifier/runs/v76-runs.log`、`verifier/v76/ACCEPTANCE.md`。真实 UI 绘制、多来源贡献与未来阶段事件估算、真实 Unity 验收未做（D249+ / D213）；D215 兵种独立顺延。

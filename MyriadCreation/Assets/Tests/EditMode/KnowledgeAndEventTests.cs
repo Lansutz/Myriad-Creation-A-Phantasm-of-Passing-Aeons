@@ -1332,4 +1332,53 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual(TabletopRollMode.Disadvantage, ev.ToChoiceOption().targetRollMode);
     }
 
+    [Test]
+    public void SituationApproachPreview_ReportsTradeoffsAffordabilityAndEndStates()
+    {
+        var director = new EventSituationDirector();
+        var def = new SituationDefinition
+        {
+            id = "editmode.situation.preview", minProgress = 0f, maxProgress = 8f, startProgress = 4f,
+            dailyDrift = -0.25f,
+            approaches = new List<SituationApproachDefinition>
+            {
+                new SituationApproachDefinition { key = "compromise", name = "调停", driftDelta = -0.2f, treasuryPerDay = 0.05f },
+                new SituationApproachDefinition { key = "pressure", name = "施压", driftDelta = 0.25f, treasuryPerDay = 0.05f }
+            }
+        };
+        Assert.IsTrue(director.Register(def, out _));
+        SituationApproachPreview idle = director.GetApproachPreview(def.id, 1, 10f);
+        Assert.IsNotNull(idle);
+        Assert.IsFalse(idle.isActive);
+        Assert.AreEqual("situation_not_active", idle.disabledReason);
+        Assert.AreEqual(2, idle.options.Count);
+
+        director.Start(def.id, 1, 0);
+        SituationApproachPreview preview = director.GetApproachPreview(def.id, 1, 0.01f);
+        Assert.IsTrue(preview.isActive);
+        Assert.AreEqual(-0.25f, preview.currentEffectiveDrift, 1e-5f);
+        SituationApproachOptionPreview comp = preview.options.Find(x => x.key == "compromise");
+        Assert.IsNotNull(comp);
+        Assert.AreEqual(-0.45f, comp.effectiveDrift, 1e-5f);
+        Assert.IsFalse(comp.isAffordable);
+        Assert.AreEqual(9, comp.daysToFail);
+        Assert.AreEqual(-1, comp.daysToResolve);
+        SituationApproachOptionPreview press = preview.options.Find(x => x.key == "pressure");
+        Assert.AreEqual(0f, press.effectiveDrift, 1e-5f);
+        Assert.AreEqual(-1, press.daysToFail);
+        Assert.IsTrue(director.GetApproachPreview(def.id, 1, 0.05f).options.Find(x => x.key == "compromise").isAffordable);
+        director.SetApproach(def.id, 1, "compromise");
+        SituationApproachPreview withComp = director.GetApproachPreview(def.id, 1, 0.2f);
+        Assert.AreEqual("compromise", withComp.currentApproachKey);
+        Assert.IsTrue(withComp.canClearApproach);
+        Assert.IsTrue(withComp.options.Find(x => x.key == "compromise").isCurrent);
+        Assert.AreEqual(-0.45f, withComp.currentEffectiveDrift, 1e-5f);
+        director.Adjust(def.id, 1, 100f);
+        SituationApproachPreview ended = director.GetApproachPreview(def.id, 1, 0.2f);
+        Assert.IsFalse(ended.isActive);
+        Assert.AreEqual("situation_ended", ended.disabledReason);
+        Assert.IsFalse(ended.options[0].isAvailable);
+        Assert.AreEqual("situation_ended", ended.options[0].disabledReason);
+    }
+
 }

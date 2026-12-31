@@ -35,6 +35,18 @@ namespace MyriadCreation.Simulation.WorldState
 
         public int ChoiceEventPendingCount => ChoiceEvents.PendingCount;
 
+        /// <summary>D248：某政权持续事态的应对方式取舍预览（读取该政权当前国库余额）。</summary>
+        public SituationApproachPreview GetSituationApproachPreview(string situationId, int realmId)
+        {
+            EnsureChoiceEventDefinitions();
+            float treasury = 0f;
+            if (realms != null && realms.TryGetValue(realmId, out RealmData realm) && realm != null)
+            {
+                treasury = realm.treasury;
+            }
+            return EventSituations.GetApproachPreview(situationId, realmId, treasury);
+        }
+
         /// <summary>
         /// UI 待决收件箱视图（按政权过滤；realmId &lt; 0 返回全部）：事件标题/正文 + 每个待决实例的
         /// 选项可见性、禁用原因、选择前概率预览。排序按优先级降序、创建日升序、实例号稳定次序。

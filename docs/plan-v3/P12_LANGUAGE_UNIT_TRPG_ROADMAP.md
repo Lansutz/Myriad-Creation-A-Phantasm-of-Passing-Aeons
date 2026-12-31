@@ -285,6 +285,14 @@
 - 验证：v75 Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`；v33–v75 全过；A2 正常；EditMode 增 `RollMode_AdvantageDisadvantageDistributionAndRolls`。
 - 未做：多来源自动抵消、事件 JSON 实际使用、被动/团体检定、真实 Unity 验收。
 
+## D248 持续事态应对方式取舍预览（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §12 沿用 Stellaris Situation Approach 持续成本/tooltip 贡献/双向进度条证据，并拒绝虚假精确预测。
+- 核心：`SituationApproachOptionPreview`/`SituationApproachPreview`；`GetApproachPreview(definitionId, realmId, realmTreasury)` 返回活跃/结束原因、effectiveDrift=base+delta、isAffordable、isCurrent、canClearApproach、daysToResolve/daysToFail（ceil 估算，方向不符 -1、已到边界 0）。
+- 世界：`GameWorld.GetSituationApproachPreview(situationId, realmId)` 读 `realms[realmId].treasury` 委托核心。
+- 验证：v76 Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`；v33–v76 全过；A2 正常；EditMode 增 `SituationApproachPreview_ReportsTradeoffsAffordabilityAndEndStates`。
+- 未做：真实 UI 面板/按钮、多来源贡献与未来阶段事件估算、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

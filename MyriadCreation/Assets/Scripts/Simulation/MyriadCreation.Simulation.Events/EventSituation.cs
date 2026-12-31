@@ -31,6 +31,43 @@ namespace MyriadCreation.Simulation.Events
         public float amount;
     }
 
+    /// <summary>D248：单个应对方式的取舍预览（若采用后的有效漂移、财政成本可负担性、预计到两端天数）。</summary>
+    [Serializable]
+    public sealed class SituationApproachOptionPreview
+    {
+        public string key = string.Empty;
+        public string name = string.Empty;
+        public string summary = string.Empty;
+        public float driftDelta;
+        public float effectiveDrift;
+        public float treasuryPerDay;
+        public bool isCurrent;
+        public bool isAffordable;
+        public bool isAvailable;
+        public string disabledReason = string.Empty;
+        public int daysToResolve = -1;
+        public int daysToFail = -1;
+    }
+
+    /// <summary>D248：某政权事态的应对方式选择前预览，所有取舍数据来自同一套规则，不额外隐藏成本。</summary>
+    [Serializable]
+    public sealed class SituationApproachPreview
+    {
+        public string definitionId = string.Empty;
+        public int realmId = -1;
+        public bool isActive;
+        public string disabledReason = string.Empty;
+        public float progress;
+        public float minProgress;
+        public float maxProgress;
+        public float baseDailyDrift;
+        public string currentApproachKey = string.Empty;
+        public float currentEffectiveDrift;
+        public float realmTreasury;
+        public bool canClearApproach;
+        public List<SituationApproachOptionPreview> options = new List<SituationApproachOptionPreview>();
+    }
+
     /// <summary>
     /// 持续事态定义（D240）：以进度钟（progress clock）表达需要时间与多方拉扯的过程/议题，
     /// 而非瞬时数值弹窗。进度在 min..max 间被每日漂移与事件/选项调整推动；
@@ -272,6 +309,71 @@ namespace MyriadCreation.Simulation.Events
                 });
             }
             return result;
+        }
+
+        /// <summary>
+        /// D248：给定国库余额，返回某政权事态的应对方式取舍预览。
+        /// 返回 null 仅当事态定义不存在；未启动/已结束时 isActive=false 且逐项 disabledReason 给出原因。
+        /// 预计天数为按当前进度差/有效漂移向上取整的确定性估算（-1 表示该方向不会到达）。
+        /// </summary>
+        public SituationApproachPreview GetApproachPreview(string definitionId, int realmId, float realmTreasury)
+        {
+            if (!_definitions.TryGetValue(definitionId ?? string.Empty, out SituationDefinition definition)) return null;
+            SituationState state = GetState(definitionId, realmId);
+            bool active = state != null && state.isActive;
+            string inactiveReason = active ? string.Empty : (state == null ? "situation_not_active" : "situation_ended");
+            var preview = new SituationApproachPreview
+            {
+                definitionId = definition.id,
+                realmId = realmId,
+                isActive = active,
+                disabledReason = inactiveReason,
+                progress = state != null ? state.progress : definition.startProgress,
+                minProgress = definition.minProgress,
+                maxProgress = definition.maxProgress,
+                baseDailyDrift = definition.dailyDrift,
+                currentApproachKey = state != null ? (state.approachKey ?? string.Empty) : string.Empty,
+                currentEffectiveDrift = GetActiveDrift(definitionId, realmId),
+                realmTreasury = realmTreasury,
+                canClearApproach = active && state != null && !string.IsNullOrEmpty(state.approachKey)
+            };
+            if (definition.approaches != null)
+            {
+                for (int i = 0; i < definition.approaches.Count; i++)
+                {
+                    SituationApproachDefinition approach = definition.approaches[i];
+                    if (approach == null) continue;
+                    float effective = definition.dailyDrift + approach.driftDelta;
+                    bool affordable = realmTreasury >= approach.treasuryPerDay;
+                    preview.options.Add(new SituationApproachOptionPreview
+                    {
+                        key = approach.key,
+                        name = approach.name ?? string.Empty,
+                        summary = approach.summary ?? string.Empty,
+                        driftDelta = approach.driftDelta,
+                        effectiveDrift = effective,
+                        treasuryPerDay = approach.treasuryPerDay,
+                        isCurrent = active && state != null && string.Equals(state.approachKey, approach.key, StringComparison.Ordinal),
+                        isAffordable = affordable,
+                        isAvailable = active,
+                        disabledReason = active ? string.Empty : inactiveReason,
+                        daysToResolve = EstimateDays(preview.progress, definition.maxProgress, effective, true),
+                        daysToFail = EstimateDays(preview.progress, definition.minProgress, effective, false)
+                    });
+                }
+            }
+            return preview;
+        }
+
+        private static int EstimateDays(float progress, float boundary, float drift, bool towardMax)
+        {
+            float remaining = towardMax ? boundary - progress : progress - boundary;
+            if (remaining <= 0f) return 0;
+            if (towardMax ? drift <= 0f : drift >= 0f) return -1;
+            double days = remaining / Math.Abs((double)drift);
+            if (double.IsNaN(days) || double.IsInfinity(days)) return -1;
+            if (days > int.MaxValue) return int.MaxValue;
+            return (int)Math.Ceiling(days);
         }
 
         public List<SituationState> GetActiveStates()

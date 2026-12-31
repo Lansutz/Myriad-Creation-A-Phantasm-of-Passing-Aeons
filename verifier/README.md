@@ -84,3 +84,5 @@
 - 2026-12-31 v74：D246 验收——选项后果预览：确定 1 条、单检 4 档对齐 band/概率/区间并复用 FindBranch 与保底码、拼点胜败 2 条概率和为 1、结算保留 preview；Debug/Release `OUTCOME_PREVIEW_CHECK_OK assertions=39 wiring=6`；v33–v74 全过、A2 正常。
 
 - 2026-12-31 v75：D247 验收——优势/劣势骰：d20 精确分布（P(20)=39/400、P(1)=1/400、劣势 P(10)=21/400、均值 13.825/7.175）、加值只加一次、2d6 泛化、同种子掷点可复现且优势≥劣势、预览成功率关系与模式携带、EffectiveDice 保留模式、拼点双方模式、EventOptionDefinition 复制；Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`；v33–v75 全过、A2 正常。
+
+- 2027-01-01 v76：D248 验收——事态应对方式取舍预览：定义缺失 null、未启动/已结束原因码、活跃预览有效漂移/成本/预计天数、国库 0.01/0.05 可负担边界、当前与 canClearApproach、正/零漂移估算、世界层读取国库包装与 EditMode 登记；Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`；v33–v76 全过、A2 正常。

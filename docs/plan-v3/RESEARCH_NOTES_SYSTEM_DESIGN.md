@@ -169,3 +169,8 @@
 - D&D 5e/2024 规则：优势/劣势时多掷一颗 d20，优势取高、劣势取低；多个优势不叠加；优势与劣势并存时抵消为普通检定。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/using-ability-scores"]</RichMediaReference><RichMediaReference>["https://www.dndbeyond.com/sources/dnd/free-rules/playing-the-game"]</RichMediaReference>
 - 对 Myriad 的取舍：保留“掷两次取高/取低、不叠加单个状态”的清晰规则，但泛化到现有 `NdM+K` 骰点表达式（两次总和取高/低后加一次 bonus），用精确分布计算而非近似；作为选项的显式状态（`TabletopChoiceOption.rollMode/targetRollMode`）而非隐藏修正，保证预览、概率与结算同源。优势/劣势的自动来源与抵消（例如多个来源同时存在）留待后续接角色特质/情境系统，不在 D247 偷渡 DM 式临场裁定。
 
+## 12. 持续事态 Approach 取舍预览（D248 资料落点）
+
+- 沿用 §6 的 Stellaris Situation 证据：玩家通过 Approach 回应事态，Approach 有持续成本与效果，tooltip 列出全部贡献因素，进度条支持从中间开始的双向拉扯。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/stellaris-dev-diary-245-we-have-a-situation.1514701/page-9"]</RichMediaReference>
+- 对 Myriad 的取舍：把“成本/漂移/预计到达两端天数/是否可负担/是否当前/是否活跃”做成确定性数据契约 `SituationApproachPreview`，所有字段与 `Tick` 扣款和 `SetApproach` 规则同源；不采用隐藏修正或临场裁定。复杂多来源贡献与未来阶段事件影响暂不估算，避免给出虚假精确预测。
+
