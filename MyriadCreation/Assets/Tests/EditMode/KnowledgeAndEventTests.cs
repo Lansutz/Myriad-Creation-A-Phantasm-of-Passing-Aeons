@@ -1381,4 +1381,24 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual("situation_ended", ended.options[0].disabledReason);
     }
 
+    [Test]
+    public void EventNotificationTier_DefaultsToStandardAndEscalatesExpiringAmbient()
+    {
+        var def = new EventDefinition { id = "editmode.notification", weight = 1, expiresInDays = 10,
+            options = new List<EventOptionDefinition> { new EventOptionDefinition { optionId = "ok", label = "好" } } };
+        Assert.IsTrue(def.Validate(out _));
+        Assert.AreEqual(EventMessageTier.Standard, EventNotificationRules.Resolve(def, 0).tier);
+        def.messageTier = "ambient";
+        Assert.IsTrue(def.Validate(out _));
+        EventNotificationPresentation far = EventNotificationRules.Resolve(def, 5);
+        Assert.AreEqual(EventMessageTier.Ambient, far.tier);
+        Assert.IsFalse(far.escalated);
+        EventNotificationPresentation near = EventNotificationRules.Resolve(def, 2);
+        Assert.AreEqual(EventMessageTier.Standard, near.tier);
+        Assert.IsTrue(near.escalated);
+        Assert.AreEqual("ambient_expiring_soon", near.reason);
+        def.messageTier = "loud";
+        Assert.IsFalse(def.Validate(out _));
+    }
+
 }

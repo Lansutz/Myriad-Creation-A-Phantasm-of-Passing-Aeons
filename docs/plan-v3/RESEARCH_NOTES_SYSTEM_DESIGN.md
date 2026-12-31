@@ -174,3 +174,8 @@
 - 沿用 §6 的 Stellaris Situation 证据：玩家通过 Approach 回应事态，Approach 有持续成本与效果，tooltip 列出全部贡献因素，进度条支持从中间开始的双向拉扯。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/stellaris-dev-diary-245-we-have-a-situation.1514701/page-9"]</RichMediaReference>
 - 对 Myriad 的取舍：把“成本/漂移/预计到达两端天数/是否可负担/是否当前/是否活跃”做成确定性数据契约 `SituationApproachPreview`，所有字段与 `Tick` 扣款和 `SetApproach` 规则同源；不采用隐藏修正或临场裁定。复杂多来源贡献与未来阶段事件影响暂不估算，避免给出虚假精确预测。
 
+## 13. 事件通知分级（D249 资料落点）
+
+- 沿用 §9 记录的 CK3 Dev Diary #147（游戏总监谈事件频率、消息分级与玩家可控的打断设置）：玩家诟病的不是“有事件”，而是低价值事件以同等注意力成本刷屏。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/148-dev-diary-147-some-words-from-our-game-director.1673686/page-15"]</RichMediaReference>
+- 对 Myriad 的取舍：通知分级（`ambient/standard/urgent`）只是呈现元数据，不进入权重、冷却或结算；未配置默认 `standard`（不静默、也不过度打断）；`ambient` 在临近过期 ≤2 天升级为 `standard`，避免折叠后悄悄过期；`urgent` 永不降级。不照搬 CK3 的玩家全局设置开关，也不在本批新增 UI 控件。
+

@@ -86,3 +86,5 @@
 - 2026-12-31 v75：D247 验收——优势/劣势骰：d20 精确分布（P(20)=39/400、P(1)=1/400、劣势 P(10)=21/400、均值 13.825/7.175）、加值只加一次、2d6 泛化、同种子掷点可复现且优势≥劣势、预览成功率关系与模式携带、EffectiveDice 保留模式、拼点双方模式、EventOptionDefinition 复制；Debug/Release `ROLL_MODE_CHECK_OK assertions=34 wiring=5`；v33–v75 全过、A2 正常。
 
 - 2027-01-01 v76：D248 验收——事态应对方式取舍预览：定义缺失 null、未启动/已结束原因码、活跃预览有效漂移/成本/预计天数、国库 0.01/0.05 可负担边界、当前与 canClearApproach、正/零漂移估算、世界层读取国库包装与 EditMode 登记；Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`；v33–v76 全过、A2 正常。
+
+- 2027-01-01 v77：D249 验收——事件通知分级：tier 解析与非法拒绝、ambient 远端/临界升级、无过期日不升级、urgent 不降级、默认 standard、空定义、字段/校验/收件箱/世界接线；Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`；v33–v77 全过、A2 正常。

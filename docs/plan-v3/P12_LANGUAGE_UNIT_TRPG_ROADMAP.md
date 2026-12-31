@@ -293,6 +293,14 @@
 - 验证：v76 Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`；v33–v76 全过；A2 正常；EditMode 增 `SituationApproachPreview_ReportsTradeoffsAffordabilityAndEndStates`。
 - 未做：真实 UI 面板/按钮、多来源贡献与未来阶段事件估算、真实 Unity 验收。
 
+## D249 事件通知分级（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §13（CK3 Dev Diary #147 消息分级/事件频率取舍）。
+- 核心：`EventMessageTier`/`EventNotificationPresentation`/`EventNotificationRules`；`EventDefinition.messageTier` 默认 standard、非法校验失败；ambient 距过期 ≤2 天升级 standard（无过期日不升级），urgent 永不降级。
+- 世界：`ChoiceEventInboxItem` 增 `messageTier/notificationEscalated/notificationReason`，收件箱按当天与 `expiresDay` 填充。
+- 验证：v77 Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`；v33–v77 全过；A2 正常；EditMode 增 `EventNotificationTier_DefaultsToStandardAndEscalatesExpiringAmbient`。
+- 未做：UI 呈现与玩家自定义分级、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

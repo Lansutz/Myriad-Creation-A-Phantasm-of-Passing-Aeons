@@ -2263,3 +2263,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`SituationApproachOptionPreview`、`SituationApproachPreview`；`EventSituationDirector.GetApproachPreview(definitionId, realmId, realmTreasury)`：定义缺失返回 null，未启动/已结束给出原因码，逐项 effectiveDrift=base+delta、isAffordable=treasury>=cost、isCurrent、canClearApproach、daysToResolve/daysToFail（ceil 估算，方向不符或边界返回 -1/0）。
 - **C. 世界层**：`GameWorld.GetSituationApproachPreview(situationId, realmId)` 读取 `realms[realmId].treasury` 委托核心；不改变 Tick/存档/结算。
 - **D. 测试/验证/文档**：EditMode 增 `SituationApproachPreview_ReportsTradeoffsAffordabilityAndEndStates`；新增 `verifier/v76/SituationApproachPreviewCheck`（Debug/Release `SITUATION_APPROACH_PREVIEW_CHECK_OK assertions=35 wiring=7`）；`docs/plan-v3/D248_SITUATION_APPROACH_PREVIEW.md`；v33–v76 全过、A2 正常；`verifier/runs/v76-runs.log`、`verifier/v76/ACCEPTANCE.md`。真实 UI 绘制、多来源贡献与未来阶段事件估算、真实 Unity 验收未做（D249+ / D213）；D215 兵种独立顺延。
+
+## D249 事件通知分级（2027-01-01，核心验证通过／未验收）
+
+- **目标**：为待决事件收件箱补“低利害可汇总/普通/需打断”的呈现分级，治理事件刷屏，不侵入规则。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §13 沿用 CK3 Dev Diary #147 消息分级与频率讨论的取舍。
+- **B. 核心**：`EventMessageTier`、`EventNotificationPresentation`、`EventNotificationRules`；`EventDefinition.messageTier` 默认空=standard，非法字符串校验失败；`Resolve`：ambient 距过期 ≤2 天升级为 standard（无过期日不升级），urgent 不降级。
+- **C. 世界层**：`ChoiceEventInboxItem` 增 `messageTier/notificationEscalated/notificationReason`，`GetPendingChoiceEventInbox` 按当前日与 `expiresDay` 解析填充。
+- **D. 测试/验证/文档**：EditMode `EventNotificationTier_DefaultsToStandardAndEscalatesExpiringAmbient`；新增 `verifier/v77/NotificationTierCheck`（Debug/Release `NOTIFICATION_TIER_CHECK_OK assertions=17 wiring=4`）；`docs/plan-v3/D249_EVENT_NOTIFICATION_TIER.md`；v33–v77 全过、A2 正常。UI 呈现/玩家自定义分级/真实 Unity 未做（D250+ / D213）；D215 兵种独立顺延。

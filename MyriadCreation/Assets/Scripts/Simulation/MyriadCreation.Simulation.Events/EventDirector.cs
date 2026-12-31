@@ -1163,6 +1163,10 @@ namespace MyriadCreation.Simulation.Events
         public int createdDay;
         public int expiresDay;
         public int priority;
+        /// <summary>D249：生效通知分级（ambient 临近过期可升级为 standard）。</summary>
+        public EventMessageTier messageTier;
+        public bool notificationEscalated;
+        public string notificationReason = string.Empty;
         public List<TabletopChoiceEvaluation> options = new List<TabletopChoiceEvaluation>();
     }
 }

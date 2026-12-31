@@ -61,6 +61,9 @@ namespace MyriadCreation.Simulation.WorldState
                 PendingChoiceEvent item = pending[i];
                 if (item == null || (realmId >= 0 && item.realmId != realmId)) continue;
                 if (!ChoiceEvents.TryGetDefinition(item.eventId, out EventDefinition definition)) continue;
+                int currentDay = _diplomacyManager != null ? _diplomacyManager.CurrentDay : -1;
+                int daysUntilExpiry = item.expiresDay > 0 && currentDay >= 0 ? item.expiresDay - currentDay : -1;
+                EventNotificationPresentation notification = EventNotificationRules.Resolve(definition, daysUntilExpiry);
                 items.Add(new ChoiceEventInboxItem
                 {
                     instanceId = item.instanceId,
@@ -76,6 +79,9 @@ namespace MyriadCreation.Simulation.WorldState
                     createdDay = item.createdDay,
                     expiresDay = item.expiresDay,
                     priority = item.priority,
+                    messageTier = notification.tier,
+                    notificationEscalated = notification.escalated,
+                    notificationReason = notification.reason,
                     options = EvaluatePendingChoiceEventOptions(item.instanceId)
                 });
             }

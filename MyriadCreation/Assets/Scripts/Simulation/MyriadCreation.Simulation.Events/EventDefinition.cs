@@ -180,6 +180,91 @@ namespace MyriadCreation.Simulation.Events
     /// 额外挂接结果效果表。JSON 用数字存枚举，避免 Unity JsonUtility 不支持字符串枚举。
     /// </summary>
     [Serializable]
+    /// <summary>D249：事件通知分级。只影响 UI 呈现/是否打断，不改变触发条件、权重、冷却或结算。</summary>
+    public enum EventMessageTier
+    {
+        Ambient = 0,
+        Standard = 1,
+        Urgent = 2
+    }
+
+    public sealed class EventNotificationPresentation
+    {
+        public EventMessageTier tier = EventMessageTier.Standard;
+        public EventMessageTier configuredTier = EventMessageTier.Standard;
+        public bool escalated;
+        public int daysUntilExpiry = -1;
+        public string reason = string.Empty;
+    }
+
+    /// <summary>
+    /// D249 通知分级规则（借鉴 CK3 消息分级/事件频率讨论，但不照搬）：
+    /// 1) 未配置 messageTier 的事件一律 Standard（不过度打扰，也不静默）；
+    /// 2) Ambient（低利害、可汇总）事件在临近过期（剩余 ≤2 天）时升级为 Standard，避免“被折叠后悄悄过期”；
+    /// 3) Urgent 永不降级，也不因过期临近而改变；无过期日（expiresInDays=0）不升级。
+    /// 分级是确定性的纯函数，不引任何隐藏修正。
+    /// </summary>
+    public static class EventNotificationRules
+    {
+        public const int AmbientEscalateWithinDays = 2;
+
+        public static bool TryParseTier(string value, out EventMessageTier tier)
+        {
+            tier = EventMessageTier.Standard;
+            if (string.IsNullOrWhiteSpace(value)) return true;
+            switch (value.Trim().ToLowerInvariant())
+            {
+                case "ambient": tier = EventMessageTier.Ambient; return true;
+                case "standard": tier = EventMessageTier.Standard; return true;
+                case "urgent": tier = EventMessageTier.Urgent; return true;
+                default: return false;
+            }
+        }
+
+        public static EventMessageTier GetConfiguredTier(string messageTier)
+        {
+            return TryParseTier(messageTier, out EventMessageTier tier) ? tier : EventMessageTier.Standard;
+        }
+
+        public static EventNotificationPresentation Resolve(string messageTier, int expiresInDays, int daysUntilExpiry)
+        {
+            EventNotificationPresentation result = new EventNotificationPresentation();
+            EventMessageTier configured = GetConfiguredTier(messageTier);
+            result.configuredTier = configured;
+            result.tier = configured;
+            result.daysUntilExpiry = daysUntilExpiry;
+            if (configured == EventMessageTier.Ambient && expiresInDays > 0 && daysUntilExpiry >= 0
+                && daysUntilExpiry <= AmbientEscalateWithinDays)
+            {
+                result.tier = EventMessageTier.Standard;
+                result.escalated = true;
+                result.reason = "ambient_expiring_soon";
+            }
+            else if (configured == EventMessageTier.Ambient)
+            {
+                result.reason = "ambient";
+            }
+            else if (configured == EventMessageTier.Urgent)
+            {
+                result.reason = "urgent";
+            }
+            else
+            {
+                result.reason = "standard";
+            }
+            return result;
+        }
+
+        public static EventNotificationPresentation Resolve(EventDefinition definition, int daysUntilExpiry)
+        {
+            if (definition == null)
+            {
+                return new EventNotificationPresentation { reason = "missing_definition" };
+            }
+            return Resolve(definition.messageTier, definition.expiresInDays, daysUntilExpiry);
+        }
+    }
+
     public sealed class EventOptionDefinition
     {
         public string optionId = string.Empty;
@@ -251,6 +336,8 @@ namespace MyriadCreation.Simulation.Events
         public string category = string.Empty;
         /// <summary>D245：可选显著性分组键；为空时回落到 category，用于跨分类把同一事件链/主题归入同一抗重复池。</summary>
         public string salienceGroup = string.Empty;
+        /// <summary>D249：通知分级 "ambient"/"standard"/"urgent"；空 = standard。只影响 UI 呈现，不影响规则。</summary>
+        public string messageTier = string.Empty;
         public string title = string.Empty;
         public string body = string.Empty;
         public EventScopeType scope;
@@ -302,6 +389,11 @@ namespace MyriadCreation.Simulation.Events
             if (maxTargets < 0 || maxTargets > 8)
             {
                 error = "event " + id + " maxTargets must be between 0 and 8";
+                return false;
+            }
+            if (!EventNotificationRules.TryParseTier(messageTier, out _))
+            {
+                error = "event " + id + " has invalid messageTier (expected ambient/standard/urgent)";
                 return false;
             }
             if (options == null || options.Count == 0)
