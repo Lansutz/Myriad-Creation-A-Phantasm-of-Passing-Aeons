@@ -2287,3 +2287,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopRollModeSource`/`TabletopRollModeResolution`/`TabletopRollModeRules.Resolve`（三种重载，按类别计数而非逐条折叠，保留 sourceId）；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `additionalRollModes` 并经规则合并。
 - **C. 接线**：画像构建器已接；特质/关系/事件来源生成器未接。
 - **D. 测试/验证/文档**：EditMode `RollModeSources_AnyAdvantageAndAnyDisadvantageCancelRegardlessOfCount`；新增 `verifier/v79/RollModeSourcesCheck`（Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`）；`docs/plan-v3/D251_ROLL_MODE_SOURCES.md`；v33–v79 全过、A2 正常。D215 顺延。
+
+## D252 选项层优劣势来源接线（2027-01-01，核心验证通过／未验收）
+
+- **目标**：让事件/谋划选项可声明附加优势/劣势来源，并由 `TabletopChoiceEngine` 统一合并，保证预览=结算。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §16（沿用 §15 D&amp;D 规则）。
+- **B. 核心**：`TabletopChoiceOption.additionalRollModes`；`TabletopChoicePreview.rollModeResolution` 与生效 `rollMode`；`BuildPreview` 合并并在 `diceOverride` 残留旧模式时覆盖重建分布；`EventOptionDefinition.additionalRollModes`（List<int>，校验 0..2）与 `ToChoiceOption` 复制。顺带修复 D249 `[Serializable]` 误挂枚举。
+- **C. 世界层**：事件选项经 `ToChoiceOption` 自动携带；JSON 尚无实际配置样本。
+- **D. 测试/验证/文档**：EditMode `ChoiceAdditionalRollModes_CancelExplicitAdvantageAndCopyFromEventOptions`；新增 `verifier/v80/ChoiceRollModeWiringCheck`（Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`）；`docs/plan-v3/D252_CHOICE_ROLL_MODE_SOURCES.md`；v33–v80 全过、A2 正常。D215 顺延。

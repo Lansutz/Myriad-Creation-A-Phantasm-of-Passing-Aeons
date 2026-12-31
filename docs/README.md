@@ -58,6 +58,7 @@
 | `D249_EVENT_NOTIFICATION_TIER.md` | P3.6 / S15（D249） | 事件通知分级：`EventMessageTier`、`EventNotificationRules`、`EventDefinition.messageTier` 校验、收件箱 tier/escalated/reason |
 | `D250_PASSIVE_AND_GROUP_CHECKS.md` | P3.6 / S15（D250） | 被动检定（10+修正±优劣势）与团体检定（至少半数、精确概率、逐人公开） |
 | `D251_ROLL_MODE_SOURCES.md` | P3.6 / S15（D251） | 多来源优势/劣势抵消：`TabletopRollModeRules.Resolve`（不叠加、互抵、来源 id）与画像构建器接入 |
+| `D252_CHOICE_ROLL_MODE_SOURCES.md` | P3.6 / S15（D252） | 选项层优劣势来源接线：`additionalRollModes`、`rollModeResolution`、diceOverride 残留清理、事件选项 JSON 校验 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

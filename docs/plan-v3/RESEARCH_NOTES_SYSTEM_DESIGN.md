@@ -189,3 +189,8 @@
 - D&amp;D 5.2.1 SRD 优势/劣势规则：多次优势不叠加；只要同时存在优势与劣势来源，不论各有几条，均互相抵消为普通掷骰。<RichMediaReference>["https://upload.wikimedia.org/wikipedia/commons/e/e2/Dungeons_%26_Dragons_System_Reference_Document_v5.2.1_%282025%29.pdf"]</RichMediaReference>
 - 对 Myriad 的取舍：保留“不叠加 + 任一反向来源即抵消”的规则以保护 d20 概率曲线不被叠穿；但实现上显式统计“是否出现优势来源/劣势来源”，不采用逐条二元折叠（非结合律，三来源会算错）；每条来源保留 `sourceId` 以便 UI/日志解释“哪些因素互相抵消”。D247 已有单条 `rollMode` 与优势/劣势骰分布保持不变。
 
+## 16. 选项层优劣势来源接线（D252 落点）
+
+- 沿用 §15 的 D&amp;D 优势/劣势规则证据：多来源不叠加、互抵；本批把 D251 的合并规则接入 `TabletopChoiceOption` 与 `EventOptionDefinition`，让事件选项可声明附加来源，预览与结算共用 `BuildPreview` 的同一份解析结论。
+- 设计取舍：`diceOverride` 自带的模式不再被当作“额外来源”参与抵消（保持 D247 兼容）；当显式来源合并为 Normal 时，覆盖并重建分布，避免残留模式造成“预览说普通、概率仍按优势算”。JSON 侧用 `List<int>` 0/1/2 规避 Unity JsonUtility 枚举列表差异，非法值在事件定义校验时拒绝。
+

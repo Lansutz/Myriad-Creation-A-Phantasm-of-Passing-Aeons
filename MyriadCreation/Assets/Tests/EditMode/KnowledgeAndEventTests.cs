@@ -1448,4 +1448,32 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual(TabletopRollMode.Normal, profile.dice.rollMode);
     }
 
+    [Test]
+    public void ChoiceAdditionalRollModes_CancelExplicitAdvantageAndCopyFromEventOptions()
+    {
+        TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+        var actor = new TabletopChoiceActorSnapshot { actorId = "actor" };
+        actor.SetAttribute(TabletopAttribute.Prowess, 60f);
+        actor.SetSkill("might", 50f);
+        var option = new TabletopChoiceOption
+        {
+            optionId = "o", resolution = TabletopChoiceResolution.SingleCheck, attribute = TabletopAttribute.Prowess,
+            skillId = "might", difficulty = 20, rollMode = TabletopRollMode.Advantage,
+            additionalRollModes = new List<TabletopRollMode> { TabletopRollMode.Disadvantage }
+        };
+        TabletopChoicePreview preview = TabletopChoiceEngine.BuildPreview(option, actor, null, rules);
+        Assert.AreEqual(TabletopRollMode.Normal, preview.rollMode);
+        Assert.IsTrue(preview.rollModeResolution.cancelled);
+        Assert.AreEqual(TabletopRollMode.Normal, preview.actorProfile.dice.rollMode);
+
+        var def = new EventOptionDefinition { optionId = "e", label = "e", additionalRollModes = new List<int> { 1, 2 } };
+        TabletopChoiceOption converted = def.ToChoiceOption();
+        Assert.AreEqual(2, converted.additionalRollModes.Count);
+        Assert.AreEqual(TabletopRollMode.Advantage, converted.additionalRollModes[0]);
+        Assert.AreEqual(TabletopRollMode.Disadvantage, converted.additionalRollModes[1]);
+        var bad = new EventDefinition { id = "bad.event", weight = 1,
+            options = new List<EventOptionDefinition> { new EventOptionDefinition { optionId = "bad", label = "bad", additionalRollModes = new List<int> { 3 } } } };
+        Assert.IsFalse(bad.Validate(out _));
+    }
+
 }

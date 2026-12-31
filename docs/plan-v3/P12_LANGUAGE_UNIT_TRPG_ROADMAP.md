@@ -316,6 +316,14 @@
 - 验证：v79 Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过；A2 正常；EditMode 增 `RollModeSources_AnyAdvantageAndAnyDisadvantageCancelRegardlessOfCount`。
 - 未做：特质/关系/事件来源生成器、UI 抵消说明、真实 Unity 验收。
 
+## D252 选项层优劣势来源接线（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §16（沿用 D&amp;D 优势/劣势规则）。
+- 核心：`TabletopChoiceOption.additionalRollModes`；`TabletopChoicePreview.rollModeResolution`；`BuildPreview` 统一合并并在 diceOverride 残留旧模式时重建分布；`EventOptionDefinition.additionalRollModes`（List<int> 0/1/2，校验拒绝越界，ToChoiceOption 复制）。
+- 修复：D249 `[Serializable]` 特性从 `EventMessageTier` 归还给 `EventOptionDefinition`。
+- 验证：v80 Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`；v33–v80 全过；A2 正常；EditMode 增 `ChoiceAdditionalRollModes_CancelExplicitAdvantageAndCopyFromEventOptions`。
+- 未做：特质/关系/状态来源生成器、目标侧附加来源、UI 抵消说明、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

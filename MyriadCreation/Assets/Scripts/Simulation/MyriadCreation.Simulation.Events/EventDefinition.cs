@@ -179,7 +179,6 @@ namespace MyriadCreation.Simulation.Events
     /// 事件选项定义：复用 D216b 的 TabletopChoiceOption 语义（条件可见/禁用、AI 权重、预览、成功/失败/部分成功），
     /// 额外挂接结果效果表。JSON 用数字存枚举，避免 Unity JsonUtility 不支持字符串枚举。
     /// </summary>
-    [Serializable]
     /// <summary>D249：事件通知分级。只影响 UI 呈现/是否打断，不改变触发条件、权重、冷却或结算。</summary>
     public enum EventMessageTier
     {
@@ -265,6 +264,7 @@ namespace MyriadCreation.Simulation.Events
         }
     }
 
+    [Serializable]
     public sealed class EventOptionDefinition
     {
         public string optionId = string.Empty;
@@ -282,6 +282,8 @@ namespace MyriadCreation.Simulation.Events
         public TabletopAttribute targetAttribute;
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
+        /// <summary>D252：附加优势/劣势来源，JSON 用数字枚举 0/1/2（0 会被忽略）；与 rollMode 合并时互抵。</summary>
+        public List<int> additionalRollModes = new List<int>();
         /// <summary>D247：拼点对手优势/劣势。</summary>
         public TabletopRollMode targetRollMode = TabletopRollMode.Normal;
         public int winsNeeded = 2;
@@ -308,6 +310,9 @@ namespace MyriadCreation.Simulation.Events
                 difficulty = difficulty,
                 situationalModifier = situationalModifier,
                 rollMode = rollMode,
+                additionalRollModes = additionalRollModes != null
+                    ? additionalRollModes.FindAll(x => x >= 0 && x <= 2).ConvertAll(x => (TabletopRollMode)x)
+                    : new List<TabletopRollMode>(),
                 targetAttribute = targetAttribute,
                 targetSkillId = targetSkillId,
                 targetSituationalModifier = targetSituationalModifier,
@@ -419,6 +424,18 @@ namespace MyriadCreation.Simulation.Events
                 {
                     error = "event " + id + " option " + option.optionId + " winsNeeded must be >= 1";
                     return false;
+                }
+                if (option.additionalRollModes != null)
+                {
+                    for (int m = 0; m < option.additionalRollModes.Count; m++)
+                    {
+                        int modeValue = option.additionalRollModes[m];
+                        if (modeValue < 0 || modeValue > 2)
+                        {
+                            error = "event " + id + " option " + option.optionId + " has invalid additionalRollModes value " + modeValue;
+                            return false;
+                        }
+                    }
                 }
                 if (option.perTargetResolution && targetPolicy == EventTargetPolicy.None)
                 {

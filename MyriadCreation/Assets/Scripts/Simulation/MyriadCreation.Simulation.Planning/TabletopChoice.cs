@@ -124,6 +124,8 @@ namespace MyriadCreation.Simulation.Planning
         public TabletopDiceExpression? diceOverride;
         /// <summary>D247：行动方优势/劣势；Normal 时保留 diceOverride 自带模式。</summary>
         public TabletopRollMode rollMode = TabletopRollMode.Normal;
+        /// <summary>D251/D252：附加优势/劣势来源（如特质/状态），与 rollMode 一并交 TabletopRollModeRules 合并（不叠加、互抵）。</summary>
+        public List<TabletopRollMode> additionalRollModes = new List<TabletopRollMode>();
 
         public TabletopAttribute targetAttribute = TabletopAttribute.Overall;
         public string targetSkillId = string.Empty;
@@ -168,6 +170,8 @@ namespace MyriadCreation.Simulation.Planning
         public TabletopContestProbabilityResult contestProbabilities;
         public TabletopRollMode rollMode = TabletopRollMode.Normal;
         public TabletopRollMode targetRollMode = TabletopRollMode.Normal;
+        /// <summary>D252：行动方 rollMode 与 additionalRollModes 合并后的结论（含是否抵消与来源 id）。</summary>
+        public TabletopRollModeResolution rollModeResolution = new TabletopRollModeResolution();
         /// <summary>与 bands / 拼点胜败对应的结果分支预览；数值与结算共用 FindBranch 规则，不额外隐藏后果。</summary>
         public List<TabletopChoiceOutcomePreview> outcomePreviews = new List<TabletopChoiceOutcomePreview>();
     }
@@ -234,11 +238,13 @@ namespace MyriadCreation.Simulation.Planning
         {
             if (option == null) throw new ArgumentNullException(nameof(option));
             rules = rules ?? TabletopCheckRules.CreateDefault();
+            TabletopRollModeResolution actorMode = TabletopRollModeRules.Resolve(option.rollMode, option.additionalRollModes);
             var preview = new TabletopChoicePreview
             {
                 resolution = option.resolution,
                 difficulty = option.difficulty,
-                rollMode = option.rollMode,
+                rollMode = actorMode.mode,
+                rollModeResolution = actorMode,
                 targetRollMode = option.targetRollMode
             };
             if (option.resolution == TabletopChoiceResolution.Deterministic)
@@ -253,7 +259,16 @@ namespace MyriadCreation.Simulation.Planning
             float actorAttr = actor != null ? actor.GetAttribute(option.attribute) : 0f;
             float actorSkill = actor != null ? actor.GetSkill(option.skillId) : 0f;
             preview.actorProfile = CharacterCheckProfiles.BuildFromValues(actorAttr, actorSkill, rules,
-                option.situationalModifier, option.diceOverride, option.rollMode);
+                option.situationalModifier, option.diceOverride, preview.rollMode);
+            // D252：显式来源抵消为 Normal 时，必须清掉 diceOverride 自带的优/劣势，否则分布仍在用旧模式。
+            bool hasExplicitModeSources = option.rollMode != TabletopRollMode.Normal
+                || (option.additionalRollModes != null && option.additionalRollModes.Count > 0);
+            if (option.diceOverride.HasValue && hasExplicitModeSources
+                && preview.actorProfile.dice.rollMode != preview.rollMode)
+            {
+                preview.actorProfile.dice.rollMode = preview.rollMode;
+                preview.actorProfile.distribution = preview.actorProfile.dice.BuildDistribution();
+            }
             if (option.resolution == TabletopChoiceResolution.SingleCheck)
             {
                 preview.bands = TabletopCheckEngine.BuildBands(preview.actorProfile, option.difficulty, rules);
