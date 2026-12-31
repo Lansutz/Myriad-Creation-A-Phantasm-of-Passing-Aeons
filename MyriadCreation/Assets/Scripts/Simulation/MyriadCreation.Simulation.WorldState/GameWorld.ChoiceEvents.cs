@@ -747,8 +747,50 @@ namespace MyriadCreation.Simulation.WorldState
                         targetRealms, options, option.optionId);
                 }
                 ApplyDiplomaticActionOptionAvailability(pending, option, evaluation, targetCharacters, targetRealms);
+                ApplySituationOptionAvailability(pending, option, evaluation);
             }
             return evaluations;
+        }
+
+        /// <summary>D242：持续事态选项预检（启动须定义存在且未活跃；调整须事态活跃）。</summary>
+        private void ApplySituationOptionAvailability(PendingChoiceEvent pending, EventOptionDefinition option,
+            TabletopChoiceEvaluation evaluation)
+        {
+            if (pending == null || option == null || evaluation == null || !evaluation.isEnabled
+                || option.effects == null || option.effects.Count == 0) return;
+            for (int i = 0; i < option.effects.Count; i++)
+            {
+                EventEffectDefinition effect = option.effects[i];
+                if (effect == null) continue;
+                if (effect.kind != EventEffectKind.SituationStart && effect.kind != EventEffectKind.SituationAdjust) continue;
+                string situationId = (effect.detail ?? string.Empty).Trim();
+                if (situationId.Length == 0)
+                {
+                    evaluation.isEnabled = false;
+                    evaluation.disabledReason = "missing_situation_id";
+                    return;
+                }
+                if (!EventSituations.TryGetDefinition(situationId, out _))
+                {
+                    evaluation.isEnabled = false;
+                    evaluation.disabledReason = "unknown_situation";
+                    return;
+                }
+                SituationState state = EventSituations.GetState(situationId, pending.realmId);
+                bool active = state != null && state.isActive;
+                if (effect.kind == EventEffectKind.SituationStart && active)
+                {
+                    evaluation.isEnabled = false;
+                    evaluation.disabledReason = "situation_already_active";
+                    return;
+                }
+                if (effect.kind == EventEffectKind.SituationAdjust && !active)
+                {
+                    evaluation.isEnabled = false;
+                    evaluation.disabledReason = "situation_not_active";
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -1198,7 +1240,9 @@ namespace MyriadCreation.Simulation.WorldState
                 || kind == EventEffectKind.OrganizationTransferLeadership
                 || kind == EventEffectKind.OrganizationSeizeLeadership
                 || kind == EventEffectKind.OrganizationAppointRole
-                || kind == EventEffectKind.OrganizationSetVotingWeight;
+                || kind == EventEffectKind.OrganizationSetVotingWeight
+                || kind == EventEffectKind.SituationStart
+                || kind == EventEffectKind.SituationAdjust;
         }
 
         /// <summary>把事件效果 detail 中的同盟类型键解析为 AllianceType（空/未知回落防御同盟，映射规则见 AllianceTypeKeys）。</summary>
@@ -1317,6 +1361,20 @@ namespace MyriadCreation.Simulation.WorldState
                         {
                             _organizations.RemoveMember(sharedIds[i], outcome.realmId);
                         }
+                    }
+                    break;
+                case EventEffectKind.SituationStart:
+                    if (outcome.realmId >= 0)
+                    {
+                        string startId = (effect.detail ?? string.Empty).Trim();
+                        if (startId.Length > 0) EventSituations.Start(startId, outcome.realmId, absoluteDay);
+                    }
+                    break;
+                case EventEffectKind.SituationAdjust:
+                    if (outcome.realmId >= 0)
+                    {
+                        string adjustId = (effect.detail ?? string.Empty).Trim();
+                        if (adjustId.Length > 0) EventSituations.Adjust(adjustId, outcome.realmId, effect.amount);
                     }
                     break;
                 case EventEffectKind.OrganizationSetVotingWeight:

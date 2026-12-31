@@ -48,6 +48,7 @@
 | `D240_EVENT_SITUATION_DESIGN.md` | P3.6 / S15（D240） | 持续事态设计：进度钟、日漂移、阶段/解决/失败转变、`EventSituationDirector`；对应大宪章原则5/11 |
 | `RESEARCH_NOTES_SYSTEM_DESIGN.md` | 资料笔记（非权威） | 大宪章参考游戏、历史模拟真实性/可玩性、MDA/系统耦合、涌现叙事与可解释 AI 资料 |
 | `D241_SITUATION_WORLD_INTEGRATION.md` | P3.6 / S15（D241） | 持续事态目录/世界/存档接入：`SituationCatalog`、`Situations.json`、`TickEventSituations`、`EventSystemSaveData.situations` |
+| `D242_SITUATION_EVENT_EFFECTS.md` | P3.6 / S15（D242） | 持续事态事件效果：`SituationStart=25`、`SituationAdjust=26`、选项预检原因码、`court.faction_tension/compromise` |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

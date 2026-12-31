@@ -2206,4 +2206,12 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **A. 资料**：新增 `docs/plan-v3/RESEARCH_NOTES_SYSTEM_DESIGN.md`，汇总大宪章参考游戏（CK3/EU4/Stellaris/Victoria 3）、《Historical Emulation》(2025)、CHI 2022 真实性系统综述、MDA、Game System Building、Commutator Analysis (2026)、FDG 2025 story sifting、Keio 2025 Generative Storylet、IEEE CoG 2024 LLM 涌现叙事、Vox Deorum (2025-12)、Small is beautiful (2025)/RAND 战略模拟等，并落到 D240/D241 设计约束。
 - **B. 目录与内容**：新增 `SituationCatalog`（Base+Mods 覆盖、Validate、阶段 eventId 引用告警）；`ContentRegistry` 初始化；新增 `StreamingAssets/Base/Events/Situations.json` 2 条事态（`court.faction_dispute`、`diplomacy.border_standoff`），阶段复用现有事件 id。
 - **C. 世界/存档**：`GameWorld.EventSituations`；`EnsureChoiceEventDefinitions` 注册事态定义；`TickChoiceEvents` 先 `TickEventSituations` 再把 `Stage` 转变经 `ChoiceEvents.Schedule` 入延迟队列；`ResetChoiceEventRuntime` 清空；`EventSystemSaveData.situations` + `SaveSystem` Capture/Restore/Clear。
-- **D. 验证/文档**：`docs/plan-v3/D241_SITUATION_WORLD_INTEGRATION.md`；新增 `verifier/v69/SituationWorldCheck`（Debug/Release `SITUATION_WORLD_CHECK_OK assertions=40 wiring=7`）；v68 仍通过；v33–v69 回归通过；A2 正常；`verifier/runs/v69-runs.log`、`verifier/v69/ACCEPTANCE.md`。事件选项 `SituationStart/SituationAdjust`、Approach、编年史/筛选、UI、真实 Unity 验收未做（D242+ / D213）。
+- **D. 验证/文档**：`docs/plan-v3/D241_SITUATION_WORLD_INTEGRATION.md`；新增 `verifier/v69/SituationWorldCheck`（Debug/Release `SITUATION_WORLD_CHECK_OK assertions=42 wiring=7`）；v68 仍通过；v33–v69 回归通过；A2 正常；`verifier/runs/v69-runs.log`、`verifier/v69/ACCEPTANCE.md`。事件选项 `SituationStart/SituationAdjust`、Approach、编年史/筛选、UI、真实 Unity 验收未做（D242+ / D213）。
+
+## D242 持续事态事件效果、预检与示例内容（2026-12-31，核心验证通过／未验收）
+
+- **目标**：让事件选项能启动/调整持续事态，并沿用 D230/D234 的前置预检模式，避免不可执行选项被选择后静默失败。
+- **A. 效果与校验**：`EventEffectKind.SituationStart=25`、`SituationAdjust=26`，纳入 `IsRealmScopedChoiceEffect`；`EventDefinition.Validate` 要求两者 detail 非空且 `SituationAdjust.amount` 有限。
+- **B. 世界执行/预检**：`ApplySingleChoiceEventEffect` 按行动方政权调用 `EventSituations.Start/Adjust`；`EvaluatePendingChoiceEventOptions` 增 `ApplySituationOptionAvailability`，原因码 `missing_situation_id/unknown_situation/situation_already_active/situation_not_active`。
+- **C. 内容**：`Events.json` 增 `court.faction_tension`（启动 `court.faction_dispute`）与 `court.faction_compromise`（调停 -2 / 施压 +1 / 观望），共 26 事件。
+- **D. 测试/验证/文档**：EditMode 增 `SituationEffects_ValidateAndDriveProgress`；新增 `verifier/v70/SituationEffectsCheck`（Debug/Release `SITUATION_EFFECTS_CHECK_OK assertions=14 wiring=4`）；`docs/plan-v3/D242_SITUATION_EVENT_EFFECTS.md`；`DESIGN_CHARTER.md` 增 §0.6 统一工作标准；v33–v70 全过；A2 正常；`verifier/runs/v70-runs.log`、`verifier/v70/ACCEPTANCE.md`。Approach、编年史/故事筛选、UI、真实 Unity 验收未做（D243+ / D213）。

@@ -418,4 +418,6 @@
 
 - 2026-12-31 **持续事态设计与进度钟核心（D240）**：依大宪章原则5/11，新增 `EventSituation.cs`（`SituationDefinition/State/TransitionKind/EventSituationDirector`：进度钟、日漂移、阶段一次性触发、Resolved/Failed、快照），新增设计文档 `D240_EVENT_SITUATION_DESIGN.md` 与验证器 v68；Debug/Release `EVENT_SITUATION_CHECK_OK assertions=34 wiring=3`；v46–v67 仍通过；v33–v68 全过；A2 正常；EditMode 增 1 例。目录/世界接线/存档/Approach/UI 未做，D215 独立顺延。
 
-- 2026-12-31 **持续事态目录/世界/存档接入与资料笔记（D241）**：新增 `RESEARCH_NOTES_SYSTEM_DESIGN.md`（大宪章参考游戏、历史模拟研究、MDA/系统耦合、涌现叙事前沿）；`SituationCatalog` + `Situations.json` 2 条；`GameWorld.EventSituations` 每日 Tick、阶段事件入延迟队列；`EventSystemSaveData.situations` 存档往返；v69 Debug/Release `SITUATION_WORLD_CHECK_OK assertions=40 wiring=7`；v33–v69 全过、A2 正常。Approach/事件效果/UI/真实 Unity 未做，D215 顺延。
+- 2026-12-31 **持续事态目录/世界/存档接入与资料笔记（D241）**：新增 `RESEARCH_NOTES_SYSTEM_DESIGN.md`（大宪章参考游戏、历史模拟研究、MDA/系统耦合、涌现叙事前沿）；`SituationCatalog` + `Situations.json` 2 条；`GameWorld.EventSituations` 每日 Tick、阶段事件入延迟队列；`EventSystemSaveData.situations` 存档往返；v69 Debug/Release `SITUATION_WORLD_CHECK_OK assertions=42 wiring=7`；v33–v69 全过、A2 正常。Approach/事件效果/UI/真实 Unity 未做，D215 顺延。
+
+- 2026-12-31 **持续事态事件效果与预检（D242）**：`SituationStart=25`/`SituationAdjust=26`（detail 事态 id，校验非空/有限）；世界层按行动方调用 `EventSituations.Start/Adjust`，选项预检 `missing_situation_id/unknown_situation/situation_already_active/situation_not_active`；Events.json 增 `court.faction_tension` 与 `court.faction_compromise`（共 26 事件）；大宪章增 §0.6 统一资料/设计/验证工作标准；v70 Debug/Release `SITUATION_EFFECTS_CHECK_OK assertions=14 wiring=4`；v33–v70 全过、A2 正常；EditMode 增 1 例。Approach/编年史/UI/真实 Unity 未做，D215 顺延。

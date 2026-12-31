@@ -1062,4 +1062,57 @@ namespace MyriadCreation.Tests.EditMode
         Assert.IsNotNull(restored.GetState(def.id, 3));
     }
 
+
+    [Test]
+    public void SituationEffects_ValidateAndDriveProgress()
+    {
+        var startDef = new EventDefinition
+        {
+            id = "editmode.situation.start", weight = 1,
+            options = new List<EventOptionDefinition>
+            {
+                new EventOptionDefinition
+                {
+                    optionId = "start", deterministicResultCode = "ok",
+                    outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok" } },
+                    effects = new List<EventEffectDefinition>
+                    {
+                        new EventEffectDefinition { resultCode = "ok", kind = EventEffectKind.SituationStart, detail = "court.faction_dispute" }
+                    }
+                }
+            }
+        };
+        Assert.IsTrue(startDef.Validate(out string error), error);
+        var bad = new EventDefinition
+        {
+            id = "editmode.situation.bad", weight = 1,
+            options = new List<EventOptionDefinition>
+            {
+                new EventOptionDefinition
+                {
+                    optionId = "bad", deterministicResultCode = "ok",
+                    outcomes = new List<TabletopChoiceBranch> { new TabletopChoiceBranch { outcome = TabletopOutcome.Success, resultCode = "ok" } },
+                    effects = new List<EventEffectDefinition>
+                    {
+                        new EventEffectDefinition { resultCode = "ok", kind = EventEffectKind.SituationAdjust, detail = "" }
+                    }
+                }
+            }
+        };
+        Assert.IsFalse(bad.Validate(out _), "SituationAdjust 缺少 detail 应校验失败");
+
+        var director = new EventSituationDirector();
+        var situation = new SituationDefinition
+        {
+            id = "court.faction_dispute", minProgress = 0f, maxProgress = 8f, startProgress = 4f,
+            stages = new List<SituationStageDefinition> { new SituationStageDefinition { threshold = 6, eventId = "court.petition" } }
+        };
+        Assert.IsTrue(director.Register(situation, out _));
+        Assert.IsNotNull(director.Start("court.faction_dispute", 1, 10));
+        var transitions = director.Adjust("court.faction_dispute", 1, 2f);
+        Assert.AreEqual(1, transitions.Count);
+        Assert.AreEqual(SituationTransitionKind.Stage, transitions[0].kind);
+        Assert.AreEqual("court.petition", transitions[0].eventId);
+    }
+
 }

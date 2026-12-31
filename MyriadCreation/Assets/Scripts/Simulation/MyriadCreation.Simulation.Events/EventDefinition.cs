@@ -125,7 +125,11 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>行动方作为组织领导政权，为 TargetRealm 授予组织内角色；detail 格式为 "kindKey|roleKey"（无分隔符时整串作 roleKey 且不限组织类型；kindKey 为空表示不限）。</summary>
         OrganizationAppointRole = 23,
         /// <summary>行动方作为组织领导政权，设置 TargetRealm 的组织表决权重；detail 格式为 "kindKey|weight"（无分隔符时整串作 weight，kindKey 为空不限；weight 须为非负有限数）。</summary>
-        OrganizationSetVotingWeight = 24
+        OrganizationSetVotingWeight = 24,
+        /// <summary>在行动方政权启动持续事态；detail=事态定义 id（须存在于 SituationCatalog）。</summary>
+        SituationStart = 25,
+        /// <summary>调整行动方政权活跃持续事态的进度；detail=事态定义 id，amount=进度变化量（可为负）。</summary>
+        SituationAdjust = 26
     }
 
     public enum EventEffectSubject
@@ -328,6 +332,18 @@ namespace MyriadCreation.Simulation.Events
                         if (effect.kind == EventEffectKind.SetMemoryFlag && string.IsNullOrEmpty(effect.detail))
                         {
                             error = "event " + id + " option " + option.optionId + " SetMemoryFlag needs detail";
+                            return false;
+                        }
+                        if ((effect.kind == EventEffectKind.SituationStart || effect.kind == EventEffectKind.SituationAdjust)
+                            && string.IsNullOrWhiteSpace(effect.detail))
+                        {
+                            error = "event " + id + " option " + option.optionId + " " + effect.kind + " needs detail situationId";
+                            return false;
+                        }
+                        if (effect.kind == EventEffectKind.SituationAdjust
+                            && (float.IsNaN(effect.amount) || float.IsInfinity(effect.amount)))
+                        {
+                            error = "event " + id + " option " + option.optionId + " SituationAdjust amount must be finite";
                             return false;
                         }
                         if (effect.kind == EventEffectKind.ScheduleEvent)

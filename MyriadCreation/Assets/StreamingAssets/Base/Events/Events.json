@@ -4555,6 +4555,161 @@
           ]
         }
       ]
+    },
+    {
+      "id": "court.faction_tension",
+      "category": "court",
+      "title": "朝堂派系暗流",
+      "body": "近来的朝议中，几股派系在赋税与人事上相互掣肘。事情尚未爆发，但若无人理会，猜疑会继续发酵。",
+      "scope": 0,
+      "targetPolicy": 0,
+      "weight": 2,
+      "cooldownDays": 720,
+      "expiresInDays": 60,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 2,
+      "conditions": [],
+      "options": [
+        {
+          "optionId": "open_inquiry",
+          "label": "开廷议以正视分歧",
+          "description": "把派系争议摆到明面，启动持续事态追踪其走向。",
+          "tone": "measured",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "inquiry_opened",
+          "deterministicResultSummary": "开启派系争议事态",
+          "outcomes": [],
+          "effects": [
+            {
+              "resultCode": "inquiry_opened",
+              "kind": 25,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "court.faction_dispute"
+            },
+            {
+              "resultCode": "inquiry_opened",
+              "kind": 7,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "朝堂派系争议已开启"
+            }
+          ]
+        },
+        {
+          "optionId": "ignore_tension",
+          "label": "暂且搁置",
+          "description": "不主动处理，让争议自行冷却。",
+          "tone": "measured",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "ignored",
+          "deterministicResultSummary": "搁置朝堂派系争议",
+          "outcomes": [],
+          "effects": [
+            {
+              "resultCode": "ignored",
+              "kind": 10,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "faction_tension_ignored"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court.faction_compromise",
+      "category": "court",
+      "title": "派系争议的斡旋",
+      "body": "派系争议仍在延宕。你可以居中调停以缓和局势，或借势施压，也可以继续观望。",
+      "scope": 0,
+      "targetPolicy": 0,
+      "weight": 2,
+      "cooldownDays": 360,
+      "expiresInDays": 45,
+      "oncePerRealm": false,
+      "oncePerCharacter": false,
+      "priority": 2,
+      "conditions": [],
+      "options": [
+        {
+          "optionId": "broker_compromise",
+          "label": "居中调停",
+          "description": "推动各方让步，给争议降温。",
+          "tone": "measured",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "compromise",
+          "deterministicResultSummary": "调停派系争议",
+          "outcomes": [],
+          "effects": [
+            {
+              "resultCode": "compromise",
+              "kind": 26,
+              "subject": 0,
+              "amount": -2.0,
+              "detail": "court.faction_dispute"
+            },
+            {
+              "resultCode": "compromise",
+              "kind": 7,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "派系争议经调停暂缓"
+            }
+          ]
+        },
+        {
+          "optionId": "press_advantage",
+          "label": "借势施压",
+          "description": "利用争议打击对手，但也会让局势更紧张。",
+          "tone": "measured",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "pressed",
+          "deterministicResultSummary": "借派系争议施压",
+          "outcomes": [],
+          "effects": [
+            {
+              "resultCode": "pressed",
+              "kind": 26,
+              "subject": 0,
+              "amount": 1.0,
+              "detail": "court.faction_dispute"
+            },
+            {
+              "resultCode": "pressed",
+              "kind": 7,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "派系争议被进一步激化"
+            }
+          ]
+        },
+        {
+          "optionId": "take_no_action",
+          "label": "继续观望",
+          "description": "不介入派系争议。",
+          "tone": "measured",
+          "aiWeight": 1,
+          "resolution": 0,
+          "deterministicResultCode": "no_action",
+          "deterministicResultSummary": "继续观望",
+          "outcomes": [],
+          "effects": [
+            {
+              "resultCode": "no_action",
+              "kind": 10,
+              "subject": 0,
+              "amount": 0.0,
+              "detail": "faction_compromise_waited"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
