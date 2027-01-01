@@ -441,3 +441,5 @@
 - 2027-01-01 **多来源优势/劣势抵消（D251）**：新增 `TabletopRollModeRules`（按是否出现优/劣来源判定：同时出现即抵消为普通，不叠加，保留 `sourceId` 可审计）；`CharacterCheckProfiles.Build/BuildFromValues` 增可选 `additionalRollModes` 并统一合并。v79 Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过、A2 正常；EditMode 增 1 例。特质/关系/事件来源生成器未接，D215 顺延。详见 D251。
 
 - 2027-01-01 **选项层优劣势来源接线（D252）**：`TabletopChoiceOption.additionalRollModes`、`TabletopChoicePreview.rollModeResolution`、事件选项 `EventOptionDefinition.additionalRollModes`（JSON 数字 0/1/2，校验越界）；`BuildPreview` 统一合并并处理 diceOverride 残留模式（重建分布），预览=结算；修复 D249 `[Serializable]` 特性误挂枚举。v80 Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`；v33–v80 全过、A2 正常；EditMode 增 1 例。特质/关系来源生成器与目标侧未接，D215 顺延。详见 D252。
+
+- 2027-01-01 **角色状态优劣势来源（D253）**：新增 `CharacterConditionRollSourceInput/Policy` 与 `CharacterConditionRollSources`：低健康（≤30）给 Prowess/Command 劣势 `condition_low_health`，高压力（≥60）给 Social/Charm/Management/Conspiracy/Scholarship 劣势 `condition_high_stress`，综合属性不追加，阈值可配，`Resolve` 走 D251 合并。v81 Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过、A2 正常；EditMode 增 1 例。尚未自动接入事件评估，D215 顺延。详见 D253。

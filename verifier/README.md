@@ -94,3 +94,5 @@
 - 2027-01-01 v79：D251 验收——多来源优势/劣势抵消：空/单优/单劣/双优不叠加/优+劣抵消/两劣一优仍抵消/来源 id 与 null 忽略/显式模式参与/两个画像构建器接线；Debug/Release `ROLL_MODE_SOURCES_CHECK_OK assertions=14 wiring=2`；v33–v79 全过、A2 正常。
 
 - 2027-01-01 v80：D252 验收——选项层优劣势来源：显式优势+附加劣势抵消、纯优势不叠加、diceOverride 残留模式清理与分布重建、事件选项 List<int> 转换、越界校验拒绝、接线；Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`；v33–v80 全过、A2 正常。
+
+- 2027-01-01 v81：D253 验收——角色状态优劣势来源：健康 30/压力 60 边界、身体/心智两类互不串扰、综合属性不追加、空输入、合并结论、自定义阈值、固定来源 id、源码接线；Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过、A2 正常。

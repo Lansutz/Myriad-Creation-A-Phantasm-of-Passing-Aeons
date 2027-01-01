@@ -194,3 +194,8 @@
 - 沿用 §15 的 D&amp;D 优势/劣势规则证据：多来源不叠加、互抵；本批把 D251 的合并规则接入 `TabletopChoiceOption` 与 `EventOptionDefinition`，让事件选项可声明附加来源，预览与结算共用 `BuildPreview` 的同一份解析结论。
 - 设计取舍：`diceOverride` 自带的模式不再被当作“额外来源”参与抵消（保持 D247 兼容）；当显式来源合并为 Normal 时，覆盖并重建分布，避免残留模式造成“预览说普通、概率仍按优势算”。JSON 侧用 `List<int>` 0/1/2 规避 Unity JsonUtility 枚举列表差异，非法值在事件定义校验时拒绝。
 
+## 17. 角色状态来源（低健康/高压力）与优劣势（D253 落点）
+
+- D&amp;D 5e 力竭（Exhaustion）1 级即“属性检定劣势”，把“身体/精神消耗”转成检定劣势而非只减固定数值，是单向惩罚的成熟先例。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/appendix-a-conditions"]</RichMediaReference>
+- 对 Myriad 的取舍：不照搬“全体属性检定统一劣势”，按七维语义拆成两类——低健康（≤30）只影响身体性检定（Prowess/Command），高压力（≥60）只影响心智/社交性检定（Social/Charm/Management/Conspiracy/Scholarship）；Overall/Rule 等综合检定不自动追加，避免已平均后的双重惩罚。阈值显式可配置；本批只产出劣势来源，不自动给优势；来源 id 固定（`condition_low_health`/`condition_high_stress`），可被 D251 多来源合并与 UI 审计。
+

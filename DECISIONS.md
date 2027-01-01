@@ -2295,3 +2295,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopChoiceOption.additionalRollModes`；`TabletopChoicePreview.rollModeResolution` 与生效 `rollMode`；`BuildPreview` 合并并在 `diceOverride` 残留旧模式时覆盖重建分布；`EventOptionDefinition.additionalRollModes`（List<int>，校验 0..2）与 `ToChoiceOption` 复制。顺带修复 D249 `[Serializable]` 误挂枚举。
 - **C. 世界层**：事件选项经 `ToChoiceOption` 自动携带；JSON 尚无实际配置样本。
 - **D. 测试/验证/文档**：EditMode `ChoiceAdditionalRollModes_CancelExplicitAdvantageAndCopyFromEventOptions`；新增 `verifier/v80/ChoiceRollModeWiringCheck`（Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`）；`docs/plan-v3/D252_CHOICE_ROLL_MODE_SOURCES.md`；v33–v80 全过、A2 正常。D215 顺延。
+
+## D253 角色状态优劣势来源（2027-01-01，核心验证通过／未验收）
+
+- **目标**：产出第一类真实优/劣势来源（低健康/高压力），走通 D251/D252 管线。
+- **A. 资料**：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §17（D&amp;D 5e 力竭属性检定劣势；按 Myriad 七维拆分身体/心智，避免综合属性双重惩罚）。
+- **B. 核心**：`CharacterConditionRollSourceInput`、`CharacterConditionRollSourcePolicy`（阈值 30/60 可配置）、`CharacterConditionRollSources.BuildSources/Resolve`；来源 id `condition_low_health`/`condition_high_stress`；仅劣势、无语义外属性。
+- **C. 接线**：纯规则；世界层/事件评估尚未自动调用。
+- **D. 测试/验证/文档**：EditMode `ConditionRollSources_LowHealthHitsPhysicalAndHighStressHitsMentalOnly`；新增 `verifier/v81/ConditionRollSourcesCheck`（Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`）；`docs/plan-v3/D253_CONDITION_ROLL_SOURCES.md`；v33–v81 全过、A2 正常。D215 顺延。

@@ -1476,4 +1476,19 @@ namespace MyriadCreation.Tests.EditMode
         Assert.IsFalse(bad.Validate(out _));
     }
 
+    [Test]
+    public void ConditionRollSources_LowHealthHitsPhysicalAndHighStressHitsMentalOnly()
+    {
+        var wounded = new CharacterConditionRollSourceInput { health = 30f, stress = 10f };
+        var physical = CharacterConditionRollSources.BuildSources(TabletopAttribute.Prowess, wounded);
+        Assert.AreEqual(1, physical.Count);
+        Assert.AreEqual("condition_low_health", physical[0].sourceId);
+        Assert.AreEqual(TabletopRollMode.Disadvantage, physical[0].mode);
+        Assert.AreEqual(0, CharacterConditionRollSources.BuildSources(TabletopAttribute.Social, wounded).Count);
+        var stressed = new CharacterConditionRollSourceInput { health = 80f, stress = 60f };
+        Assert.AreEqual(1, CharacterConditionRollSources.BuildSources(TabletopAttribute.Social, stressed).Count);
+        Assert.AreEqual(0, CharacterConditionRollSources.BuildSources(TabletopAttribute.Prowess, stressed).Count);
+        Assert.AreEqual(TabletopRollMode.Disadvantage, CharacterConditionRollSources.Resolve(TabletopAttribute.Prowess, wounded).mode);
+    }
+
 }

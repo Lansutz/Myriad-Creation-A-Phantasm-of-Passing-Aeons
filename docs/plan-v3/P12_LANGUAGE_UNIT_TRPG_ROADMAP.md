@@ -324,6 +324,13 @@
 - 验证：v80 Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`；v33–v80 全过；A2 正常；EditMode 增 `ChoiceAdditionalRollModes_CancelExplicitAdvantageAndCopyFromEventOptions`。
 - 未做：特质/关系/状态来源生成器、目标侧附加来源、UI 抵消说明、真实 Unity 验收。
 
+## D253 角色状态优劣势来源（2027-01-01）
+
+- 资料：`RESEARCH_NOTES_SYSTEM_DESIGN.md` §17（D&amp;D 5e 力竭检定劣势；按七维拆身体/心智，拒绝全班起罚与综合属性双重惩罚）。
+- 核心：`CharacterConditionRollSourceInput/Policy`（阈值 30/60 可配）；`CharacterConditionRollSources.BuildSources/Resolve`：`condition_low_health`（Prowess/Command）、`condition_high_stress`（Social/Charm/Management/Conspiracy/Scholarship），Overall/Rule/Military 不自动追加，仅劣势。
+- 验证：v81 Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过；A2 正常；EditMode 增 `ConditionRollSources_LowHealthHitsPhysicalAndHighStressHitsMentalOnly`。
+- 未做：自动送入事件评估/世界层、特质/关系来源、优势来源、UI 展示、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。
