@@ -34,6 +34,19 @@ namespace MyriadCreation.Simulation.Planning
             return attribute == TabletopAttribute.Prowess || attribute == TabletopAttribute.Command;
         }
 
+        /// <summary>D254：细化后的 12 项基本能力——Physique 组受低健康影响。</summary>
+        public bool IsPhysicalBasicAbility(TabletopBasicAbility ability)
+        {
+            return TabletopBasicAbilityRules.GetGroup(ability) == TabletopAbilityGroup.Physique;
+        }
+
+        /// <summary>D254：Mind 与 Diplomacy 组受高压力影响；Perception 组不自动追加。</summary>
+        public bool IsStrainedBasicAbility(TabletopBasicAbility ability)
+        {
+            TabletopAbilityGroup group = TabletopBasicAbilityRules.GetGroup(ability);
+            return group == TabletopAbilityGroup.Mind || group == TabletopAbilityGroup.Diplomacy;
+        }
+
         public bool IsStrainedAttribute(TabletopAttribute attribute)
         {
             return attribute == TabletopAttribute.Social || attribute == TabletopAttribute.Charm
@@ -59,6 +72,30 @@ namespace MyriadCreation.Simulation.Planning
                 sources.Add(new TabletopRollModeSource { sourceId = "condition_high_stress", mode = TabletopRollMode.Disadvantage });
             }
             return sources;
+        }
+
+        /// <summary>D254：细化基本能力版本——低健康影响 Physique 组（力量/协调/耐力），高压力影响 Mind+Diplomacy 组（记忆/逻辑/灵感、辩才/洞察/魅力）。</summary>
+        public static List<TabletopRollModeSource> BuildSources(TabletopBasicAbility ability, CharacterConditionRollSourceInput input,
+            CharacterConditionRollSourcePolicy policy = null)
+        {
+            var sources = new List<TabletopRollModeSource>();
+            if (input == null) return sources;
+            policy = policy ?? CharacterConditionRollSourcePolicy.CreateDefault();
+            if (policy.IsPhysicalBasicAbility(ability) && input.health <= policy.lowHealthThreshold)
+            {
+                sources.Add(new TabletopRollModeSource { sourceId = "condition_low_health", mode = TabletopRollMode.Disadvantage });
+            }
+            if (policy.IsStrainedBasicAbility(ability) && input.stress >= policy.highStressThreshold)
+            {
+                sources.Add(new TabletopRollModeSource { sourceId = "condition_high_stress", mode = TabletopRollMode.Disadvantage });
+            }
+            return sources;
+        }
+
+        public static TabletopRollModeResolution Resolve(TabletopBasicAbility ability, CharacterConditionRollSourceInput input,
+            CharacterConditionRollSourcePolicy policy = null)
+        {
+            return TabletopRollModeRules.Resolve(BuildSources(ability, input, policy));
         }
 
         /// <summary>直接返回合并结论：同一次检定可同时有“低健康+高压力”多条劣势，经 D251 规则仍只算一条劣势。</summary>

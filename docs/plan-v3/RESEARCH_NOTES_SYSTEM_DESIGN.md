@@ -197,5 +197,11 @@
 ## 17. 角色状态来源（低健康/高压力）与优劣势（D253 落点）
 
 - D&amp;D 5e 力竭（Exhaustion）1 级即“属性检定劣势”，把“身体/精神消耗”转成检定劣势而非只减固定数值，是单向惩罚的成熟先例。<RichMediaReference>["https://www.dndbeyond.com/sources/basic-rules/appendix-a-conditions"]</RichMediaReference>
-- 对 Myriad 的取舍：不照搬“全体属性检定统一劣势”，按七维语义拆成两类——低健康（≤30）只影响身体性检定（Prowess/Command），高压力（≥60）只影响心智/社交性检定（Social/Charm/Management/Conspiracy/Scholarship）；Overall/Rule 等综合检定不自动追加，避免已平均后的双重惩罚。阈值显式可配置；本批只产出劣势来源，不自动给优势；来源 id 固定（`condition_low_health`/`condition_high_stress`），可被 D251 多来源合并与 UI 审计。
+- （D254 校准：该处“七维”为旧 `TabletopAttribute` 枚举称谓，最新属性体系为 12 项基本能力四组，见 §18；基本能力重载已按四组映射。）
+- 对 Myriad 的取舍：不照搬“全体属性检定统一劣势”，按旧枚举语义拆成两类——低健康（≤30）只影响身体性检定（Prowess/Command），高压力（≥60）只影响心智/社交性检定（Social/Charm/Management/Conspiracy/Scholarship）；Overall/Rule 等综合检定不自动追加，避免已平均后的双重惩罚。阈值显式可配置；本批只产出劣势来源，不自动给优势；来源 id 固定（`condition_low_health`/`condition_high_stress`），可被 D251 多来源合并与 UI 审计。
+
+## 18. 属性体系校准：12 项基本能力为最新检定属性层（D254）
+
+- 现状盘点：M3 已将角色属性细化为 `BasicAbilities` 的 12 项基本能力（力量/协调/耐力/记忆/逻辑/灵感/辩才/洞察/魅力/观察/直觉/反应），四组合成值 Physique/Mind/Diplomacy/Perception；6 项专长（Prowess/Military/Management/Social/Conspiracy/Scholarship）由 `SpecialtyDerivation` 按 `100×√(basicNorm×trainingNorm)` 派生。D253 文档里“七维”的表述沿用旧 `TabletopAttribute` 枚举，已滞后。
+- 对 Myriad 的取舍：不重排旧 `TabletopAttribute`（0..9 数值已被 Events.json 与既有规划引用，重排会破坏存档/内容兼容）；新增 `TabletopBasicAbility`（12 项，顺序同 BasicAbilities）与 `TabletopAbilityGroup`（四组），作为 TRPG 属性检定的最新主属性层；专长派生值作为 0–100 技能值经 `rules.SkillModifier` 并入，与“基本能力×训练”的现有人才成长公式一致，不另开数值。状态来源同步细化：低健康影响 Physique 组，高压力影响 Mind+Diplomacy 组，Perception 组不自动追加。
 

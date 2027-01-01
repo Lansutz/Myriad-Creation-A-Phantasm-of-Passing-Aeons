@@ -2303,3 +2303,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`CharacterConditionRollSourceInput`、`CharacterConditionRollSourcePolicy`（阈值 30/60 可配置）、`CharacterConditionRollSources.BuildSources/Resolve`；来源 id `condition_low_health`/`condition_high_stress`；仅劣势、无语义外属性。
 - **C. 接线**：纯规则；世界层/事件评估尚未自动调用。
 - **D. 测试/验证/文档**：EditMode `ConditionRollSources_LowHealthHitsPhysicalAndHighStressHitsMentalOnly`；新增 `verifier/v81/ConditionRollSourcesCheck`（Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`）；`docs/plan-v3/D253_CONDITION_ROLL_SOURCES.md`；v33–v81 全过、A2 正常。D215 顺延。
+
+## D254 属性层校准：12 项基本能力检定（2027-01-01，核心验证通过／未验收）
+
+- **目标**：纠正“七维属性”的滞后表述，将 TRPG 检定对齐 M3 细化后的 12 项基本能力 + 四组合成 + 6 项专长派生。
+- **A. 资料/盘点**：核查 `BasicAbilities`、`SpecialtyDerivation`、`SpecialtyType` 与 Events.json 数值引用；研究笔记 §18。
+- **B. 核心**：`TabletopBasicAbility`（12）、`TabletopAbilityGroup`（4）、`TabletopBasicAbilityRules`、`BasicAbilityCheckProfiles.Build`（基本能力修正 + 可选专长技能值 + D251 优劣势合并）；`CharacterConditionRollSources` 基本能力重载（Physique 受低健康、Mind+Diplomacy 受高压力）。
+- **C. 兼容**：旧 `TabletopAttribute` 0..9 不重排；Events.json 仍未迁移。
+- **D. 测试/验证/文档**：EditMode `BasicAbilityCheckProfiles_UseRefinedTwelveAbilitiesAndGroupConditionSources`；新增 `verifier/v82/BasicAbilityLayerCheck`（Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`）；`docs/plan-v3/D254_BASIC_ABILITY_CHECK_LAYER.md`；v33–v82 全过、A2 正常。D215 顺延。

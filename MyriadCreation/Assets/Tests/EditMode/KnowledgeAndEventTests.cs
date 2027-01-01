@@ -1491,4 +1491,30 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual(TabletopRollMode.Disadvantage, CharacterConditionRollSources.Resolve(TabletopAttribute.Prowess, wounded).mode);
     }
 
+    [Test]
+    public void BasicAbilityCheckProfiles_UseRefinedTwelveAbilitiesAndGroupConditionSources()
+    {
+        var abilities = new BasicAbilities
+        {
+            strength = 80f, coordination = 60f, endurance = 40f,
+            memory = 70f, logic = 50f, inspiration = 30f,
+            eloquence = 90f, insight = 50f, charisma = 70f,
+            observation = 20f, intuition = 40f, reaction = 60f
+        };
+        Assert.AreEqual(80f, TabletopBasicAbilityRules.GetValue(abilities, TabletopBasicAbility.Strength));
+        Assert.AreEqual(TabletopAbilityGroup.Perception, TabletopBasicAbilityRules.GetGroup(TabletopBasicAbility.Reaction));
+        Assert.AreEqual(60f, TabletopBasicAbilityRules.GetGroupValue(abilities, TabletopAbilityGroup.Physique), 1e-4f);
+        Assert.AreEqual(70f, TabletopBasicAbilityRules.GetGroupValue(abilities, TabletopAbilityGroup.Diplomacy), 1e-4f);
+        TabletopCheckProfile profile = BasicAbilityCheckProfiles.Build(abilities, TabletopBasicAbility.Strength, TabletopCheckRules.CreateDefault(), 2);
+        Assert.AreEqual(80f, profile.attributeValue);
+        Assert.AreEqual(3, profile.attributeModifier);
+        Assert.AreEqual(5, profile.modifier);
+        var wounded = new CharacterConditionRollSourceInput { health = 20f, stress = 10f };
+        Assert.AreEqual(1, CharacterConditionRollSources.BuildSources(TabletopBasicAbility.Endurance, wounded).Count);
+        Assert.AreEqual(0, CharacterConditionRollSources.BuildSources(TabletopBasicAbility.Insight, wounded).Count);
+        var stressed = new CharacterConditionRollSourceInput { health = 90f, stress = 70f };
+        Assert.AreEqual(1, CharacterConditionRollSources.BuildSources(TabletopBasicAbility.Logic, stressed).Count);
+        Assert.AreEqual(0, CharacterConditionRollSources.BuildSources(TabletopBasicAbility.Observation, stressed).Count);
+    }
+
 }

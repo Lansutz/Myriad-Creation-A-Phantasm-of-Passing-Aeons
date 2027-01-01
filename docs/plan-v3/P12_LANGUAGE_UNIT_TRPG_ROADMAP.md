@@ -331,6 +331,14 @@
 - 验证：v81 Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过；A2 正常；EditMode 增 `ConditionRollSources_LowHealthHitsPhysicalAndHighStressHitsMentalOnly`。
 - 未做：自动送入事件评估/世界层、特质/关系来源、优势来源、UI 展示、真实 Unity 验收。
 
+## D254 属性层校准：12 项基本能力（2027-01-01）
+
+- 盘点：`BasicAbilities` 12 项基本能力 + 四组合成；`SpecialtyDerivation` 6 项专长派生；旧 `TabletopAttribute` 被 JSON 数字引用不可重排。
+- 核心：`TabletopBasicAbility`（12）/`TabletopAbilityGroup`（4）/`TabletopBasicAbilityRules.GetValue/GetGroup/GetGroupValue`；`BasicAbilityCheckProfiles.Build`（基本能力修正 + 可选专长技能值 + D251 优劣势合并 + diceOverride 清理）。
+- 状态来源重载：`CharacterConditionRollSources.BuildSources/Resolve(TabletopBasicAbility, ...)`，低健康→Physique 组，高压力→Mind+Diplomacy 组，Perception 不追加。
+- 验证：v82 Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`；v33–v82 全过；A2 正常；EditMode 增 `BasicAbilityCheckProfiles_UseRefinedTwelveAbilitiesAndGroupConditionSources`。
+- 未做：事件/规划 JSON 迁移到基本能力字段、TabletopCheck 旧注释修正、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

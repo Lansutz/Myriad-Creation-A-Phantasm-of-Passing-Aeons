@@ -96,3 +96,5 @@
 - 2027-01-01 v80：D252 验收——选项层优劣势来源：显式优势+附加劣势抵消、纯优势不叠加、diceOverride 残留模式清理与分布重建、事件选项 List<int> 转换、越界校验拒绝、接线；Debug/Release `CHOICE_ROLL_MODE_WIRING_CHECK_OK assertions=11 wiring=2`；v33–v80 全过、A2 正常。
 
 - 2027-01-01 v81：D253 验收——角色状态优劣势来源：健康 30/压力 60 边界、身体/心智两类互不串扰、综合属性不追加、空输入、合并结论、自定义阈值、固定来源 id、源码接线；Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过、A2 正常。
+
+- 2027-01-01 v82：D254 验收——属性层校准为 12 项基本能力：取值/四组映射/合成值、修正与专长派生技能修正、优劣势抵消与 diceOverride 清理、基本能力状态来源分组（低健康 Physique、高压力 Mind+Diplomacy、Perception 不追加）、源码接线；Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`；v33–v82 全过、A2 正常。

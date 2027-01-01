@@ -60,6 +60,7 @@
 | `D251_ROLL_MODE_SOURCES.md` | P3.6 / S15（D251） | 多来源优势/劣势抵消：`TabletopRollModeRules.Resolve`（不叠加、互抵、来源 id）与画像构建器接入 |
 | `D252_CHOICE_ROLL_MODE_SOURCES.md` | P3.6 / S15（D252） | 选项层优劣势来源接线：`additionalRollModes`、`rollModeResolution`、diceOverride 残留清理、事件选项 JSON 校验 |
 | `D253_CONDITION_ROLL_SOURCES.md` | P3.6 / S15（D253） | 角色状态优劣势来源：低健康→身体性检定劣势、高压力→心智/社交检定劣势，阈值可配并走多来源合并 |
+| `D254_BASIC_ABILITY_CHECK_LAYER.md` | P3.6 / S15（D254） | 属性层校准：12 项基本能力+四组+专长派生检定画像，状态来源基本能力重载 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |
