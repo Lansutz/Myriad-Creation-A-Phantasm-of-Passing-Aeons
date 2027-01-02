@@ -27,3 +27,8 @@
 - 无 UI/本地化/事件军队目标接线；`Recommend*`/`Describe` 仅纯逻辑就绪，未接入 AIController（无军队行动循环）或界面。
 - 未改维护费/征兵/补员/组织恢复/海战/海军；未做战斗荣誉获取；数值（120/80/30 成本、40/30 门槛、地形覆盖数值）为初版平衡值。
 - 团/营级编制不引入（用户明确要求保持人口块）；v89 为适配 D262 术语/数据已重写断言（235 断言），其历史 `verifier/v89/ACCEPTANCE.md` 记录 D261 初版验收，D262 迁移见本文件与 D262 设计文档。
+
+## D263 迁移说明（2027-01-02）
+
+- D263 删除 `TerrainTacticType`，地形改为 `GameEnums.TerrainCategory` 9 类（新增 Hill/Cold/Coast，移除 Fortress/Amphibious），新增 `ArmyModifierContext { Field, Fortified }`；`ArmyModifiers.json` 由 23 条扩为 27 条：原 `fortress_specialist/fortress_adaptation` 改为 `siege_specialist/siege_adaptation`（terrain=-1、context=Fortified），删 `amphibious_*`，新增 `hill_*/cold_*/coast_*` 6 条。
+- `verifier/v90/Program.cs` 已适配 27 条/context/9 地形/2 攻坚情境与地形-情境互斥断言，现输出 `ARMY_DOCTRINE_CHECK_OK assertions=815`（Debug/Release）；v89 同步迁移为 `ARMY_MODIFIER_CHECK_OK assertions=263`；v91 覆盖 D263 完整断言（`TERRAIN_DYNAMICS_CHECK_OK assertions=2490`）。上文为 D262 交付时记录，保留作历史。

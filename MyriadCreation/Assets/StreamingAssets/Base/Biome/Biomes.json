@@ -10,7 +10,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 1,
@@ -22,7 +23,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 2,
@@ -34,7 +36,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 3,
@@ -46,7 +49,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 4,
@@ -58,7 +62,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 5,
@@ -70,7 +75,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 6,
@@ -82,7 +88,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 7,
@@ -94,7 +101,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 8,
@@ -106,7 +114,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 9,
@@ -118,7 +127,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 10,
@@ -130,7 +140,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 11,
@@ -142,7 +153,8 @@
       "category": "A",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 12,
@@ -154,7 +166,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 13,
@@ -166,7 +179,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 14,
@@ -178,7 +192,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 2
     },
     {
       "biomeId": 15,
@@ -190,7 +205,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 16,
@@ -202,7 +218,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 2
     },
     {
       "biomeId": 17,
@@ -214,7 +231,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 18,
@@ -226,7 +244,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 19,
@@ -238,7 +257,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 2
     },
     {
       "biomeId": 20,
@@ -250,7 +270,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 2
     },
     {
       "biomeId": 21,
@@ -262,7 +283,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 22,
@@ -274,7 +296,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 23,
@@ -286,7 +309,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 24,
@@ -298,7 +322,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 25,
@@ -310,7 +335,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 26,
@@ -322,7 +348,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 27,
@@ -334,7 +361,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 28,
@@ -346,7 +374,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 29,
@@ -358,7 +387,8 @@
       "category": "B",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 30,
@@ -370,7 +400,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 31,
@@ -382,7 +413,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 32,
@@ -394,7 +426,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 33,
@@ -406,7 +439,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 34,
@@ -418,7 +452,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 35,
@@ -430,7 +465,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 36,
@@ -442,7 +478,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 37,
@@ -454,7 +491,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 38,
@@ -466,7 +504,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 39,
@@ -478,7 +517,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 40,
@@ -490,7 +530,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 41,
@@ -502,7 +543,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 42,
@@ -514,7 +556,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 43,
@@ -526,7 +569,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 44,
@@ -538,7 +582,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 45,
@@ -550,7 +595,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 46,
@@ -562,7 +608,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 47,
@@ -574,7 +621,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 48,
@@ -586,7 +634,8 @@
       "category": "C",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 49,
@@ -598,7 +647,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 50,
@@ -610,7 +660,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 51,
@@ -622,7 +673,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 52,
@@ -634,7 +686,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 53,
@@ -646,7 +699,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 54,
@@ -658,7 +712,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 55,
@@ -670,7 +725,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 56,
@@ -682,7 +738,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 57,
@@ -694,7 +751,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 58,
@@ -706,7 +764,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 59,
@@ -718,7 +777,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 60,
@@ -730,7 +790,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 61,
@@ -742,7 +803,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 62,
@@ -754,7 +816,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 63,
@@ -766,7 +829,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 64,
@@ -778,7 +842,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 65,
@@ -790,7 +855,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 66,
@@ -802,7 +868,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 67,
@@ -814,7 +881,8 @@
       "category": "D",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 68,
@@ -826,7 +894,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 69,
@@ -838,7 +907,8 @@
       "category": "D",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 70,
@@ -850,7 +920,8 @@
       "category": "D",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 71,
@@ -862,7 +933,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 72,
@@ -874,7 +946,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 73,
@@ -886,7 +959,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 74,
@@ -898,7 +972,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 1
     },
     {
       "biomeId": 75,
@@ -910,7 +985,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 76,
@@ -922,7 +998,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 77,
@@ -934,7 +1011,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 78,
@@ -946,7 +1024,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 79,
@@ -958,7 +1037,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 4
     },
     {
       "biomeId": 80,
@@ -970,7 +1050,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 81,
@@ -982,7 +1063,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 5
     },
     {
       "biomeId": 82,
@@ -994,7 +1076,8 @@
       "category": "C",
       "isOcean": true,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 8
     },
     {
       "biomeId": 83,
@@ -1006,7 +1089,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 84,
@@ -1018,7 +1102,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 2
     },
     {
       "biomeId": 85,
@@ -1030,7 +1115,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 7
     },
     {
       "biomeId": 86,
@@ -1042,7 +1128,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 6
     },
     {
       "biomeId": 87,
@@ -1054,7 +1141,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 88,
@@ -1066,7 +1154,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 89,
@@ -1078,7 +1167,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 90,
@@ -1090,7 +1180,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     },
     {
       "biomeId": 91,
@@ -1102,7 +1193,8 @@
       "category": "C",
       "isOcean": false,
       "icon": "",
-      "iconDensity": 0
+      "iconDensity": 0,
+      "terrainCategory": 0
     }
   ]
 }

@@ -90,7 +90,8 @@ public static class BarrierSystem
 		};
 		if (tile.isRiver && tile.roadLevel == GameEnums.RoadLevel.None)
 		{
-			num *= 1.5f;
+			// D263：封冻河流不再按常规渡河惩罚，改为冰面/浅滩 1.15 倍。
+			num *= tile.waterFrozen ? 1.15f : 1.5f;
 		}
 		if (tile.isCoast && tile.elevation01 < 0.3f)
 		{

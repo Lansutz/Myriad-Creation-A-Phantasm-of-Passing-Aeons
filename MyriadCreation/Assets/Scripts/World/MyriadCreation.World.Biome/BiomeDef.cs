@@ -23,6 +23,9 @@ public class BiomeDef
 
 	public bool isOcean;
 
+	/// <summary>D263：地形类别 int（GameEnums.TerrainCategory，0..8；-1=使用代码兜底映射）。Mod 可在 Biomes.json 覆盖。</summary>
+	public int terrainCategory = -1;
+
 	public string icon = "";
 
 	public int iconDensity;

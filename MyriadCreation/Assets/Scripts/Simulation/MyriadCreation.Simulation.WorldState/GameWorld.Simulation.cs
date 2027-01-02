@@ -891,8 +891,39 @@ public partial class GameWorld : MonoBehaviour
 			if (MyriadCreation.World.Hydrology.RiverAvulsion.TryAnnualAvulsion(tiles, mapWidth, mapHeight, randomSeed, currentYear, out int oldTile, out int newTile))
 			{
 				RiverAvulsionCount++;
+				// D263：改道改变水文与下垫面，相关地块气候/封冻状态标脏并重新初始化季节冰情。
+				if (oldTile >= 0 && oldTile < tiles.Length)
+				{
+					tiles[oldTile].seasonalStateInitialized = false;
+					tiles[oldTile].iceCover01 = 0f;
+					tiles[oldTile].snowCover01 = 0f;
+					tiles[oldTile].waterFrozen = false;
+					_worldMapSimulation?.MarkClimateDirty(oldTile);
+				}
+				if (newTile >= 0 && newTile < tiles.Length)
+				{
+					tiles[newTile].seasonalStateInitialized = false;
+					tiles[newTile].iceCover01 = 0f;
+					tiles[newTile].snowCover01 = 0f;
+					tiles[newTile].waterFrozen = false;
+					_worldMapSimulation?.MarkClimateDirty(newTile);
+				}
 				GetChronicle()?.Add("river_avulsion", $"河流改道：地块 {oldTile} 断流，新河道出现在 {newTile}", true);
 			}
+		});
+		// 地质变迁：百年尺度陆地高程演化（板块边界抬升 + 坡度/降水侵蚀 + 河流沉积）；改高程后把脏块交给气候系统重算。
+		_simulationScheduler.Register("geology.epoch.century", SimulationCadence.LongTerm, 10, delegate
+		{
+			if (tiles == null || currentYear <= 0 || currentYear % GeologicalChangeRules.EpochYears != 0) return;
+			List<int> changed = new List<int>();
+			int changedCount = GeologicalDynamics.ApplyEpoch(tiles, GeologicalChangeRules.EpochYears, changed);
+			if (changedCount <= 0) return;
+			for (int gi = 0; gi < changed.Count; gi++)
+			{
+				_worldMapSimulation?.MarkClimateDirty(changed[gi]);
+			}
+			GeologyEpochCount++;
+			GetChronicle()?.Add("geology_epoch", $"地质变迁：{changedCount} 块陆地高程演化（第 {currentYear / GeologicalChangeRules.EpochYears} 百年纪元）", true);
 		});
 		_simulationScheduler.Register("laws.pending.daily", SimulationCadence.Daily, 26, delegate
 		{

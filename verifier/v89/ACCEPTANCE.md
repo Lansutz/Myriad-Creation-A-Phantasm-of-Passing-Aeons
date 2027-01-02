@@ -29,3 +29,7 @@
 ## D262 迁移说明（2027-01-02）
 
 - D262 将术语统一为“军务修正 / 常设教范（Doctrine）/ 临时军况（Condition）”，`Army.traitIds`→`doctrineIds`、`Army.temporaryModifiers`→`conditions`，`ArmyModifiers.json` 扩为 23 条（8 地形专精 + 8 地形适应 + 4 通用教范 + 3 通用军况）；`verifier/v89/Program.cs` 同步重写为适配后的 D261 基线回归，输出 `ARMY_MODIFIER_CHECK_OK assertions=235`（Debug/Release）。D262 的完整断言见 `verifier/v90/ACCEPTANCE.md` 与 `docs/plan-v3/D262_ARMY_MODIFIER_SYSTEM.md`；上文为 D261 初版记录，保留作历史。
+
+## D263 迁移说明（2027-01-02）
+
+- D263 引入 `TerrainCategory` 9 类与 `ArmyModifierContext`，`ArmyModifiers.json` 27 条、删除旧的 Fortress/Amphibious 地形与 `TerrainTacticType`；`verifier/v89/Program.cs` 已同步迁移为 `ARMY_MODIFIER_CHECK_OK assertions=263`（Debug/Release）。D263 完整验收见 `verifier/v91/ACCEPTANCE.md` 与 `docs/plan-v3/D263_TERRAIN_CATEGORY_BIOME_MAPPING_CRYO_GEOLOGY.md`。

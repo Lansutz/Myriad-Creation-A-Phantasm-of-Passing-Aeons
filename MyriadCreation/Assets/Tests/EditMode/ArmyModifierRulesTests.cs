@@ -58,9 +58,9 @@ namespace MyriadCreation.Tests.EditMode
         [Test]
         public void EveryTerrainHasLongAndShortPair_WithExpectedShape()
         {
-            GameEnums.TerrainTacticType[] terrains = (GameEnums.TerrainTacticType[])Enum.GetValues(typeof(GameEnums.TerrainTacticType));
-            Assert.AreEqual(8, terrains.Length);
-            foreach (GameEnums.TerrainTacticType terrain in terrains)
+            GameEnums.TerrainCategory[] terrains = (GameEnums.TerrainCategory[])Enum.GetValues(typeof(GameEnums.TerrainCategory));
+            Assert.AreEqual(9, terrains.Length);
+            foreach (GameEnums.TerrainCategory terrain in terrains)
             {
                 string specId = ArmyModifierRules.GetTerrainSpecializationId(terrain);
                 string adaptId = ArmyModifierRules.GetTerrainAdaptationId(terrain);
@@ -73,7 +73,7 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.Less(c, 0f, "专精在偏好地形应更省补给: " + specId);
                 adapt.Resolve(terrain, out float ap, out _, out _);
                 Assert.Greater(ap, 0f, "地形适应在偏好地形战力应为正: " + adaptId);
-                GameEnums.TerrainTacticType other = terrains[((int)terrain + 1) % terrains.Length];
+                GameEnums.TerrainCategory other = terrains[((int)terrain + 1) % terrains.Length];
                 spec.Resolve(other, out float op, out _, out _);
                 Assert.Less(op, 0f, "地形专精离开偏好地形应付出代价: " + specId);
                 adapt.Resolve(other, out float oap, out float oas, out float oac);
@@ -108,6 +108,43 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual("该军况不可主动采购", reason);
             Assert.IsFalse(army.TryAcquireCondition(realm, "desert_adaptation", 0, out reason));
             Assert.AreEqual("地形适应槽已满", reason);
+        }
+
+        [Test]
+        public void SiegeModifiers_AreFortifiedContextOnly_NotTerrain()
+        {
+            // 设防情境：攻坚专精只占一个攻坚槽，并占用 3 个教范槽之一；与地形专精分槽。
+            Assert.AreEqual("siege_specialist", ArmyModifierRules.GetFortificationSpecializationId());
+            Assert.IsTrue(ArmyModifierCatalog.TryGet("siege_specialist", out ArmyModifierDef siege));
+            Assert.IsFalse(siege.IsTerrainSpecific, "攻坚专精不是地形");
+            Assert.IsTrue(siege.IsFortificationSpecialization);
+            Assert.IsFalse(siege.IsTerrainSpecialization);
+
+            var army = new Army();
+            Assert.IsTrue(army.AddDoctrine("hill_specialist", out string reason), reason);
+            Assert.IsTrue(army.AddDoctrine("siege_specialist", out reason), reason);
+            Assert.IsTrue(army.AddDoctrine("combined_arms_doctrine", out reason), reason);
+            Assert.IsFalse(army.AddDoctrine("logistics_doctrine", out reason));
+            Assert.AreEqual("教范槽已满", reason);
+
+            // 野外：攻坚不生效、也不扣属性；地形专精照常按地形解析。
+            float fieldMultiplier = ArmyModifierRules.GetPowerMultiplier(army.doctrineIds, army.conditions, GameEnums.TerrainCategory.Hill, GameEnums.ArmyModifierContext.Field);
+            Assert.AreEqual(1.22f + 0.05f, fieldMultiplier, 0.0001f, "丘陵专精+协同战法，攻坚在野外零效果");
+            float siegeField = ArmyModifierRules.GetPowerMultiplier(army.doctrineIds, army.conditions, GameEnums.TerrainCategory.Hill, GameEnums.ArmyModifierContext.Field)
+                - ArmyModifierRules.GetPowerMultiplier(new List<string> { "hill_specialist", "combined_arms_doctrine" }, army.conditions, GameEnums.TerrainCategory.Hill, GameEnums.ArmyModifierContext.Field);
+            Assert.AreEqual(0f, siegeField, 0.0001f, "攻坚专精在野战情境贡献为 0");
+
+            // 设防：在非偏好地形（N/A 用 Hill 对比：设防情境下攻坚 +30%，但地形专精基础偏差仍在）。
+            float fortMultiplier = ArmyModifierRules.GetPowerMultiplier(army.doctrineIds, army.conditions, GameEnums.TerrainCategory.Plain, GameEnums.ArmyModifierContext.Fortified);
+            Assert.AreEqual(1f - 0.08f + 0.30f + 0.05f, fortMultiplier, 0.0001f, "平原设防：丘陵专精离场偏差-8% + 攻坚+30% + 协同+5%");
+
+            // 攻坚准备不占地形适应槽。
+            Assert.IsTrue(army.ApplyCondition("mountain_adaptation", 0, out reason), reason);
+            Assert.IsTrue(army.ApplyCondition("siege_adaptation", 0, out reason), reason);
+            Assert.AreEqual(2, army.conditions.Count);
+            // 平原设防情境：丘陵专精 -8% + 攻坚 +30% + 协同 +5% + 攻坚准备 +10% = +37%（山地适应在平原零效果）。
+            float fortWithAdapt = ArmyModifierRules.GetPowerMultiplier(army.doctrineIds, army.conditions, GameEnums.TerrainCategory.Plain, GameEnums.ArmyModifierContext.Fortified);
+            Assert.AreEqual(1.37f, fortWithAdapt, 0.0001f);
         }
     }
 }

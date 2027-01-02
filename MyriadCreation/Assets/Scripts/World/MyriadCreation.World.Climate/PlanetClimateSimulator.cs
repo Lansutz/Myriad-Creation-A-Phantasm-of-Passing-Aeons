@@ -54,9 +54,21 @@ public class PlanetClimateSimulator
 		BuildTerrainArrays(out float[] elevation, out bool[] isLand, out float[] temperature,
 			new HashSet<int>(), 0f);
 		RunCirculation(elevation, isLand, temperature, true, season);
+		GameCalendar cal = Calendar;
+		int daysPerYear = cal != null ? Math.Max(1, cal.daysPerYear) : 365;
+		int seasons = cal != null ? Math.Max(1, cal.seasons) : 4;
+		int daysPerSeason = cal != null ? cal.DaysPerSeason : 91;
+		float dayFraction = ((season + 0.5f) / seasons);
+		dayFraction = dayFraction - (float)Math.Floor(dayFraction);
+		float stepDays = Math.Max(1, daysPerSeason);
 		for (int i = 0; i < _tiles.Length; i++)
 		{
-			if (_tiles[i].exists) ApplySeasonalHumidity(i);
+			if (_tiles[i].exists)
+			{
+				ApplySeasonalHumidity(i);
+				// D263：季节温度/积雪/河湖海封冻（EU5 式冬季封冻；由年温+季节振幅+水体类型决定）。
+				ApplySeasonalCryosphere(i, dayFraction, stepDays);
+			}
 		}
 	}
 
@@ -136,6 +148,38 @@ public class PlanetClimateSimulator
 			: 0f;
 		tile.npp = EcologyModel.ComputeNpp(tile.annualTemp, tile.annualPrecipMm);
 		tile.nppInitialized = true;
+		if (!tile.seasonalStateInitialized)
+		{
+			InitializeSeasonalState(ref tile);
+		}
+	}
+
+	/// <summary>D263：首次生成/旧档/重算后的基准季节状态；之后由 UpdateForSeason 推进。</summary>
+	private static void InitializeSeasonalState(ref TileData tile)
+	{
+		WaterBodyKind kind = CryosphereRules.ClassifyWaterBody(tile.isRiver, tile.isLand, tile.isLake);
+		tile.currentTemp = tile.annualTemp;
+		tile.iceCover01 = CryosphereRules.InitialIceCover(tile.annualTemp, kind);
+		tile.waterFrozen = kind != WaterBodyKind.None && CryosphereRules.IsFrozen(tile.iceCover01);
+		tile.snowCover01 = CryosphereRules.InitialSnowCover(tile.annualTemp, tile.annualPrecipMm, tile.isLand && !tile.isRiver);
+		tile.seasonalStateInitialized = true;
+	}
+
+	/// <summary>D263：换季时推进季节气温、积雪与水面封冻/解冻。</summary>
+	private void ApplySeasonalCryosphere(int index, float dayFraction, float stepDays)
+	{
+		ref TileData tile = ref _tiles[index];
+		if (!tile.seasonalStateInitialized)
+		{
+			InitializeSeasonalState(ref tile);
+		}
+		float latitude = GetTileLatitude(index);
+		float currentTemp = CryosphereRules.SeasonalTemperature(tile.annualTemp, latitude, dayFraction, tile.isLand, tile.isCoast);
+		tile.currentTemp = currentTemp;
+		WaterBodyKind kind = CryosphereRules.ClassifyWaterBody(tile.isRiver, tile.isLand, tile.isLake);
+		tile.iceCover01 = CryosphereRules.AdvanceIceCover(tile.iceCover01, currentTemp, tile.annualTemp, kind, stepDays);
+		tile.waterFrozen = kind != WaterBodyKind.None && CryosphereRules.IsFrozen(tile.iceCover01);
+		tile.snowCover01 = CryosphereRules.AdvanceSnowCover(tile.snowCover01, currentTemp, tile.annualPrecipMm, tile.isLand && !tile.isRiver, stepDays);
 	}
 
 	private void ApplySeasonalHumidity(int index)

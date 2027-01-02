@@ -270,18 +270,18 @@ namespace CultureUnitLinkageCheck
             Near(1.8f, enduranceLoss, 0.001f, "坚韧气质应使战舰损失 2→1.8");
 
             // EvaluatePower 与 profile
-            float baselineInf = UnitCombatRules.EvaluatePower(Roster((100, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float laethisInf = UnitCombatRules.EvaluatePower(Roster((100, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain, laethis);
+            float baselineInf = UnitCombatRules.EvaluatePower(Roster((100, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float laethisInf = UnitCombatRules.EvaluatePower(Roster((100, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain, laethis);
             Near(baselineInf * 1.15f, laethisInf, 0.001f, "laethis 线列步兵战力应为基线 1.15 倍");
-            float baselineArcher = UnitCombatRules.EvaluatePower(Roster((110, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float laethisArcher = UnitCombatRules.EvaluatePower(Roster((110, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain, laethis);
+            float baselineArcher = UnitCombatRules.EvaluatePower(Roster((110, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float laethisArcher = UnitCombatRules.EvaluatePower(Roster((110, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain, laethis);
             Near(baselineArcher, laethisArcher, 0.001f, "弓箭手不受 levy 影响");
-            float steppeCav = UnitCombatRules.EvaluatePower(Roster((201, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain, steppe);
-            float baseCav = UnitCombatRules.EvaluatePower(Roster((201, 10f)), null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float steppeCav = UnitCombatRules.EvaluatePower(Roster((201, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain, steppe);
+            float baseCav = UnitCombatRules.EvaluatePower(Roster((201, 10f)), null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Near(baseCav * 1.15f, steppeCav, 0.001f, "steppe 冲击骑战力应为基线 1.15 倍");
             var mixedRoster = Roster((100, 10f), (110, 10f));
-            float baseMixed = UnitCombatRules.EvaluatePower(mixedRoster, null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float laethisMixed = UnitCombatRules.EvaluatePower(mixedRoster, null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain, laethis);
+            float baseMixed = UnitCombatRules.EvaluatePower(mixedRoster, null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float laethisMixed = UnitCombatRules.EvaluatePower(mixedRoster, null, UnitCatalog.All, GameEnums.TerrainCategory.Plain, laethis);
             Check(laethisMixed > baseMixed && laethisMixed < baseMixed * 1.15f, "混编时只有线列步兵部分获得 levy 加成");
 
             // ===== 2. 数据完整性：兵种↔革新、传统↔革新、族群↔传统/气质 =====

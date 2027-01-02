@@ -69,6 +69,7 @@
 | `D260_UNIT_CLASSIFICATION_REDESIGN.md` | S9/P12（D260） | 兵种分类学重设计：兵科/8 项纯战术职能/5 档兵员质量分轴，移除 EliteInfantry，102 改钢甲步兵，质量规则收口 `UnitQualityRules` |
 | `D261_ARMY_MODIFIERS_AND_SPECIALIZATION.md` | S9/P12（D261） | 军队特质/修正（长期+短期）与专门兵种特化：保持人口块，`Army.traitIds`/`temporaryModifiers` + `ArmyModifierRules` + `ArmyModifiers.json` 5 条，山地战专精与文化全域小加成分层相乘，±40% 封顶 |
 | `D262_ARMY_MODIFIER_SYSTEM.md` | S9/P12（D262） | 军务修正体系：术语改为常设教范（Doctrine）/临时军况（Condition）；8 地形×（专精+适应）16 条 + 4 通用教范 + 3 通用军况共 23 条；槽 3/8 与唯一地形专精/适应槽、成本 120/80/30 与训练门槛 40/30、国库扣款 API；地形识别补 River/Amphibious；评分/推荐/Describe；D260/D261 未完成项重规划表 |
+| `D263_TERRAIN_CATEGORY_BIOME_MAPPING_CRYO_GEOLOGY.md` | S9/P12（D263） | 地形类别映射 + 冰冻圈 + 地质变迁第一步：删除旧 TerrainTacticType，9 类 TerrainCategory 全映射 92 群系；要塞改为攻坚情境而非地形；27 条军务修正；河/湖/海封冻与积雪；P7.5 百年陆地高程演化 + 气候脏块调度 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

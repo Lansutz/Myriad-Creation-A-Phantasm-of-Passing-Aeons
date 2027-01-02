@@ -91,8 +91,8 @@ namespace MyriadCreation.Tests.EditMode
                     },
                     terrainModifiers = new List<UnitTerrainModifierDef>
                     {
-                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainTacticType.Plain, multiplier = 1.15f },
-                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainTacticType.Forest, multiplier = 0.8f }
+                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainCategory.Plain, multiplier = 1.15f },
+                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainCategory.Forest, multiplier = 0.8f }
                     },
                     requiredInnovations = new List<int> { 202 }
                 }
@@ -113,8 +113,8 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(55f, def.manpowerCost, 0.001f);
             Assert.AreEqual(1.2f, def.recruitCost[70], 0.001f);
             CollectionAssert.Contains(def.requiredInnovations, 202);
-            Assert.AreEqual(1.15f, def.terrainModifiers[GameEnums.TerrainTacticType.Plain], 0.001f);
-            Assert.AreEqual(0.8f, def.terrainModifiers[GameEnums.TerrainTacticType.Forest], 0.001f);
+            Assert.AreEqual(1.15f, def.terrainModifiers[GameEnums.TerrainCategory.Plain], 0.001f);
+            Assert.AreEqual(0.8f, def.terrainModifiers[GameEnums.TerrainCategory.Forest], 0.001f);
         }
 
         [Test]
@@ -137,7 +137,7 @@ namespace MyriadCreation.Tests.EditMode
                     terrainModifiers = new List<UnitTerrainModifierDef>
                     {
                         new UnitTerrainModifierDef { terrain = 9, multiplier = 1.2f },
-                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainTacticType.Plain, multiplier = 9f }
+                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainCategory.Plain, multiplier = 9f }
                     }
                 }
             });
@@ -152,7 +152,7 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(1f, def.shock, 0.001f);
             Assert.AreEqual(1f, def.brace, 0.001f);
             Assert.AreEqual(1, def.terrainModifiers.Count);
-            Assert.AreEqual(2f, def.terrainModifiers[GameEnums.TerrainTacticType.Plain], 0.001f);
+            Assert.AreEqual(2f, def.terrainModifiers[GameEnums.TerrainCategory.Plain], 0.001f);
         }
     }
 }

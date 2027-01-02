@@ -611,7 +611,8 @@ public class TransportUnit
 		}
 		if (!conditions.IsLand)
 		{
-			num = ((boats > 0) ? 0.6f : 0.05f);
+			// D263：封冻水面改为冰面通行（慢，但不再依赖船）；开阔水面保持船/无船差异。
+			num = conditions.IsWaterFrozen ? 0.15f : ((boats > 0) ? 0.6f : 0.05f);
 		}
 		else
 		{

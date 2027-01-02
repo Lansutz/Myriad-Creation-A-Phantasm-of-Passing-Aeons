@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MyriadCreation.Core.Data;
 using MyriadCreation.Core.Enums;
 using MyriadCreation.Simulation.Units;
+using MyriadCreation.World.Biome;
 using MyriadCreation.World.Terrain;
 using UnityEngine;
 using MyriadCreation.Content.Definitions;
@@ -156,19 +157,19 @@ public class Army
 		return ArmyModifierRules.TickConditions(conditions);
 	}
 
-	public float GetArmyModifierPowerMultiplier(GameEnums.TerrainTacticType terrain)
+	public float GetArmyModifierPowerMultiplier(GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context = GameEnums.ArmyModifierContext.Field)
 	{
-		return ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain);
+		return ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain, context);
 	}
 
-	public float GetArmyModifierSpeedMultiplier(GameEnums.TerrainTacticType terrain)
+	public float GetArmyModifierSpeedMultiplier(GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context = GameEnums.ArmyModifierContext.Field)
 	{
-		return ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, terrain);
+		return ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, terrain, context);
 	}
 
-	public float GetArmyModifierSupplyMultiplier(GameEnums.TerrainTacticType terrain)
+	public float GetArmyModifierSupplyMultiplier(GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context = GameEnums.ArmyModifierContext.Field)
 	{
-		return ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, terrain);
+		return ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, terrain, context);
 	}
 
 	/// <summary>斥候可达范围（地块，切比雪夫距离）；每日按兵力构成/状态/地形重算，D37。</summary>
@@ -235,13 +236,14 @@ public class Army
 		{
 			return 0f;
 		}
-		GameEnums.TerrainTacticType terrain = GetTerrainTacticType(tile);
+		GameEnums.TerrainCategory terrain = GetTerrainCategory(tile);
+		GameEnums.ArmyModifierContext context = GetTerrainContext(tile);
 		Dictionary<int, float> enemyCounts = enemy != null ? enemy.unitCounts : null;
 		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
 		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain, culture);
 		float num3 = UnitQualityRules.PowerMultiplier(training);
-		// D262：军务修正层（常设教范+临时军况）与质量、文化层分开结算；如山地战专精只在 Mountain 给集中加成，出山有代价。
-		float armyModifier = ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain);
+		// D263：军务修正层（常设教范+临时军况）按地形类别 + 作战情境分开结算；攻坚类只在设防情境生效，野外零效果。
+		float armyModifier = ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain, context);
 		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3 * armyModifier;
 		if (supply < 30f)
 		{
@@ -256,7 +258,8 @@ public class Army
 		{
 			return;
 		}
-		GameEnums.TerrainTacticType currentTerrain = GetCurrentTerrain(tiles);
+		GameEnums.TerrainCategory currentTerrain = GetCurrentTerrain(tiles);
+		GameEnums.ArmyModifierContext currentContext = GetCurrentContext(tiles);
 		float num = 0f;
 		foreach (KeyValuePair<int, float> unitCount in unitCounts)
 		{
@@ -265,8 +268,8 @@ public class Army
 				num += unitCount.Value * value.supplyConsumption;
 			}
 		}
-		// D262：军务修正的补给消耗乘区（山地战专精在 Mountain 更省补给，在平原更费）。
-		num *= ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, currentTerrain);
+		// D263：军务修正的补给消耗乘区（按当前地形类别 + 设防情境；攻坚准备在设防时更省补给）。
+		num *= ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, currentTerrain, currentContext);
 		supply = Mathf.Max(0f, supply - num);
 		if (supply <= 0f)
 		{
@@ -433,8 +436,8 @@ public class Army
 			num2 *= 0.7f;
 		}
 		float num3 = ((transport != null) ? transport.MoveSpeedMultiplier(TerrainConditions.FromTile(tiles[currentTileIndex])) : 1f);
-		// D261：军队特质/修正的行军速度乘区（山地战专精在山地更快、出山稍慢；强行军临时提速）。
-		float armySpeed = ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, GetCurrentTerrain(tiles));
+		// D263：军队特质/修正的行军速度乘区（按地形类别 + 设防情境；山地战专精在山地更快、出山稍慢；强行军临时提速）。
+		float armySpeed = ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, GetCurrentTerrain(tiles), GetCurrentContext(tiles));
 		moveProgress += num * num2 * num3 * armySpeed;
 		if (moveProgress >= 1f)
 		{
@@ -521,47 +524,34 @@ public class Army
 		return Mathf.Abs(num - num3) + Mathf.Abs(num2 - num4);
 	}
 
-	private GameEnums.TerrainTacticType GetCurrentTerrain(TileData[] tiles)
+	private GameEnums.TerrainCategory GetCurrentTerrain(TileData[] tiles)
 	{
 		if (tiles != null && currentTileIndex >= 0 && currentTileIndex < tiles.Length)
 		{
-			return GetTerrainTacticType(tiles[currentTileIndex]);
+			return GetTerrainCategory(tiles[currentTileIndex]);
 		}
-		return GameEnums.TerrainTacticType.Plain;
+		return GameEnums.TerrainCategory.Plain;
 	}
 
-	private GameEnums.TerrainTacticType GetTerrainTacticType(TileData tile)
+	private GameEnums.ArmyModifierContext GetCurrentContext(TileData[] tiles)
 	{
-		// D262：让全部 8 类 TerrainTacticType 可被陆军实际遇到：水域→两栖，河流→渡河。
-		if (tile.exists && !tile.isLand)
+		if (tiles != null && currentTileIndex >= 0 && currentTileIndex < tiles.Length)
 		{
-			return GameEnums.TerrainTacticType.Amphibious;
+			return GetTerrainContext(tiles[currentTileIndex]);
 		}
-		if (tile.isRiver)
-		{
-			return GameEnums.TerrainTacticType.River;
-		}
-		if (tile.elevation01 > 0.5f)
-		{
-			return GameEnums.TerrainTacticType.Mountain;
-		}
-		if (tile.biome == GameEnums.BiomeType.BorealForest || tile.biome == GameEnums.BiomeType.DeciduousForest || tile.biome == GameEnums.BiomeType.TropicalRainforest)
-		{
-			return GameEnums.TerrainTacticType.Forest;
-		}
-		if (tile.biome == GameEnums.BiomeType.WetMarshPlain)
-		{
-			return GameEnums.TerrainTacticType.Wetland;
-		}
-		if (tile.biome == GameEnums.BiomeType.HotDesert)
-		{
-			return GameEnums.TerrainTacticType.Desert;
-		}
-		if (tile.buildingLevels != null && tile.buildingLevels.Length > 3 && tile.buildingLevels[3] > 0)
-		{
-			return GameEnums.TerrainTacticType.Fortress;
-		}
-		return GameEnums.TerrainTacticType.Plain;
+		return GameEnums.ArmyModifierContext.Field;
+	}
+
+	/// <summary>D263：地形类别来自 92 群系→9 类别的显式映射 + 河流/水域覆盖；设防不再是地形。</summary>
+	private GameEnums.TerrainCategory GetTerrainCategory(TileData tile)
+	{
+		int overrideCategory = BiomeRegistry.GetTerrainCategory((int)tile.biome);
+		return TerrainCategoryRules.Classify(tile.exists, tile.isLand, tile.isRiver, tile.biome, overrideCategory);
+	}
+
+	private GameEnums.ArmyModifierContext GetTerrainContext(TileData tile)
+	{
+		return TerrainCategoryRules.GetContext(TerrainCategoryRules.IsFortified(tile.buildingLevels));
 	}
 }
 }

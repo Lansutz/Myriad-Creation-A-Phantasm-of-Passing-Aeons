@@ -121,6 +121,15 @@ namespace MyriadCreation.Core.Data
         public GameEnums.RoadLevel roadLevel;
         public List<PopulationBlock> populationBlocks;
         public List<TileResource> resources;
+        public bool isLake;
+        public float currentTemp;
+        public float snowCover01;
+        public float iceCover01;
+        public bool waterFrozen;
+        public bool seasonalStateInitialized;
+        public int plateId;
+        public bool plateBoundary;
+
     }
 }
 

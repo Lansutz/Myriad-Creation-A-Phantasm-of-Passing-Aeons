@@ -67,7 +67,7 @@ namespace UnitCombatCheck
                 Check(def.armor >= 0f && def.armorPenetration >= 0f, "装甲/破甲不应为负: " + def.unitId);
                 Check(def.shock >= 0f && def.shock <= 1f && def.brace >= 0f && def.brace <= 1f, "冲击/结阵应在 0..1: " + def.unitId);
                 Check(def.terrainModifiers != null && def.terrainModifiers.Count > 0, "地形修正未加载: " + def.unitId);
-                foreach (KeyValuePair<GameEnums.TerrainTacticType, float> tm in def.terrainModifiers)
+                foreach (KeyValuePair<GameEnums.TerrainCategory, float> tm in def.terrainModifiers)
                 {
                     Check(tm.Value >= 0.25f && tm.Value <= 2f, "地形修正倍率越界: " + def.unitId);
                 }
@@ -78,9 +78,9 @@ namespace UnitCombatCheck
             }
             Check(seenRoles.Count == 8, "D260 战术职能应覆盖全部 8 项");
             Near(800f, UnitCatalog.All[303].cargoCapacity, 0.001f, "远洋贸易船载货量应为 800");
-            Near(1.10f, UnitCatalog.All[100].terrainModifiers[GameEnums.TerrainTacticType.Forest], 0.001f, "轻装步兵森林修正");
-            Near(1.15f, UnitCatalog.All[201].terrainModifiers[GameEnums.TerrainTacticType.Plain], 0.001f, "重骑兵平原修正");
-            Near(0.80f, UnitCatalog.All[201].terrainModifiers[GameEnums.TerrainTacticType.Forest], 0.001f, "重骑兵森林修正");
+            Near(1.10f, UnitCatalog.All[100].terrainModifiers[GameEnums.TerrainCategory.Forest], 0.001f, "轻装步兵森林修正");
+            Near(1.15f, UnitCatalog.All[201].terrainModifiers[GameEnums.TerrainCategory.Plain], 0.001f, "重骑兵平原修正");
+            Near(0.80f, UnitCatalog.All[201].terrainModifiers[GameEnums.TerrainCategory.Forest], 0.001f, "重骑兵森林修正");
             Near(7f, UnitCatalog.All[111].armorPenetration, 0.001f, "弩手破甲值");
             Near(8f, UnitCatalog.All[202].armor, 0.001f, "具装甲骑装甲值");
             Check(UnitCatalog.All[101].countersRole == (int)GameEnums.UnitTacticalRole.ShockCavalry, "重装步兵应克制冲击骑兵");
@@ -89,11 +89,11 @@ namespace UnitCombatCheck
             // ===== 地形：同一兵种在不同地形战力不同，且不依赖 tier =====
             var lightInf = Roster((100, 10f));
             var heavyCav = Roster((201, 10f));
-            float infForest = UnitCombatRules.EvaluatePower(lightInf, null, UnitCatalog.All, GameEnums.TerrainTacticType.Forest);
-            float infPlain = UnitCombatRules.EvaluatePower(lightInf, null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float infForest = UnitCombatRules.EvaluatePower(lightInf, null, UnitCatalog.All, GameEnums.TerrainCategory.Forest);
+            float infPlain = UnitCombatRules.EvaluatePower(lightInf, null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Check(infForest > infPlain, "轻装步兵森林应强于平原");
-            float cavForest = UnitCombatRules.EvaluatePower(heavyCav, null, UnitCatalog.All, GameEnums.TerrainTacticType.Forest);
-            float cavPlain = UnitCombatRules.EvaluatePower(heavyCav, null, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float cavForest = UnitCombatRules.EvaluatePower(heavyCav, null, UnitCatalog.All, GameEnums.TerrainCategory.Forest);
+            float cavPlain = UnitCombatRules.EvaluatePower(heavyCav, null, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Check(cavForest < cavPlain, "重骑兵森林应弱于平原");
 
             // ===== 装甲/破甲 =====
@@ -103,16 +103,16 @@ namespace UnitCombatCheck
             Near(1f, UnitCombatRules.ArmorDamageMultiplier(8f, 20f), 0.001f, "破甲超过装甲应无减免");
             Check(UnitCombatRules.ArmorDamageMultiplier(10000f, 0f) >= 0.4f, "装甲减免应封顶 60%");
             Check(UnitCombatRules.ArmorDamageMultiplier(10000f, 0f) < 0.41f, "装甲减免曲线应趋近封顶");
-            float crossbowVsCataphract = UnitCombatRules.EvaluatePower(Roster((111, 10f)), Roster((202, 10f)), UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float archerVsCataphract = UnitCombatRules.EvaluatePower(Roster((110, 10f)), Roster((202, 10f)), UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float crossbowVsCataphract = UnitCombatRules.EvaluatePower(Roster((111, 10f)), Roster((202, 10f)), UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float archerVsCataphract = UnitCombatRules.EvaluatePower(Roster((110, 10f)), Roster((202, 10f)), UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Check(crossbowVsCataphract > archerVsCataphract, "弩手对具装甲骑应优于普通弓箭手");
 
             // ===== 角色克制：按覆盖率折算、封顶 45%、带对手时生效 =====
             var heavyInf = Roster((101, 10f));
             float[] reductionAgainstCav = UnitCombatRules.ComputeCounterReduction(heavyCav, heavyInf, UnitCatalog.All);
             Check(reductionAgainstCav[(int)GameEnums.UnitTacticalRole.ShockCavalry] > 0.3f, "重装步兵应克制冲击骑兵");
-            float cavVsHeavy = UnitCombatRules.EvaluatePower(heavyCav, heavyInf, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float cavVsLight = UnitCombatRules.EvaluatePower(heavyCav, lightInf, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float cavVsHeavy = UnitCombatRules.EvaluatePower(heavyCav, heavyInf, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float cavVsLight = UnitCombatRules.EvaluatePower(heavyCav, lightInf, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Check(cavVsHeavy < cavVsLight, "被克制时重骑兵战力应下降");
             float[] flooded = UnitCombatRules.ComputeCounterReduction(heavyCav, Roster((101, 40f)), UnitCatalog.All);
             Check(flooded[(int)GameEnums.UnitTacticalRole.ShockCavalry] <= UnitCombatRules.CounterReductionCap + 0.0001f, "克制压制不得超过 45%");
@@ -143,8 +143,8 @@ namespace UnitCombatCheck
             float r3 = DeterministicRandom.Value01(42, 7, 1, 2, 1102);
             Near(r1, r2, 0f, "确定性随机同输入应相等");
             Check(r3 >= 0f && r3 < 1f && r3 != r1, "不同 salt 应得到不同随机值");
-            float p1 = UnitCombatRules.EvaluatePower(mixed, heavyInf, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
-            float p2 = UnitCombatRules.EvaluatePower(mixed, heavyInf, UnitCatalog.All, GameEnums.TerrainTacticType.Plain);
+            float p1 = UnitCombatRules.EvaluatePower(mixed, heavyInf, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
+            float p2 = UnitCombatRules.EvaluatePower(mixed, heavyInf, UnitCatalog.All, GameEnums.TerrainCategory.Plain);
             Near(p1, p2, 0f, "战力评估应为纯函数");
 
             // ===== 加载清洗：非法/缺失值兜底 =====
@@ -166,7 +166,7 @@ namespace UnitCombatCheck
                     terrainModifiers = new List<UnitTerrainModifierDef>
                     {
                         new UnitTerrainModifierDef { terrain = 9, multiplier = 1.2f },
-                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainTacticType.Plain, multiplier = 9f }
+                        new UnitTerrainModifierDef { terrain = (int)GameEnums.TerrainCategory.Plain, multiplier = 9f }
                     }
                 }
             });
@@ -178,7 +178,7 @@ namespace UnitCombatCheck
             Near(1f, clamped.shock, 0.001f, "shock 应封顶 1");
             Near(1f, clamped.brace, 0.001f, "brace 应封顶 1");
             Check(clamped.terrainModifiers.Count == 1, "非法地形应被丢弃");
-            Near(2f, clamped.terrainModifiers[GameEnums.TerrainTacticType.Plain], 0.001f, "地形倍率应封顶 2");
+            Near(2f, clamped.terrainModifiers[GameEnums.TerrainCategory.Plain], 0.001f, "地形倍率应封顶 2");
 
             Console.WriteLine("UNIT_COMBAT_CHECK_OK assertions=" + _assertions + " data=14");
             return 0;

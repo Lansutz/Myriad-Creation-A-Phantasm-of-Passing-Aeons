@@ -291,6 +291,7 @@ public class SeaLandGenerator
 		{
 			reference.isLand = false;
 			reference.isCoast = false;
+			reference.isLake = false;
 			reference.oceanTier = GameEnums.OceanTier.None;
 			reference.oceanDepth01 = 0f;
 			reference.waterAdjacentWeight = 0f;
@@ -302,6 +303,14 @@ public class SeaLandGenerator
 		reference.elevation01 = Mathf.Clamp(num, -1f, 1f);
 		bool isLand = num > 0f;
 		reference.isLand = isLand;
+		if (oldIsLand != isLand)
+		{
+			// D263：水陆变化后季节冰/雪状态失效，待气候重算重新初始化。
+			reference.seasonalStateInitialized = false;
+			reference.iceCover01 = 0f;
+			reference.snowCover01 = 0f;
+			reference.waterFrozen = false;
+		}
 		reference.oceanDepth01 = (isLand ? 0f : Mathf.Clamp01(Mathf.Abs(num) / 0.7f));
 		bool computeAdjacency = adjacencyMode == AdjacencyMode.All
 			|| (adjacencyMode == AdjacencyMode.LandFragmentCandidates && isLand && !(reference.elevation01 > 0.15f));
@@ -335,6 +344,7 @@ public class SeaLandGenerator
 				reference.isCoast = num2 > 0;
 			}
 			reference.oceanTier = GameEnums.OceanTier.Land;
+			reference.isLake = false;
 		}
 		else
 		{
@@ -553,10 +563,17 @@ public class SeaLandGenerator
 			queue[tail++] = i;
 			visited[i] = true;
 			int num = _nextSeaConnectId++;
+			bool touchesEdge = false;
 			while (head < tail)
 			{
 				int num2 = queue[head++];
 				list.Add(num2);
+				int tx = num2 % _width;
+				int ty = num2 / _width;
+				if (tx == 0 || tx == _width - 1 || ty == 0 || ty == _height - 1)
+				{
+					touchesEdge = true;
+				}
 				if (_tiles[num2].seaConnectId != num)
 				{
 					_tiles[num2].seaConnectId = num;
@@ -572,6 +589,12 @@ public class SeaLandGenerator
 						queue[tail++] = neighbourIndex;
 					}
 				}
+			}
+			// D263：不接触地图边界的水体连通组视为内陆湖（与海/洋区分，供河湖封冻与地形类别使用）。
+			bool isInlandLake = !touchesEdge;
+			for (int k = 0; k < list.Count; k++)
+			{
+				_tiles[list[k]].isLake = isInlandLake;
 			}
 			_seaConnectGroups[num] = list;
 		}

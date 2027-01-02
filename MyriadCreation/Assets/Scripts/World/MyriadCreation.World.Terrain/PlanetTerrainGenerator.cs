@@ -101,6 +101,9 @@ public class PlanetTerrainGenerator
 			ref TileData reference = ref tiles[i];
 			reference.tileIndex = i;
 			reference.exists = true;
+			// D263：记录板块编号与边界，供长期地质抬升规则使用（不改变生成期的板块造山结果）。
+			reference.plateId = grid[i];
+			reference.plateBoundary = plateBoundary[i];
 			if (!reference.locked)
 			{
 				reference.elevation01 = rawElevation[i];

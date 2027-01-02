@@ -95,6 +95,11 @@ public static class RiverAvulsion
 		channel.riverWidthMeters = Mathf.Max(2f, oldWidth * 0.6f);
 		channel.riverDepthMeters = Mathf.Max(0.2f, oldDepth * 0.6f);
 		channel.riverCurrentMps = Mathf.Max(0.1f, oldCurrent * 0.8f);
+		// D263：新河道改写水体类型，重置季节冰/雪状态，下一次气候重算按河流重新初始化。
+		channel.seasonalStateInitialized = false;
+		channel.iceCover01 = 0f;
+		channel.snowCover01 = 0f;
+		channel.waterFrozen = false;
 		newChannelTile = fresh;
 		return true;
 	}
@@ -107,6 +112,9 @@ public static class RiverAvulsion
 		tile.riverWidthMeters = 0f;
 		tile.riverDepthMeters = 0f;
 		tile.riverCurrentMps = 0f;
+		tile.seasonalStateInitialized = false;
+		tile.iceCover01 = 0f;
+		tile.waterFrozen = false;
 	}
 
 	/// <summary>在切比雪夫距离 radius 的环上找最低的、非河道的可淹陆地。</summary>

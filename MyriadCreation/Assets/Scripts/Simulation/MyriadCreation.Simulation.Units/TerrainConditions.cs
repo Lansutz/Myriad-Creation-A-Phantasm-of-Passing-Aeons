@@ -41,6 +41,21 @@ public struct TerrainConditions
 
 	public GameEnums.OceanTier OceanTier;
 
+	/// <summary>D263：河流/湖泊/海洋是否封冻（冰盖 ≥ 50%）。</summary>
+	public bool IsWaterFrozen;
+
+	/// <summary>D263：水面冰盖覆盖 0–1。</summary>
+	public float IceCover01;
+
+	/// <summary>D263：陆地积雪覆盖 0–1。</summary>
+	public float SnowCover01;
+
+	/// <summary>D263：当季平均气温（℃）。</summary>
+	public float CurrentTempC;
+
+	/// <summary>D263：是否为内陆湖（与海/洋区分）。</summary>
+	public bool IsLake;
+
 	public bool IsDeepRiver
 	{
 		get
@@ -100,7 +115,12 @@ public struct TerrainConditions
 			RiverWidthMeters = tile.riverWidthMeters,
 			RiverDepthMeters = tile.riverDepthMeters,
 			RiverCurrentMps = tile.riverCurrentMps,
-			OceanTier = tile.oceanTier
+			OceanTier = tile.oceanTier,
+			IsWaterFrozen = tile.waterFrozen,
+			IceCover01 = tile.iceCover01,
+			SnowCover01 = tile.snowCover01,
+			CurrentTempC = tile.seasonalStateInitialized ? tile.currentTemp : tile.annualTemp,
+			IsLake = tile.isLake
 		};
 	}
 
@@ -108,6 +128,11 @@ public struct TerrainConditions
 	{
 		if (!IsLand)
 		{
+			// D263：封冻水面可以徒步/冰面通过，但比开阔水域慢且不能靠船；解冻后恢复水域规则。
+			if (IsWaterFrozen)
+			{
+				return IsLake ? 0.25f : 0.2f;
+			}
 			switch (OceanTier)
 			{
 			case GameEnums.OceanTier.Coast:
@@ -139,6 +164,11 @@ public struct TerrainConditions
 		if (!IsRiver)
 		{
 			return 1f;
+		}
+		// D263：封冻河流按冰面/浅滩通行，深河不再按深水惩罚；仍比平原慢（0.65）。
+		if (IsWaterFrozen)
+		{
+			return 0.65f;
 		}
 		if (hasBoat && IsNavigableRiver)
 		{

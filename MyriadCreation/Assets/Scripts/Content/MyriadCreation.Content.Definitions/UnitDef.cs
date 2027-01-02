@@ -57,7 +57,7 @@ public struct UnitDef
 	public float cargoCapacity;
 
 	[NonSerialized]
-	public Dictionary<GameEnums.TerrainTacticType, float> terrainModifiers;
+	public Dictionary<GameEnums.TerrainCategory, float> terrainModifiers;
 
 	public List<int> requiredInnovations;
 }

@@ -38,7 +38,7 @@ public static class UnitCombatRules
 
 	public const float ArmorLossScale = 30f;
 
-	public static float TerrainMultiplier(UnitDef def, GameEnums.TerrainTacticType terrain)
+	public static float TerrainMultiplier(UnitDef def, GameEnums.TerrainCategory terrain)
 	{
 		if (def.terrainModifiers != null && def.terrainModifiers.TryGetValue(terrain, out float multiplier) && multiplier > 0f)
 		{
@@ -204,7 +204,7 @@ public static class UnitCombatRules
 	/// 再乘混编协同。防御与装甲不直接加战力，而是通过 ApplyWeightedLosses 降低单位损失，避免重复计权。
 	/// enemyRoster 为空/null 时按无克制、无装甲、无结阵处理（用于无对手的预览与旧接口）。
 	/// </summary>
-	public static float EvaluatePower(Dictionary<int, float> ownRoster, Dictionary<int, float> enemyRoster, IReadOnlyDictionary<int, UnitDef> unitDefs, GameEnums.TerrainTacticType terrain, UnitCultureProfile culture = null)
+	public static float EvaluatePower(Dictionary<int, float> ownRoster, Dictionary<int, float> enemyRoster, IReadOnlyDictionary<int, UnitDef> unitDefs, GameEnums.TerrainCategory terrain, UnitCultureProfile culture = null)
 	{
 		if (ownRoster == null || unitDefs == null)
 		{

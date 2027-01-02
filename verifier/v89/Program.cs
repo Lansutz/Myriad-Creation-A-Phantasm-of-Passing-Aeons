@@ -56,6 +56,7 @@ namespace ArmyModifierCheck
             public bool permanent { get; set; }
             public bool isSpecialization { get; set; }
             public int terrain { get; set; }
+            public int context { get; set; }
             public int defaultDurationDays { get; set; }
             public float treasuryCost { get; set; }
             public float minTraining { get; set; }
@@ -139,19 +140,19 @@ namespace ArmyModifierCheck
             string path = Path.Combine(_root, "MyriadCreation/Assets/StreamingAssets/Base/Unit/ArmyModifiers.json");
             Check(File.Exists(path), "缺少 ArmyModifiers.json");
             var wrapper = JsonSerializer.Deserialize<JsonWrapper>(File.ReadAllText(path));
-            Check(wrapper != null && wrapper.modifiers != null && wrapper.modifiers.Count == 23, "ArmyModifiers.json 应有 23 条");
+            Check(wrapper != null && wrapper.modifiers != null && wrapper.modifiers.Count == 27, "ArmyModifiers.json 应有 27 条");
             ArmyModifierCatalog.ResetContent();
-            Check(ArmyModifierCatalog.All.Count == 23, "目录默认应有 23 条");
+            Check(ArmyModifierCatalog.All.Count == 27, "目录默认应有 27 条");
             var seen = new HashSet<string>();
             foreach (JsonDef row in wrapper.modifiers)
             {
                 Check(!string.IsNullOrEmpty(row.modifierId) && seen.Add(row.modifierId), "modifierId 为空或重复");
                 Check(ArmyModifierCatalog.TryGet(row.modifierId, out ArmyModifierDef def), "目录缺少: " + row.modifierId);
-                Check(def.Permanent == row.permanent && def.IsSpecialization == row.isSpecialization && def.Terrain == row.terrain && def.DefaultDurationDays == row.defaultDurationDays, "基础字段不一致: " + row.modifierId);
+                Check(def.Permanent == row.permanent && def.IsSpecialization == row.isSpecialization && def.Terrain == row.terrain && def.Context == row.context && def.DefaultDurationDays == row.defaultDurationDays, "基础字段不一致: " + row.modifierId);
                 Near(row.powerBonus, def.PowerBonus, 0.0001f, "基础战力不一致: " + row.modifierId);
                 Near(row.speedBonus, def.SpeedBonus, 0.0001f, "基础速度不一致: " + row.modifierId);
                 Near(row.supplyConsumptionDelta, def.SupplyConsumptionDelta, 0.0001f, "基础补给不一致: " + row.modifierId);
-                Check(row.terrain >= -1 && row.terrain <= 7, "terrain 越界");
+                Check(row.terrain >= -1 && row.terrain <= 8, "terrain 越界");
             }
             Check(ArmyModifierCatalog.All["mountain_specialist"].IsSpecialization, "mountain_specialist 应为地形专精");
             Check(!ArmyModifierCatalog.All["combined_arms_doctrine"].IsSpecialization, "combined_arms_doctrine 应是通用教范");
@@ -190,9 +191,9 @@ namespace ArmyModifierCheck
 
         private static void ValidateBonuses()
         {
-            GameEnums.TerrainTacticType mountain = GameEnums.TerrainTacticType.Mountain;
-            GameEnums.TerrainTacticType plain = GameEnums.TerrainTacticType.Plain;
-            GameEnums.TerrainTacticType forest = GameEnums.TerrainTacticType.Forest;
+            GameEnums.TerrainCategory mountain = GameEnums.TerrainCategory.Mountain;
+            GameEnums.TerrainCategory plain = GameEnums.TerrainCategory.Plain;
+            GameEnums.TerrainCategory forest = GameEnums.TerrainCategory.Forest;
             var mountainDocs = new List<string> { "mountain_specialist" };
             var none = new List<string>();
             var noCond = new List<ArmyModifierState>();
@@ -245,8 +246,8 @@ namespace ArmyModifierCheck
             LoadUnits();
             UnitCultureProfile laethis = ProfileOf(new[] { "trad_agrarian_rites", "trad_craft_guild", "trad_ancestor_cult", "trad_valley_elite" }, "ethos_scholarly");
             var roster = new Dictionary<int, float> { { 101, 10f } };
-            GameEnums.TerrainTacticType mountain = GameEnums.TerrainTacticType.Mountain;
-            GameEnums.TerrainTacticType plain = GameEnums.TerrainTacticType.Plain;
+            GameEnums.TerrainCategory mountain = GameEnums.TerrainCategory.Mountain;
+            GameEnums.TerrainCategory plain = GameEnums.TerrainCategory.Plain;
             float baseMountain = UnitCombatRules.EvaluatePower(roster, null, UnitCatalog.All, mountain);
             float basePlain = UnitCombatRules.EvaluatePower(roster, null, UnitCatalog.All, plain);
             Near(baseMountain, basePlain, 0.0001f, "101 基础战力不因地形改变");
@@ -271,9 +272,9 @@ namespace ArmyModifierCheck
         {
             string army = ReadSource("MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.State/Army.cs");
             Check(army.Contains("List<string> doctrineIds") && army.Contains("List<ArmyModifierState> conditions"), "Army 应存教范与军况");
-            Check(army.Contains("ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain)"), "Army 战力接入军务修正");
-            Check(army.Contains("ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, currentTerrain)"), "Army 补给接入军务修正");
-            Check(army.Contains("ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, GetCurrentTerrain(tiles))"), "Army 行军接入军务修正");
+            Check(army.Contains("ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain, context)"), "Army 战力接入军务修正");
+            Check(army.Contains("ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, currentTerrain, currentContext)"), "Army 补给接入军务修正");
+            Check(army.Contains("ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, GetCurrentTerrain(tiles), GetCurrentContext(tiles))"), "Army 行军接入军务修正");
             Check(army.Contains("TickConditions(conditions)"), "Army 日结倒计时军况");
             Check(army.Contains("TryAcquireDoctrine") && army.Contains("TryAcquireCondition"), "Army 提供采购入口");
             string save = ReadSource("MyriadCreation/Assets/Scripts/Simulation/MyriadCreation.Simulation.Persistence/ArmySaveData.cs");

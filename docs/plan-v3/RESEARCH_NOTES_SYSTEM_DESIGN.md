@@ -405,3 +405,68 @@
 6. 获取入口：`Army.TryAcquireDoctrine(RealmData, id, out reason)` 与 `TryAcquireCondition(RealmData, id, duration, out reason)` 检查训练门槛/槽位/国库并经 `RealmTreasury.TrySpend` 扣款；失败不扣款；`camp_fever`（成本 0）不可主动采购，只能事件/战斗施加以保留负面事件语义。
 7. 地形识别补全：`Army.GetTerrainTacticType` 新增 `!tile.isLand`→Amphibious、`tile.isRiver`→River（`exists` 守卫避免测试默认 TileData 误判），使 8 个地形在战斗/日结/行军路径中实际可达。
 8. 未完成项重规划见 `docs/plan-v3/D262_ARMY_MODIFIER_SYSTEM.md` 第 6 节。
+
+## 27. D263 地形类别映射、设防情境、季节封冻与百年地质资料落点（2027-01-02）
+
+> 本节修正 §26 中的两处概念错误并以 D263 为准：① 要塞/城防不是自然地形，已从地形枚举移出为 `ArmyModifierContext.Fortified` 作战情境；② “两栖”不是地形，已改为 `Coast`（海岸/水域）类别，并覆盖全部 92 个生物群系到 9 个 `TerrainCategory` 的显式映射。历史记录保留在 §26，供追溯 D262→D263 的演进。
+
+### 27.1 问题盘点与资料选取顺序
+
+- 用户指出：**“要塞不是地形”**、**“地形也能算是一种类别映射，毕竟我们的生物群系应该有 100 多种”**、游戏本来要搞**地形变化**（可能接入正在规划的地质变迁）、需要类似 **EU5 河流湖泊结冰**的机制，并要求按自身多类型定位（大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG）盘点现有模块后再决定查什么；参考重心仍以 CK3/DND/博德之门等 RPG 相关作品为主，EU4/Stellaris/Victoria 3/通用设计作补充，批判性借鉴，不照搬缺陷也不百分百否定被诟病之处。
+- 现行代码盘点：`BiomeType` 与 `Biomes.json` 为 **92 条**；`TileData` 已有 `isLand/isCoast/isRiver/elevation01/slopeDegree/annualPrecipMm`、`buildingLevels[3]`（城防/要塞等级，与 DetectionContactService 同源）；`PlanetaryTerrainGenerator` 已有 `SphericalVoronoi` 板块网格与 `plateBoundary`；`PlanetClimateSimulator.UpdateForSeason` 已按季重建气候但缺冰雪相位；`RiverAvulsion` 已做改道但未把水文变化送入气候脏块；`GameWorld.RegisterSimulationSchedules` 已有 LongTerm 年调度的先例。
+- 结论：D263 只解决“地形概念 + 类别映射 + 季节封冻 + 地质变更第一步（百年陆地高程演化）”，不把海平面变化、板块漂移方向/速度伪装成已完成，明确列入 P7.5 后续。
+
+### 27.2 军用地形分类：按自然地理/通行性分类，不把人工设防当地形
+
+- 美军 FM 34-130《Intelligence Preparation of the Battlefield》第 2 章把地形分析拆为 OCOKA/地形因子（观察、掩护、障碍、通道、关键地形），分类对象是自然地貌与通行环境，而非“城堡”这类人工工事。<RichMediaReference>["https://www.globalsecurity.org/military/library/policy/army/fm/34-130/ch2.htm"]</RichMediaReference>
+- NATO STANAG 2515 (2009) 地形/障碍分析条令与 NPS 地形分类说明同样把地形按起伏、相对高差、地表覆盖与通行性归类，人工障碍另列。<RichMediaReference>["https://nsiteam.com/social/wp-content/uploads/2017/09/NATO-STANAG-2515-2009.pdf","https://www.nps.gov/articles/000/terrain-classification.htm"]</RichMediaReference>
+- 对设计约束：
+  - 地形类别只表达自然地理与通行环境，共 **9 类**（Plain/Forest/Mountain/River/Wetland/Desert/Hill/Cold/Coast）；`River` 是水文覆盖（没有群系直接映射 River，运行时 `isRiver` 优先），`Coast` 覆盖海洋/湖泊/岛屿/礁/河口/极端寒水等水域—海岸环境；
+  - 92 个生物群系通过显式映射归入 8 个陆域/海岸类别（Plain 21、Forest 10、Mountain 5、Wetland 9、Desert 11、Hill 6、Cold 7、Coast 23），`Biomes.json` 的 `terrainCategory` 可被 Mod 覆盖，代码 `TerrainCategoryRules.ClassifyBiome` 为同值兜底（v91 逐条核对 92 条相等）；
+  - **设防/攻城是正交情境**：`TerrainCategoryRules.IsFortified(buildingLevels)` 与 DetectionContactService 同源（`buildingLevels[3] > 0`），映射 `ArmyModifierContext.Fortified`；`siege_specialist`/`siege_adaptation` 只在 Fortified 生效，野外零效果、零“离场惩罚”，并且不占地形专精槽/地形适应槽（攻坚专精单独 1 槽，但仍占 3 个教范槽之一）。
+
+### 27.3 EU5 冬季与水体封冻：三层分离 + 封冻可通行但有代价
+
+- Paradox Tinto Talks #28（2024-09-11）介绍 EU5 冬季系统：冬季长度从 3–7 天到 3–7 个月不等、平均约 3.4 周；**严冬海域结冰**，船只无法穿过/绕过封冻区，军队可跨冰面，解冻时仍留在海上的军队约一半兵力损失；**普通冬季河流可能结冰**允许军队过河；大山在普通/严冬封路。EU5 Wiki《Winter》同样说明海区封冻阻断船只、冻河可通行、解冻有风险。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/tinto-talks-28-11th-of-september-2024.1597047/","https://eu5.paradoxwikis.com/Winter"]</RichMediaReference>
+- Tinto Talks #2（2024-02-07）明确 EU5 把 **Climate / Topography / Vegetation** 三层分开，气候/植被不混进地形定义；EU5 Wiki《Terrain》也按地形与植被/气候分列。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/tinto-talks-2-7th-of-february-2024.1549650/","https://eu5.paradoxwikis.com/Terrain"]</RichMediaReference>
+- 批判性借鉴（不照搬、不百分百否定）：
+  - **保留**：季节温度相位→水体封冻→通行方式切换（船/冰面/渡河）的因果链。Myriad 用 `CryosphereRules` 的 0–1 冰盖连续量 + 0.5 阈值封冻，河/湖/海不同冰点（−2.5/−0.5/−1.8℃），冻结 0.05/日慢于融解 0.08/日（对应冰物候滞后），并叠加大气陆地积雪独立推进；年均温 >6℃ 的海洋即使寒潮短时低于阈值也不封冻（海洋热容量）。
+  - **改造**：EU5 的“解冻滞留海上损失约一半兵力”是宏观概率事件；Myriad 当前只把封冻接入 `TerrainConditions.CrossingMultiplier`（冰面 0.2、冰湖 0.25）、`TransportUnit`（冰面慢行 0.15，不再强制船）、`BarrierSystem`（封冻河流无路 1.15 替代 1.5），不引入无提示的半数兵力蒸发；后续若加解冻滞留损耗，必须做成显式事件/可预告风险并纳入 P7.5 规划，不在 D263 伪造。
+  - **拒绝**：不把“冬季/气候”塞进 `TerrainCategory` 枚举（避免地形、气候、植被三层混杂）；季节只是地形/水面状态的时间相位输入。
+
+### 27.4 河冰/湖冰/海冰物候与冰面交通：冰点、累积—消融与冰路
+
+- 河冰与湖冰/海冰物理不同：流动水体扰动与热容量导致河冰封冻条件更严、冰盖增长慢于消退；USGS 冰情资料与休斯顿大学《River Ice Processes and Phenomena》概述了河冰形成、封冻、破裂与解冻过程。<RichMediaReference>["https://water.usgs.gov/osw/ice/","http://civilengineering.egr.uh.edu/files/2012/11/River-Ice-Processes-and-Phenomena.pdf"]</RichMediaReference>
+- 湖冰/海冰物候与气候驱动的封冻—解冻周期有大量观测研究（MDPI Land 10(2):122；Limnology & Oceanography 2020；Environmental Research Letters ad1714；PNAS 0902120106；PubMed 30395022；Springer s11434-013-0020-1；Reviews of Geophysics 2018RG000604）。<RichMediaReference>["https://www.mdpi.com/2073-445X/10/2/122","https://aslopubs.onlinelibrary.wiley.com/doi/10.1002/lno.11473","https://iopscience.iop.org/article/10.1088/1748-9326/ad1714","https://www.pnas.org/doi/10.1073/pnas.0902120106","https://pubmed.ncbi.nlm.nih.gov/30395022/","https://link.springer.com/article/10.1007/s11434-013-0020-1","https://onlinelibrary.wiley.com/doi/10.1029/2018RG000604"]</RichMediaReference>
+- 冰面作为交通通道的现实与历史依据：NWS 冰安全/冰路指南、FHWA 冰路桥梁研究、WSDOT/NPS 冰路说明，以及历史上冰面行军/海战案例（Wikipedia《Battle of Lake Peipus》《Ice march on Kronstadt》）说明“封冻水面可通行但存在解冻风险”。<RichMediaReference>["https://www.weather.gov/lmk/ice","https://www.fhwa.dot.gov/publications/research/infrastructure/structures/97148/icf1.cfm","https://www.wsdot.wa.gov/transportation-commission/ice-roads/","https://www.nps.gov/articles/000/ice-roads.htm","https://en.wikipedia.org/wiki/Battle_of_Lake_Peipus","https://en.wikipedia.org/wiki/Ice_march_on_Kronstadt"]</RichMediaReference>
+- 对设计约束：
+  - 冰盖/积雪以“当前值→目标值 + 日速率”确定性推进，目标由当季温度相对冰点/2℃ 雪线决定；不依赖 Random、可存档、可 tooltip 解释；
+  - 封冻水面只改变通行方式与成本，不改变地形类别本身（`Classify` 不看 `waterFrozen`）；`TerrainConditions` 携带 `IsWaterFrozen/IceCover01/SnowCover01/CurrentTempC/IsLake` 供战斗/移动/UI 消费；
+  - 内陆湖由 `SeaLandGenerator.RecalculateSeaConnectivity` 判断水体连通组是否接触地图边界（不触边即湖），才可用湖冰冰点；外部水体为海。
+
+### 27.5 长期地貌：抬升、侵蚀、沉积的百年标量模型（P7.5 第一步）
+
+- 河流侵蚀/沉积与坡面过程：BCcampus Open Text《Physical Geology》14.3 Stream Erosion and Deposition 说明侵蚀、搬运、沉积与坡度/流量/流速关系；Elsevier《Treatise on Geomorphology》/相关综述讨论构造抬升、气候降水与侵蚀的耦合。<RichMediaReference>["https://opentextbc.ca/geology/chapter/14-3-stream-erosion-and-deposition/","https://www.sciencedirect.com/science/article/pii/B9780128182675000013"]</RichMediaReference>
+- 气候/海平面长期变化：IPCC AR6 WGI Chapter 2 与 Reviews of Geophysics 2019RG000645 给出海平面、冰盖与长期气候变率证据；这些是 P7.5 后续“海平面变化”的依据，但 D263 未实现。<RichMediaReference>["https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-2/","https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019RG000645"]</RichMediaReference>
+- 对设计约束：
+  - `GeologicalChangeRules` 只在 100 年 `EpochYears` 纪元步进：板块边界抬升 0.0015/百年、坡度×降水侵蚀最多 0.0007/百年、低地（elevation<0.45）河流沉积 0.0004/百年；高程钳 [0.02,1]；
+  - `GeologicalDynamics.ApplyEpoch` 只改陆地 `elevation01`，把变化 ≥`ClimateDirtyDelta`(0.0005) 的地块交给 `_worldMapSimulation.MarkClimateDirty`，由既有 dirty 机制重算气候/群系；`TerrainCategoryRules` 实时重新分类，地形类别自动跟随高程变化传播；
+  - 可读性与守恒：不逐日改全图，不一次改写全部气候；`plateId`/`plateBoundary` 由原 `SphericalVoronoi` 网格写入供后续板块漂移/速度扩展；
+  - **明确未实现**：海平面变化、板块漂移方向/速度、造山带侧向迁移、冰川/河流改道耦合长期演化均保留在 P7.5 后续阶段，D263 不声称完成全部 P7.5。
+
+### 27.6 游戏设计原则与 CK3/DND/BG3 批判性借鉴
+
+- CK3 的架构仍是大战略/RPG 混合的重要参考，但社区长期批评其**事件刷屏、事件与玩家当前处境脱节、重复事件破坏代入感**；D263 不借此否定 CK3 的“角色/关系/修正驱动”机制，而是要求新系统（地形、封冻、地质）只做**可解释的状态与因果**，不为了“有事发生”而堆无来源随机事件。后续事件系统可借鉴 CK3 的触发/权重/角色条件，但必须用冷却、情境过滤与可读原因避免刷屏（见研究笔记 §24–§26 的事件层约束）。
+- BG3 的 **red check 读档焦虑**与 D&D bounded accuracy 的争议说明：高随机检定会放大读档动机、数值压缩也会带来成长感问题。D263 的地形/封冻/地质都不掷骰、不藏乘区，所有结果可由地形类别、温度、冰盖与高程公式复算；TRPG 检定仍只在规划/事件层使用，不污染地形规则。
+- 策略游戏地形“可被打破”与复杂系统可理解性：Paradox 想让 EU5 地形系统可被玩家打破、而非永久固定；Robin Meyer 讨论游戏“可能的与挑战的”空间，Federico Chopin 的“游戏设计化学”强调机制元素组合与反馈循环。<RichMediaReference>["https://www.pcgamer.com/games/strategy/paradox-boss-wants-players-to-be-able-to-break-europa-universalis-5s-terrain-system/","https://robin-meyer.medium.com/the-possible-and-the-challenging-6e7f49d4a0e1","https://www.gamedeveloper.com/design/the-chemistry-of-game-design"]</RichMediaReference>
+  - D263 用 92→9 类别映射避免“92 个地形枚举”造成规则/UI/平衡不可维护，同时保留每个群系的细微差异（群系字段仍被气候、生态、移动等系统使用）；设防独立成情境，使同一地形“野战/攻城”两种玩法可读且不互相污染。
+
+### 27.7 D263 证据→机制映射
+
+1. 92 群系 → 9 类 `TerrainCategory` 显式映射（`Biomes.json terrainCategory` + `TerrainCategoryRules.ClassifyBiome` 双份同值，v91 逐条核对）；`River` 仅由水文覆盖，`Coast` 覆盖水域/海岸；Mod 可覆盖 `terrainCategory`。
+2. 要塞移出地形：`ArmyModifierContext { Field, Fortified }` + `TerrainCategoryRules.IsFortified(buildingLevels[3]>0)`；`siege_specialist`（+30% 战力，−10% 补给，仅设防生效）与 `siege_adaptation`（+10% 战力，−8% 补给，14 天）；不再有 `fortress_specialist`/`fortress_adaptation`。
+3. 军务修正由 23 条扩为 **27 条**：9 地形专精（新增 `hill_specialist`/`cold_specialist`/`coast_specialist`）+ 9 地形适应（新增 `hill_adaptation`/`cold_adaptation`/`coast_adaptation`）+ 4 通用教范 + 3 通用军况 + 2 攻坚情境；槽位 `MaxDoctrines=3`、`MaxSpecializations=1`、`MaxFortificationSpecializations=1`、`MaxConditions=8`、`MaxTerrainAdaptations=1`。
+4. 封冻：`CryosphereRules` 季节温度、河/湖/海冰点、0–1 冰盖、0.5 封冻阈值、冻结/融解滞后、陆地积雪；`PlanetClimateSimulator.UpdateForSeason` 逐季推进并写入 `TileData.currentTemp/iceCover01/waterFrozen/snowCover01`；`TerrainConditions`/`TransportUnit`/`BarrierSystem` 消费封冻状态；`SeaLandGenerator` 判定内陆湖。
+5. 地质：`GeologicalChangeRules` + `GeologicalDynamics.ApplyEpoch`（100 年抬升/侵蚀/沉积），`GameWorld.Simulation` 注册 `geology.epoch.century` 并在改道/地质纪元后 `MarkClimateDirty`；`PlanetTerrainGenerator` 写 `plateId/plateBoundary`。
+6. 数据：`Units.json` 舰船旧地形 7 改为 8（Coast）；`Army`/`UnitCombatRules`/`UnitCatalog`/`UnitDef`/`GameWorld.Core` fallback profiles 全部迁移到 `TerrainCategory`；旧 `TerrainTacticType` 从生产代码彻底删除。
+7. 验证：新增 `verifier/v91`（地形映射 92 条、设防情境、封冻/积雪、地质规则与源码接线）；v86–v90 适配后全量回归；Unity EditMode 测试同步适配但本环境无 Unity，未执行 Test Runner。

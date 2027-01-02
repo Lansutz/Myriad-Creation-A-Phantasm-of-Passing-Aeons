@@ -61,6 +61,9 @@ public struct TileData
 
 	public bool isCoast;
 
+	/// <summary>D263：内陆湖（与海/洋区分；由 SeaLandGenerator 根据不触地图边界的水体连通组标记，供河湖封冻与地形类别使用）。</summary>
+	public bool isLake;
+
 	public GameEnums.OceanTier oceanTier;
 
 	public float oceanDepth01;
@@ -82,6 +85,27 @@ public struct TileData
 	public float accumulatedTemp;
 
 	public float frostFreeDays;
+
+	/// <summary>D263：当季平均气温（年度基准 annualTemp + 季节振幅；旧档 0 时以 annualTemp 回退）。</summary>
+	public float currentTemp;
+
+	/// <summary>D263：积雪覆盖 0–1（陆地季节状态；不影响年度基准）。</summary>
+	public float snowCover01;
+
+	/// <summary>D263：水面冰盖 0–1（河流/湖泊/海洋；≥ CryosphereRules.FreezeCoverThreshold 视为封冻）。</summary>
+	public float iceCover01;
+
+	/// <summary>D263：水面是否封冻（由 iceCover01 阈值派生；存档直接保留以避免旧档/外部工具不一致）。</summary>
+	public bool waterFrozen;
+
+	/// <summary>D263：季节气候状态是否已初始化（旧档回退/地形重算后重新初始化）。</summary>
+	public bool seasonalStateInitialized;
+
+	/// <summary>D263：板块编号（生成期从 SphericalVoronoi 写入；运行期仅作地质信息/未来板块漂移基础）。</summary>
+	public int plateId;
+
+	/// <summary>D263：是否位于板块边界（生成期写入；地质百年尺度抬升的判定依据之一）。</summary>
+	public bool plateBoundary;
 
 	public GameEnums.ClimateZone climateZone;
 

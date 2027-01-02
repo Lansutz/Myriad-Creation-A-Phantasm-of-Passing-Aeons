@@ -370,16 +370,29 @@ public static class GameEnums
 		Dead
 	}
 
-	public enum TerrainTacticType
+	/// <summary>
+	/// D263：地形类别（由 92 个生物群系 + 水文/海陆布尔归类得到的作战环境类别，不是群系本身，也不含“要塞”）。
+	/// 数值 0–5 与 D262 兼容（平原/森林/山地/河流/湿地/荒漠）；6 由 Fortress 改为 Hill（丘陵），新增 7 Cold、8 Coast。
+	/// 设防/攻城是 ArmyModifierContext.Fortified 作战情境，不再混入地形类别。
+	/// </summary>
+	public enum TerrainCategory
 	{
-		Plain,
-		Forest,
-		Mountain,
-		River,
-		Wetland,
-		Desert,
-		Fortress,
-		Amphibious
+		Plain = 0,
+		Forest = 1,
+		Mountain = 2,
+		River = 3,
+		Wetland = 4,
+		Desert = 5,
+		Hill = 6,
+		Cold = 7,
+		Coast = 8
+	}
+
+	/// <summary>D263：军务修正的作战情境（与地形类别正交）。Fortified = 地块有要塞/城防建筑（buildingLevels[3]&gt;0）。</summary>
+	public enum ArmyModifierContext
+	{
+		Field = 0,
+		Fortified = 1
 	}
 
 	public enum SovereigntyStatus

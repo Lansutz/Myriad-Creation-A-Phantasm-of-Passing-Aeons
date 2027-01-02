@@ -16,7 +16,7 @@ public sealed class UnitCostDef
 [Serializable]
 public sealed class UnitTerrainModifierDef
 {
-	/// <summary>GameEnums.TerrainTacticType 的 int 值。</summary>
+	/// <summary>GameEnums.TerrainCategory 的 int 值。</summary>
 	public int terrain;
 
 	public float multiplier = 1f;
@@ -72,7 +72,7 @@ public sealed class UnitContentDef
 
 	public List<int> requiredInnovations = new List<int>();
 
-	/// <summary>D258：地形修正列表（terrain 为 TerrainTacticType 的 int 值）。</summary>
+	/// <summary>D258：地形修正列表（terrain 为 TerrainCategory 的 int 值）。</summary>
 	public List<UnitTerrainModifierDef> terrainModifiers = new List<UnitTerrainModifierDef>();
 }
 
@@ -113,18 +113,18 @@ public static class UnitCatalog
 					}
 				}
 			}
-			Dictionary<GameEnums.TerrainTacticType, float> terrain = new Dictionary<GameEnums.TerrainTacticType, float>();
+			Dictionary<GameEnums.TerrainCategory, float> terrain = new Dictionary<GameEnums.TerrainCategory, float>();
 			if (def.terrainModifiers != null)
 			{
 				for (int i = 0; i < def.terrainModifiers.Count; i++)
 				{
 					UnitTerrainModifierDef mod = def.terrainModifiers[i];
-					if (mod == null || mod.terrain < 0 || mod.terrain > (int)GameEnums.TerrainTacticType.Amphibious)
+					if (mod == null || mod.terrain < 0 || mod.terrain > (int)GameEnums.TerrainCategory.Coast)
 					{
 						continue;
 					}
 					float multiplier = mod.multiplier <= 0f ? 1f : Math.Min(2f, Math.Max(0.25f, mod.multiplier));
-					terrain[(GameEnums.TerrainTacticType)mod.terrain] = multiplier;
+					terrain[(GameEnums.TerrainCategory)mod.terrain] = multiplier;
 				}
 			}
 			GameEnums.UnitTacticalRole role = ClampRole(def.tacticalRole);

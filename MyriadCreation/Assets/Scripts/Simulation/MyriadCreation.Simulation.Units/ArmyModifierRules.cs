@@ -15,30 +15,30 @@ namespace MyriadCreation.Simulation.Units
     }
 
     /// <summary>
-    /// D262 军务修正纯规则（统一命名：常设教范 Doctrine / 临时军况 Condition）：
-    /// - 常设教范：Army.doctrineIds（长期，不随日流逝），槽 3：至多 1 个地形专精（isSpecialization）+ 通用教范；
-    ///   地形专精在偏好地形给集中加成，离开该地形执行基础代价（专业装备/训练的机会成本）。
-    /// - 临时军况：Army.conditions（带 remainingDays，每日 -1，≤0 自动移除），总槽 8；
-    ///   地形适应（IsTerrainAdaptation）只占 1 个地形适应槽，只对偏好地形生效、离开该地形无效果也无额外惩罚；
-    ///   常设地形专精与临时地形适应可同时存在（例如山地专精 + 沙漠适应），但三项合计受 ±40% 封顶。
-    /// - 两者都是“军队编制层”的集中修正，只作用于该军队；文化传统/气质（UnitCultureProfile）是“文化层”的
-    ///   小幅全域加成，作用于该文化所有兵种——两层分开结算、不互相替代。
-    /// - 与 D260 质量层（UnitQualityRules，连续 training）也不同：质量是训练/经验分档，本类是制度/专门兵种/临时状态；
-    ///   训练度同时作为采用常设教范的门槛（MinTraining），三轴互不写入对方字段但相乘/相加协作。
-    /// - 不细化到团/营：Army.unitCounts 仍是人口块（100 人/块），教范与军况挂整支军队。
+    /// D263 军务修正纯规则（在 D262 基础上修正地形概念）：
+    /// - 地形类别只来自 TerrainCategory（92 群系→9 类别的映射 + 河流/水域水文覆盖），不再有 Fortress 地形；
+    /// - 设防/攻城是独立的 ArmyModifierContext.Fortified 作战情境（buildingLevels[3]&gt;0），
+    ///   攻坚专精/攻坚准备只在设防情境生效，野外零效果（没有“离开要塞的惩罚”）；
+    /// - 常设教范：槽 3（≤1 地形专精 + ≤1 攻坚专精 + 通用教范）；临时军况：槽 8（≤1 地形适应；
+    ///   攻坚准备不占地形适应槽，但受总槽约束），同 id 刷新取 max，不叠层，逐日到期；
+    /// - 三项加算后逐项钳制 ±40%（乘区 0.60..1.40），与 D259 文化层、D260 质量层正交相乘；
+    /// - 不细化到团/营：仍挂整支军队的人口块编制。
     /// </summary>
     public static class ArmyModifierRules
     {
-        /// <summary>常设教范槽上限（含地形专精）。</summary>
+        /// <summary>常设教范槽上限（含地形专精与攻坚专精）。</summary>
         public const int MaxDoctrines = 3;
 
-        /// <summary>地形专精槽上限（isSpecialization=true 的常设教范）。</summary>
+        /// <summary>地形专精槽上限（IsTerrainSpecialization）。</summary>
         public const int MaxSpecializations = 1;
+
+        /// <summary>攻坚专精槽上限（IsFortificationSpecialization；与地形专精分槽，但都占 3 个教范槽之一）。</summary>
+        public const int MaxFortificationSpecializations = 1;
 
         /// <summary>同时生效的临时军况上限（刷新已有项不占新槽）。</summary>
         public const int MaxConditions = 8;
 
-        /// <summary>临时地形适应槽上限（IsTerrainAdaptation 的军况）；与地形专精不同槽。</summary>
+        /// <summary>临时地形适应槽上限（IsTerrainAdaptation）；攻坚准备不是地形适应，不占该槽。</summary>
         public const int MaxTerrainAdaptations = 1;
 
         /// <summary>战力加算合计的钳制上限（±40%，乘区 0.60..1.40）。</summary>
@@ -50,8 +50,8 @@ namespace MyriadCreation.Simulation.Units
         /// <summary>补给消耗变化的钳制上限（±40%，乘区 0.60..1.40）。</summary>
         public const float SupplyDeltaCap = 0.40f;
 
-        /// <summary>查找指定地形的常设地形专精 id；没有则返回空串。</summary>
-        public static string GetTerrainSpecializationId(GameEnums.TerrainTacticType terrain)
+        /// <summary>查找指定地形类别的常设地形专精 id；没有则返回空串。</summary>
+        public static string GetTerrainSpecializationId(GameEnums.TerrainCategory terrain)
         {
             foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
             {
@@ -63,12 +63,25 @@ namespace MyriadCreation.Simulation.Units
             return "";
         }
 
-        /// <summary>查找指定地形的临时地形适应 id；没有则返回空串。</summary>
-        public static string GetTerrainAdaptationId(GameEnums.TerrainTacticType terrain)
+        /// <summary>查找指定地形类别的临时地形适应 id；没有则返回空串。</summary>
+        public static string GetTerrainAdaptationId(GameEnums.TerrainCategory terrain)
         {
             foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
             {
                 if (pair.Value.IsTerrainAdaptation && pair.Value.Terrain == (int)terrain)
+                {
+                    return pair.Key;
+                }
+            }
+            return "";
+        }
+
+        /// <summary>查找设防/攻城情境的常设攻坚专精 id（当前为 siege_specialist）。</summary>
+        public static string GetFortificationSpecializationId()
+        {
+            foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
+            {
+                if (pair.Value.IsFortificationSpecialization)
                 {
                     return pair.Key;
                 }
@@ -103,19 +116,35 @@ namespace MyriadCreation.Simulation.Units
                 reason = "教范槽已满";
                 return false;
             }
-            if (def.IsSpecialization)
+            if (def.IsTerrainSpecialization)
             {
-                int specializationCount = 0;
+                int count = 0;
                 for (int i = 0; i < doctrineIds.Count; i++)
                 {
-                    if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef existing) && existing.IsSpecialization)
+                    if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef existing) && existing.IsTerrainSpecialization)
                     {
-                        specializationCount++;
+                        count++;
                     }
                 }
-                if (specializationCount >= MaxSpecializations)
+                if (count >= MaxSpecializations)
                 {
                     reason = "地形专精槽已满";
+                    return false;
+                }
+            }
+            if (def.IsFortificationSpecialization)
+            {
+                int count = 0;
+                for (int i = 0; i < doctrineIds.Count; i++)
+                {
+                    if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef existing) && existing.IsFortificationSpecialization)
+                    {
+                        count++;
+                    }
+                }
+                if (count >= MaxFortificationSpecializations)
+                {
+                    reason = "攻坚专精槽已满";
                     return false;
                 }
             }
@@ -167,7 +196,7 @@ namespace MyriadCreation.Simulation.Units
 
         /// <summary>
         /// 检查能否施加临时军况：同一 id 已存在时允许“刷新/延长”，不占新槽；
-        /// 新 id 受 MaxConditions 与 MaxTerrainAdaptations 限制。
+        /// 新 id 受 MaxConditions 与 MaxTerrainAdaptations（仅地形适应）限制。
         /// </summary>
         public static bool CanAddCondition(IList<ArmyModifierState> active, string modifierId, out string reason)
         {
@@ -325,12 +354,17 @@ namespace MyriadCreation.Simulation.Units
             return expired;
         }
 
-        /// <summary>
-        /// 汇总本层三项加算并逐项钳制；常设教范（doctrineIds）与生效中的临时军况（remainingDays&gt;0）相加。
-        /// 未知/空 id 安全跳过。
-        /// </summary>
-        public static void ResolveBonuses(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain,
+        /// <summary>野战情境汇总（兼容旧调用；攻坚类修正不生效）。</summary>
+        public static void ResolveBonuses(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain,
             out float powerBonus, out float speedBonus, out float supplyConsumptionDelta)
+        {
+            ResolveBonuses(doctrineIds, active, terrain, GameEnums.ArmyModifierContext.Field,
+                out powerBonus, out speedBonus, out supplyConsumptionDelta);
+        }
+
+        /// <summary>按地形类别 + 作战情境汇总本层三项加算并逐项钳制；未知/空 id 安全跳过。</summary>
+        public static void ResolveBonuses(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain,
+            GameEnums.ArmyModifierContext context, out float powerBonus, out float speedBonus, out float supplyConsumptionDelta)
         {
             float power = 0f;
             float speed = 0f;
@@ -341,7 +375,7 @@ namespace MyriadCreation.Simulation.Units
                 {
                     if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef def) && def.Permanent)
                     {
-                        def.Resolve(terrain, out float p, out float s, out float c);
+                        def.Resolve(terrain, context, out float p, out float s, out float c);
                         power += p;
                         speed += s;
                         supply += c;
@@ -359,7 +393,7 @@ namespace MyriadCreation.Simulation.Units
                     }
                     if (ArmyModifierCatalog.TryGet(state.modifierId, out ArmyModifierDef def) && !def.Permanent)
                     {
-                        def.Resolve(terrain, out float p, out float s, out float c);
+                        def.Resolve(terrain, context, out float p, out float s, out float c);
                         power += p;
                         speed += s;
                         supply += c;
@@ -371,40 +405,65 @@ namespace MyriadCreation.Simulation.Units
             supplyConsumptionDelta = Clamp(supply, -SupplyDeltaCap, SupplyDeltaCap);
         }
 
-        public static float GetPowerMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetPowerMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain)
         {
-            ResolveBonuses(doctrineIds, active, terrain, out float power, out _, out _);
+            return GetPowerMultiplier(doctrineIds, active, terrain, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static float GetPowerMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context)
+        {
+            ResolveBonuses(doctrineIds, active, terrain, context, out float power, out _, out _);
             return 1f + power;
         }
 
-        public static float GetSpeedMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetSpeedMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain)
         {
-            ResolveBonuses(doctrineIds, active, terrain, out _, out float speed, out _);
+            return GetSpeedMultiplier(doctrineIds, active, terrain, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static float GetSpeedMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context)
+        {
+            ResolveBonuses(doctrineIds, active, terrain, context, out _, out float speed, out _);
             return 1f + speed;
         }
 
-        public static float GetSupplyMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetSupplyMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain)
         {
-            ResolveBonuses(doctrineIds, active, terrain, out _, out _, out float supply);
+            return GetSupplyMultiplier(doctrineIds, active, terrain, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static float GetSupplyMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context)
+        {
+            ResolveBonuses(doctrineIds, active, terrain, context, out _, out _, out float supply);
             return 1f + supply;
         }
 
         /// <summary>
-        /// 确定性 AI/UI 评分（仅供按当前地形给建议/排序；不是玩家强制规则）：
+        /// 确定性 AI/UI 评分（仅供按当前地形/情境给建议/排序；不是玩家强制规则）：
         /// 战力权重 1.0、速度 0.5、补给消耗变化按负 0.5 计（越省补给越好）。
         /// </summary>
-        public static float ScoreModifier(ArmyModifierDef def, GameEnums.TerrainTacticType terrain)
+        public static float ScoreModifier(ArmyModifierDef def, GameEnums.TerrainCategory terrain)
+        {
+            return ScoreModifier(def, terrain, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static float ScoreModifier(ArmyModifierDef def, GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context)
         {
             if (def == null)
             {
                 return 0f;
             }
-            def.Resolve(terrain, out float power, out float speed, out float supply);
+            def.Resolve(terrain, context, out float power, out float speed, out float supply);
             return power + speed * 0.5f - supply * 0.5f;
         }
 
-        /// <summary>按地形/训练度推荐一个未拥有的常设教范；无合格项返回空串。同分按 id 序数稳定决胜。</summary>
-        public static string RecommendDoctrine(GameEnums.TerrainTacticType terrain, float training, IList<string> ownedDoctrineIds)
+        /// <summary>按地形/情境/训练度推荐一个未拥有的常设教范；无合格项返回空串。同分按 id 序数稳定决胜。</summary>
+        public static string RecommendDoctrine(GameEnums.TerrainCategory terrain, float training, IList<string> ownedDoctrineIds)
+        {
+            return RecommendDoctrine(terrain, training, ownedDoctrineIds, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static string RecommendDoctrine(GameEnums.TerrainCategory terrain, float training, IList<string> ownedDoctrineIds, GameEnums.ArmyModifierContext context)
         {
             string bestId = "";
             float bestScore = 0f;
@@ -415,11 +474,15 @@ namespace MyriadCreation.Simulation.Units
                 {
                     continue;
                 }
+                if (def.IsContextSpecific && def.Context != (int)context)
+                {
+                    continue;
+                }
                 if (ownedDoctrineIds != null && Contains(ownedDoctrineIds, pair.Key))
                 {
                     continue;
                 }
-                float score = ScoreModifier(def, terrain);
+                float score = ScoreModifier(def, terrain, context);
                 if (bestId == "" || score > bestScore + 0.0001f || (Math.Abs(score - bestScore) <= 0.0001f && string.CompareOrdinal(pair.Key, bestId) < 0))
                 {
                     bestId = pair.Key;
@@ -429,8 +492,13 @@ namespace MyriadCreation.Simulation.Units
             return bestId;
         }
 
-        /// <summary>按地形/现有军况/国库推荐一个可主动采购的临时军况；无可选项返回空串。</summary>
-        public static string RecommendCondition(GameEnums.TerrainTacticType terrain, IList<ArmyModifierState> active, float treasury)
+        /// <summary>按地形/情境/现有军况/国库推荐一个可主动采购的临时军况；无可选项返回空串。</summary>
+        public static string RecommendCondition(GameEnums.TerrainCategory terrain, IList<ArmyModifierState> active, float treasury)
+        {
+            return RecommendCondition(terrain, active, treasury, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static string RecommendCondition(GameEnums.TerrainCategory terrain, IList<ArmyModifierState> active, float treasury, GameEnums.ArmyModifierContext context)
         {
             string bestId = "";
             float bestScore = 0f;
@@ -441,11 +509,15 @@ namespace MyriadCreation.Simulation.Units
                 {
                     continue;
                 }
+                if (def.IsContextSpecific && def.Context != (int)context)
+                {
+                    continue;
+                }
                 if (!CanAcquireCondition(active, treasury, pair.Key, out _))
                 {
                     continue;
                 }
-                float score = ScoreModifier(def, terrain);
+                float score = ScoreModifier(def, terrain, context);
                 if (bestId == "" || score > bestScore + 0.0001f || (Math.Abs(score - bestScore) <= 0.0001f && string.CompareOrdinal(pair.Key, bestId) < 0))
                 {
                     bestId = pair.Key;
@@ -456,17 +528,33 @@ namespace MyriadCreation.Simulation.Units
         }
 
         /// <summary>生成稳定的中文说明（短/长 tooltip 共用数据，避免界面文案与规则脱节）。</summary>
-        public static string Describe(ArmyModifierDef def, GameEnums.TerrainTacticType terrain)
+        public static string Describe(ArmyModifierDef def, GameEnums.TerrainCategory terrain)
+        {
+            return Describe(def, terrain, GameEnums.ArmyModifierContext.Field);
+        }
+
+        public static string Describe(ArmyModifierDef def, GameEnums.TerrainCategory terrain, GameEnums.ArmyModifierContext context)
         {
             if (def == null)
             {
                 return "";
             }
-            def.Resolve(terrain, out float power, out float speed, out float supply);
-            string kind = def.Permanent
-                ? (def.IsTerrainSpecialization ? "常设教范·地形专精" : "常设教范")
-                : (def.IsTerrainAdaptation ? "临时军况·地形适应" : "临时军况");
-            return def.DisplayName + "（" + kind + "） 战力" + SignedPercent(power) + " 速度" + SignedPercent(speed) + " 补给消耗" + SignedPercent(supply);
+            def.Resolve(terrain, context, out float power, out float speed, out float supply);
+            string kind;
+            if (def.Permanent)
+            {
+                if (def.IsTerrainSpecialization) kind = "常设教范·地形专精";
+                else if (def.IsFortificationSpecialization) kind = "常设教范·攻坚专精";
+                else kind = "常设教范";
+            }
+            else
+            {
+                if (def.IsTerrainAdaptation) kind = "临时军况·地形适应";
+                else if (def.IsContextAdaptation) kind = "临时军况·攻坚准备";
+                else kind = "临时军况";
+            }
+            string suffix = def.IsContextSpecific ? "（仅设防/攻城情境生效）" : "";
+            return def.DisplayName + "（" + kind + "）" + suffix + " 战力" + SignedPercent(power) + " 速度" + SignedPercent(speed) + " 补给消耗" + SignedPercent(supply);
         }
 
         private static string SignedPercent(float value)

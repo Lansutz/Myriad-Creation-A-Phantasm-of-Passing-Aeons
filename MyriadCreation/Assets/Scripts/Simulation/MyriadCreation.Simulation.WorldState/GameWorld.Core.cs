@@ -255,6 +255,9 @@ public partial class GameWorld : MonoBehaviour
 	/// <summary>观测计数：城市建立/衰亡次数与最近一次衰亡原因。</summary>
 	public int CityFoundedCount;
 	public int RiverAvulsionCount;
+
+	/// <summary>D263：已执行过的百年地质变迁纪元次数（P7.5 观测量）。</summary>
+	public int GeologyEpochCount;
 	public int CityCollapsedCount;
 	public string LastCityDeclineCause = string.Empty;
 
@@ -1105,30 +1108,30 @@ public partial class GameWorld : MonoBehaviour
 	private void ApplyFallbackUnitProfiles()
 	{
 		SetUnitCombatProfile(100, GameEnums.UnitTacticalRole.LineInfantry, 2, 0.30f, 1f, 0f, 0.05f, 0.10f,
-			(GameEnums.TerrainTacticType.Forest, 1.10f), (GameEnums.TerrainTacticType.Mountain, 0.95f), (GameEnums.TerrainTacticType.Wetland, 1.05f));
+			(GameEnums.TerrainCategory.Forest, 1.10f), (GameEnums.TerrainCategory.Mountain, 0.95f), (GameEnums.TerrainCategory.Wetland, 1.05f));
 		SetUnitCombatProfile(101, GameEnums.UnitTacticalRole.HeavyInfantry, 4, 0.40f, 5f, 1f, 0f, 0.30f,
-			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.85f), (GameEnums.TerrainTacticType.Mountain, 0.80f), (GameEnums.TerrainTacticType.Fortress, 1.05f));
+			(GameEnums.TerrainCategory.Plain, 1.05f), (GameEnums.TerrainCategory.Forest, 0.85f), (GameEnums.TerrainCategory.Mountain, 0.80f), (GameEnums.TerrainCategory.Hill, 1.05f));
 		SetUnitCombatProfile(102, GameEnums.UnitTacticalRole.HeavyInfantry, 4, 0.30f, 6f, 2f, 0.05f, 0.35f,
-			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.95f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
+			(GameEnums.TerrainCategory.Plain, 1.05f), (GameEnums.TerrainCategory.Forest, 0.95f), (GameEnums.TerrainCategory.Hill, 1.10f));
 		SetUnitCombatProfile(110, GameEnums.UnitTacticalRole.MissileInfantry, 0, 0.25f, 1f, 1f, 0f, 0.05f,
-			(GameEnums.TerrainTacticType.Forest, 1.05f), (GameEnums.TerrainTacticType.Mountain, 0.90f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
+			(GameEnums.TerrainCategory.Forest, 1.05f), (GameEnums.TerrainCategory.Mountain, 0.90f), (GameEnums.TerrainCategory.Hill, 1.10f));
 		SetUnitCombatProfile(111, GameEnums.UnitTacticalRole.MissileInfantry, 1, 0.35f, 2f, 7f, 0f, 0.05f,
-			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.95f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
+			(GameEnums.TerrainCategory.Plain, 1.05f), (GameEnums.TerrainCategory.Forest, 0.95f), (GameEnums.TerrainCategory.Hill, 1.10f));
 		SetUnitCombatProfile(200, GameEnums.UnitTacticalRole.LightCavalry, 2, 0.30f, 2f, 1f, 0.15f, 0f,
-			(GameEnums.TerrainTacticType.Plain, 1.10f), (GameEnums.TerrainTacticType.Forest, 0.80f), (GameEnums.TerrainTacticType.Mountain, 0.70f), (GameEnums.TerrainTacticType.Desert, 1.05f));
+			(GameEnums.TerrainCategory.Plain, 1.10f), (GameEnums.TerrainCategory.Forest, 0.80f), (GameEnums.TerrainCategory.Mountain, 0.70f), (GameEnums.TerrainCategory.Desert, 1.05f));
 		SetUnitCombatProfile(201, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.35f, 4f, 2f, 0.25f, 0f,
-			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.80f), (GameEnums.TerrainTacticType.Mountain, 0.70f));
+			(GameEnums.TerrainCategory.Plain, 1.15f), (GameEnums.TerrainCategory.Forest, 0.80f), (GameEnums.TerrainCategory.Mountain, 0.70f));
 		SetUnitCombatProfile(202, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.35f, 8f, 3f, 0.30f, 0f,
-			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.75f), (GameEnums.TerrainTacticType.Mountain, 0.65f));
+			(GameEnums.TerrainCategory.Plain, 1.15f), (GameEnums.TerrainCategory.Forest, 0.75f), (GameEnums.TerrainCategory.Mountain, 0.65f));
 		SetUnitCombatProfile(203, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.40f, 10f, 4f, 0.35f, 0f,
-			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.70f), (GameEnums.TerrainTacticType.Mountain, 0.60f));
+			(GameEnums.TerrainCategory.Plain, 1.15f), (GameEnums.TerrainCategory.Forest, 0.70f), (GameEnums.TerrainCategory.Mountain, 0.60f));
 		SetUnitCombatProfile(210, GameEnums.UnitTacticalRole.Chariot, 0, 0.35f, 3f, 1f, 0.30f, 0.05f,
-			(GameEnums.TerrainTacticType.Plain, 1.10f), (GameEnums.TerrainTacticType.Forest, 0.65f), (GameEnums.TerrainTacticType.Mountain, 0.55f));
+			(GameEnums.TerrainCategory.Plain, 1.10f), (GameEnums.TerrainCategory.Forest, 0.65f), (GameEnums.TerrainCategory.Mountain, 0.55f));
 		SetUnitCombatProfile(300, GameEnums.UnitTacticalRole.Warship, 7, 0.35f, 4f, 2f, 0.05f, 0f,
-			(GameEnums.TerrainTacticType.Amphibious, 1.05f), (GameEnums.TerrainTacticType.River, 1.05f));
-		SetUnitCombatProfile(301, GameEnums.UnitTacticalRole.Warship, 6, 0.25f, 5f, 3f, 0.05f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.10f));
-		SetUnitCombatProfile(302, GameEnums.UnitTacticalRole.Warship, 6, 0.40f, 5f, 5f, 0.30f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.05f));
-		SetUnitCombatProfile(303, GameEnums.UnitTacticalRole.Transport, -1, 0f, 3f, 0f, 0f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.05f), (GameEnums.TerrainTacticType.River, 0.95f));
+			(GameEnums.TerrainCategory.Coast, 1.05f), (GameEnums.TerrainCategory.River, 1.05f));
+		SetUnitCombatProfile(301, GameEnums.UnitTacticalRole.Warship, 6, 0.25f, 5f, 3f, 0.05f, 0f, (GameEnums.TerrainCategory.Coast, 1.10f));
+		SetUnitCombatProfile(302, GameEnums.UnitTacticalRole.Warship, 6, 0.40f, 5f, 5f, 0.30f, 0f, (GameEnums.TerrainCategory.Coast, 1.05f));
+		SetUnitCombatProfile(303, GameEnums.UnitTacticalRole.Transport, -1, 0f, 3f, 0f, 0f, 0f, (GameEnums.TerrainCategory.Coast, 1.05f), (GameEnums.TerrainCategory.River, 0.95f));
 		if (unitDefs.TryGetValue(300, out UnitDef ship300)) { ship300.cargoCapacity = 150f; unitDefs[300] = ship300; }
 		if (unitDefs.TryGetValue(301, out UnitDef ship301)) { ship301.cargoCapacity = 250f; unitDefs[301] = ship301; }
 		if (unitDefs.TryGetValue(302, out UnitDef ship302)) { ship302.cargoCapacity = 80f; unitDefs[302] = ship302; }
@@ -1136,7 +1139,7 @@ public partial class GameWorld : MonoBehaviour
 	}
 
 	private void SetUnitCombatProfile(int unitId, GameEnums.UnitTacticalRole role, int countersRole, float counterStrength,
-		float armor, float armorPenetration, float shock, float brace, params (GameEnums.TerrainTacticType terrain, float multiplier)[] terrain)
+		float armor, float armorPenetration, float shock, float brace, params (GameEnums.TerrainCategory terrain, float multiplier)[] terrain)
 	{
 		if (!unitDefs.TryGetValue(unitId, out UnitDef def))
 		{
@@ -1149,7 +1152,7 @@ public partial class GameWorld : MonoBehaviour
 		def.armorPenetration = armorPenetration;
 		def.shock = shock;
 		def.brace = brace;
-		def.terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>();
+		def.terrainModifiers = new Dictionary<GameEnums.TerrainCategory, float>();
 		for (int i = 0; i < terrain.Length; i++)
 		{
 			def.terrainModifiers[terrain[i].terrain] = terrain[i].multiplier;
@@ -1188,7 +1191,7 @@ public partial class GameWorld : MonoBehaviour
 			manpowerCost = manpower,
 			requiredInnovations = new List<int>(requiredInnovations),
 			recruitCost = new Dictionary<int, float> { { 70, recruitCost } },
-			terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>()
+			terrainModifiers = new Dictionary<GameEnums.TerrainCategory, float>()
 		};
 	}
 
