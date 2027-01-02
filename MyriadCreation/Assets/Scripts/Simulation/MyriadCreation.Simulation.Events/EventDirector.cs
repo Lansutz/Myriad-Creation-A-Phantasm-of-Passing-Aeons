@@ -12,6 +12,11 @@ namespace MyriadCreation.Simulation.Events
         public bool isAlive = true;
         public bool isRuler;
         public float[] attributes = new float[10];
+        /// <summary>D255：12 项基本能力快照（顺序同 TabletopBasicAbility）；hasBasicAbilities 为 true 时选项走新体系。</summary>
+        public float[] basicAbilities = new float[12];
+        public bool hasBasicAbilities;
+        /// <summary>D255：6 项专长派生值快照（下标 = SpecialtyType）。</summary>
+        public float[] specialties = new float[6];
         public Dictionary<string, float> skills = new Dictionary<string, float>();
         public HashSet<string> traits = new HashSet<string>();
         public HashSet<string> officeKeys = new HashSet<string>();
@@ -54,6 +59,21 @@ namespace MyriadCreation.Simulation.Events
             for (int i = 0; i < 10; i++)
             {
                 snapshot.SetAttribute((TabletopAttribute)i, GetAttribute((TabletopAttribute)i));
+            }
+            if (hasBasicAbilities && basicAbilities != null)
+            {
+                for (int i = 0; i < 12 && i < basicAbilities.Length; i++)
+                {
+                    snapshot.basicAbilityValues[i] = basicAbilities[i];
+                }
+                snapshot.hasBasicAbilityValues = true;
+            }
+            if (specialties != null)
+            {
+                for (int i = 0; i < 6 && i < specialties.Length; i++)
+                {
+                    snapshot.specialtyValues[i] = specialties[i];
+                }
             }
             if (skills != null)
             {

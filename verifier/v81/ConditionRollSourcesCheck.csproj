@@ -34,5 +34,9 @@
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/CharacterKnowledgeRegistry.cs" Link="CharacterKnowledgeRegistry.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/KnownCharacterInfo.cs" Link="KnownCharacterInfo.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/RealmCharacterKnowledge.cs" Link="RealmCharacterKnowledge.cs" />
+    <Compile Include="$(PROJECT_ROOT)/verifier/shared/BasicAbilitiesStub.cs" Link="BasicAbilitiesStub.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtyType.cs" Link="SpecialtyType.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopBasicAbilities.cs" Link="TabletopBasicAbilities.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopAbilitySelection.cs" Link="TabletopAbilitySelection.cs" />
   </ItemGroup>
 </Project>

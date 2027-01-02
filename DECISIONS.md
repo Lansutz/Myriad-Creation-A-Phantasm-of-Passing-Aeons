@@ -2311,3 +2311,12 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopBasicAbility`（12）、`TabletopAbilityGroup`（4）、`TabletopBasicAbilityRules`、`BasicAbilityCheckProfiles.Build`（基本能力修正 + 可选专长技能值 + D251 优劣势合并）；`CharacterConditionRollSources` 基本能力重载（Physique 受低健康、Mind+Diplomacy 受高压力）。
 - **C. 兼容**：旧 `TabletopAttribute` 0..9 不重排；Events.json 仍未迁移。
 - **D. 测试/验证/文档**：EditMode `BasicAbilityCheckProfiles_UseRefinedTwelveAbilitiesAndGroupConditionSources`；新增 `verifier/v82/BasicAbilityLayerCheck`（Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`）；`docs/plan-v3/D254_BASIC_ABILITY_CHECK_LAYER.md`；v33–v82 全过、A2 正常。D215 顺延。
+
+## D255 属性体系全面迁移（2027-01-02，核心验证通过／未验收）
+
+- **目标**：所有 TRPG 检定重新按 12 项基本能力新体系解析与发布，旧 `TabletopAttribute` 仅作兼容映射，不再作为检定属性。
+- **设计**：主属性=12 项基本能力/四组均值/总体均值；技能层=专长派生值+通用技能；回退=`hasBasicAbilityValues=false` 的旧快照走旧路径。
+- **A. 盘点/证据**：研究笔记 §18–§19；Events.json 属性分布（Social 18、Management 2、Charm/Scholarship/Conspiracy/Military 各 1）。
+- **B. 核心**：`TabletopAbilitySelection.cs`（解析/映射/校验）；`BasicAbilityCheckProfiles.BuildFromValues`；`TabletopChoice.cs` 快照三数组与新字段、`BuildPreview` 新路径；`EventDefinition` 三字段校验/复制；`EventDirector` 事实数组与快照复制；世界层与 `PlanCheckSystem` 填充。
+- **C. 内容/验证器**：Events.json 22 选项+2 条件补新字段；共享桩补齐 33 个旧验证器依赖；回归脚本改用真实退出码（修正自 D252 起被管道掩盖的旧验证器编译失败）。
+- **D. 测试/验证/文档**：EditMode `ChoiceEngine_MigratesLegacyAttributesToBasicAbilitiesAndSpecialties`；新增 `verifier/v83/BasicAttributeMigrationCheck`（Debug/Release `BASIC_ATTRIBUTE_MIGRATION_CHECK_OK assertions=19 wiring=2`）；`docs/plan-v3/D255_ATTRIBUTE_SYSTEM_MIGRATION.md`；v33–v83 全过、A2 正常。规划条件/硬编码调用与真实 Unity、D215 顺延。

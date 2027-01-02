@@ -738,6 +738,31 @@ namespace MyriadCreation.Simulation.WorldState
                 TabletopAttribute attribute = (TabletopAttribute)i;
                 facts.SetAttribute(attribute, CharacterCheckProfiles.GetAttributeValue(character, attribute));
             }
+            // D255：新体系快照——12 项基本能力与 6 项专长派生值（专长取含特质修正后的有效值）。
+            if (character.basicAbilities != null)
+            {
+                facts.basicAbilities[(int)TabletopBasicAbility.Strength] = character.basicAbilities.strength;
+                facts.basicAbilities[(int)TabletopBasicAbility.Coordination] = character.basicAbilities.coordination;
+                facts.basicAbilities[(int)TabletopBasicAbility.Endurance] = character.basicAbilities.endurance;
+                facts.basicAbilities[(int)TabletopBasicAbility.Memory] = character.basicAbilities.memory;
+                facts.basicAbilities[(int)TabletopBasicAbility.Logic] = character.basicAbilities.logic;
+                facts.basicAbilities[(int)TabletopBasicAbility.Inspiration] = character.basicAbilities.inspiration;
+                facts.basicAbilities[(int)TabletopBasicAbility.Eloquence] = character.basicAbilities.eloquence;
+                facts.basicAbilities[(int)TabletopBasicAbility.Insight] = character.basicAbilities.insight;
+                facts.basicAbilities[(int)TabletopBasicAbility.Charisma] = character.basicAbilities.charisma;
+                facts.basicAbilities[(int)TabletopBasicAbility.Observation] = character.basicAbilities.observation;
+                facts.basicAbilities[(int)TabletopBasicAbility.Intuition] = character.basicAbilities.intuition;
+                facts.basicAbilities[(int)TabletopBasicAbility.Reaction] = character.basicAbilities.reaction;
+                facts.hasBasicAbilities = true;
+            }
+            character.GetEffectiveStats(out float effProwess, out float effSocial, out float effMilitary,
+                out float effManagement, out float effConspiracy, out float effScholarship, out _);
+            facts.specialties[(int)SpecialtyType.Prowess] = effProwess;
+            facts.specialties[(int)SpecialtyType.Social] = effSocial;
+            facts.specialties[(int)SpecialtyType.Military] = effMilitary;
+            facts.specialties[(int)SpecialtyType.Management] = effManagement;
+            facts.specialties[(int)SpecialtyType.Conspiracy] = effConspiracy;
+            facts.specialties[(int)SpecialtyType.Scholarship] = effScholarship;
             if (character.skills != null)
             {
                 foreach (KeyValuePair<string, float> pair in character.skills) facts.SetSkill(pair.Key, pair.Value);

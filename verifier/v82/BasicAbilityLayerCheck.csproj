@@ -39,5 +39,6 @@
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/CharacterKnowledgeRegistry.cs" Link="CharacterKnowledgeRegistry.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/KnownCharacterInfo.cs" Link="KnownCharacterInfo.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/RealmCharacterKnowledge.cs" Link="RealmCharacterKnowledge.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopAbilitySelection.cs" Link="TabletopAbilitySelection.cs" />
   </ItemGroup>
 </Project>

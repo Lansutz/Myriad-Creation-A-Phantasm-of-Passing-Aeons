@@ -339,6 +339,14 @@
 - 验证：v82 Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`；v33–v82 全过；A2 正常；EditMode 增 `BasicAbilityCheckProfiles_UseRefinedTwelveAbilitiesAndGroupConditionSources`。
 - 未做：事件/规划 JSON 迁移到基本能力字段、TabletopCheck 旧注释修正、真实 Unity 验收。
 
+## D255 属性体系全面迁移（2027-01-02）
+
+- 设计：主属性=12 项基本能力/四组均值/总体均值；技能=专长派生值+通用技能；旧 TabletopAttribute 仅兼容映射（Prowess→力量+武艺、Social→辩才+社交、Military→逻辑+军事、Management→逻辑+管理、Conspiracy→洞察+阴谋、Scholarship→记忆+学术、Charm→魅力、Overall→全均值、Rule→逻辑+管理、Command→逻辑+军事）。
+- 核心：`TabletopAbilitySelection.cs`、`BasicAbilityCheckProfiles.BuildFromValues`、`TabletopChoice.cs` 富快照新路径与旧快照回退、`EventDefinition/EventDirector/GameWorld.ChoiceEvents/PlanCheckSystem` 新字段与填充。
+- 内容：Events.json 22 选项+2 条件补 basicAttribute/specialtySkill（保留旧 attribute）。
+- 验证：v83 Debug/Release `BASIC_ATTRIBUTE_MIGRATION_CHECK_OK assertions=19 wiring=2`；v33–v83 全过（修正回归脚本退出码捕获）；A2 正常；EditMode 增 `ChoiceEngine_MigratesLegacyAttributesToBasicAbilitiesAndSpecialties`。
+- 未做：规划条件/ResearchPlan/IntriguePlan 硬编码旧属性入口、TabletopCheck 旧注释、真实 Unity 验收。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

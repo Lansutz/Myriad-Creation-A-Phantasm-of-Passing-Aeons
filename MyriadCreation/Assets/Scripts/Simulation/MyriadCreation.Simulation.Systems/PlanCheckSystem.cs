@@ -136,6 +136,23 @@ namespace MyriadCreation.Simulation.Systems
                 TabletopAttribute attribute = (TabletopAttribute)i;
                 snapshot.SetAttribute(attribute, CharacterCheckProfiles.GetAttributeValue(character, attribute));
             }
+            // D255：新体系快照——12 项基本能力 + 6 项专长派生值（有效值）。
+            if (character.basicAbilities != null)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    snapshot.basicAbilityValues[i] = TabletopBasicAbilityRules.GetValue(character.basicAbilities, (TabletopBasicAbility)i);
+                }
+                snapshot.hasBasicAbilityValues = true;
+            }
+            character.GetEffectiveStats(out float effProwess, out float effSocial, out float effMilitary,
+                out float effManagement, out float effConspiracy, out float effScholarship, out _);
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Prowess] = effProwess;
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Social] = effSocial;
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Military] = effMilitary;
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Management] = effManagement;
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Conspiracy] = effConspiracy;
+            snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Scholarship] = effScholarship;
             if (character.skills != null)
             {
                 foreach (KeyValuePair<string, float> pair in character.skills)

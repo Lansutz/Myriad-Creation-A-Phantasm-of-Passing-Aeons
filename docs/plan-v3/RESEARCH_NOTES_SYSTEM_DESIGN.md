@@ -205,3 +205,10 @@
 - 现状盘点：M3 已将角色属性细化为 `BasicAbilities` 的 12 项基本能力（力量/协调/耐力/记忆/逻辑/灵感/辩才/洞察/魅力/观察/直觉/反应），四组合成值 Physique/Mind/Diplomacy/Perception；6 项专长（Prowess/Military/Management/Social/Conspiracy/Scholarship）由 `SpecialtyDerivation` 按 `100×√(basicNorm×trainingNorm)` 派生。D253 文档里“七维”的表述沿用旧 `TabletopAttribute` 枚举，已滞后。
 - 对 Myriad 的取舍：不重排旧 `TabletopAttribute`（0..9 数值已被 Events.json 与既有规划引用，重排会破坏存档/内容兼容）；新增 `TabletopBasicAbility`（12 项，顺序同 BasicAbilities）与 `TabletopAbilityGroup`（四组），作为 TRPG 属性检定的最新主属性层；专长派生值作为 0–100 技能值经 `rules.SkillModifier` 并入，与“基本能力×训练”的现有人才成长公式一致，不另开数值。状态来源同步细化：低健康影响 Physique 组，高压力影响 Mind+Diplomacy 组，Perception 组不自动追加。
 
+## 19. 属性体系全面迁移：旧枚举仅作兼容映射（D255）
+
+- 承接 §18：新检定主属性统一为 12 项基本能力（或四组均值/全 12 项均值），6 项专长派生值作为 0–100 技能修正；JSON 发布字段为 `basicAttribute`（12 项名或 `overall`）、`abilityGroup`（physique/mind/diplomacy/perception）、`specialtySkill`（6 专长名）。
+- 旧 `TabletopAttribute` 仅作兼容：选项未写新字段时按映射解析——Prowess→力量+武艺专长；Social→辩才+社交专长；Military→逻辑+军事专长；Management→逻辑+管理专长；Conspiracy→洞察+阴谋专长；Scholarship→记忆+学术专长；Charm→魅力（无专长）；Overall→全 12 项均值；Rule→逻辑+管理专长（旧治理加权近似）；Command→逻辑+军事专长（旧统御加权近似）。
+- 回退策略：快照携带 `hasBasicAbilityValues`；旧调用方/验证器只填旧属性数组时仍走旧画像路径，保证兼容；世界层事件事实与规划快照均填充 12 项基本能力 + 6 项专长有效值，新路径默认生效。
+- Events.json 22 个选项全部补写 `basicAttribute`/`specialtySkill`（保留旧 `attribute` 供旧 Mod 兼容）；事件定义校验拒绝非法名称。
+

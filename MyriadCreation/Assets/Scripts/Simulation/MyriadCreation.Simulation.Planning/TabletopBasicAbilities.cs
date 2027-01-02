@@ -122,5 +122,36 @@ namespace MyriadCreation.Simulation.Planning
                 distribution = dice.BuildDistribution()
             };
         }
+
+        /// <summary>D255：已解析的数值入口（基本能力/组均值/总体均值均可），支持专长与通用技能两个 0–100 技能值合并修正。</summary>
+        public static TabletopCheckProfile BuildFromValues(float attributeValue, float skillValue, TabletopCheckRules rules,
+            int situationalModifier = 0, TabletopDiceExpression? diceOverride = null,
+            TabletopRollMode rollMode = TabletopRollMode.Normal, IEnumerable<TabletopRollMode> additionalRollModes = null,
+            float extraSkillValue = 0f)
+        {
+            rules = rules ?? TabletopCheckRules.CreateDefault();
+            int attributeModifier = rules.AttributeModifier(attributeValue);
+            int skillModifier = skillValue != 0f ? rules.SkillModifier(skillValue) : 0;
+            int extraSkillModifier = extraSkillValue != 0f ? rules.SkillModifier(extraSkillValue) : 0;
+            int modifier = rules.ClampModifier(attributeModifier + skillModifier + extraSkillModifier + situationalModifier);
+            TabletopRollModeResolution mode = TabletopRollModeRules.Resolve(rollMode, additionalRollModes);
+            TabletopDiceExpression dice = diceOverride ?? rules.ResolveDefaultDice();
+            bool hasExplicitSources = rollMode != TabletopRollMode.Normal || additionalRollModes != null;
+            if (mode.mode != TabletopRollMode.Normal || hasExplicitSources)
+            {
+                dice.rollMode = mode.mode;
+            }
+            return new TabletopCheckProfile
+            {
+                dice = dice,
+                modifier = modifier,
+                attributeValue = attributeValue,
+                skillValue = skillValue,
+                attributeModifier = attributeModifier,
+                skillModifier = skillModifier,
+                situationalModifier = situationalModifier,
+                distribution = dice.BuildDistribution()
+            };
+        }
     }
 }

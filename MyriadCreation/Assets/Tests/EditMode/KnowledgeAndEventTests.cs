@@ -1517,4 +1517,26 @@ namespace MyriadCreation.Tests.EditMode
         Assert.AreEqual(0, CharacterConditionRollSources.BuildSources(TabletopBasicAbility.Observation, stressed).Count);
     }
 
+    [Test]
+    public void ChoiceEngine_MigratesLegacyAttributesToBasicAbilitiesAndSpecialties()
+    {
+        var actor = new TabletopChoiceActorSnapshot { actorId = "rich" };
+        float[] values = { 80f, 60f, 40f, 70f, 50f, 30f, 90f, 50f, 70f, 20f, 40f, 60f };
+        for (int i = 0; i < 12; i++) actor.SetBasicAbility((TabletopBasicAbility)i, values[i]);
+        actor.SetSpecialtyValue(SpecialtyType.Social, 60f);
+        TabletopCheckRules rules = TabletopCheckRules.CreateDefault();
+        var socialOption = new TabletopChoiceOption { optionId = "s", resolution = TabletopChoiceResolution.SingleCheck, attribute = TabletopAttribute.Social, difficulty = 15 };
+        TabletopChoicePreview preview = TabletopChoiceEngine.BuildPreview(socialOption, actor, null, rules);
+        Assert.AreEqual(90f, preview.actorProfile.attributeValue);
+        Assert.AreEqual(4, preview.actorProfile.attributeModifier);
+        Assert.AreEqual(60f, preview.actorProfile.skillValue);
+        Assert.AreEqual(10, preview.actorProfile.modifier);
+        var groupOption = new TabletopChoiceOption { optionId = "g", resolution = TabletopChoiceResolution.SingleCheck, abilityGroup = "physique", difficulty = 15 };
+        Assert.AreEqual(60f, TabletopChoiceEngine.BuildPreview(groupOption, actor, null, rules).actorProfile.attributeValue, 1e-4f);
+        var def = new EventOptionDefinition { optionId = "ev", label = "ev", basicAttribute = "insight", specialtySkill = "conspiracy" };
+        Assert.AreEqual("insight", def.ToChoiceOption().basicAttribute);
+        var bad = new EventDefinition { id = "bad", weight = 1, options = new List<EventOptionDefinition> { new EventOptionDefinition { optionId = "b", label = "b", basicAttribute = "luck" } } };
+        Assert.IsFalse(bad.Validate(out _));
+    }
+
 }

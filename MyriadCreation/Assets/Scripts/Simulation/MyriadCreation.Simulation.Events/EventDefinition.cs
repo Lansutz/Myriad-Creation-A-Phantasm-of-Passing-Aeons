@@ -273,6 +273,12 @@ namespace MyriadCreation.Simulation.Events
         public string tone = string.Empty;
         public int aiWeight = 1;
         public TabletopChoiceResolution resolution;
+        /// <summary>D255：新体系主属性名（12 项基本能力名或 "overall"）；空则用 abilityGroup，再空则按旧 attribute 映射。</summary>
+        public string basicAttribute = string.Empty;
+        /// <summary>D255：四组名 physique/mind/diplomacy/perception。</summary>
+        public string abilityGroup = string.Empty;
+        /// <summary>D255：可选专长技能名（prowess/social/military/management/conspiracy/scholarship）。</summary>
+        public string specialtySkill = string.Empty;
         public TabletopAttribute attribute;
         public string skillId = string.Empty;
         public int difficulty;
@@ -295,6 +301,25 @@ namespace MyriadCreation.Simulation.Events
         public List<TabletopChoiceBranch> outcomes = new List<TabletopChoiceBranch>();
         public List<EventEffectDefinition> effects = new List<EventEffectDefinition>();
 
+        internal static readonly string[] BasicAttributeTokens =
+        {
+            "strength", "coordination", "endurance", "memory", "logic", "inspiration",
+            "eloquence", "insight", "charisma", "observation", "intuition", "reaction", "overall"
+        };
+        internal static readonly string[] AbilityGroupTokens = { "physique", "mind", "diplomacy", "perception" };
+        internal static readonly string[] SpecialtySkillTokens = { "prowess", "social", "military", "management", "conspiracy", "scholarship" };
+
+        internal static bool IsValidAttributeToken(string value, string[] allowed)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return true;
+            string v = value.Trim().ToLowerInvariant();
+            for (int i = 0; i < allowed.Length; i++)
+            {
+                if (allowed[i] == v) return true;
+            }
+            return false;
+        }
+
         public TabletopChoiceOption ToChoiceOption()
         {
             return new TabletopChoiceOption
@@ -305,6 +330,9 @@ namespace MyriadCreation.Simulation.Events
                 tone = tone,
                 aiWeight = aiWeight,
                 resolution = resolution,
+                basicAttribute = basicAttribute ?? string.Empty,
+                abilityGroup = abilityGroup ?? string.Empty,
+                specialtySkill = specialtySkill ?? string.Empty,
                 attribute = attribute,
                 skillId = skillId,
                 difficulty = difficulty,
@@ -423,6 +451,21 @@ namespace MyriadCreation.Simulation.Events
                 if (option.winsNeeded < 1)
                 {
                     error = "event " + id + " option " + option.optionId + " winsNeeded must be >= 1";
+                    return false;
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.basicAttribute, EventOptionDefinition.BasicAttributeTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid basicAttribute '" + option.basicAttribute + "'";
+                    return false;
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.abilityGroup, EventOptionDefinition.AbilityGroupTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid abilityGroup '" + option.abilityGroup + "'";
+                    return false;
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.specialtySkill, EventOptionDefinition.SpecialtySkillTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid specialtySkill '" + option.specialtySkill + "'";
                     return false;
                 }
                 if (option.additionalRollModes != null)

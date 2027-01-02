@@ -6,6 +6,7 @@ namespace MyriadCreation.Simulation.State
     {
         public int characterId;
         public string fullName = string.Empty;
+        public MyriadCreation.Content.Definitions.BasicAbilities basicAbilities = new MyriadCreation.Content.Definitions.BasicAbilities();
         public float prowess = 50f;
         public float social = 50f;
         public float military = 50f;

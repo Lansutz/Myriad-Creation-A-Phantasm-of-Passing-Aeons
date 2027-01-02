@@ -1,4 +1,5 @@
 using System;
+using MyriadCreation.Content.Definitions;
 using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.Planning
@@ -26,6 +27,40 @@ namespace MyriadCreation.Simulation.Planning
         public string actorId = string.Empty;
         public float[] attributeValues = new float[10];
         public Dictionary<string, float> skillValues = new Dictionary<string, float>();
+        /// <summary>D255：12 项基本能力快照（顺序同 TabletopBasicAbility）；hasBasicAbilityValues=false 时保持旧属性回退路径。</summary>
+        public float[] basicAbilityValues = new float[12];
+        public bool hasBasicAbilityValues;
+        /// <summary>D255：6 项专长派生值快照（下标 = SpecialtyType）；仅在 hasBasicAbilityValues 时参与新路径。</summary>
+        public float[] specialtyValues = new float[6];
+
+        public float GetBasicAbility(TabletopBasicAbility ability)
+        {
+            int index = (int)ability;
+            if (basicAbilityValues == null || index < 0 || index >= basicAbilityValues.Length) return 0f;
+            return basicAbilityValues[index];
+        }
+
+        public void SetBasicAbility(TabletopBasicAbility ability, float value)
+        {
+            if (basicAbilityValues == null || basicAbilityValues.Length < 12) basicAbilityValues = new float[12];
+            int index = (int)ability;
+            if (index >= 0 && index < basicAbilityValues.Length) basicAbilityValues[index] = value;
+            hasBasicAbilityValues = true;
+        }
+
+        public float GetSpecialtyValue(SpecialtyType specialty)
+        {
+            int index = (int)specialty;
+            if (specialtyValues == null || index < 0 || index >= specialtyValues.Length) return 0f;
+            return specialtyValues[index];
+        }
+
+        public void SetSpecialtyValue(SpecialtyType specialty, float value)
+        {
+            if (specialtyValues == null || specialtyValues.Length < 6) specialtyValues = new float[6];
+            int index = (int)specialty;
+            if (index >= 0 && index < specialtyValues.Length) specialtyValues[index] = value;
+        }
 
         public float GetAttribute(TabletopAttribute attribute)
         {
@@ -117,6 +152,12 @@ namespace MyriadCreation.Simulation.Planning
 
         public TabletopChoiceResolution resolution = TabletopChoiceResolution.Deterministic;
 
+        /// <summary>D255：新体系主属性——12 项基本能力名或 "overall"；空则回退 abilityGroup，再回退旧 attribute 映射。</summary>
+        public string basicAttribute = string.Empty;
+        /// <summary>D255：四组均值之一（physique/mind/diplomacy/perception）；basicAttribute 为空时生效。</summary>
+        public string abilityGroup = string.Empty;
+        /// <summary>D255：可选专长技能名（prowess/social/military/management/conspiracy/scholarship），其派生值作为 0–100 技能修正。</summary>
+        public string specialtySkill = string.Empty;
         public TabletopAttribute attribute = TabletopAttribute.Overall;
         public string skillId = string.Empty;
         public int difficulty = 10;
@@ -256,18 +297,31 @@ namespace MyriadCreation.Simulation.Planning
                 return preview;
             }
 
-            float actorAttr = actor != null ? actor.GetAttribute(option.attribute) : 0f;
-            float actorSkill = actor != null ? actor.GetSkill(option.skillId) : 0f;
-            preview.actorProfile = CharacterCheckProfiles.BuildFromValues(actorAttr, actorSkill, rules,
-                option.situationalModifier, option.diceOverride, preview.rollMode);
-            // D252：显式来源抵消为 Normal 时，必须清掉 diceOverride 自带的优/劣势，否则分布仍在用旧模式。
-            bool hasExplicitModeSources = option.rollMode != TabletopRollMode.Normal
-                || (option.additionalRollModes != null && option.additionalRollModes.Count > 0);
-            if (option.diceOverride.HasValue && hasExplicitModeSources
-                && preview.actorProfile.dice.rollMode != preview.rollMode)
+            TabletopAbilitySelection actorSelection = TabletopAbilitySelectionRules.Resolve(
+                option.basicAttribute, option.abilityGroup, option.attribute, option.specialtySkill);
+            if (actor != null && actor.hasBasicAbilityValues)
             {
-                preview.actorProfile.dice.rollMode = preview.rollMode;
-                preview.actorProfile.distribution = preview.actorProfile.dice.BuildDistribution();
+                float basicAttrValue = actorSelection.GetAttributeValue(actor.basicAbilityValues);
+                float specialtyValue = actorSelection.hasSpecialty ? actor.GetSpecialtyValue(actorSelection.specialty) : 0f;
+                float genericSkill = actor.GetSkill(option.skillId);
+                preview.actorProfile = BasicAbilityCheckProfiles.BuildFromValues(basicAttrValue, specialtyValue, rules,
+                    option.situationalModifier, option.diceOverride, preview.rollMode, option.additionalRollModes, genericSkill);
+            }
+            else
+            {
+                float actorAttr = actor != null ? actor.GetAttribute(option.attribute) : 0f;
+                float actorSkill = actor != null ? actor.GetSkill(option.skillId) : 0f;
+                preview.actorProfile = CharacterCheckProfiles.BuildFromValues(actorAttr, actorSkill, rules,
+                    option.situationalModifier, option.diceOverride, preview.rollMode);
+                // D252：显式来源抵消为 Normal 时，必须清掉 diceOverride 自带的优/劣势，否则分布仍在用旧模式。
+                bool hasExplicitModeSources = option.rollMode != TabletopRollMode.Normal
+                    || (option.additionalRollModes != null && option.additionalRollModes.Count > 0);
+                if (option.diceOverride.HasValue && hasExplicitModeSources
+                    && preview.actorProfile.dice.rollMode != preview.rollMode)
+                {
+                    preview.actorProfile.dice.rollMode = preview.rollMode;
+                    preview.actorProfile.distribution = preview.actorProfile.dice.BuildDistribution();
+                }
             }
             if (option.resolution == TabletopChoiceResolution.SingleCheck)
             {
@@ -284,10 +338,23 @@ namespace MyriadCreation.Simulation.Planning
                 return preview;
             }
 
-            float targetAttr = target != null ? target.GetAttribute(option.targetAttribute) : 0f;
-            float targetSkill = target != null ? target.GetSkill(option.targetSkillId) : 0f;
-            preview.targetProfile = CharacterCheckProfiles.BuildFromValues(targetAttr, targetSkill, rules,
-                option.targetSituationalModifier, option.diceOverride, option.targetRollMode);
+            if (target != null && target.hasBasicAbilityValues)
+            {
+                TabletopAbilitySelection targetSelection = TabletopAbilitySelectionRules.Resolve(
+                    string.Empty, string.Empty, option.targetAttribute, null);
+                float targetBasicValue = targetSelection.GetAttributeValue(target.basicAbilityValues);
+                float targetSpecialty = targetSelection.hasSpecialty ? target.GetSpecialtyValue(targetSelection.specialty) : 0f;
+                preview.targetProfile = BasicAbilityCheckProfiles.BuildFromValues(targetBasicValue, targetSpecialty, rules,
+                    option.targetSituationalModifier, option.diceOverride, option.targetRollMode, null,
+                    target.GetSkill(option.targetSkillId));
+            }
+            else
+            {
+                float targetAttr = target != null ? target.GetAttribute(option.targetAttribute) : 0f;
+                float targetSkill = target != null ? target.GetSkill(option.targetSkillId) : 0f;
+                preview.targetProfile = CharacterCheckProfiles.BuildFromValues(targetAttr, targetSkill, rules,
+                    option.targetSituationalModifier, option.diceOverride, option.targetRollMode);
+            }
             string actorId = actor != null && !string.IsNullOrEmpty(actor.actorId) ? actor.actorId : "actor";
             string targetId = target != null && !string.IsNullOrEmpty(target.actorId) ? target.actorId : "target";
             if (targetId == actorId) targetId += ".target";

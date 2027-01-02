@@ -98,3 +98,5 @@
 - 2027-01-01 v81：D253 验收——角色状态优劣势来源：健康 30/压力 60 边界、身体/心智两类互不串扰、综合属性不追加、空输入、合并结论、自定义阈值、固定来源 id、源码接线；Debug/Release `CONDITION_ROLL_SOURCES_CHECK_OK assertions=18 wiring=1`；v33–v81 全过、A2 正常。
 
 - 2027-01-01 v82：D254 验收——属性层校准为 12 项基本能力：取值/四组映射/合成值、修正与专长派生技能修正、优劣势抵消与 diceOverride 清理、基本能力状态来源分组（低健康 Physique、高压力 Mind+Diplomacy、Perception 不追加）、源码接线；Debug/Release `BASIC_ABILITY_LAYER_CHECK_OK assertions=28 wiring=2`；v33–v82 全过、A2 正常。
+
+- 2027-01-02 v83：D255 验收——属性体系全面迁移：旧 Social→辩才+社交专长修正、显式基本能力/专长/组均值/总体均值、旧快照回退、事件字段复制与非法校验、EventActorFacts 快照复制、旧枚举映射、Events.json 新字段有效、接线；Debug/Release `BASIC_ATTRIBUTE_MIGRATION_CHECK_OK assertions=19 wiring=2`；v33–v83 全过、A2 正常。
