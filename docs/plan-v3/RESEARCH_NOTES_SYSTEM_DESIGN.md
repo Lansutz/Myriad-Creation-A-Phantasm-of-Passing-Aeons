@@ -530,3 +530,45 @@
 
 - D264：`elevation01` 双口径 → `surfaceElevationMeters` 真值 + `SurfaceHeightModel`（指标：换算往返、温度同源、旧档迁移、RaiseSelection 钳制）；参数基线表 → 4.1 生成/侵蚀（m=0.5、n 可调 0.8–2.6、隐式 stream power、Priority-Flood、36k–200k 宏观层评估）、4.2 气候（6.5℃/km、1361 W/m²、23.44°、热容/restore 等常量）、4.3 板块（欧拉极、2–10 cm/yr 量级、边界类型、岩性）、4.4 垂直层（U1 0–200m / U2 200–2000m / U3 2000–10000m；S1 0–3km / S2 3–12km / S3 12–50km；0..3 层默认 0；稀疏块+连接器）；优化（只渲染可见层、sparse chunk、脏块增量、性能预算）。
 - D265：`SeasonalClimateRules`（月温/月降水/生长季/AI/Köppen）+ `GameEnums.KoppenClimate`(31)/`AridityZone`(5) + `TileData` 6 字段 + `PlanetClimateSimulator` 年度/换季/旧档懒初始化 + 2 个 12-float 复用缓冲；v92 2623 断言覆盖 31 类 Köppen、边界、守恒、接线；旧验证器 19 个 Stubs 补字段；全量回归/A2 记录于 `verifier/runs/v92-runs.log`。
+
+## 29. D266 控制台系统证据与 D264 决策补充（2027-01-02）
+
+### 29.1 D264 用户补充拍板（对应 §28 的更新）
+
+- 地下层语义：**通道（Tunnel）+ 大型空洞（Cavern）**；不是铺满整层的实心/体素地图，用 `CavernNode` + `TunnelEdge` 稀疏实体/图结构 + 局部 `LayerCellData` 占位，默认仅在有内容的 chunk 分配。
+- 天空层语义：以**浮空岛（FloatingIsland）**为主；天上飞行物/航线为**高级选项**（`skyFlyingObjectsEnabled` 默认 false；关闭时零动态飞行物对象，只保留静态浮岛与环境查询）。
+- 垂直高度分布与整个世界参数联动：`VerticalScaleProfile` 从 `maxLandElevationMeters / maxOceanDepthMeters / mountainStrength / landAmount / planetRadiusKm / gravityScale / 年均温` 推导 `subsurfaceDepthMeters`、`skyTopMeters`、地温梯度与大气标高；默认 2000m 世界仍得到 U1 0–200m/U2 200–2000m/U3 2000–10000m、S1 0–3km/S2 3–12km/S3 12–48km（`skyTopMeters=6×8000=48000m`），参数变化则同步缩放；开局可选 Auto/Custom。
+- 地质演化方式由助手按优化决定：默认 `Epoch`（百年/千年低频步进，保留/升级 D263 `GeologicalChangeRules` 与 `GeologicalDynamics.ApplyEpoch` 思路），开局可选 `Static`（冻结）与 `Dynamic`（实验性小图）；不把实时板块漂移放进每 tick 热路径。
+- 开局设置接入现有 `NewGameRequestDto → NewGameRequestMapper → WorldSetupOptions → MainMenuUI` 链路（字段见 D264 §5.5）；旧档缺省 0 层/自动尺度。
+- 新增控制台需求：独立 D266；核心框架本轮已落地并验证（见下）。
+
+### 29.2 控制台参考（游戏工具/UX，不是学术论文）
+
+- **CK3 Wiki, Console commands**：CK3 默认关闭 debug mode；控制台窗口仅在非铁人模式且 debug mode 下通过键盘快捷键开启（键位随键盘布局变化，QWERTY 为 `` ` ``，另有 Shift+Alt+C 等组合）；上下键遍历历史命令；Tab 可补全/显示 ID；`help` 打印命令说明或列出全部命令；`clear` 清空历史；`script_docs` 生成脚本效果/触发器文档；使用任何控制台命令会禁用当前游戏成就。来源：https://ck3.paradoxwikis.com/index.php?title=Console_commands&oldid=31728 与 https://ck3.paradoxwikis.com/index.php?title=Console_commands&oldid=31406
+- **CK3 Wiki, Modding**：启动参数 `-debug_mode -develop` 开启热重载与控制台；`script_docs` / `dump_data_types` 用于把效果/触发器/数据类型导出日志；`release_mode` 显示错误追踪。来源：https://ck3.paradoxwikis.com/Modding
+- **Paradox Dev Diary #87: Royal Modding**：控制台命令支持别名（如 `bypass_requirements` 别名 `bypass`）、命名空间式命令（`AI.try_send_decision`、`AI.try_send_interaction`、`Ironman.ToggleIgnore`）、日期/存档/选区/对象批量调试命令（`set_date`、`save_every`、`ToggleShowAllKillers`）。来源：https://www.paradoxinteractive.com/games/crusader-kings-iii/news/dev-diary-87-royal-modding
+- **HOI4 Wiki, Console commands**：控制台仅在非铁人模式可用；部分命令需 `-debug` 启动；上下键历史；命令含变量 get/set/list（`get_var`/`set_var`/`list_vars`）、标记（`set_country_flag`/`list_flags`）、触发器/效果求值（`trigger`、`eval_trigger`、`effect`、`eval_effect`）、`ai` 调试开关等；命令通常带“当前选中 scope”语义。来源：https://hoi4.paradoxwikis.com/index.php?title=Console_commands
+- **Quake/WinQuake TECHINFO.TXT（id Software 官方发行说明）**：Quake 控制台是文本输入/输出框，用于查看/修改变量（cvars）与执行命令；`` ` ``/`~` 键开启，ESC 关闭；上下键历史；Tab 补全当前输入；PgUp/PgDn 翻页查看输出；控制台变量与命令共享补全池。来源：https://github.com/id-Software/Quake/blob/master/WinQuake/data/TECHINFO.TXT
+- **CPMA Console Guide**：控制台是命令行界面，包含命令输入缓冲、输出滚动、自动补全（输入前缀后列出匹配变量/命令）、别名缩写（`cv`→`callvote` 等）、`cmdlist`/`cvarlist` 搜索（前缀/包含匹配）；说明命令与 cvar 两类对象。来源：https://playmorepromode.com/guides/cnq3-console
+- **QuakeSpasm 手册/发布说明**：自动补全参数（`viewpos`/`imagelist` 等）、可配置控制台宽度/通知/历史容量、非标准键位等现代引擎增强。来源：https://quakespasm.sourceforge.net/Quakespasm.html 与 https://github.com/Novum/vkQuake/releases
+
+### 29.3 批判性借鉴与 Myriad 决策
+
+- **借鉴**：CK3 的 debug/非铁人权限分层、快捷键开启、上下历史、Tab 补全、`help`/`clear`/`script_docs` 文档化、别名与命名空间；Quake 的 cvars+commands 两类对象、前缀/包含搜索、补全与历史；HOI4 的“当前 scope”对选中地块/对象操作的语义（Myriad 用 `tile.info`、`cave.*`、`island.*` 等显式参数或当前选中上下文）。
+- **拒绝/改造**：
+  - 不照搬 CK3 以脚本语言 `effect = { ... }` 直接执行任意脚本（难校验、易崩溃、与代码解耦冲突）；Myriad 只注册**类型化命令处理器**，参数解析与权限校验在 Core，实际修改必须走既有服务/命令总线与脏块标记，不直接写私有字段。
+  - 不照搬“把作弊与正常游玩混在一起无记录”：Myriad 规划 `allowCheats` 开局设置 + 每世界 `consoleCheatsUsed` 标记（未来若有成就/铁人可拦截）；`IsDeveloper` 与 `CheatsEnabled` 分开，适配/调试命令不要求开作弊，作弊命令要求两者/开关。
+  - 不照搬“必须加启动参数才能开控制台才能用”：Myriad 是单机沙盒/上帝模拟，`consoleEnabled` 可开局配置（默认开启，玩家可关）；正式挑战态可关闭。
+  - 不复制任何参考实现的代码/文案/资源；只借鉴交互模式与命令分类。
+- **本轮已实现（D266 P0）**：`Core.Contracts/Console` 纯核心框架（`ConsoleTokenizer` / `ConsoleCommandRegistry` / `ConsoleCommandDispatcher` / `ConsoleHistory` / `ConsoleSession` / `ConsoleBuiltInCommands` / 类型契约），实现 help/commands/echo/version/history/clear/exit 等元命令、权限 flags、参数补全与异常隔离；v93 验证器断言见 `verifier/v93/ACCEPTANCE.md`（310 断言量级，实际以运行输出为准）。
+- **后续阶段（未实现）**：`App.Contracts.IConsoleService` + App 实现 + `ConsolePanel` UI、按键/移动端入口、具体世界/垂直层/模拟命令、Mod 命令注册、`script_docs` 导出与批量 `run_script`。典型命令范围：只读诊断（state/world/tile/layer/perf）、上帝编辑（elevation/season/cave/island/geology）、模拟调试（time/event/realm/army/character/settlement）、Mod/开发（content.validate/script_docs/benchmark）。所有写命令必须经过既有服务与 dirty 标记，禁止反射/任意求值。
+
+### 29.4 证据→机制映射（D266）
+
+- CK3/HOI4 权限分层 → `ConsoleCommandFlags { RequiresWorld, RequiresCheats, RequiresDeveloper, Hidden }` + `ConsoleExecutionContext { HasWorld, IsDeveloper, CheatsEnabled }`。
+- Quake/CK3 交互 → 分词器（引号/转义/长度上限 2048/词元上限 64）、大小写不敏感命令/别名、前缀匹配与参数补全、历史环形缓冲（忽略连续重复/空白）、输出记录（容量可控）、`help/commands` 可读文档。
+- Quake cvars/命令两类 → 当前只实现 commands；cvar（可读写设置变量）列入 P2 诊断/规则设置命令，不混入核心分派器。
+- CK3 `script_docs` → 后续 `dump.commands` / `script_docs` 导出所有已注册命令的 usage/summary/flags 到文本日志；不作为运行时脚本执行器。
+- 安全/优化 → 核心零 Unity/IO/反射依赖，处理器异常转为 `handler_error`，无每帧轮询，控制台关闭零开销，历史/输出上限防内存膨胀，修改必须标脏块并走主线程。
+
+> 注：上述检索结果来自 `general_search`（2027-01-02）；来源链接以检索返回为准。

@@ -1,15 +1,22 @@
 # D264 垂直层世界、地表高度层修正与生成/地质/气候参数基线（规划，2027-01-02）
 
-> 用户要求：参考 [civ-atlas](https://github.com/guaner-334/civ-atlas) 与 [atlas-forge](https://github.com/UnknownGlyph/atlas-forge) 两个项目，但**参数要取当前国际上最好的**；计划加入**地下层与天空层（各最多 3 层）**，并先处理原有**地表地形高度层**问题；地形/群系/地形生成/板块迁移/地形变化参数都要尽可能好且保证优化；气候季节提上日程；“总之先计划规划然后再说”，同时继续此前未完成项。本文是**规划文档**，不写生产代码；季节气候的可验证第一步已由 D265 落地（见 `D265_SEASONAL_CLIMATE_SYSTEM.md`）。本文遵守大宪章 §0.5–0.7：先盘点自身五类属性与现有代码，再按模块决定查什么；批判性借鉴，不照搬，不窄化定位。
+> 用户要求：参考 [civ-atlas](https://github.com/guaner-334/civ-atlas) 与 [atlas-forge](https://github.com/UnknownGlyph/atlas-forge) 两个项目，但**参数要取当前国际上最好的**；计划加入**地下层与天空层（各最多 3 层）**，并先处理原有**地表地形高度层**问题；地形/群系/地形生成/板块迁移/地形变化参数都要尽可能好且保证优化；气候季节提上日程；“总之先计划规划然后再说”，同时继续此前未完成项。本文是**规划文档**，不写生产代码；季节气候的可验证第一步已由 D265 落地（见 `D265_SEASONAL_CLIMATE_SYSTEM.md`）。
+>
+> **2027-01-02 用户补充拍板**：地下层主要围绕**通道与大型空洞**；天空层主要服务**浮空岛**，也可服务**天上飞行物**但列为**高级选项**；垂直高度分布要**与整个世界的参数相关联**；地质/地形是否随局内改变由我们从“最好且服务优化”判断（已定为默认低频 `Epoch` + 开局设置）；可做**开局设置**；另新增**控制台**需求（已独立立项 D266，控制台核心已落地，见 `D266_CONSOLE_SYSTEM.md`）。
+>
+> 本文遵守大宪章 §0.5–0.7：先盘点自身五类属性与现有代码，再按模块决定查什么；批判性借鉴，不照搬，不窄化定位。
 
 ## 1. 结论摘要
 
 1. **定位不窄化**：《Myriad Creation》是大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG 的复合体。地形/气候/地质首先是世界模拟与上帝模拟的底层，同时服务大战略通行与战役、模拟经营产出与交通、RPG 探索/遭遇/角色处境；因此垂直层不是“给地图加立体贴图”，而是**统一空间数据契约 + 按玩法可选启用**。
 2. **先修高度口径，再加层**：当前 `elevation01` 在不同阶段语义不一致——`PlanetTerrainGenerator.QuantileNormalize` 把陆地分位阈值定在 `0.5`（生成期 Phase B 用 `LandElevationAboveSea` 折成 0=海岸、1=最高点给温度），但 `SeaLandGenerator.RecalculateSingleTile` 后续又把 `elevation01` 改成**相对阈值的有符号值**（陆地 0..约 0.5，海洋 −1..0），而 `PlanetClimateSimulator.BuildTerrainArrays` 直接把 `Clamp01(elevation01)` 传给温度公式（`AnnualClimateModel` 按 ×45℃ 惩罚），`WorldConfig.lapseRate=6.5℃/km` 并未被该公式使用；`RaiseSelectionCommand` 又允许 −1..1。D264 规划把**物理高程（米）+ 明确基准面**设为唯一真值，`elevation01` 降级为渲染/存档归一化坐标并给出迁移方案。
-3. **垂直层上限 3+3，稀疏可选**：`undergroundLayerCount ∈ [0,3]`、`skyLayerCount ∈ [0,3]`，旧存档/旧剧本默认均为 0（纯地表，不改变现有行为）。层数据用**稀疏分块**存储（只保存有内容/被改动的层格），不复用完整 `TileData` 数组；默认预算与性能红线见 §7。
+3. **垂直层上限 3+3，稀疏可选**：`undergroundLayerCount ∈ [0,3]`、`skyLayerCount ∈ [0,3]`，旧存档/旧剧本默认均为 0（纯地表，不改变现有行为）。地下语义是**通道网络 + 大型空洞**；天空语义以**浮空岛**为主，**天上飞行物/航线为高级选项（默认关闭）**。层数据用**稀疏分块**存储（只保存有内容/被改动的层格），不复用完整 `TileData` 数组；默认预算与性能红线见 §7。
 4. **参数“国际先进”按模块给证据基线**：不存在脱离玩法的唯一“最好参数”。D264 为生成/侵蚀/板块/气候/海平面/垂直分层逐个给出**可解释的初版基线 + 来源 + 校准指标**；所有值均为初版平衡值，须在后续阶段用属性测试与性能基准回归后才能宣称为“定版”。
 5. **参考与许可**：civ-atlas 为 **AGPL-3.0**（2026-12-07 提交 `cc91447`），只借鉴公开思想、参数区间与基准数据，**不复制其代码/文本/资源**；atlas-forge 为 **MIT**（2026-12-12 提交 `ab7ee75`），可在许可证合规前提下参考算法与参数。两者都**没有**地下层/天空层实现，垂直层由 Myriad 自行设计并借鉴分层大气/多层高度场研究（Vimont et al. 2020 等）。
 6. **气候季节已启动**：D265 已落地 12 个月温度/降水画像、生长季、UNEP 干旱指数、31 类 Köppen；本规划把“月度能量平衡 + 水汽收支 + 季节风带 + 气候长期变化”列为后续阶段，不把 D265 的简化模型说成完整 GCM。
+7. **垂直高度分布由世界参数推导**：地下层底界由世界最大陆地高程、海洋深度与地温梯度等参数推导（默认 `maxLandElevationMeters=2000` → 地壳尺度深度 10000m，U1/U2/U3 = 0–2% / 2–20% / 20–100%）；天空层由大气标高推导（`atmosphereScaleHeightMeters` 默认 8000m → 顶界约 48km，S1/S2/S3 按 6.25% / 25% / 100% 切分）。所有派生值可随开局参数变化并可被剧本覆盖，见 §4.5。
+8. **地质演化默认不改写实时海陆**：默认 `Epoch` 模式只在百年/千年地质 tick 做低频演化（最省性能、最稳定）；开局可切 `Static` 或实验性 `Dynamic`，不把实时板块漂移放进每 tick 热路径。开局设置清单见 §5.5。
+9. **控制台单独立项**：控制台不是“脚本执行器”，而是带权限、补全、历史、可验证命令注册表的开发/玩家控制台；核心框架已由 D266 落地，世界/层编辑命令与 UI 接入在其后续阶段，详见 `D266_CONSOLE_SYSTEM.md`。
 
 ## 2. 自身盘点：已有模块、口径冲突与缺口
 
@@ -94,22 +101,49 @@
 | 参数 | 现状/证据 | D264 基线 |
 |---|---|---|
 | 地表群系 | 92 条 `Biomes.json`（Holdridge）+ D263 9 类 `TerrainCategory`；D265 Köppen/UNEP 并行标签 | 保持 92 群系与 9 类映射；Köppen/UNEP 只做气候层标签，不改写群系；后续可用 Köppen 约束 Holdridge 分类合理性（不做机械替换） |
-| 地下 3 层 | 无；Kola SG-3 深 12,262m，10km 约 180℃，12km 约 205–212℃（热流非均匀；平均大陆地温梯度约 25℃/km 量级） | U1 浅层 0–200m（土/浅岩/地下水/浅洞）；U2 深层 200–2000m（洞窟/矿井/深层含水层）；U3 深地 2000–10000m（高地温/深矿/岩浆相关；按地温梯度 25℃/km、Kola 实钻约 18℃/km 给可配置模型） |
-| 天空 3 层 | 无；NASA/UCAR 对流层/平流层/中间层高度；Vimont 2020 分层大气 | S1 0–3km（边界层/云下层/低空航线）；S2 3–12km（对流层上/云层/浮空区）；S3 12–50km（平流层/高空；仅极端/奇幻剧本按需启用） |
-| 层启用上限 | 无 | `undergroundLayerCount`/`skyLayerCount` 各 0..3；默认 0；旧档缺省 0；每层可单独禁用 |
-| 层间连接 | 无 | 显式 `LayerConnector`（竖井/洞口/矿道/浮空桥/风道/传送门仅剧本定义）；没有连接器不可跨层移动；禁止隐式穿层 |
+| 地下 3 层语义 | 无；Kola SG-3 深 12,262m，10km 约 180℃，12km 约 205–212℃（热流非均匀；平均大陆地温梯度约 25℃/km 量级） | 地下不是整张“地下地图”，而是**通道网络（Tunnel）与大型空洞（Cavern）**：默认只在有通道/空洞的稀疏格与实体上分配；U1 浅层 0–2% `subsurfaceDepthMeters`（默认 0–200m：土/浅岩/地下水/浅洞）；U2 深层 2–20%（默认 200–2000m：洞窟/矿井/深层含水层）；U3 深地 20–100%（默认 2000–10000m：高地温/深矿/岩浆相关；按地温梯度 25℃/km、Kola 实钻约 18℃/km 给可配置模型） |
+| 天空 3 层语义 | 无；NASA/UCAR 对流层/平流层/中间层高度；Vimont 2020 分层大气 | 天空层主要服务**浮空岛**（独立岛体：顶面地表高度层 + 底面/浮力属性 + 所在高度带），可位于 S1/S2/S3；**天上飞行物/航线为高级选项**（`skyFlyingObjectsEnabled` 默认 false，关闭时不对动态飞行物做逐 tick 模拟）。S1 0–6.25% `skyTopMeters`（默认 0–3km）；S2 6.25–25%（默认 3–12km）；S3 25–100%（默认 12–48km），边界由大气标高推导见 §4.5 |
+| 层启用上限 | 无 | `undergroundLayerCount`/`skyLayerCount` 各 0..3；默认 0；旧档缺省 0；每层可单独禁用；开局预设可选“纯地表（默认）/洞窟与浮岛/完整垂直（3+3）” |
+| 层间连接 | 无 | 显式 `LayerConnector`（竖井/洞口/矿道/浮空桥/风道/传送门仅剧本定义）；地下通道是图结构（`CavernNode` 节点 + `TunnelEdge` 边），浮空岛与地表之间只能通过飞行/航线/桥/传送等显式连接；没有连接器不可跨层移动；禁止隐式穿层 |
+
+### 4.5 垂直高度分布如何关联整个世界参数（用户 2027-01-02 要求）
+
+**原则**：垂直层不使用写死的“200m / 2000m / 10000m、3km / 12km / 50km”，而是由开局世界参数推导出一份 `VerticalScaleProfile`，所有层界、温度/压力环境、洞穴生成权重与浮空岛高度带都引用它；默认值等价于旧规划，但会随世界参数缩放。
+
+| 输入参数（来源） | 默认 | 用途 |
+|---|---|---|
+| `maxLandElevationMeters`（开局/WorldSetupOptions，初版 2000） | 2000m | 地表高度与地下尺度基准；也约束高度图 0–2000m 线性映射 |
+| `maxOceanDepthMeters`（开局/WorldSetupOptions，初版 4000） | 4000m | 海洋深度与地表编辑下限；不影响地下分带比例但进入地表高度模型 |
+| `mountainStrength` / `landAmount` / `continentScale`（WorldConfig） | 0.6 / 0.29 / 1.0 | 影响洞穴/断裂密度、浮空岛数量与高度带分布权重，不直接改变层界比例 |
+| `crustThicknessMeters`（由 `maxLandElevationMeters` 推导，允许剧本覆盖） | `clamp(5 × maxLandElevationMeters, 4000, 20000)` = 10000m | 地下总可玩深度 `subsurfaceDepthMeters` |
+| `geothermalGradientCPerKm`（开局/WorldConfig 扩展，默认 25） | 25℃/km | 地下各层背景温度 `T_surface + gradient × depthKm` |
+| `planetRadiusKm`、`gravityScale`、年均温（由 WorldConfig 辐照/反照率/温室推导） | 6371km / 1.0 / 由气候求 | 推导大气标高 `H = 8000 × (T_meanK / 288.15) / gravityScale`（简化等温大气；可被 `atmosphereScaleHeightMeters` 覆盖，默认 8000m） |
+| `atmosphereScaleHeightMeters`（推导/可覆盖） | 8000m | 天空顶界 `skyTopMeters = clamp(6 × H, 12000, 60000)` = 48000m |
+
+**分带公式（默认值 → 旧规划值）**：
+
+- 地下一级 `U1`：`0 – 0.02 × subsurfaceDepthMeters`（2000m 世界：0–200m）
+- 地下二级 `U2`：`0.02 – 0.20 × subsurfaceDepthMeters`（200–2000m）
+- 地下三级 `U3`：`0.20 – 1.00 × subsurfaceDepthMeters`（2000–10000m）
+- 天空一级 `S1`：`0 – 0.0625 × skyTopMeters`（48km 顶界：0–3km）
+- 天空二级 `S2`：`0.0625 – 0.25 × skyTopMeters`（3–12km）
+- 天空三级 `S3`：`0.25 – 1.00 × skyTopMeters`（12–48km）
+
+**联动规则**：① 开局把 `maxLandElevationMeters` 调到 4000m 时，`subsurfaceDepthMeters` 自动变 20000m，U1/U2/U3 = 400m/4000m/20000m，气温直减率与地温仍用米制真值；② 世界平均温度更低时 `H` 变小，天空三层同步压缩，浮空岛默认高度带按 `S1/S2` 分布（S3 稀有，需剧本/高 `mountainStrength` 才出现）；③ 洞穴/通道生成由 `mountainStrength`、`landAmount` 与岩性/降水（喀斯特）加权，不在所有格铺满；④ 开局可切“自动推导”或“自定义专家参数”，自定义值必须校验 `0 < maxLandElevationMeters ≤ maxOceanDepthMeters` 等不变量；⑤ 该 `VerticalScaleProfile` 随世界保存，旧档缺省按默认 2000m 世界生成，不改变旧档既有高度。
 
 ## 5. 垂直层设计（规划，不写生产代码）
 
 ### 5.1 数据契约（建议）
 
 - **层身份**：`VerticalLayerKind { Surface, Underground, Sky }` + 层序 `LayerIndex`（地表 0；地下 1–3；天空 1–3）。所有层最终映射到同一 `(layerKind, layerIndex, tileIndex)` 三元组，作为事件/军队/资源/存档的稳定引用键；UI 与脚本不得依赖数组偏移。
-- **不复制 `TileData`**：新增 `LayerCellData`（精简 struct/记录）只存层有意义的字段：`exists, occupancy/hazard, material, terrainCategory, elevationOrDepthMeters, temperatureC, pressureKPa, light01, resourceSeed/hint, connectorFlags` 等。每层采用 **sparse chunk**（例如 16×16 或 32×32 地块为一块）或 `Dictionary<int, LayerCellData>` + 已激活块 bitset，只在实际生成/编辑/访问时分配。
+- **地下层语义（用户拍板：通道 + 大型空洞）**：地下由两类实体组成——**`CavernNode`（大型空洞实体）**记录中心地块、不规则占位 footprint/chunk 列表、底面高程、顶棚高度、环境（温度/湿度/气体/光照）、生成来源（喀斯特/构造裂隙/火山/热液）与玩法标签；**`TunnelEdge`（通道边）**记录起点/终点（CavernNode 或地表入口 `SurfaceEntrance`）、路径格集合、截面宽度、可通行性（步行/矿车/水路）、坡度/水深/塌方风险与是否人工开凿。层格 `LayerCellData.cellKind` 取 `Solid`（默认不分配）/`Tunnel`/`Cavern`/`FloatingIsland`；稀疏 chunk 仅覆盖通道与空洞 footprint，不生成整层实心格。图结构保证连通性可查询（BFS/Dijkstra），也便于大战略寻路、经营运输与 RPG 探索共用。
+- **天空层语义（用户拍板：浮空岛为主，飞行物高级选项）**：`FloatingIsland` 实体记录岛体 ID、footprint/chunk、顶面地表高度层（`surfaceElevationMeters`，独立于下方海平面）、岛基高度带（所在 S1/S2/S3 与 `altitudeAboveSeaMeters`）、底面/浮力与质量属性（供上帝编辑与剧本规则使用）、生态/资源标签、与地表/其他岛的显式连接器（桥、航线、传送门）；浮空岛默认固定或仅缓慢漂移（由开局/剧本决定），不做每 tick 全岛物理积分。天空飞行物/航线为**高级选项**：`skyFlyingObjectsEnabled` 默认 false；启用后才创建 `SkyObject`（飞行单位/云团/航线节点）并按低频 tick 更新；关闭时天空层只保留静态浮空岛及环境查询，不分配动态对象。
+- **不复制 `TileData`**：新增 `LayerCellData`（精简 struct/记录）只存层有意义的字段：`exists, cellKind, occupancy/hazard, material, terrainCategory, elevationOrDepthMeters, temperatureC, pressureKPa, light01, resourceSeed/hint, connectorFlags` 等。每层采用 **sparse chunk**（例如 16×16 或 32×32 地块为一块）或 `Dictionary<int, LayerCellData>` + 已激活块 bitset，只在实际生成/编辑/访问时分配。`CavernNode/TunnelEdge/FloatingIsland` 等实体以独立稀疏表存储，chunk 只存索引/占位掩码，避免大对象进热路径。
 - **基准面**：
   - 地表：`surfaceElevationMeters`（真实物理米，海平面=0，海面下为负）；
-  - 地下：`depthBelowSurfaceMeters`（相对本地表面，非相对海平面；跨层温度 = 地表气候温度 + 深度地温增量，具体公式后续校准）；地下 U1/U2/U3 的层底界为可配置默认 200m/2000m/10000m；
-  - 天空：`altitudeAboveSeaMeters`（绝对海拔；天空 S1/S2/S3 默认 0–3000/3000–12000/12000–50000m；浮空陆地可拥有自己的 `surfaceElevationMeters`，与下层大气/天气按高度衔接）；
-  - 压力/温度：等温/绝热近似与简化；天空层使用气压随高度指数衰减（标高约 8km 量级；5.5km 约减半）与温度直减率，地下使用地温梯度配置。**所有派生值可重算、可解释，不依赖随机**。
+  - 地下：`depthBelowSurfaceMeters`（相对本地表面，非相对海平面；跨层温度 = 地表气候温度 + 深度地温增量，具体公式后续校准）；地下 U1/U2/U3 的层底界由 `VerticalScaleProfile` 推导（默认 200m/2000m/10000m，见 §4.5）；
+  - 天空：`altitudeAboveSeaMeters`（绝对海拔；天空 S1/S2/S3 由 `skyTopMeters` 推导，默认约为 0–3/3–12/12–48km；浮空陆地拥有独立的顶面 `surfaceElevationMeters`，与下层大气/天气按高度衔接）；
+  - 压力/温度：等温/绝热近似与简化；天空层使用气压随高度指数衰减（标高 `H` 来自 §4.5；默认 8km 量级，5.5km 约减半）与温度直减率，地下使用地温梯度配置。**所有派生值可重算、可解释，不依赖随机**。
 - **视口与选择**：`CurrentLayer` 作为上帝模拟选中层；点击命中当前层；跨层操作必须显式切换层或通过连接器；层间遮挡/半透明在渲染层处理，不改写数据层。
 - **存档**：层数据以 `layerId -> sparse blocks` 存储；无内容层不写盘；旧档读入得到 0 层。存档迁移需保留现有 `elevation01` 兼容键（见 5.2）。
 - **网络/Mod/脚本**：Mod 通过层定义 JSON（层类型、深度/高度范围、产出/危险/环境修正、连接器）扩展内容，不在 C# 里硬编码“地下城/天界”等具体设定；D264 只定契约与上限。
@@ -129,8 +163,8 @@
 
 ### 5.3 垂直层与五类玩法的耦合方式（规划）
 
-- **大战略策略**：地下山口/矿道可作奇袭通路或关隘；天空层承载空中航线/浮空要塞（是否启用由剧本定）；层间通行受连接器、补给与封冻/天气影响。军队/修正使用 `LayerContext`（层类型、深度/高度、温度、压力、光照）作为与地形正交的语境，沿用 D263“地形 vs 情境”原则，不把“地下/天空”塞进 `TerrainCategory`。
-- **世界模拟**：地下含水层/地热/矿脉与构造/岩性耦合；天空层与月能量平衡/水汽/云/风带耦合（未来），D265 当前仅地表气候。层间质量/热交换先低频（旬/月/百年）避免每 tick 全图三维模拟。
+- **大战略策略**：地下通道/大型空洞可作奇袭通路、关隘、矿井运输线或躲藏所；天空层承载浮空岛聚落/要塞与（高级选项开启后的）空中航线；层间通行受显式连接器、补给与封冻/天气影响。军队/修正使用 `LayerContext`（层类型、深度/高度、温度、压力、光照、洞穴/浮岛身份）作为与地形正交的语境，沿用 D263“地形 vs 情境”原则，不把“地下/天空”塞进 `TerrainCategory`。
+- **世界模拟**：地下含水层/地热/矿脉与构造/岩性耦合，空洞按喀斯特/构造/火山/热液成因生成并仅占稀疏格；浮空岛高度带与大气标高/气候参数联动，岛体可有独立微气候；飞行物/航线只在高级选项启用后参与低频更新。层间质量/热交换先低频（旬/月/百年）避免每 tick 全图三维模拟。
 - **上帝模拟**：抬升/下沉/开洞/填埋只改真实层数据与脏块集合；层间编辑通过连接器，避免“地下凭空压到地表”的数值穿透。
 - **模拟经营**：资源/建筑按层寻址；地下温度/含水/压力影响作物/仓储/采矿；天空层若启用则独立产出/风险规则（不做无源加成）。
 - **RPG**：角色/队伍进入层时由 `LayerContext` 派生环境修正（光照/呼吸/温度/导航），事件与遭遇可用层身份/深度/高度条件；保留可预告信息，避免隐藏掷骰惩罚。
@@ -141,6 +175,28 @@
 - **数据布局**：新增层用 sparse chunk，不进入 `TileData` 热路径；`TileData` 新增气候/派生字段的教训（D265 每格增加约 4 float + enum + bool，约 20–24 字节，4096×2048 图幅≈170–200MB）必须由后续 SoA/分块/打包缓解，D264 将其列为性能整改项而非继续堆字段。
 - **增量更新**：沿用并扩展 `isTerrainDirty/isClimateDirty/isEconomyDirty` + 分块脏列表；季节/月度/百年步进只处理 dirty 或低频谱层；生成/侵蚀并行时保证确定性排序。
 - **预算（初版目标，实施后实测）**：1024×512 世界生成 ≤3s、2048×1024 ≤12s（开发机，含侵蚀+气候+水文）；季度全图换季（52万格）≤50ms；年度全图重算≤150ms；无每格 GC 分配（D265 已用 12 元素复用缓冲）。不满足则先 Profile 再改参数。
+
+### 5.5 开局设置（已拍板可做，接入现有 NewGame 链路）
+
+现有链路：`MainMenuUI.GenerateWorldFromPanel()` → `NewGameRequestDto` → `NewGameRequestMapper.ToWorldSetup()` → `WorldSetupOptions` → `WorldFactory`/`PlanetTerrainGenerator`。垂直层与地质演化不另起入口，直接扩展这条链路，旧字段与旧档保持缺省兼容：
+
+| 新开局字段（拟加在 `NewGameRequestDto` 与 `WorldSetupOptions`） | 类型/范围 | 默认 | 说明 |
+|---|---|---|---|
+| `verticalPreset` | `SurfaceOnly / CavesAndIslands / FullVertical / Custom` | `SurfaceOnly` | 预设一键填充下列字段；`SurfaceOnly` 为 0+0，保持旧行为与零额外分配 |
+| `undergroundLayerCount` | int 0..3 | 0 | 地下层数；>0 才生成通道/空洞稀疏数据，语义见 §5.1 |
+| `skyLayerCount` | int 0..3 | 0 | 天空层数；>0 才允许浮空岛/飞行物 |
+| `floatingIslandsEnabled` | bool | false | 天空层的**主玩法**；`skyLayerCount=0` 时 Normalize 强制 false；预设 `CavesAndIslands`/`FullVertical` 默认 true |
+| `skyFlyingObjectsEnabled` | bool | false | **高级选项**（飞行物/航线）；`skyLayerCount=0` 时强制 false；默认关闭，不影响纯浮空岛开销 |
+| `geologyEvolutionMode` | `Static / Epoch / Dynamic` | `Epoch` | `Static` 冻结地形；`Epoch` 默认沿用/升级现有百年地质步进（最省、最稳）；`Dynamic` 为实验性小图选项，UI 给出性能警告 |
+| `verticalScaleMode` | `Auto / Custom` | `Auto` | `Auto` 按 §4.5 从世界参数推导；`Custom` 才开放下列专家输入 |
+| `maxLandElevationMeters` | float 500..6000 | 2000 | 地表高度上限；联动 `subsurfaceDepthMeters` 与温度直减率基准 |
+| `maxOceanDepthMeters` | float 500..8000 | 4000 | 海深下限；编辑钳制与地表高度模型使用 |
+| `atmosphereScaleHeightMeters` | float 4000..16000 | 8000（Auto 时由世界参数推导） | 天空顶界与分层边界来源 |
+| `geothermalGradientCPerKm` | float 10..50 | 25 | 地下温度随深度增量 |
+
+- **Normalize 不变量**：preset 展开后钳制计数；`skyLayerCount==0` ⇒ 关闭浮空岛与飞行物；`floatingIslandsEnabled==false` 不强制关闭飞行物（航线也可服务地表空中单位，但需 sky>0）；`maxOceanDepthMeters` 与 `maxLandElevationMeters` 必须正且有限；`Dynamic` 在大图（>1024×512）时降级为 `Epoch` 并在 UI 明示；所有字段缺失时取默认（0 层/`Epoch`/Auto 2000m），旧存档/旧请求零迁移。
+- **UI**：`MainMenuUI` 新增“垂直世界（垂直层）”折叠区：预设下拉、地下/天空层数、浮空岛、飞行物（标注“高级，默认关闭”）、地质演化（标注性能影响）、高级尺度参数折叠区；`NewGameRequestMapper` 双向映射；`WorldSettingsPanel` 只显示当前世界只读摘要（层数/尺度/演化模式），不允许局内重算地形（避免中途开层造成大规模重建）。
+- **性能取向**：`SurfaceOnly` 下所有垂直层数据结构零分配；`Epoch` 为默认以保证大图性能；`Dynamic` 仅小图可选；开局设置只影响新世界生成，不与 `PlayerPrefs` 应用偏好混放（遵守 `WorldRuleSettings` 同一原则）。
 
 ## 6. 气候季节路线（与 D265 的分工）
 
@@ -161,17 +217,27 @@
 | P1 高度真值 | `SurfaceHeightModel`、`surfaceElevationMeters`、米制生成/破碎/编辑/存档迁移、温度改 6.5℃/km、旧验证器更新 | 新增高度验证器：换算往返/边界/迁移/温度口径；生成图高程分布回归；旧档兼容 |
 | P2 生成与侵蚀 | 隐式 stream power、Priority-Flood、确定性舍入、参数配置化、宏观格/球面网格评估 | 性能预算达标；河网/坡度/高度分布指标；同种子串并行一致 |
 | P3 板块与长期地质 | 欧拉极、边界类型、岩性、抬升-侵蚀耦合、低频气候降水耦合、海平面慢变量 | 汇聚/离散/转换边界行为测试；百年/万年演化稳定不发散；脏块/Dirty 传播测试 |
-| P4 垂直层数据与工具 | 层定义 JSON、稀疏层数据、连接器、`LayerContext`、编辑/存档/读档、无头验算 | 层上限 3+3、默认 0 层零回归、稀疏内存预算、旧档迁移、层间路由/权限测试 |
-| P5 层玩法接入 | 大战略通行/关隘、经营资源、RPG 环境/事件条件、上帝编辑 | 各系统按层身份集成测试；无抽象数值驱动；可解释 UI 描述 |
-| P6 气候深化 | 月度能量平衡/水汽/季节风带/长期气候-海平面/天空层气候 | 与 D265 基线对照、月份相位/年较差/干湿区面积指标、性能预算 |
+| P4 垂直层数据与工具 | `VerticalScaleProfile`、层定义 JSON、稀疏层数据（`CavernNode/TunnelEdge/FloatingIsland`）、连接器、`LayerContext`、编辑/存档/读档、开局设置字段与 UI/Mapper、无头验算 | 层上限 3+3、默认 0 层零回归、稀疏内存预算、旧档迁移、层间路由/权限测试、开局参数联动与 Normalize 测试 |
+| P5 层玩法接入 | 大战略通行/关隘、经营资源、RPG 环境/事件条件、上帝编辑；飞行物高级选项在启用后才实例化 | 各系统按层身份集成测试；无抽象数值驱动；可解释 UI 描述；开关关闭时零动态对象 |
+| P6 气候深化 | 月度能量平衡/水汽/季节风带/长期气候-海平面/天空层气候（含浮空岛微气候） | 与 D265 基线对照、月份相位/年较差/干湿区面积指标、性能预算 |
+| 控制台（独立 D266） | 控制台核心框架（已落地）、App `IConsoleService` 适配、UI 面板、世界/层编辑/调试命令 | v93 核心验证通过；后续阶段命令权限/参数/补全/接入世界 API 的验证见 D266 |
 
-## 8. 未决问题（需用户后续拍板，本轮不阻塞 D265）
+## 8. 已决事项与剩余未决问题
 
-1. 地下层/天空层的**具体内容语义**：是否用于浮空岛/天界文明、地下城探索、矿脉/地下水/地热经营、空军/飞行单位航线，或仅先做数据与编辑器？D264 只定契约，内容留待确认。
-2. 地表最大高程是否严格锁定 2000m（与既有高度图约定一致），还是按图幅/剧本可调（当前规划默认 2000m 可配置）。
-3. 是否允许板块运动在局内实时改变海陆（成本高），还是只在百年/千年地质 tick 与剧本历史节点生效。
-4. 地下/天空层是否每层也采用完整气候模拟，还是先做稀疏低频环境场（推荐后者，性能更稳）。
-5. 参考仓库代码许可接受度：civ-atlas 只作思想/参数证据，atlas-forge MIT 是否允许在合规声明下选择性参考实现细节。
+**已由用户 2027-01-02 拍板**：
+
+1. 地下层语义 = **通道 + 大型空洞**（不是铺满整层的实心地下地图）；天空层语义 = **浮空岛**为主，**飞行物/航线**为高级选项（默认关闭）。
+2. 垂直高度分布 = **由整个世界参数推导**（`VerticalScaleProfile`，见 §4.5），并在开局设置中允许预设/自动推导/专家自定义。
+3. 地质演化改变方式 = 由助手按“最好且服务优化”决定：默认 `Epoch` 低频百年/千年步进，`Static` 与 `Dynamic` 作为开局选项；不把板块实时漂移放进每 tick。
+4. 开局设置 = 做，接入现有 `NewGameRequestDto`/`WorldSetupOptions`/`MainMenuUI`（字段见 §5.5）。
+5. 控制台 = 要搞，独立立项 D266；核心框架已落地，后续接 App 服务、UI 与具体世界/层命令。
+
+**仍待后续阶段细化（不阻塞 P1）**：
+
+- 地表最大高程是否允许超过 2000m：当前按“默认 2000m、开局可调到 6000m、高度图 0–2000m 线性映射保持默认”处理；若用户要求绝对锁定 2000m 可在 P1 收回。
+- 地下/天空层是否每层都跑完整气候模拟：推荐并计划先做稀疏低频环境场（地下地温/含水/气体，天空标高温度/气压/风带），不做全 3D GCM。
+- 参考仓库代码许可接受度：civ-atlas 只作思想/参数证据，atlas-forge MIT 是否允许在合规声明下选择性参考实现细节。
+- 浮空岛是否允许局内漂移/移动：默认静态或极低频漂移，待 P5 玩法验证决定。
 
 ## 9. 对照大宪章原则
 
@@ -185,5 +251,6 @@
 ## 10. 文件与后续产物
 
 - 新增：`docs/plan-v3/D264_VERTICAL_LAYERS_HEIGHT_PARAMETER_PLAN.md`（本文）
-- 后续实现阶段拟新增（尚未写）：`SurfaceHeightModel`、垂直层定义/稀疏存储、板块运动规则、隐式 stream power 侵蚀、对应验证器与性能基准；D265 已新增内容见 `D265_SEASONAL_CLIMATE_SYSTEM.md`。
-- 研究证据：`docs/plan-v3/RESEARCH_NOTES_SYSTEM_DESIGN.md` §28。
+- 控制台独立文档：`docs/plan-v3/D266_CONSOLE_SYSTEM.md`（核心已落地，见 v93）。
+- 后续实现阶段拟新增（尚未写）：`SurfaceHeightModel`、`VerticalScaleProfile`、垂直层定义/稀疏存储（`CavernNode/TunnelEdge/FloatingIsland`）、板块运动规则、隐式 stream power 侵蚀、开局设置字段与 UI、对应验证器与性能基准；D265 已新增内容见 `D265_SEASONAL_CLIMATE_SYSTEM.md`。
+- 研究证据：`docs/plan-v3/RESEARCH_NOTES_SYSTEM_DESIGN.md` §28（垂直层/参数基线）与 §29（D266 控制台设计证据）。
