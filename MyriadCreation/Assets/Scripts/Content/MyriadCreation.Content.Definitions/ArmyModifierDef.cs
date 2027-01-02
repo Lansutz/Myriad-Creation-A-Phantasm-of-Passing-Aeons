@@ -4,7 +4,7 @@ using MyriadCreation.Core.Enums;
 
 namespace MyriadCreation.Content.Definitions
 {
-    /// <summary>D261：军队特质/修正的地形覆盖条目（Unity JsonUtility 不支持字典，故用列表声明）。</summary>
+    /// <summary>D262：军务修正的地形覆盖条目（Unity JsonUtility 不支持字典，故用列表声明）。</summary>
     [Serializable]
     public sealed class ArmyModifierTerrainEntry
     {
@@ -18,7 +18,7 @@ namespace MyriadCreation.Content.Definitions
         public float supplyConsumptionDelta;
     }
 
-    /// <summary>D261：ArmyModifiers.json 的内容表行。</summary>
+    /// <summary>D262：ArmyModifiers.json 的内容表行。军务修正分两类：常设教范（permanent=true，长期）与临时军况（permanent=false，按天过期）。</summary>
     [Serializable]
     public sealed class ArmyModifierContentDef
     {
@@ -26,14 +26,23 @@ namespace MyriadCreation.Content.Definitions
 
         public string displayName = "";
 
-        /// <summary>true = 长期/永久特质（Army.traitIds）；false = 短期修正（Army.temporaryModifiers，按天过期）。</summary>
+        /// <summary>true = 常设教范（Army.doctrineIds，长期不随日流逝）；false = 临时军况（Army.conditions，带 remainingDays）。</summary>
         public bool permanent;
 
-        /// <summary>仅对 permanent 有效：是否为“专门兵种/特化”类特质（占专门兵种槽，默认 1 个）。</summary>
+        /// <summary>仅对 permanent 有效：是否为“地形专精”（占专门兵种特化槽，默认 1 个）。</summary>
         public bool isSpecialization;
 
-        /// <summary>短期修正的默认持续天数；长期特质为 0。</summary>
+        /// <summary>偏好地形（GameEnums.TerrainTacticType 的 int）；-1 = 非地形专属（通用教范/通用军况）。</summary>
+        public int terrain = -1;
+
+        /// <summary>临时军况的默认持续天数；常设教范为 0。</summary>
         public int defaultDurationDays;
+
+        /// <summary>主动采用/施加一次的国库成本；0 表示不可主动采购（只能由事件/战斗施加，如营中疫病）。</summary>
+        public float treasuryCost;
+
+        /// <summary>采用该常设教范所需的最低训练度（0–100）；0 表示无门槛。</summary>
+        public float minTraining;
 
         /// <summary>未命中 terrainOverrides 时生效的基础加成（加算到本层合计，正=增益）。</summary>
         public float powerBonus;
@@ -48,8 +57,8 @@ namespace MyriadCreation.Content.Definitions
     }
 
     /// <summary>
-    /// D261：解析后的军队特质/修正定义（纯核心，不依赖 Unity）。
-    /// 长期特质与短期修正共用同一效果模式：基础三项 + 可选地形覆盖。
+    /// D262：解析后的军务修正定义（纯核心，不依赖 Unity）。
+    /// 常设教范与临时军况共用同一效果模式：基础三项 + 可选地形覆盖；地形偏好用于 UI/槽位/AI 识别。
     /// </summary>
     public sealed class ArmyModifierDef
     {
@@ -59,9 +68,17 @@ namespace MyriadCreation.Content.Definitions
 
         public bool Permanent { get; private set; }
 
+        /// <summary>地形专精：长期、占专门兵种特化槽、且声明了偏好地形。</summary>
         public bool IsSpecialization { get; private set; }
 
+        /// <summary>偏好地形 int（-1 = 非地形专属）。</summary>
+        public int Terrain { get; private set; }
+
         public int DefaultDurationDays { get; private set; }
+
+        public float TreasuryCost { get; private set; }
+
+        public float MinTraining { get; private set; }
 
         public float PowerBonus { get; private set; }
 
@@ -69,16 +86,26 @@ namespace MyriadCreation.Content.Definitions
 
         public float SupplyConsumptionDelta { get; private set; }
 
+        public bool IsTerrainSpecific { get { return Terrain >= 0; } }
+
+        public bool IsTerrainSpecialization { get { return Permanent && IsSpecialization && Terrain >= 0; } }
+
+        public bool IsTerrainAdaptation { get { return !Permanent && Terrain >= 0; } }
+
         private readonly Dictionary<int, ArmyModifierTerrainEntry> _terrainOverrides;
 
-        public ArmyModifierDef(string modifierId, string displayName, bool permanent, bool isSpecialization, int defaultDurationDays,
-            float powerBonus, float speedBonus, float supplyConsumptionDelta, IEnumerable<ArmyModifierTerrainEntry> terrainOverrides)
+        public ArmyModifierDef(string modifierId, string displayName, bool permanent, bool isSpecialization, int terrain, int defaultDurationDays,
+            float treasuryCost, float minTraining, float powerBonus, float speedBonus, float supplyConsumptionDelta,
+            IEnumerable<ArmyModifierTerrainEntry> terrainOverrides)
         {
             ModifierId = modifierId ?? "";
             DisplayName = displayName ?? "";
             Permanent = permanent;
-            IsSpecialization = permanent && isSpecialization;
+            Terrain = terrain;
+            IsSpecialization = permanent && isSpecialization && terrain >= 0;
             DefaultDurationDays = permanent ? 0 : Math.Max(0, defaultDurationDays);
+            TreasuryCost = Math.Max(0f, treasuryCost);
+            MinTraining = Math.Max(0f, minTraining);
             PowerBonus = powerBonus;
             SpeedBonus = speedBonus;
             SupplyConsumptionDelta = supplyConsumptionDelta;
@@ -113,7 +140,7 @@ namespace MyriadCreation.Content.Definitions
     }
 
     /// <summary>
-    /// D261：军队特质/修正内容目录。内置默认表（与 Base/Unit/ArmyModifiers.json 一致）作为兜底，
+    /// D262：军务修正内容目录。内置默认表（与 Base/Unit/ArmyModifiers.json 一致）作为兜底，
     /// ContentDefinitionIndex 读取 Base/Mods 的 JSON 后覆盖/扩展同名条目。
     /// </summary>
     public static class ArmyModifierCatalog
@@ -155,15 +182,18 @@ namespace MyriadCreation.Content.Definitions
                 {
                     continue;
                 }
-                _defs[row.modifierId] = new ArmyModifierDef(row.modifierId, row.displayName, row.permanent, row.isSpecialization,
-                    row.defaultDurationDays, row.powerBonus, row.speedBonus, row.supplyConsumptionDelta, row.terrainOverrides);
+                _defs[row.modifierId] = new ArmyModifierDef(row.modifierId, row.displayName, row.permanent, row.isSpecialization, row.terrain,
+                    row.defaultDurationDays, row.treasuryCost, row.minTraining, row.powerBonus, row.speedBonus, row.supplyConsumptionDelta,
+                    row.terrainOverrides);
             }
         }
 
-        private static ArmyModifierDef Make(string id, string name, bool permanent, bool specialization, int days,
-            float power, float speed, float supply, params ArmyModifierTerrainEntry[] terrain)
+        private static void Add(Dictionary<string, ArmyModifierDef> defs, string id, string name, bool permanent, bool specialization,
+            int terrain, int days, float cost, float minTraining, float power, float speed, float supply,
+            params ArmyModifierTerrainEntry[] terrainOverrides)
         {
-            return new ArmyModifierDef(id, name, permanent, specialization, days, power, speed, supply, terrain);
+            defs[id] = new ArmyModifierDef(id, name, permanent, specialization, terrain, days, cost, minTraining,
+                power, speed, supply, terrainOverrides);
         }
 
         private static ArmyModifierTerrainEntry Terrain(GameEnums.TerrainTacticType terrain, float power, float speed, float supply)
@@ -180,27 +210,33 @@ namespace MyriadCreation.Content.Definitions
         private static Dictionary<string, ArmyModifierDef> BuildDefaults()
         {
             var defs = new Dictionary<string, ArmyModifierDef>(StringComparer.Ordinal);
-            // 长期/永久：专门兵种（山地战专精）——在文化传统的小幅全域加成之外，提供集中的地形特化与代价。
-            ArmyModifierDef mountain = Make("mountain_specialist", "山地战专精", true, true, 0,
-                -0.10f, -0.05f, 0.05f,
-                Terrain(GameEnums.TerrainTacticType.Mountain, 0.25f, 0.15f, -0.20f));
-            defs[mountain.ModifierId] = mountain;
-            // 长期/永久：普通教范（非专门兵种），展示永久特质槽的通用用法。
-            ArmyModifierDef doctrine = Make("combined_arms_doctrine", "协同战法", true, false, 0,
-                0.05f, 0f, 0f);
-            defs[doctrine.ModifierId] = doctrine;
-            // 短期：强行军——高机动、高补给消耗、战力下降，到期自动消失。
-            ArmyModifierDef march = Make("forced_march", "强行军", false, false, 20,
-                -0.10f, 0.20f, 0.25f);
-            defs[march.ModifierId] = march;
-            // 短期：士气高涨——纯正面小增益，到期自动消失。
-            ArmyModifierDef fervor = Make("victory_fervor", "士气高涨", false, false, 15,
-                0.10f, 0f, 0f);
-            defs[fervor.ModifierId] = fervor;
-            // 短期：营中疫病——负面状态，可被事件/医疗清除或等待到期。
-            ArmyModifierDef fever = Make("camp_fever", "营中疫病", false, false, 30,
-                -0.15f, -0.10f, 0.05f);
-            defs[fever.ModifierId] = fever;
+            // —— 地形专精（长期教范，isSpecialization=true，terrain=偏好地形）——
+            Add(defs, "plain_specialist", "平原战专精", true, true, 0, 0, 120.0f, 40.0f, -0.08f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Plain, 0.2f, 0.15f, -0.1f));
+            Add(defs, "forest_specialist", "森林战专精", true, true, 1, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Forest, 0.2f, 0.1f, -0.15f));
+            Add(defs, "mountain_specialist", "山地战专精", true, true, 2, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Mountain, 0.25f, 0.15f, -0.2f));
+            Add(defs, "river_specialist", "渡河战专精", true, true, 3, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.River, 0.25f, 0.15f, -0.15f));
+            Add(defs, "wetland_specialist", "沼泽战专精", true, true, 4, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Wetland, 0.2f, 0.1f, -0.1f));
+            Add(defs, "desert_specialist", "沙漠战专精", true, true, 5, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Desert, 0.25f, 0.15f, -0.2f));
+            Add(defs, "fortress_specialist", "要塞攻坚专精", true, true, 6, 0, 120.0f, 40.0f, -0.1f, -0.1f, 0.1f, Terrain(GameEnums.TerrainTacticType.Fortress, 0.3f, 0.0f, -0.1f));
+            Add(defs, "amphibious_specialist", "两栖战专精", true, true, 7, 0, 120.0f, 40.0f, -0.1f, -0.05f, 0.05f, Terrain(GameEnums.TerrainTacticType.Amphibious, 0.25f, 0.15f, -0.15f));
+            // —— 通用教范（长期，非地形专属；4 选 2 与地形专精构成 3 个教范槽的取舍）——
+            Add(defs, "combined_arms_doctrine", "协同战法", true, false, -1, 0, 80.0f, 30.0f, 0.05f, 0.0f, 0.0f);
+            Add(defs, "logistics_doctrine", "辎重教范", true, false, -1, 0, 80.0f, 30.0f, 0.0f, -0.05f, -0.12f);
+            Add(defs, "foraging_doctrine", "就粮教范", true, false, -1, 0, 80.0f, 30.0f, -0.04f, 0.0f, -0.1f);
+            Add(defs, "rapid_march_doctrine", "疾行教范", true, false, -1, 0, 80.0f, 30.0f, -0.03f, 0.1f, 0.08f);
+            // —— 地形适应（临时军况，terrain=偏好地形；只占 1 个地形适应槽，其他地形无效果也无额外惩罚）——
+            Add(defs, "plain_adaptation", "平原适应", false, false, 0, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Plain, 0.1f, 0.1f, -0.05f));
+            Add(defs, "forest_adaptation", "森林适应", false, false, 1, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Forest, 0.1f, 0.06f, -0.06f));
+            Add(defs, "mountain_adaptation", "山地适应", false, false, 2, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Mountain, 0.1f, 0.08f, -0.1f));
+            Add(defs, "river_adaptation", "渡河适应", false, false, 3, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.River, 0.1f, 0.08f, -0.06f));
+            Add(defs, "wetland_adaptation", "沼泽适应", false, false, 4, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Wetland, 0.1f, 0.06f, -0.05f));
+            Add(defs, "desert_adaptation", "沙漠适应", false, false, 5, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Desert, 0.1f, 0.08f, -0.1f));
+            Add(defs, "fortress_adaptation", "攻坚准备", false, false, 6, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Fortress, 0.1f, 0.0f, -0.08f));
+            Add(defs, "amphibious_adaptation", "两栖准备", false, false, 7, 14, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, Terrain(GameEnums.TerrainTacticType.Amphibious, 0.1f, 0.08f, -0.1f));
+            // —— 通用军况（临时，非地形专属；camp_fever 成本 0，只能由事件/战斗施加）——
+            Add(defs, "forced_march", "强行军", false, false, -1, 20, 15.0f, 0.0f, -0.1f, 0.2f, 0.25f);
+            Add(defs, "victory_fervor", "士气高涨", false, false, -1, 15, 20.0f, 0.0f, 0.1f, 0.0f, 0.0f);
+            Add(defs, "camp_fever", "营中疫病", false, false, -1, 30, 0.0f, 0.0f, -0.15f, -0.1f, 0.05f);
             return defs;
         }
     }

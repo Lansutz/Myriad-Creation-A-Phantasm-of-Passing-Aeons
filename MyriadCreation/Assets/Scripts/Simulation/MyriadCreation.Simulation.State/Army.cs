@@ -63,59 +63,112 @@ public class Army
 		get { return UnitQualityRules.GradeFromTraining(training); }
 	}
 
-	/// <summary>D261：长期（永久）军队特质 id 列表（如 mountain_specialist、combined_arms_doctrine），不随日流逝。</summary>
-	public List<string> traitIds = new List<string>();
+	/// <summary>D262：常设教范 id 列表（长期；至多 1 个地形专精 + 通用教范），不随日流逝。</summary>
+	public List<string> doctrineIds = new List<string>();
 
-	/// <summary>D261：短期军队修正（带剩余天数，每日 -1，到期自动移除），如 forced_march、victory_fervor、camp_fever。</summary>
-	public List<ArmyModifierState> temporaryModifiers = new List<ArmyModifierState>();
+	/// <summary>D262：临时军况（带剩余天数，每日 -1，到期移除；至多 1 个地形适应）。</summary>
+	public List<ArmyModifierState> conditions = new List<ArmyModifierState>();
 
-	public bool AddPermanentTrait(string modifierId, out string reason)
+	public bool AddDoctrine(string modifierId, out string reason)
 	{
-		if (traitIds == null)
+		if (doctrineIds == null)
 		{
-			traitIds = new List<string>();
+			doctrineIds = new List<string>();
 		}
-		return ArmyModifierRules.AddPermanent(traitIds, modifierId, out reason);
+		return ArmyModifierRules.AddDoctrine(doctrineIds, modifierId, out reason);
 	}
 
-	public bool RemovePermanentTrait(string modifierId)
+	public bool RemoveDoctrine(string modifierId)
 	{
-		return ArmyModifierRules.RemovePermanent(traitIds, modifierId);
+		return ArmyModifierRules.RemoveDoctrine(doctrineIds, modifierId);
 	}
 
-	public bool ApplyTemporaryModifier(string modifierId, int durationDays, out string reason)
+	/// <summary>D262：以国库成本与训练门槛主动采用常设教范；事件可直接用 AddDoctrine 绕过门槛。</summary>
+	public bool TryAcquireDoctrine(RealmData realm, string modifierId, out string reason)
 	{
-		if (temporaryModifiers == null)
+		if (doctrineIds == null)
 		{
-			temporaryModifiers = new List<ArmyModifierState>();
+			doctrineIds = new List<string>();
 		}
-		return ArmyModifierRules.ApplyTemporary(temporaryModifiers, modifierId, durationDays, out reason);
+		if (!ArmyModifierRules.CanAcquireDoctrine(doctrineIds, training, modifierId, out reason))
+		{
+			return false;
+		}
+		ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def);
+		float cost = def != null ? def.TreasuryCost : 0f;
+		if (cost > 0f && (realm == null || realm.treasury + 0.0001f < cost))
+		{
+			reason = "国库不足";
+			return false;
+		}
+		if (!ArmyModifierRules.AddDoctrine(doctrineIds, modifierId, out reason))
+		{
+			return false;
+		}
+		if (cost > 0f)
+		{
+			RealmTreasury.TrySpend(realm, cost);
+		}
+		return true;
 	}
 
-	public bool RemoveTemporaryModifier(string modifierId)
+	public bool ApplyCondition(string modifierId, int durationDays, out string reason)
 	{
-		return ArmyModifierRules.RemoveTemporary(temporaryModifiers, modifierId);
+		if (conditions == null)
+		{
+			conditions = new List<ArmyModifierState>();
+		}
+		return ArmyModifierRules.ApplyCondition(conditions, modifierId, durationDays, out reason);
+	}
+
+	/// <summary>D262：以国库成本主动施加临时军况（不可采购的如营中疫病会被拒绝）。</summary>
+	public bool TryAcquireCondition(RealmData realm, string modifierId, int durationDays, out string reason)
+	{
+		if (conditions == null)
+		{
+			conditions = new List<ArmyModifierState>();
+		}
+		float treasury = realm != null ? realm.treasury : 0f;
+		if (!ArmyModifierRules.CanAcquireCondition(conditions, treasury, modifierId, out reason))
+		{
+			return false;
+		}
+		ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def);
+		if (!ArmyModifierRules.ApplyCondition(conditions, modifierId, durationDays, out reason))
+		{
+			return false;
+		}
+		if (def != null && def.TreasuryCost > 0f)
+		{
+			RealmTreasury.TrySpend(realm, def.TreasuryCost);
+		}
+		return true;
+	}
+
+	public bool RemoveCondition(string modifierId)
+	{
+		return ArmyModifierRules.RemoveCondition(conditions, modifierId);
 	}
 
 	/// <summary>每日结算由 DailyTick 调用；返回本日到期数量。</summary>
-	public int TickTemporaryModifiers()
+	public int TickConditions()
 	{
-		return ArmyModifierRules.TickDay(temporaryModifiers);
+		return ArmyModifierRules.TickConditions(conditions);
 	}
 
 	public float GetArmyModifierPowerMultiplier(GameEnums.TerrainTacticType terrain)
 	{
-		return ArmyModifierRules.GetPowerMultiplier(traitIds, temporaryModifiers, terrain);
+		return ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain);
 	}
 
 	public float GetArmyModifierSpeedMultiplier(GameEnums.TerrainTacticType terrain)
 	{
-		return ArmyModifierRules.GetSpeedMultiplier(traitIds, temporaryModifiers, terrain);
+		return ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, terrain);
 	}
 
 	public float GetArmyModifierSupplyMultiplier(GameEnums.TerrainTacticType terrain)
 	{
-		return ArmyModifierRules.GetSupplyMultiplier(traitIds, temporaryModifiers, terrain);
+		return ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, terrain);
 	}
 
 	/// <summary>斥候可达范围（地块，切比雪夫距离）；每日按兵力构成/状态/地形重算，D37。</summary>
@@ -187,8 +240,8 @@ public class Army
 		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
 		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain, culture);
 		float num3 = UnitQualityRules.PowerMultiplier(training);
-		// D261：军队特质/修正层（长期+短期）与质量、文化层分开结算；如山地战专精只在 Mountain 给集中加成，出山有代价。
-		float armyModifier = ArmyModifierRules.GetPowerMultiplier(traitIds, temporaryModifiers, terrain);
+		// D262：军务修正层（常设教范+临时军况）与质量、文化层分开结算；如山地战专精只在 Mountain 给集中加成，出山有代价。
+		float armyModifier = ArmyModifierRules.GetPowerMultiplier(doctrineIds, conditions, terrain);
 		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3 * armyModifier;
 		if (supply < 30f)
 		{
@@ -212,8 +265,8 @@ public class Army
 				num += unitCount.Value * value.supplyConsumption;
 			}
 		}
-		// D261：军队特质/修正的补给消耗乘区（山地战专精在 Mountain 更省补给，在平原更费）。
-		num *= ArmyModifierRules.GetSupplyMultiplier(traitIds, temporaryModifiers, currentTerrain);
+		// D262：军务修正的补给消耗乘区（山地战专精在 Mountain 更省补给，在平原更费）。
+		num *= ArmyModifierRules.GetSupplyMultiplier(doctrineIds, conditions, currentTerrain);
 		supply = Mathf.Max(0f, supply - num);
 		if (supply <= 0f)
 		{
@@ -234,8 +287,8 @@ public class Army
 		{
 			training = Mathf.Min(100f, training + 0.1f);
 		}
-		// D261：短期修正按日倒计时，到期自动移除（在当日效果结算之后）。
-		ArmyModifierRules.TickDay(temporaryModifiers);
+		// D262：临时军况按日倒计时，到期自动移除（在当日效果结算之后）。
+		ArmyModifierRules.TickConditions(conditions);
 	}
 
 	/// <summary>
@@ -381,7 +434,7 @@ public class Army
 		}
 		float num3 = ((transport != null) ? transport.MoveSpeedMultiplier(TerrainConditions.FromTile(tiles[currentTileIndex])) : 1f);
 		// D261：军队特质/修正的行军速度乘区（山地战专精在山地更快、出山稍慢；强行军临时提速）。
-		float armySpeed = ArmyModifierRules.GetSpeedMultiplier(traitIds, temporaryModifiers, GetCurrentTerrain(tiles));
+		float armySpeed = ArmyModifierRules.GetSpeedMultiplier(doctrineIds, conditions, GetCurrentTerrain(tiles));
 		moveProgress += num * num2 * num3 * armySpeed;
 		if (moveProgress >= 1f)
 		{
@@ -479,6 +532,15 @@ public class Army
 
 	private GameEnums.TerrainTacticType GetTerrainTacticType(TileData tile)
 	{
+		// D262：让全部 8 类 TerrainTacticType 可被陆军实际遇到：水域→两栖，河流→渡河。
+		if (tile.exists && !tile.isLand)
+		{
+			return GameEnums.TerrainTacticType.Amphibious;
+		}
+		if (tile.isRiver)
+		{
+			return GameEnums.TerrainTacticType.River;
+		}
 		if (tile.elevation01 > 0.5f)
 		{
 			return GameEnums.TerrainTacticType.Mountain;

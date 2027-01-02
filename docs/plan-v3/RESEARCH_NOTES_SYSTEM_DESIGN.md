@@ -348,3 +348,60 @@
 4. **通用长期教范示例**：`combined_arms_doctrine`（协同战法，非专门兵种，+5% 战力）展示长期槽不只服务地形特化；短期示例 `forced_march`（20 日，-10% 战力/+20% 速度/+25% 补给）、`victory_fervor`（15 日，+10% 战力）、`camp_fever`（30 日，-15% 战力/-10% 速度/+5% 补给）。
 5. **保持人口块**：不新增团/营（regiment/battalion）实体、不给 `unitCounts` 增加 per-block 质量或特质字段；特质只存 Army 层，存档以 `traitIds` + 平行数组 `temporaryModifierIds/temporaryModifierDays` 写入 `ArmySaveData`，旧档缺字段安全为空。
 6. **验证方式**：v89 纯核心读取真实 `ArmyModifiers.json` 与 `Units.json/Traditions.json/Ethos.json`：目录/JSON 一致性、槽位与刷新/到期规则、地形覆盖与 ±40% 钳制、文化×特化数值对比、Army/ContentDefinitionIndex/存档源码接线；EditMode 新增 `ArmyModifierRulesTests`；全量回归与 A2 见日志。
+
+## 26. D262 军务修正体系（全地形长短期/术语/成本与设计原则）资料落点（2027-01-02）
+
+> D261 只落地了山地一例；D262 按用户“山地只是例子”“地形可以有长期和短期两种”“名字不必叫特质”“按大宪章全流程并重新规划前两轮未完成项”的要求，补齐资料、术语、数据、获取与验证。
+
+### 26.1 地形不是单例：八个地形环境都有“准备/熟悉”决定优劣的证据
+
+- 美军 ATP 3-21.8 的 OAKOC 地形分析明确：**地形与天气本身不会偏袒任何一方，除非一方更有所准备（better prepared）或更熟悉（more familiar）该环境**；地形分析按观察与射界、接近路线、关键地形、障碍、掩蔽与隐蔽展开。<RichMediaReference>["https://infantrydrills.com/fm-3-21-8/appendix-a-planning/a-52-observation-and-fields-of-fire/"]</RichMediaReference>
+- ATP 3-34.80 把地形分析定义为研究地形属性及其随时间/天气的变化，要求把气候（当前与预报天气）、自然与人工特征、装备与部队能力一起纳入分析——这是 D262 把地形修正分为“常设（长期训练/编制/装备）”与“临时（短窗口适应/准备）”的军事地理依据。<RichMediaReference>["https://files.trex-arms.com/pdf/army/atp/atp_3-34-80_2024-03.pdf"]</RichMediaReference>
+- **山地**（D261 沿用）：FM 3-97.6 指出陆军部队不例行山地训练，山地行动需要专门装备、专门训练与高山适应，且山地严重限制机动与补给；FM 3-97.61 与第 10 山地师史显示山地兵来自选拔、集中训练、专门装备与条令改革，同时补给/道路/车辆受限。<RichMediaReference>["https://libertas.mobi/library/get/88/pdf/","https://files.trex-arms.com/pdf/army/legacy/fm/fm_3-97-61_2002-01.pdf","https://www.govinfo.gov/content/pkg/GOVPUB-D110-PURL-gpo141718/pdf/GOVPUB-D110-PURL-gpo141718.pdf"]</RichMediaReference>
+- **森林/丛林**：FM 90-5《Jungle Operations》把中暑列为未适应丛林者的主要风险，并强调丛林作战需要专门训练与适应；MCTP 12-10C 指出红树林/沼泽限制机动到步行或小船、观察与射界有限、隐蔽极好、车辆几乎无法通行。<RichMediaReference>["https://irp.fas.org/doddir/army/fm90-5.pdf","https://tiles.fortitak.com/manuals/mctp-12-10c.pdf"]</RichMediaReference>
+- **沙漠**：FM 90-3《Desert Operations》把水与燃料补给列为沙漠作战的关键约束，不习惯的士兵在最初数日需要额外盐分；ATP 3-90-99 指出沙漠中的水源、山口、高地与稀有道路常是关键地形，水补给 logistics 决定作战半径。<RichMediaReference>["https://xyzzy.info/documents/military/MCWP%203-35.6%20Desert%20Operations.pdf","https://bits.de/NRANEU/others/amd-us-archive/FM90-3(77).pdf","https://tiles.fortitak.com/manuals/atp-3-90-99.pdf"]</RichMediaReference>
+- **河流/河网**：美国内战、第二次塞米诺尔战争到越战都反复出现“河上舰队+登陆部队”的专门化：第二次塞米诺尔战争论文记载了河上伏击与舟艇战术的形成；越战 Mobile Riverine Force 需要陆军-海军联合、专门船只与内河作战程序、火力支援与后勤；第 15 工兵营战史记载湄公河三角洲 2400 km 可航水道、4000 km 运河、三分之一为沼泽/森林，水网决定机动与补给。<RichMediaReference>["https://stars.library.ucf.edu/cgi/viewcontent.cgi?article=4256&context=fhq","https://www.abmc.gov/news-events/news/remembering-vietnam-war-50-years-later-u-s-mobile-riverine-force-succeeds/","http://15thengineer.50megs.com/rivhist_chp1.htm"]</RichMediaReference>
+- **湿地/沼泽**：越战档案《Operations in Swampy and Inundated Areas》记载红树林沼泽无道路、潮汐变化使水深 1–3 m、只能小船/步行、需特殊两栖/涉水装备与持续疾病防护；MCTP 12-10C 说明稻田/沼泽徒步需涉水踩泥、车辆难行。<RichMediaReference>["https://vva.vietnam.ttu.edu/images.php?img=/images/1353/13530114001c.pdf","https://tiles.fortitak.com/manuals/mctp-12-10c.pdf"]</RichMediaReference>
+- **要塞攻坚**：Vauban 的攻城术被军事工程史视为专门化艺术：平行壕、接近壕、跳弹射击、攻城炮兵与工程测绘使围攻从“碰运气”变成可预测、可计划但耗时且后勤密集的体系；《Musée du Génie》与 Osprey 研究均强调其专门训练/工程与代价。<RichMediaReference>["https://www.musee-du-genie-angers.fr/fpdb/19655451-1-considerationsautourdelaguerredesiege.pdf","https://api.pageplace.de/preview/DT0400.9781849080415_A26651927/preview-9781849080415_A26651927.pdf"]</RichMediaReference>
+- **两栖**：1933–34 年美军陆战队在 Quantico 停课集中编写《Tentative Manual for Landing Operations》，系统化船到岸运动、海军炮火支援、空中支援、滩头与后勤；发展专门登陆艇（Higgins boat）、两栖牵引车与每年 Fleet Landing Exercises，说明两栖是专门装备+训练+条令的高风险作战，非临时渡河。<RichMediaReference>["https://www.npshistory.com/publications/wapa/npswapa/extContent/usmc/pcn-190-003115-00/sec1.htm","https://www.usni.org/magazines/proceedings/1947/november/u-s-marine-corps-author-modern-amphibious-war","https://www.historynet.com/hit-the-beach/"]</RichMediaReference>
+- **平原/开阔地**：FM 101-5 地形判断把开阔地、道路网、河流、沼泽、森林与起伏的影响按观察/射界/掩蔽/障碍/通信五项评估，并指出机械化/装甲部队需要开阔地机动、步兵在障碍地形更少受限制；FM 34-130 把机动走廊、接近路线与关键地形视为地形分析核心。<RichMediaReference>["https://www.ibiblio.org/hyperwar/USA/ref/FM/FM101-5/FM101-5-II.html","https://webapp1.dlib.indiana.edu/virtual_disk_library/index.cgi/1304387/FID938/ACROREAD/CHAP2.PDF"]</RichMediaReference>
+- 结论：Myriad 的 8 个 `TerrainTacticType`（Plain/Forest/Mountain/River/Wetland/Desert/Fortress/Amphibious）各自对应可辨识的作战环境与专门准备；D262 为每个地形提供一条**地形专精（长期）**与一条**地形适应（短期）**，而不是只做山地。
+
+### 26.2 短期地形适应的时间尺度：生理适应 1–2 周、停止暴露后衰减
+
+- 运动医学/军队体能综述：US Army 建议约 2 周每日热暴露（约 2 h/d）以获得热适应，系统综述与共识推荐 1–2 周、每天 60–120 min；停止热暴露后约 2.5%/天衰减，好处约保留 1 周、约 1 个月内基本消失。<RichMediaReference>["https://pmc.ncbi.nlm.nih.gov/articles/PMC10176841/","https://journals.physiology.org/doi/full/10.1152/physrev.00038.2020#B215R"]</RichMediaReference>
+- 高原适应：美军 TB MED 505/Wilderness Medical Society 建议 >3000 m 每天上升 ≤500 m、逐步提高睡眠海拔；间歇性常压低氧约 12 天可产生心肺适应（Ghaleb 等）。冷/热适应也以约 10–14 天为常见训练窗口。<RichMediaReference>["https://pmc.ncbi.nlm.nih.gov/articles/PMC10176841/"]</RichMediaReference>
+- 对设计约束：
+  - 地形适应默认 **14 天**（贴合 1–2 周窗口），只占 1 个地形适应槽，离开偏好地形**零效果、零额外惩罚**；
+  - 与长期地形专精可以同时存在（如山地专精 + 沙漠适应），但三项合计受 ±40% 封顶；
+  - 为可读性（UI 一眼看懂剩余天数与确定到期），D262 用**离散剩余天数**而非每日 2.5% 连续衰减；这是对生理学的刻意简化，换取无隐藏乘区与工具提示可审计（见 26.4），记录在案。
+
+### 26.3 术语与分类：为什么改叫“军务修正 / 常设教范 / 临时军况”
+
+- 用户指出不必叫“特质”（RPG 角色 trait 的语义会误导：军队的长期能力来自训练、装备、条令与编制投入，不是角色天赋）。D262 统一为：
+  - 总称 **军务修正（Army Modifiers）**：沿用代码 `ArmyModifier*` 的中性名；
+  - 长期（永久）：**常设教范（Doctrine）**——含“地形专精”（isSpecialization，占唯一地形专精槽）与“通用教范”；
+  - 短期（带天数）：**临时军况（Condition）**——含“地形适应”与强行军/士气高涨/营中疫病等。
+- 依据：军事术语中 doctrine 指条令/作战教范与训练制度，能覆盖 FM 3-97.6 式山地训练、FM 90-5 丛林作战、两栖 landing doctrine 等长期制度化能力；condition 则更贴合临时状态/战场条件。游戏先例：CK3 的 Modifiers/Traits 并存、EU4 的 modifier 分永久/有期限，D261 已研究；D262 采用“军务修正”而非“特质”，避免与角色特质 `CharacterData.traits`/`traitIds`（RPG 层）重名冲突，也便于未来 UI/Mod 制作者区分角色特质与军队修正。
+- 兼容：D261 存档字段 `traitIds`/`temporaryModifierIds`/`temporaryModifierDays` 保留为只读回退字段；新档写 `doctrineIds`/`conditionIds`/`conditionDays`，旧档读档自动迁移。
+
+### 26.4 游戏设计基本原则：取舍、情境、可读性、封顶与反支配策略
+
+- **取舍（trade-off）**：Sid Meier 的 GDC 2012 总结“有趣的选择”须有取舍、与情境互动、让玩家表达风格，并区分短期与长期效应；没有代价的选项是无效选择。<RichMediaReference>["http://www.shturl.cc/1c74fa28fcb848bdbf610992d861f404","http://www.gamelook.com.cn/2018/10/341165/"]</RichMediaReference>
+  - D262 的体现：地形专精在偏好地形集中加成，但在其他 7 个地形承受基础代价；教范槽 3（1 地形专精 + 2 通用教范）而通用教范有 4 个（协同/辎重/就粮/疾行），必须在“战力/补给/速度”之间取舍；地形适应槽只有 1 个且须国库 30 采购，面对不同战区只能选一个；国库与训练度门槛使“立刻采用最强教范”不是无成本。
+- **情境与反支配**：地形修正按当前地形解析，没有永久全地形最优项；`Fortress` 专精 + 攻坚准备恰好到 +40% 封顶但仍要放弃其他地形专精与其他地形适应；`logistics_doctrine`/`foraging_doctrine` 省补给但降机动/战力，避免“数值越高越好”的单轴答案。
+- **可读性/工具提示与规则同源**：Stormbinders 的开发日志强调 tooltip 必须反映真实规则，短提示给结论、长提示给当前数值/持续时间/缩放，二者与机制共用数据；Paradox Tinto Talks 也强调嵌套 tooltip、百分号/数值来源与透明化。<RichMediaReference>["https://www6.slitherine.com/news/stormbinders-dev-diary-13-refining-combat-tooltips-and-progression","https://forum.paradoxplaza.com/forum/developer-diary/tinto-talks-77-20th-of-august-2025.1856053/page-5"]</RichMediaReference>
+  - D262 增加 `ArmyModifierRules.Describe(def, terrain)`，直接由同一 `Resolve` 数值生成中文说明（如“山地战专精（常设教范·地形专精） 战力+25% 速度+15% 补给消耗-20%”）；增加 `ScoreModifier`/`RecommendDoctrine`/`RecommendCondition` 供 UI 排序与确定性 AI 调用，避免文案/评分各自硬编码。
+- **乘算一致性与上限**：Tinto Talks #105 把地形/植被惩罚改为乘法进入效率分母而非与其他加成加算，理由是“山就是山，不因道路多好而改变”；Myriad 对应为：文化层（UnitCultureProfile 全域小乘区）、质量层（UnitQualityTraining 连续乘区）、军务修正层（本层内加算后封顶 ±40%，层间相乘），各层职责与上限明确、不会互相污染。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/tinto-talks-105-22nd-of-april-2026.1918289/"]</RichMediaReference>
+- **数据驱动与可扩展**：23 条定义全部来自同一 JSON，新增地形/Mod 只要给 id、偏好地形、覆盖项与成本/门槛，不改代码；`ContentDefinitionIndex` Base→Mods 覆盖；字段校验写入 D262 文档与 v90。
+
+### 26.5 D262 设计映射（证据→机制）
+
+1. 8 地形 × (专精 + 适应) = 16 条地形军务修正；4 条通用教范；3 条通用军况（沿用强行军/士气高涨/营中疫病）；共 23 条。
+2. 地形专精（常设教范，isSpecialization）：偏好地形强加成、其他地形基础代价；槽 3 中仅 1 个地形专精；成本 120、训练门槛 40。
+3. 地形适应（临时军况，14 天）：仅偏好地形给小幅加成，离地形零效果；只占 1 个地形适应槽；成本 30、无训练门槛，可单独采购，也可由事件直接 `ApplyCondition`。
+4. 通用教范（4 条，成本 80、训练门槛 30）：协同战法（+5% 战力）、辎重教范（速度 -5%、补给 -12%）、就粮教范（战力 -4%、补给 -10%）、疾行教范（战力 -3%、速度 +10%、补给 +8%）；3 个教范槽中的 2 个通用槽形成 4 选 2 的取舍。
+5. 临时军况总槽 8，但同一时间只能有 1 个地形适应；同 id 刷新取 max，不叠层；日结 `TickConditions` 到期移除。
+6. 获取入口：`Army.TryAcquireDoctrine(RealmData, id, out reason)` 与 `TryAcquireCondition(RealmData, id, duration, out reason)` 检查训练门槛/槽位/国库并经 `RealmTreasury.TrySpend` 扣款；失败不扣款；`camp_fever`（成本 0）不可主动采购，只能事件/战斗施加以保留负面事件语义。
+7. 地形识别补全：`Army.GetTerrainTacticType` 新增 `!tile.isLand`→Amphibious、`tile.isRiver`→River（`exists` 守卫避免测试默认 TileData 误判），使 8 个地形在战斗/日结/行军路径中实际可达。
+8. 未完成项重规划见 `docs/plan-v3/D262_ARMY_MODIFIER_SYSTEM.md` 第 6 节。

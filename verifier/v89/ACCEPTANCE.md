@@ -25,3 +25,7 @@
 - 尚无通过事件/决议/训练/征召 UI 获取长期特质或施加/清除短期修正的玩法入口、AI 评分、本地化与冷却/成本；`Army` 目前只提供 API 与规则/数据。
 - 未做团/营级（per-regiment）特质下沉（按用户要求保持人口块）；未做特质对维护费/征兵费/补员/组织恢复等其他字段的影响；仅战力、行军速度、补给消耗三项。
 - 海战特质、修正来源/互斥、Mod 字段校验手册、UI 展示顺延。
+
+## D262 迁移说明（2027-01-02）
+
+- D262 将术语统一为“军务修正 / 常设教范（Doctrine）/ 临时军况（Condition）”，`Army.traitIds`→`doctrineIds`、`Army.temporaryModifiers`→`conditions`，`ArmyModifiers.json` 扩为 23 条（8 地形专精 + 8 地形适应 + 4 通用教范 + 3 通用军况）；`verifier/v89/Program.cs` 同步重写为适配后的 D261 基线回归，输出 `ARMY_MODIFIER_CHECK_OK assertions=235`（Debug/Release）。D262 的完整断言见 `verifier/v90/ACCEPTANCE.md` 与 `docs/plan-v3/D262_ARMY_MODIFIER_SYSTEM.md`；上文为 D261 初版记录，保留作历史。

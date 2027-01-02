@@ -1,11 +1,56 @@
 {
  "modifiers": [
   {
+   "modifierId": "plain_specialist",
+   "displayName": "平原战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 0,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.08,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 0,
+     "powerBonus": 0.2,
+     "speedBonus": 0.15,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
+   "modifierId": "forest_specialist",
+   "displayName": "森林战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 1,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 1,
+     "powerBonus": 0.2,
+     "speedBonus": 0.1,
+     "supplyConsumptionDelta": -0.15
+    }
+   ]
+  },
+  {
    "modifierId": "mountain_specialist",
    "displayName": "山地战专精",
    "permanent": true,
    "isSpecialization": true,
+   "terrain": 2,
    "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
    "powerBonus": -0.1,
    "speedBonus": -0.05,
    "supplyConsumptionDelta": 0.05,
@@ -19,22 +64,343 @@
    ]
   },
   {
+   "modifierId": "river_specialist",
+   "displayName": "渡河战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 3,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 3,
+     "powerBonus": 0.25,
+     "speedBonus": 0.15,
+     "supplyConsumptionDelta": -0.15
+    }
+   ]
+  },
+  {
+   "modifierId": "wetland_specialist",
+   "displayName": "沼泽战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 4,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 4,
+     "powerBonus": 0.2,
+     "speedBonus": 0.1,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
+   "modifierId": "desert_specialist",
+   "displayName": "沙漠战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 5,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 5,
+     "powerBonus": 0.25,
+     "speedBonus": 0.15,
+     "supplyConsumptionDelta": -0.2
+    }
+   ]
+  },
+  {
+   "modifierId": "fortress_specialist",
+   "displayName": "要塞攻坚专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 6,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.1,
+   "supplyConsumptionDelta": 0.1,
+   "terrainOverrides": [
+    {
+     "terrain": 6,
+     "powerBonus": 0.3,
+     "speedBonus": 0.0,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
+   "modifierId": "amphibious_specialist",
+   "displayName": "两栖战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "terrain": 7,
+   "defaultDurationDays": 0,
+   "treasuryCost": 120.0,
+   "minTraining": 40.0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 7,
+     "powerBonus": 0.25,
+     "speedBonus": 0.15,
+     "supplyConsumptionDelta": -0.15
+    }
+   ]
+  },
+  {
    "modifierId": "combined_arms_doctrine",
    "displayName": "协同战法",
    "permanent": true,
    "isSpecialization": false,
+   "terrain": -1,
    "defaultDurationDays": 0,
+   "treasuryCost": 80.0,
+   "minTraining": 30.0,
    "powerBonus": 0.05,
    "speedBonus": 0.0,
    "supplyConsumptionDelta": 0.0,
    "terrainOverrides": []
   },
   {
+   "modifierId": "logistics_doctrine",
+   "displayName": "辎重教范",
+   "permanent": true,
+   "isSpecialization": false,
+   "terrain": -1,
+   "defaultDurationDays": 0,
+   "treasuryCost": 80.0,
+   "minTraining": 30.0,
+   "powerBonus": 0.0,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": -0.12,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "foraging_doctrine",
+   "displayName": "就粮教范",
+   "permanent": true,
+   "isSpecialization": false,
+   "terrain": -1,
+   "defaultDurationDays": 0,
+   "treasuryCost": 80.0,
+   "minTraining": 30.0,
+   "powerBonus": -0.04,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": -0.1,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "rapid_march_doctrine",
+   "displayName": "疾行教范",
+   "permanent": true,
+   "isSpecialization": false,
+   "terrain": -1,
+   "defaultDurationDays": 0,
+   "treasuryCost": 80.0,
+   "minTraining": 30.0,
+   "powerBonus": -0.03,
+   "speedBonus": 0.1,
+   "supplyConsumptionDelta": 0.08,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "plain_adaptation",
+   "displayName": "平原适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 0,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 0,
+     "powerBonus": 0.1,
+     "speedBonus": 0.1,
+     "supplyConsumptionDelta": -0.05
+    }
+   ]
+  },
+  {
+   "modifierId": "forest_adaptation",
+   "displayName": "森林适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 1,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 1,
+     "powerBonus": 0.1,
+     "speedBonus": 0.06,
+     "supplyConsumptionDelta": -0.06
+    }
+   ]
+  },
+  {
+   "modifierId": "mountain_adaptation",
+   "displayName": "山地适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 2,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 2,
+     "powerBonus": 0.1,
+     "speedBonus": 0.08,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
+   "modifierId": "river_adaptation",
+   "displayName": "渡河适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 3,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 3,
+     "powerBonus": 0.1,
+     "speedBonus": 0.08,
+     "supplyConsumptionDelta": -0.06
+    }
+   ]
+  },
+  {
+   "modifierId": "wetland_adaptation",
+   "displayName": "沼泽适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 4,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 4,
+     "powerBonus": 0.1,
+     "speedBonus": 0.06,
+     "supplyConsumptionDelta": -0.05
+    }
+   ]
+  },
+  {
+   "modifierId": "desert_adaptation",
+   "displayName": "沙漠适应",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 5,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 5,
+     "powerBonus": 0.1,
+     "speedBonus": 0.08,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
+   "modifierId": "fortress_adaptation",
+   "displayName": "攻坚准备",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 6,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 6,
+     "powerBonus": 0.1,
+     "speedBonus": 0.0,
+     "supplyConsumptionDelta": -0.08
+    }
+   ]
+  },
+  {
+   "modifierId": "amphibious_adaptation",
+   "displayName": "两栖准备",
+   "permanent": false,
+   "isSpecialization": false,
+   "terrain": 7,
+   "defaultDurationDays": 14,
+   "treasuryCost": 30.0,
+   "minTraining": 0.0,
+   "powerBonus": 0.0,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": [
+    {
+     "terrain": 7,
+     "powerBonus": 0.1,
+     "speedBonus": 0.08,
+     "supplyConsumptionDelta": -0.1
+    }
+   ]
+  },
+  {
    "modifierId": "forced_march",
    "displayName": "强行军",
    "permanent": false,
    "isSpecialization": false,
+   "terrain": -1,
    "defaultDurationDays": 20,
+   "treasuryCost": 15.0,
+   "minTraining": 0.0,
    "powerBonus": -0.1,
    "speedBonus": 0.2,
    "supplyConsumptionDelta": 0.25,
@@ -45,7 +411,10 @@
    "displayName": "士气高涨",
    "permanent": false,
    "isSpecialization": false,
+   "terrain": -1,
    "defaultDurationDays": 15,
+   "treasuryCost": 20.0,
+   "minTraining": 0.0,
    "powerBonus": 0.1,
    "speedBonus": 0.0,
    "supplyConsumptionDelta": 0.0,
@@ -56,7 +425,10 @@
    "displayName": "营中疫病",
    "permanent": false,
    "isSpecialization": false,
+   "terrain": -1,
    "defaultDurationDays": 30,
+   "treasuryCost": 0.0,
+   "minTraining": 0.0,
    "powerBonus": -0.15,
    "speedBonus": -0.1,
    "supplyConsumptionDelta": 0.05,

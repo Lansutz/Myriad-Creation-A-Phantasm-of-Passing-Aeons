@@ -5,7 +5,7 @@ using MyriadCreation.Core.Enums;
 
 namespace MyriadCreation.Simulation.Units
 {
-    /// <summary>D261：短期军队修正的运行时状态（剩余天数，逐日递减，到期移除）。</summary>
+    /// <summary>D262：临时军况的运行时状态（剩余天数，逐日递减，到期移除）。</summary>
     [Serializable]
     public sealed class ArmyModifierState
     {
@@ -15,27 +15,31 @@ namespace MyriadCreation.Simulation.Units
     }
 
     /// <summary>
-    /// D261 军队特质/修正纯规则：
-    /// - 长期（永久）特质：`Army.traitIds`，代表军队的常设教范/专门兵种（如山地战专精），不随日流逝。
-    /// - 短期修正：`Army.temporaryModifiers`，带 remainingDays，每日 -1，≤0 自动移除（如强行军、士气高涨、疫病）。
+    /// D262 军务修正纯规则（统一命名：常设教范 Doctrine / 临时军况 Condition）：
+    /// - 常设教范：Army.doctrineIds（长期，不随日流逝），槽 3：至多 1 个地形专精（isSpecialization）+ 通用教范；
+    ///   地形专精在偏好地形给集中加成，离开该地形执行基础代价（专业装备/训练的机会成本）。
+    /// - 临时军况：Army.conditions（带 remainingDays，每日 -1，≤0 自动移除），总槽 8；
+    ///   地形适应（IsTerrainAdaptation）只占 1 个地形适应槽，只对偏好地形生效、离开该地形无效果也无额外惩罚；
+    ///   常设地形专精与临时地形适应可同时存在（例如山地专精 + 沙漠适应），但三项合计受 ±40% 封顶。
     /// - 两者都是“军队编制层”的集中修正，只作用于该军队；文化传统/气质（UnitCultureProfile）是“文化层”的
-    ///   小幅全域加成，作用于该文化所有兵种——两层分开结算、不互相替代：
-    ///       最终战力 ≈ 兵种/地形/克制（UnitCombatRules） × 文化乘区（UnitCultureProfile） × 军队特质/修正乘区（本类） × 军队状态。
+    ///   小幅全域加成，作用于该文化所有兵种——两层分开结算、不互相替代。
     /// - 与 D260 质量层（UnitQualityRules，连续 training）也不同：质量是训练/经验分档，本类是制度/专门兵种/临时状态；
-    ///   三轴互不写入对方字段，但相乘结算。
-    /// - 不细化到团/营：`Army.unitCounts` 仍是人口块（100 人/块），特质挂在整支军队上；
-    ///   需要“只有一部分是山地兵”时，拆分为不同军队，避免引入 per-regiment 实体与存档复杂度。
+    ///   训练度同时作为采用常设教范的门槛（MinTraining），三轴互不写入对方字段但相乘/相加协作。
+    /// - 不细化到团/营：Army.unitCounts 仍是人口块（100 人/块），教范与军况挂整支军队。
     /// </summary>
     public static class ArmyModifierRules
     {
-        /// <summary>长期特质槽上限（含专门兵种）。</summary>
-        public const int MaxPermanentTraits = 3;
+        /// <summary>常设教范槽上限（含地形专精）。</summary>
+        public const int MaxDoctrines = 3;
 
-        /// <summary>专门兵种特化槽上限（isSpecialization=true 的长期特质）。</summary>
+        /// <summary>地形专精槽上限（isSpecialization=true 的常设教范）。</summary>
         public const int MaxSpecializations = 1;
 
-        /// <summary>同时生效的短期修正上限（刷新已有修正不占新槽）。</summary>
-        public const int MaxTemporaryModifiers = 8;
+        /// <summary>同时生效的临时军况上限（刷新已有项不占新槽）。</summary>
+        public const int MaxConditions = 8;
+
+        /// <summary>临时地形适应槽上限（IsTerrainAdaptation 的军况）；与地形专精不同槽。</summary>
+        public const int MaxTerrainAdaptations = 1;
 
         /// <summary>战力加算合计的钳制上限（±40%，乘区 0.60..1.40）。</summary>
         public const float PowerBonusCap = 0.40f;
@@ -46,72 +50,115 @@ namespace MyriadCreation.Simulation.Units
         /// <summary>补给消耗变化的钳制上限（±40%，乘区 0.60..1.40）。</summary>
         public const float SupplyDeltaCap = 0.40f;
 
-        public static bool CanAddPermanent(IList<string> traitIds, string modifierId, out string reason)
+        /// <summary>查找指定地形的常设地形专精 id；没有则返回空串。</summary>
+        public static string GetTerrainSpecializationId(GameEnums.TerrainTacticType terrain)
+        {
+            foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
+            {
+                if (pair.Value.IsTerrainSpecialization && pair.Value.Terrain == (int)terrain)
+                {
+                    return pair.Key;
+                }
+            }
+            return "";
+        }
+
+        /// <summary>查找指定地形的临时地形适应 id；没有则返回空串。</summary>
+        public static string GetTerrainAdaptationId(GameEnums.TerrainTacticType terrain)
+        {
+            foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
+            {
+                if (pair.Value.IsTerrainAdaptation && pair.Value.Terrain == (int)terrain)
+                {
+                    return pair.Key;
+                }
+            }
+            return "";
+        }
+
+        /// <summary>槽位级检查：能否写入常设教范（不检查训练门槛/国库；事件可直接授予）。</summary>
+        public static bool CanAddDoctrine(IList<string> doctrineIds, string modifierId, out string reason)
         {
             reason = "";
-            if (traitIds == null)
+            if (doctrineIds == null)
             {
-                reason = "特质列表为空";
+                reason = "教范列表为空";
                 return false;
             }
             if (!ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def) || !def.Permanent)
             {
-                reason = "不是长期特质";
+                reason = "不是常设教范";
                 return false;
             }
-            for (int i = 0; i < traitIds.Count; i++)
+            for (int i = 0; i < doctrineIds.Count; i++)
             {
-                if (string.Equals(traitIds[i], modifierId, StringComparison.Ordinal))
+                if (string.Equals(doctrineIds[i], modifierId, StringComparison.Ordinal))
                 {
-                    reason = "已拥有该特质";
+                    reason = "已拥有该教范";
                     return false;
                 }
             }
-            if (traitIds.Count >= MaxPermanentTraits)
+            if (doctrineIds.Count >= MaxDoctrines)
             {
-                reason = "长期特质槽已满";
+                reason = "教范槽已满";
                 return false;
             }
             if (def.IsSpecialization)
             {
                 int specializationCount = 0;
-                for (int i = 0; i < traitIds.Count; i++)
+                for (int i = 0; i < doctrineIds.Count; i++)
                 {
-                    if (ArmyModifierCatalog.TryGet(traitIds[i], out ArmyModifierDef existing) && existing.IsSpecialization)
+                    if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef existing) && existing.IsSpecialization)
                     {
                         specializationCount++;
                     }
                 }
                 if (specializationCount >= MaxSpecializations)
                 {
-                    reason = "专门兵种特化槽已满";
+                    reason = "地形专精槽已满";
                     return false;
                 }
             }
             return true;
         }
 
-        public static bool AddPermanent(IList<string> traitIds, string modifierId, out string reason)
+        /// <summary>主动采用检查：槽位 + 军队训练度达到 MinTraining。</summary>
+        public static bool CanAcquireDoctrine(IList<string> doctrineIds, float training, string modifierId, out string reason)
         {
-            if (!CanAddPermanent(traitIds, modifierId, out reason))
+            if (!CanAddDoctrine(doctrineIds, modifierId, out reason))
             {
                 return false;
             }
-            traitIds.Add(modifierId);
+            ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def);
+            if (training + 0.0001f < def.MinTraining)
+            {
+                reason = "军队训练不足（需 " + Math.Ceiling(def.MinTraining).ToString("0") + "）";
+                return false;
+            }
             return true;
         }
 
-        public static bool RemovePermanent(IList<string> traitIds, string modifierId)
+        public static bool AddDoctrine(IList<string> doctrineIds, string modifierId, out string reason)
         {
-            if (traitIds == null || string.IsNullOrEmpty(modifierId))
+            if (!CanAddDoctrine(doctrineIds, modifierId, out reason))
             {
                 return false;
             }
-            for (int i = 0; i < traitIds.Count; i++)
+            doctrineIds.Add(modifierId);
+            return true;
+        }
+
+        public static bool RemoveDoctrine(IList<string> doctrineIds, string modifierId)
+        {
+            if (doctrineIds == null || string.IsNullOrEmpty(modifierId))
             {
-                if (string.Equals(traitIds[i], modifierId, StringComparison.Ordinal))
+                return false;
+            }
+            for (int i = 0; i < doctrineIds.Count; i++)
+            {
+                if (string.Equals(doctrineIds[i], modifierId, StringComparison.Ordinal))
                 {
-                    traitIds.RemoveAt(i);
+                    doctrineIds.RemoveAt(i);
                     return true;
                 }
             }
@@ -119,19 +166,20 @@ namespace MyriadCreation.Simulation.Units
         }
 
         /// <summary>
-        /// 检查能否施加短期修正：同一 id 已存在时允许“刷新/延长”，不占新槽；新 id 受 MaxTemporaryModifiers 限制。
+        /// 检查能否施加临时军况：同一 id 已存在时允许“刷新/延长”，不占新槽；
+        /// 新 id 受 MaxConditions 与 MaxTerrainAdaptations 限制。
         /// </summary>
-        public static bool CanAddTemporary(IList<ArmyModifierState> active, string modifierId, out string reason)
+        public static bool CanAddCondition(IList<ArmyModifierState> active, string modifierId, out string reason)
         {
             reason = "";
             if (active == null)
             {
-                reason = "修正列表为空";
+                reason = "军况列表为空";
                 return false;
             }
             if (!ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def) || def.Permanent)
             {
-                reason = "不是短期修正";
+                reason = "不是临时军况";
                 return false;
             }
             for (int i = 0; i < active.Count; i++)
@@ -143,28 +191,40 @@ namespace MyriadCreation.Simulation.Units
                 }
             }
             int activeCount = 0;
+            int adaptationCount = 0;
             for (int i = 0; i < active.Count; i++)
             {
-                if (active[i] != null && active[i].remainingDays > 0)
+                ArmyModifierState state = active[i];
+                if (state == null || state.remainingDays <= 0)
                 {
-                    activeCount++;
+                    continue;
+                }
+                activeCount++;
+                if (ArmyModifierCatalog.TryGet(state.modifierId, out ArmyModifierDef existing) && existing.IsTerrainAdaptation)
+                {
+                    adaptationCount++;
                 }
             }
-            if (activeCount >= MaxTemporaryModifiers)
+            if (activeCount >= MaxConditions)
             {
-                reason = "短期修正槽已满";
+                reason = "军况槽已满";
+                return false;
+            }
+            if (def.IsTerrainAdaptation && adaptationCount >= MaxTerrainAdaptations)
+            {
+                reason = "地形适应槽已满";
                 return false;
             }
             return true;
         }
 
         /// <summary>
-        /// 施加或刷新短期修正；durationDays ≤ 0 时用定义中的 defaultDurationDays。
+        /// 施加或刷新临时军况；durationDays ≤ 0 时用定义中的 defaultDurationDays。
         /// 刷新规则：已有同 id 时取 max(剩余天数, 新持续时间)，不叠加多层（避免无限叠乘）。
         /// </summary>
-        public static bool ApplyTemporary(IList<ArmyModifierState> active, string modifierId, int durationDays, out string reason)
+        public static bool ApplyCondition(IList<ArmyModifierState> active, string modifierId, int durationDays, out string reason)
         {
-            if (!CanAddTemporary(active, modifierId, out reason))
+            if (!CanAddCondition(active, modifierId, out reason))
             {
                 return false;
             }
@@ -188,7 +248,34 @@ namespace MyriadCreation.Simulation.Units
             return true;
         }
 
-        public static bool RemoveTemporary(IList<ArmyModifierState> active, string modifierId)
+        /// <summary>主动采购检查：可采购（TreasuryCost &gt; 0）+ 国库足够 + 槽位/刷新合法。</summary>
+        public static bool CanAcquireCondition(IList<ArmyModifierState> active, float treasury, string modifierId, out string reason)
+        {
+            reason = "";
+            if (!ArmyModifierCatalog.TryGet(modifierId, out ArmyModifierDef def))
+            {
+                reason = "未知军务修正";
+                return false;
+            }
+            if (def.Permanent)
+            {
+                reason = "不是临时军况";
+                return false;
+            }
+            if (def.TreasuryCost <= 0f)
+            {
+                reason = "该军况不可主动采购";
+                return false;
+            }
+            if (treasury + 0.0001f < def.TreasuryCost)
+            {
+                reason = "国库不足";
+                return false;
+            }
+            return CanAddCondition(active, modifierId, out reason);
+        }
+
+        public static bool RemoveCondition(IList<ArmyModifierState> active, string modifierId)
         {
             if (active == null || string.IsNullOrEmpty(modifierId))
             {
@@ -206,7 +293,13 @@ namespace MyriadCreation.Simulation.Units
             return removed;
         }
 
-        /// <summary>每日结算：所有短期修正 remainingDays-1，≤0 的移除；返回本日到期数量。</summary>
+        /// <summary>每日结算：所有临时军况 remainingDays-1，≤0 的移除；返回本日到期数量。</summary>
+        public static int TickConditions(IList<ArmyModifierState> active)
+        {
+            return TickDay(active);
+        }
+
+        /// <summary>兼容别名：与 TickConditions 相同。</summary>
         public static int TickDay(IList<ArmyModifierState> active)
         {
             if (active == null)
@@ -233,20 +326,20 @@ namespace MyriadCreation.Simulation.Units
         }
 
         /// <summary>
-        /// 汇总本层三项加算并逐项钳制；长期特质（traitIds）与生效中的短期修正（remainingDays>0）相加。
+        /// 汇总本层三项加算并逐项钳制；常设教范（doctrineIds）与生效中的临时军况（remainingDays&gt;0）相加。
         /// 未知/空 id 安全跳过。
         /// </summary>
-        public static void ResolveBonuses(IList<string> traitIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain,
+        public static void ResolveBonuses(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain,
             out float powerBonus, out float speedBonus, out float supplyConsumptionDelta)
         {
             float power = 0f;
             float speed = 0f;
             float supply = 0f;
-            if (traitIds != null)
+            if (doctrineIds != null)
             {
-                for (int i = 0; i < traitIds.Count; i++)
+                for (int i = 0; i < doctrineIds.Count; i++)
                 {
-                    if (ArmyModifierCatalog.TryGet(traitIds[i], out ArmyModifierDef def) && def.Permanent)
+                    if (ArmyModifierCatalog.TryGet(doctrineIds[i], out ArmyModifierDef def) && def.Permanent)
                     {
                         def.Resolve(terrain, out float p, out float s, out float c);
                         power += p;
@@ -278,22 +371,120 @@ namespace MyriadCreation.Simulation.Units
             supplyConsumptionDelta = Clamp(supply, -SupplyDeltaCap, SupplyDeltaCap);
         }
 
-        public static float GetPowerMultiplier(IList<string> traitIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetPowerMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
         {
-            ResolveBonuses(traitIds, active, terrain, out float power, out _, out _);
+            ResolveBonuses(doctrineIds, active, terrain, out float power, out _, out _);
             return 1f + power;
         }
 
-        public static float GetSpeedMultiplier(IList<string> traitIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetSpeedMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
         {
-            ResolveBonuses(traitIds, active, terrain, out _, out float speed, out _);
+            ResolveBonuses(doctrineIds, active, terrain, out _, out float speed, out _);
             return 1f + speed;
         }
 
-        public static float GetSupplyMultiplier(IList<string> traitIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
+        public static float GetSupplyMultiplier(IList<string> doctrineIds, IList<ArmyModifierState> active, GameEnums.TerrainTacticType terrain)
         {
-            ResolveBonuses(traitIds, active, terrain, out _, out _, out float supply);
+            ResolveBonuses(doctrineIds, active, terrain, out _, out _, out float supply);
             return 1f + supply;
+        }
+
+        /// <summary>
+        /// 确定性 AI/UI 评分（仅供按当前地形给建议/排序；不是玩家强制规则）：
+        /// 战力权重 1.0、速度 0.5、补给消耗变化按负 0.5 计（越省补给越好）。
+        /// </summary>
+        public static float ScoreModifier(ArmyModifierDef def, GameEnums.TerrainTacticType terrain)
+        {
+            if (def == null)
+            {
+                return 0f;
+            }
+            def.Resolve(terrain, out float power, out float speed, out float supply);
+            return power + speed * 0.5f - supply * 0.5f;
+        }
+
+        /// <summary>按地形/训练度推荐一个未拥有的常设教范；无合格项返回空串。同分按 id 序数稳定决胜。</summary>
+        public static string RecommendDoctrine(GameEnums.TerrainTacticType terrain, float training, IList<string> ownedDoctrineIds)
+        {
+            string bestId = "";
+            float bestScore = 0f;
+            foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
+            {
+                ArmyModifierDef def = pair.Value;
+                if (!def.Permanent || def.MinTraining > training + 0.0001f)
+                {
+                    continue;
+                }
+                if (ownedDoctrineIds != null && Contains(ownedDoctrineIds, pair.Key))
+                {
+                    continue;
+                }
+                float score = ScoreModifier(def, terrain);
+                if (bestId == "" || score > bestScore + 0.0001f || (Math.Abs(score - bestScore) <= 0.0001f && string.CompareOrdinal(pair.Key, bestId) < 0))
+                {
+                    bestId = pair.Key;
+                    bestScore = score;
+                }
+            }
+            return bestId;
+        }
+
+        /// <summary>按地形/现有军况/国库推荐一个可主动采购的临时军况；无可选项返回空串。</summary>
+        public static string RecommendCondition(GameEnums.TerrainTacticType terrain, IList<ArmyModifierState> active, float treasury)
+        {
+            string bestId = "";
+            float bestScore = 0f;
+            foreach (KeyValuePair<string, ArmyModifierDef> pair in ArmyModifierCatalog.All)
+            {
+                ArmyModifierDef def = pair.Value;
+                if (def.Permanent || def.TreasuryCost <= 0f)
+                {
+                    continue;
+                }
+                if (!CanAcquireCondition(active, treasury, pair.Key, out _))
+                {
+                    continue;
+                }
+                float score = ScoreModifier(def, terrain);
+                if (bestId == "" || score > bestScore + 0.0001f || (Math.Abs(score - bestScore) <= 0.0001f && string.CompareOrdinal(pair.Key, bestId) < 0))
+                {
+                    bestId = pair.Key;
+                    bestScore = score;
+                }
+            }
+            return bestId;
+        }
+
+        /// <summary>生成稳定的中文说明（短/长 tooltip 共用数据，避免界面文案与规则脱节）。</summary>
+        public static string Describe(ArmyModifierDef def, GameEnums.TerrainTacticType terrain)
+        {
+            if (def == null)
+            {
+                return "";
+            }
+            def.Resolve(terrain, out float power, out float speed, out float supply);
+            string kind = def.Permanent
+                ? (def.IsTerrainSpecialization ? "常设教范·地形专精" : "常设教范")
+                : (def.IsTerrainAdaptation ? "临时军况·地形适应" : "临时军况");
+            return def.DisplayName + "（" + kind + "） 战力" + SignedPercent(power) + " 速度" + SignedPercent(speed) + " 补给消耗" + SignedPercent(supply);
+        }
+
+        private static string SignedPercent(float value)
+        {
+            int pct = (int)Math.Round(value * 100f);
+            return (pct >= 0 ? "+" : "") + pct.ToString() + "%";
+        }
+
+        private static bool Contains(IList<string> ids, string id)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (string.Equals(ids[i], id, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static float Clamp(float value, float min, float max)

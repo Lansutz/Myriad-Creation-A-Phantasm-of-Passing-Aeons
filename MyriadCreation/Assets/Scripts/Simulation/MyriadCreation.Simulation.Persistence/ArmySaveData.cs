@@ -31,9 +31,13 @@ namespace MyriadCreation.Infrastructure.Save
         public float morale = 100f;
         public float supply = 100f;
         public float training = 50f;
-        /// <summary>D261：长期军队特质 id（如 mountain_specialist）；旧档缺字段为空。</summary>
+        /// <summary>D262：常设教范 id（如 mountain_specialist、combined_arms_doctrine）；旧档缺字段为空。</summary>
+        public string[] doctrineIds = new string[0];
+        /// <summary>D262：临时军况 id 与剩余天数（平行数组，JsonUtility 可序列化）；旧档缺字段为空。</summary>
+        public string[] conditionIds = new string[0];
+        public int[] conditionDays = new int[0];
+        /// <summary>D261 旧字段（只读兼容）：新档写出空数组，读档时若新字段为空则回退读取。</summary>
         public string[] traitIds = new string[0];
-        /// <summary>D261：短期军队修正 id 与剩余天数（平行数组，JsonUtility 可序列化）；旧档缺字段为空。</summary>
         public string[] temporaryModifierIds = new string[0];
         public int[] temporaryModifierDays = new int[0];
         /// <summary>斥候可达范围（D37）；旧档缺字段为 1，读档后次日重算。</summary>
@@ -63,9 +67,9 @@ namespace MyriadCreation.Infrastructure.Save
                 morale = army.morale,
                 supply = army.supply,
                 training = army.training,
-                traitIds = army.traitIds != null ? army.traitIds.ToArray() : new string[0],
-                temporaryModifierIds = new string[army.temporaryModifiers != null ? army.temporaryModifiers.Count : 0],
-                temporaryModifierDays = new int[army.temporaryModifiers != null ? army.temporaryModifiers.Count : 0],
+                doctrineIds = army.doctrineIds != null ? army.doctrineIds.ToArray() : new string[0],
+                conditionIds = new string[army.conditions != null ? army.conditions.Count : 0],
+                conditionDays = new int[army.conditions != null ? army.conditions.Count : 0],
                 scoutRange = army.scoutRange,
                 scoutDetached = army.scoutDetached,
                 scoutTileIndex = army.scoutTileIndex,
@@ -89,13 +93,13 @@ namespace MyriadCreation.Infrastructure.Save
                 }
             }
 
-            if (army.temporaryModifiers != null && army.temporaryModifiers.Count > 0)
+            if (army.conditions != null && army.conditions.Count > 0)
             {
-                for (int i = 0; i < army.temporaryModifiers.Count; i++)
+                for (int i = 0; i < army.conditions.Count; i++)
                 {
-                    ArmyModifierState state = army.temporaryModifiers[i];
-                    dto.temporaryModifierIds[i] = state != null ? (state.modifierId ?? "") : "";
-                    dto.temporaryModifierDays[i] = state != null ? state.remainingDays : 0;
+                    ArmyModifierState state = army.conditions[i];
+                    dto.conditionIds[i] = state != null ? (state.modifierId ?? "") : "";
+                    dto.conditionDays[i] = state != null ? state.remainingDays : 0;
                 }
             }
 
@@ -116,8 +120,8 @@ namespace MyriadCreation.Infrastructure.Save
                 morale = morale,
                 supply = supply,
                 training = training,
-                traitIds = traitIds != null ? new System.Collections.Generic.List<string>(traitIds) : new System.Collections.Generic.List<string>(),
-                temporaryModifiers = new System.Collections.Generic.List<ArmyModifierState>(),
+                doctrineIds = new System.Collections.Generic.List<string>(PickLegacy(doctrineIds, traitIds)),
+                conditions = new System.Collections.Generic.List<ArmyModifierState>(),
                 scoutRange = scoutRange,
                 scoutDetached = scoutDetached,
                 scoutTileIndex = scoutTileIndex,
@@ -135,21 +139,30 @@ namespace MyriadCreation.Infrastructure.Save
                     army.unitCounts[unitTypeIds[i]] = unitCounts[i];
             }
 
-            if (temporaryModifierIds != null && temporaryModifierDays != null)
+            string[] loadedConditionIds = conditionIds != null && conditionIds.Length > 0 ? conditionIds : temporaryModifierIds;
+            int[] loadedConditionDays = conditionIds != null && conditionIds.Length > 0 ? conditionDays : temporaryModifierDays;
+            if (loadedConditionIds != null && loadedConditionDays != null)
             {
-                int n = Math.Min(temporaryModifierIds.Length, temporaryModifierDays.Length);
+                int n = Math.Min(loadedConditionIds.Length, loadedConditionDays.Length);
                 for (int i = 0; i < n; i++)
                 {
-                    if (string.IsNullOrEmpty(temporaryModifierIds[i]) || temporaryModifierDays[i] <= 0) continue;
-                    army.temporaryModifiers.Add(new ArmyModifierState
+                    if (string.IsNullOrEmpty(loadedConditionIds[i]) || loadedConditionDays[i] <= 0) continue;
+                    army.conditions.Add(new ArmyModifierState
                     {
-                        modifierId = temporaryModifierIds[i],
-                        remainingDays = temporaryModifierDays[i]
+                        modifierId = loadedConditionIds[i],
+                        remainingDays = loadedConditionDays[i]
                     });
                 }
             }
 
             return army;
+        }
+
+        /// <summary>D262：新字段优先，空则回退 D261 旧字段（旧档兼容）。</summary>
+        private static string[] PickLegacy(string[] current, string[] legacy)
+        {
+            if (current != null && current.Length > 0) return current;
+            return legacy ?? new string[0];
         }
     }
 }
