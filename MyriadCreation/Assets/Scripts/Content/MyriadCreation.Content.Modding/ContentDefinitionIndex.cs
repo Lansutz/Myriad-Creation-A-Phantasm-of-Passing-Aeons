@@ -150,6 +150,12 @@ namespace MyriadCreation.Content.Modding
         }
 
         [Serializable]
+        private class ArmyModifierListWrapper
+        {
+            public List<ArmyModifierContentDef> modifiers = new List<ArmyModifierContentDef>();
+        }
+
+        [Serializable]
         private class BuildingListWrapper
         {
             public List<BuildingContentDef> buildings = new List<BuildingContentDef>();
@@ -226,6 +232,7 @@ namespace MyriadCreation.Content.Modding
             providerCatalog.Add(new DelegateContentProvider<string, EpithetDef>("Epithet", LoadEpithetRoot), new DictionaryContentStore<string, EpithetDef>(new Dictionary<string, EpithetDef>()));
             providerCatalog.Add(new DelegateContentProvider<int, BuildingContentDef>("Building", LoadBuildingRoot), new DictionaryContentStore<int, BuildingContentDef>(new Dictionary<int, BuildingContentDef>()));
             providerCatalog.Add(new DelegateContentProvider<int, UnitContentDef>("Unit", LoadUnitRoot), new DictionaryContentStore<int, UnitContentDef>(new Dictionary<int, UnitContentDef>()));
+            providerCatalog.Add(new DelegateContentProvider<string, ArmyModifierContentDef>("ArmyModifier", LoadArmyModifierRoot), new DictionaryContentStore<string, ArmyModifierContentDef>(new Dictionary<string, ArmyModifierContentDef>()));
             providerCatalog.Add(new DelegateContentProvider<int, DisasterContentDef>("Disaster", LoadDisasterRoot), new DictionaryContentStore<int, DisasterContentDef>(new Dictionary<int, DisasterContentDef>(), allowDefaultKey: true));
             providerCatalog.Add(new DelegateContentProvider<int, GoodsContentDef>("Goods", LoadGoodsRoot), new DictionaryContentStore<int, GoodsContentDef>(new Dictionary<int, GoodsContentDef>(), allowDefaultKey: true));
             providerCatalog.Add(new DelegateContentProvider<int, OfficeDef>("Office", LoadOfficeRoot), new DictionaryContentStore<int, OfficeDef>(Offices));
@@ -275,6 +282,7 @@ namespace MyriadCreation.Content.Modding
             EpithetCatalog.ResetContent();
             BuildingCatalog.ResetContent();
             UnitCatalog.ResetContent();
+            ArmyModifierCatalog.ResetContent();
             DisasterCatalog.ResetContent();
             GoodsCatalog.ResetContent();
             Offices.Clear();
@@ -416,6 +424,28 @@ namespace MyriadCreation.Content.Modding
                 }
             }
             UnitCatalog.LoadFromContent(parsed);
+        }
+
+        private void LoadArmyModifierRoot(string r, IContentStore<string, ArmyModifierContentDef> t)
+        {
+            string path = Path.Combine(r, "Unit/ArmyModifiers.json");
+            if (File.Exists(path)) LoadArmyModifiers(path, t);
+        }
+
+        private static void LoadArmyModifiers(string path, IContentStore<string, ArmyModifierContentDef> target)
+        {
+            ArmyModifierListWrapper wrapper = JsonUtility.FromJson<ArmyModifierListWrapper>(File.ReadAllText(path));
+            if (wrapper == null || wrapper.modifiers == null) return;
+            List<ArmyModifierContentDef> parsed = new List<ArmyModifierContentDef>();
+            foreach (ArmyModifierContentDef item in wrapper.modifiers)
+            {
+                if (item != null && !string.IsNullOrEmpty(item.modifierId))
+                {
+                    target.Set(item.modifierId, item);
+                    parsed.Add(item);
+                }
+            }
+            ArmyModifierCatalog.LoadFromContent(parsed);
         }
 
         private void LoadOfficeRoot(string r, IContentStore<int, OfficeDef> t)

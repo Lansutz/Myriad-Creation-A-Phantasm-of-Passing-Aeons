@@ -372,3 +372,5 @@
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。
+
+> 2027-01-02 **D261（已完成核心验证）**：军队特质/修正（长期+短期）与专门兵种特化——保持人口块编制，`Army.traitIds`（长期槽 3、专门兵种特化槽 1）与 `Army.temporaryModifiers`（短期槽 8、`remainingDays` 逐日倒计时、同 id 刷新取 max）；`ArmyModifierRules` + `ArmyModifierCatalog` + `Base/Unit/ArmyModifiers.json` 5 条（山地战专精/协同战法/强行军/士气高涨/营中疫病），地形覆盖替换基础，战力/速度/补给 ±40% 封顶；接入 `Army` 战力/日结补给/行军、`ArmySaveData`、`ContentDefinitionIndex`；Laethis 文化 1.15 × 山地 1.25 = 1.4375、平原 1.035 证明文化全域小加成与军队特化分层相乘；v89 Debug/Release `ARMY_MODIFIER_CHECK_OK assertions=153`，v86/v87/v88 回归、全量 130 项 exit=0、A2 `guids=1600`；文档 `docs/plan-v3/D261_ARMY_MODIFIERS_AND_SPECIALIZATION.md`、研究笔记 §25。**仍顺延**：特质/修正获取与移除的事件/决议/训练/UI/AI/成本冷却/本地化，团营级下沉（保持人口块），维护费/补员/组织恢复影响，海战特质与真实 Unity 验收。

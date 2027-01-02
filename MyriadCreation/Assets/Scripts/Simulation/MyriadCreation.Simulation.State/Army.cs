@@ -63,6 +63,61 @@ public class Army
 		get { return UnitQualityRules.GradeFromTraining(training); }
 	}
 
+	/// <summary>D261：长期（永久）军队特质 id 列表（如 mountain_specialist、combined_arms_doctrine），不随日流逝。</summary>
+	public List<string> traitIds = new List<string>();
+
+	/// <summary>D261：短期军队修正（带剩余天数，每日 -1，到期自动移除），如 forced_march、victory_fervor、camp_fever。</summary>
+	public List<ArmyModifierState> temporaryModifiers = new List<ArmyModifierState>();
+
+	public bool AddPermanentTrait(string modifierId, out string reason)
+	{
+		if (traitIds == null)
+		{
+			traitIds = new List<string>();
+		}
+		return ArmyModifierRules.AddPermanent(traitIds, modifierId, out reason);
+	}
+
+	public bool RemovePermanentTrait(string modifierId)
+	{
+		return ArmyModifierRules.RemovePermanent(traitIds, modifierId);
+	}
+
+	public bool ApplyTemporaryModifier(string modifierId, int durationDays, out string reason)
+	{
+		if (temporaryModifiers == null)
+		{
+			temporaryModifiers = new List<ArmyModifierState>();
+		}
+		return ArmyModifierRules.ApplyTemporary(temporaryModifiers, modifierId, durationDays, out reason);
+	}
+
+	public bool RemoveTemporaryModifier(string modifierId)
+	{
+		return ArmyModifierRules.RemoveTemporary(temporaryModifiers, modifierId);
+	}
+
+	/// <summary>每日结算由 DailyTick 调用；返回本日到期数量。</summary>
+	public int TickTemporaryModifiers()
+	{
+		return ArmyModifierRules.TickDay(temporaryModifiers);
+	}
+
+	public float GetArmyModifierPowerMultiplier(GameEnums.TerrainTacticType terrain)
+	{
+		return ArmyModifierRules.GetPowerMultiplier(traitIds, temporaryModifiers, terrain);
+	}
+
+	public float GetArmyModifierSpeedMultiplier(GameEnums.TerrainTacticType terrain)
+	{
+		return ArmyModifierRules.GetSpeedMultiplier(traitIds, temporaryModifiers, terrain);
+	}
+
+	public float GetArmyModifierSupplyMultiplier(GameEnums.TerrainTacticType terrain)
+	{
+		return ArmyModifierRules.GetSupplyMultiplier(traitIds, temporaryModifiers, terrain);
+	}
+
 	/// <summary>斥候可达范围（地块，切比雪夫距离）；每日按兵力构成/状态/地形重算，D37。</summary>
 	public int scoutRange = 1;
 
@@ -132,7 +187,9 @@ public class Army
 		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
 		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain, culture);
 		float num3 = UnitQualityRules.PowerMultiplier(training);
-		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3;
+		// D261：军队特质/修正层（长期+短期）与质量、文化层分开结算；如山地战专精只在 Mountain 给集中加成，出山有代价。
+		float armyModifier = ArmyModifierRules.GetPowerMultiplier(traitIds, temporaryModifiers, terrain);
+		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3 * armyModifier;
 		if (supply < 30f)
 		{
 			num *= 0.5f + supply / 60f;
@@ -146,6 +203,7 @@ public class Army
 		{
 			return;
 		}
+		GameEnums.TerrainTacticType currentTerrain = GetCurrentTerrain(tiles);
 		float num = 0f;
 		foreach (KeyValuePair<int, float> unitCount in unitCounts)
 		{
@@ -154,6 +212,8 @@ public class Army
 				num += unitCount.Value * value.supplyConsumption;
 			}
 		}
+		// D261：军队特质/修正的补给消耗乘区（山地战专精在 Mountain 更省补给，在平原更费）。
+		num *= ArmyModifierRules.GetSupplyMultiplier(traitIds, temporaryModifiers, currentTerrain);
 		supply = Mathf.Max(0f, supply - num);
 		if (supply <= 0f)
 		{
@@ -174,6 +234,8 @@ public class Army
 		{
 			training = Mathf.Min(100f, training + 0.1f);
 		}
+		// D261：短期修正按日倒计时，到期自动移除（在当日效果结算之后）。
+		ArmyModifierRules.TickDay(temporaryModifiers);
 	}
 
 	/// <summary>
@@ -318,7 +380,9 @@ public class Army
 			num2 *= 0.7f;
 		}
 		float num3 = ((transport != null) ? transport.MoveSpeedMultiplier(TerrainConditions.FromTile(tiles[currentTileIndex])) : 1f);
-		moveProgress += num * num2 * num3;
+		// D261：军队特质/修正的行军速度乘区（山地战专精在山地更快、出山稍慢；强行军临时提速）。
+		float armySpeed = ArmyModifierRules.GetSpeedMultiplier(traitIds, temporaryModifiers, GetCurrentTerrain(tiles));
+		moveProgress += num * num2 * num3 * armySpeed;
 		if (moveProgress >= 1f)
 		{
 			moveProgress = 0f;
@@ -402,6 +466,15 @@ public class Army
 		int num3 = b % mapWidth;
 		int num4 = b / mapWidth;
 		return Mathf.Abs(num - num3) + Mathf.Abs(num2 - num4);
+	}
+
+	private GameEnums.TerrainTacticType GetCurrentTerrain(TileData[] tiles)
+	{
+		if (tiles != null && currentTileIndex >= 0 && currentTileIndex < tiles.Length)
+		{
+			return GetTerrainTacticType(tiles[currentTileIndex]);
+		}
+		return GameEnums.TerrainTacticType.Plain;
 	}
 
 	private GameEnums.TerrainTacticType GetTerrainTacticType(TileData tile)

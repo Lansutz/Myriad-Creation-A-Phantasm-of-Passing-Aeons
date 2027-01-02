@@ -321,3 +321,30 @@
 5. **兵科—职能一致性**：步兵职能 0..2、骑兵职能 3..5、海军职能 6..7；UnitArmType 继续服务部署域（海军仅沿海）与骑兵侦察等既有消费者；不修改 `UnitCategory` 运行时类别。
 6. **反辉格与 tier 边界**：`tier` 仅保留为内容/装备代际元数据，不直接产生战力；战力来自装备数值（armor/penetration/shock/brace 等）与职能/地形/克制，102 的数值优势解释为渗碳炼钢装备而非“精锐=自动更强”。
 7. **验证方式**：v88 纯核心直接读取真实 `Units.json`/`Traditions.json`/`Ethos.json`，断言 8 职能/5 质量档/14 条兵种映射与兵科一致、101+102 权重与混编合并、Laethis/steppe 文化加成对 102 的新归属、质量阈值与连续修正、Army/CombatManager/GameWorld 源码接线；v86/v87 同步更新并回归；全量回归 + A2 + EditMode 新增 `UnitQualityRulesTests`。真实 Unity 编译/PlayMode 仍未验收（D213）。
+
+## 25. D261 军队特质/修正与专门兵种（山地兵）资料落点（2027-01-02）
+
+### 25.1 专门兵种不是“文化传统加成”的替代品，而是额外的地形/制度特化
+
+- 美军《FM 3-97.6 Mountain Operations》明确指出：陆军部队并不例行山地环境训练（"Army units do not routinely train for operations in a mountainous environment"），山地作战可能需要**专门装备、专门训练与高山适应（acclimatization）**；同时山地环境对人员、装备能力与地面机动有极大影响，补给/机动极难。<RichMediaReference>["https://libertas.mobi/library/get/88/pdf/"]</RichMediaReference>
+- 《FM 3-97.61 Military Mountaineering》把登山技能分为 Basic/Assault Climber/Mountain Leader 等级，强调这是需专门课程与认证的技能体系，而不是文化传统式的全民小加成。<RichMediaReference>["https://files.trex-arms.com/pdf/army/legacy/fm/fm_3-97-61_2002-01.pdf"]</RichMediaReference>
+- 美军第 10 山地师（10th Mountain Division, 1940–45）研究显示：山地部队的形成依赖志愿者的滑雪/登山经验筛选、Camp Hale 的集中训练、专门冬季装备与山岳作战条令（DOTMLPF 的 doctrine/organization/training/materiel 全链条改革）；同时山岳战历史资料指出山地补给、道路、驮畜/人背运输与炮兵/车辆使用受限——专门化既有集中收益，也有后勤/装备代价。<RichMediaReference>["https://www.govinfo.gov/content/pkg/GOVPUB-D110-PURL-gpo141718/pdf/GOVPUB-D110-PURL-gpo141718.pdf","https://api.pageplace.de/preview/DT0400.9781849088091_A26650704/preview-9781849088091_A26650704.pdf"]</RichMediaReference>
+- 对 Myriad 的约束：
+  - 文化传统/气质（D259）是**文化层、全域、小幅**加成（如 Laethis `levy +0.15` 对 101/102 在所有地形生效）；
+  - 专门兵种（如山地战专精）是**军队编制层、集中、带地形条件与代价**的特质（山地 +25% 战力/+15% 速度/-20% 补给；非山地 -10% 战力/-5% 速度/+5% 补给）；两者是不同层、不同粒度，应相乘而非互相合并。
+  - 用户明确要求编制保持“人口块”形式，不细化到团/营（“营团式”过于复杂、优化不便）。因此特化挂在整支 `Army`（`unitCounts` 仍为 unitId→100 人块），不引入团/营实体；需要“只有一部分是山地兵”时拆成不同军队，未来再评估 per-regiment 下沉。
+
+### 25.2 长期（永久）vs 短期（临时）修正：游戏与规则先例
+
+- CK3 的 Modifiers 同时存在永久修正（如事件获得的 Miraculous Tonic +1 Prowess 等）和带持续时间的临时修正（如临时王朝修正 Ardent Dynasty 持续 30 年、Northern Chapel 50 年等），并区分修正、特质（Traits）与事件临时状态；说明“长期身份/制度 vs 短期状态”在角色/国家层是成熟分层。<RichMediaReference>["https://ck3.paradoxwikis.com/index.php?diff=cur&oldid=32709&title=Modifiers","https://ck3.paradoxwikis.com/index.php?title=Modifiers&veaction=edit&section=13","https://ck3.paradoxwikis.com/index.php?diff=cur&mobileaction=toggle_view_mobile&oldid=11077&title=Traits"]</RichMediaReference>
+- EU4 的修正体系把大量军队修正如士气、纪律、补给消耗、损耗等与地形/临时条件分开结算，并明确修正有 additive/multiplicative 类型；其 Wiki 同时列出强制行军等以机动/损耗为代价的机制。说明“修正有明确叠加方式与上限、临时状态有持续/代价”是必要规范。<RichMediaReference>["https://eu4.paradoxwikis.com/index.php?title=Modifier_list&unhide=1","https://eu4.paradoxwikis.com/index.php?action=edit&title=Army"]</RichMediaReference>
+- 批判性取舍：CK3 的临时修正多以“年”计，而 Myriad 的战役/行军尺度以日计，短期修正用 `remainingDays` 逐日倒计时更贴合日结；EU4 的全局 idea/国家修正多是全国性，Myriad 这里把永久特质挂在**单支军队**上，避免“一次选择=全国永久叠乘”。同时不引入“可重复叠层同类修正”（刷新取 max 而非相加），防止无限叠乘。
+
+### 25.3 对 D261 的约束（证据→设计）
+
+1. **三轴互不混淆**：文化传统（`UnitCultureProfile`，全域小乘区，≤+35% 战力）、兵员质量（`UnitQualityRules`，连续 training）、军队特质/修正（`ArmyModifierRules`，集中/地形条件/有代价）各自独立 API、独立字段；最终战力按层相乘（兵种×克制×地形 × 文化 × 质量 × 军队特质/修正 × 军队状态）。
+2. **长期/短期分离**：`Army.traitIds`（长期，不随日递减，槽上限 3、专门兵种槽 1）与 `Army.temporaryModifiers`（短期，带 remainingDays，每日 -1，到期移除，最多 8 个，同 id 刷新取 max 不叠层）；两者共用 `ArmyModifiers.json` 的定义模式（基础三项 + 地形覆盖）。
+3. **山地战专精**：`mountain_specialist`（长期、`isSpecialization=true`）基础为 Plain/Forest/Desert 等非山地的 -10% 战力/-5% 速度/+5% 补给；Mountain 覆盖为 +25% 战力/+15% 速度/-20% 补给。数值远大于文化传统的全域小加成，但代价明确、上限受 ±40% 钳制。
+4. **通用长期教范示例**：`combined_arms_doctrine`（协同战法，非专门兵种，+5% 战力）展示长期槽不只服务地形特化；短期示例 `forced_march`（20 日，-10% 战力/+20% 速度/+25% 补给）、`victory_fervor`（15 日，+10% 战力）、`camp_fever`（30 日，-15% 战力/-10% 速度/+5% 补给）。
+5. **保持人口块**：不新增团/营（regiment/battalion）实体、不给 `unitCounts` 增加 per-block 质量或特质字段；特质只存 Army 层，存档以 `traitIds` + 平行数组 `temporaryModifierIds/temporaryModifierDays` 写入 `ArmySaveData`，旧档缺字段安全为空。
+6. **验证方式**：v89 纯核心读取真实 `ArmyModifiers.json` 与 `Units.json/Traditions.json/Ethos.json`：目录/JSON 一致性、槽位与刷新/到期规则、地形覆盖与 ±40% 钳制、文化×特化数值对比、Army/ContentDefinitionIndex/存档源码接线；EditMode 新增 `ArmyModifierRulesTests`；全量回归与 A2 见日志。

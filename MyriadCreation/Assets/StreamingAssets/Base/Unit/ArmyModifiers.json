@@ -1,0 +1,66 @@
+{
+ "modifiers": [
+  {
+   "modifierId": "mountain_specialist",
+   "displayName": "山地战专精",
+   "permanent": true,
+   "isSpecialization": true,
+   "defaultDurationDays": 0,
+   "powerBonus": -0.1,
+   "speedBonus": -0.05,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": [
+    {
+     "terrain": 2,
+     "powerBonus": 0.25,
+     "speedBonus": 0.15,
+     "supplyConsumptionDelta": -0.2
+    }
+   ]
+  },
+  {
+   "modifierId": "combined_arms_doctrine",
+   "displayName": "协同战法",
+   "permanent": true,
+   "isSpecialization": false,
+   "defaultDurationDays": 0,
+   "powerBonus": 0.05,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "forced_march",
+   "displayName": "强行军",
+   "permanent": false,
+   "isSpecialization": false,
+   "defaultDurationDays": 20,
+   "powerBonus": -0.1,
+   "speedBonus": 0.2,
+   "supplyConsumptionDelta": 0.25,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "victory_fervor",
+   "displayName": "士气高涨",
+   "permanent": false,
+   "isSpecialization": false,
+   "defaultDurationDays": 15,
+   "powerBonus": 0.1,
+   "speedBonus": 0.0,
+   "supplyConsumptionDelta": 0.0,
+   "terrainOverrides": []
+  },
+  {
+   "modifierId": "camp_fever",
+   "displayName": "营中疫病",
+   "permanent": false,
+   "isSpecialization": false,
+   "defaultDurationDays": 30,
+   "powerBonus": -0.15,
+   "speedBonus": -0.1,
+   "supplyConsumptionDelta": 0.05,
+   "terrainOverrides": []
+  }
+ ]
+}

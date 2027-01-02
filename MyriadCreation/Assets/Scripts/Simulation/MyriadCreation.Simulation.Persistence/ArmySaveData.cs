@@ -31,6 +31,11 @@ namespace MyriadCreation.Infrastructure.Save
         public float morale = 100f;
         public float supply = 100f;
         public float training = 50f;
+        /// <summary>D261：长期军队特质 id（如 mountain_specialist）；旧档缺字段为空。</summary>
+        public string[] traitIds = new string[0];
+        /// <summary>D261：短期军队修正 id 与剩余天数（平行数组，JsonUtility 可序列化）；旧档缺字段为空。</summary>
+        public string[] temporaryModifierIds = new string[0];
+        public int[] temporaryModifierDays = new int[0];
         /// <summary>斥候可达范围（D37）；旧档缺字段为 1，读档后次日重算。</summary>
         public int scoutRange = 1;
         public bool scoutDetached;
@@ -58,6 +63,9 @@ namespace MyriadCreation.Infrastructure.Save
                 morale = army.morale,
                 supply = army.supply,
                 training = army.training,
+                traitIds = army.traitIds != null ? army.traitIds.ToArray() : new string[0],
+                temporaryModifierIds = new string[army.temporaryModifiers != null ? army.temporaryModifiers.Count : 0],
+                temporaryModifierDays = new int[army.temporaryModifiers != null ? army.temporaryModifiers.Count : 0],
                 scoutRange = army.scoutRange,
                 scoutDetached = army.scoutDetached,
                 scoutTileIndex = army.scoutTileIndex,
@@ -81,6 +89,16 @@ namespace MyriadCreation.Infrastructure.Save
                 }
             }
 
+            if (army.temporaryModifiers != null && army.temporaryModifiers.Count > 0)
+            {
+                for (int i = 0; i < army.temporaryModifiers.Count; i++)
+                {
+                    ArmyModifierState state = army.temporaryModifiers[i];
+                    dto.temporaryModifierIds[i] = state != null ? (state.modifierId ?? "") : "";
+                    dto.temporaryModifierDays[i] = state != null ? state.remainingDays : 0;
+                }
+            }
+
             return dto;
         }
 
@@ -98,6 +116,8 @@ namespace MyriadCreation.Infrastructure.Save
                 morale = morale,
                 supply = supply,
                 training = training,
+                traitIds = traitIds != null ? new System.Collections.Generic.List<string>(traitIds) : new System.Collections.Generic.List<string>(),
+                temporaryModifiers = new System.Collections.Generic.List<ArmyModifierState>(),
                 scoutRange = scoutRange,
                 scoutDetached = scoutDetached,
                 scoutTileIndex = scoutTileIndex,
@@ -113,6 +133,20 @@ namespace MyriadCreation.Infrastructure.Save
             {
                 for (int i = 0; i < unitTypeIds.Length; i++)
                     army.unitCounts[unitTypeIds[i]] = unitCounts[i];
+            }
+
+            if (temporaryModifierIds != null && temporaryModifierDays != null)
+            {
+                int n = Math.Min(temporaryModifierIds.Length, temporaryModifierDays.Length);
+                for (int i = 0; i < n; i++)
+                {
+                    if (string.IsNullOrEmpty(temporaryModifierIds[i]) || temporaryModifierDays[i] <= 0) continue;
+                    army.temporaryModifiers.Add(new ArmyModifierState
+                    {
+                        modifierId = temporaryModifierIds[i],
+                        remainingDays = temporaryModifierDays[i]
+                    });
+                }
             }
 
             return army;
