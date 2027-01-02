@@ -763,6 +763,15 @@ namespace MyriadCreation.Simulation.WorldState
             facts.specialties[(int)SpecialtyType.Management] = effManagement;
             facts.specialties[(int)SpecialtyType.Conspiracy] = effConspiracy;
             facts.specialties[(int)SpecialtyType.Scholarship] = effScholarship;
+            // D256：专长细化——真实实践累计与已解锁专精节点（动词/战术）一并进入事件事实快照。
+            for (int i = 0; i < 6; i++)
+            {
+                facts.specialtyPractice[i] = character.GetSpecialtyExperience((SpecialtyType)i);
+            }
+            if (character.unlockedPerks != null)
+            {
+                for (int i = 0; i < character.unlockedPerks.Count; i++) facts.unlockedPerks.Add(character.unlockedPerks[i]);
+            }
             if (character.skills != null)
             {
                 foreach (KeyValuePair<string, float> pair in character.skills) facts.SetSkill(pair.Key, pair.Value);

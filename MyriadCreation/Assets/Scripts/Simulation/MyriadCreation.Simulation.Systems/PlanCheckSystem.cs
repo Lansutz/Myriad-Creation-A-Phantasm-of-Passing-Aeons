@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MyriadCreation.Content.Definitions;
 using MyriadCreation.Core;
 using MyriadCreation.Simulation.Planning;
 using MyriadCreation.Simulation.State;
@@ -7,11 +8,16 @@ using MyriadCreation.Simulation.WorldState;
 
 namespace MyriadCreation.Simulation.Systems
 {
-    /// <summary>一次角色拼点的输入描述；角色属性/技能解释仍由 CharacterCheckProfiles 统一负责。</summary>
+    /// <summary>一次角色拼点的输入描述；D256 起优先用新体系（基本能力 + 专长），旧 attribute 仅供兼容回退。</summary>
     [Serializable]
     public sealed class CharacterContestRequest
     {
         public int characterId;
+        /// <summary>D256：true 时按 basicAbility（+ 专长）构建画像；false 时回退旧 attribute。</summary>
+        public bool usesBasicAbility;
+        public TabletopBasicAbility basicAbility = TabletopBasicAbility.Strength;
+        public bool hasSpecialty;
+        public SpecialtyType specialty = SpecialtyType.Social;
         public TabletopAttribute attribute = TabletopAttribute.Overall;
         public string skillId = string.Empty;
         public int situationalModifier;
@@ -19,6 +25,20 @@ namespace MyriadCreation.Simulation.Systems
 
         public CharacterContestRequest()
         {
+        }
+
+        /// <summary>D256：新体系拼点请求。</summary>
+        public CharacterContestRequest(int characterId, TabletopBasicAbility basicAbility, SpecialtyType? specialty,
+            string skillId = "", int situationalModifier = 0, string label = "")
+        {
+            this.characterId = characterId;
+            this.usesBasicAbility = true;
+            this.basicAbility = basicAbility;
+            this.hasSpecialty = specialty.HasValue;
+            this.specialty = specialty ?? SpecialtyType.Social;
+            this.skillId = skillId ?? string.Empty;
+            this.situationalModifier = situationalModifier;
+            this.label = label ?? string.Empty;
         }
 
         public CharacterContestRequest(int characterId, TabletopAttribute attribute, string skillId = "", int situationalModifier = 0, string label = "")
@@ -60,10 +80,36 @@ namespace MyriadCreation.Simulation.Systems
             return DeterministicRandom.Create(seed, day, salt);
         }
 
+        /// <summary>旧兼容入口：按旧 TabletopAttribute 构建画像；新代码用基本能力重载。</summary>
         public TabletopCheckProfile BuildProfile(CharacterData character, TabletopAttribute attribute, string skillId = null,
             int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
         {
             return CharacterCheckProfiles.Build(character, attribute, skillId, Rules, situationalModifier, diceOverride);
+        }
+
+        /// <summary>D256：新体系画像入口——基本能力 + 可选专长派生值 + 可选通用技能。</summary>
+        public TabletopCheckProfile BuildProfile(CharacterData character, TabletopBasicAbility ability, SpecialtyType? specialty,
+            string skillId = null, int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
+        {
+            return BuildBasicProfile(character, ability, specialty, skillId, situationalModifier, diceOverride);
+        }
+
+        public TabletopCheckProfile BuildProfile(int characterId, TabletopBasicAbility ability, SpecialtyType? specialty,
+            string skillId = null, int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
+        {
+            CharacterData character = _world?.Characters?.GetCharacter(characterId);
+            return BuildBasicProfile(character, ability, specialty, skillId, situationalModifier, diceOverride);
+        }
+
+        private TabletopCheckProfile BuildBasicProfile(CharacterData character, TabletopBasicAbility ability,
+            SpecialtyType? specialty, string skillId, int situationalModifier, TabletopDiceExpression? diceOverride)
+        {
+            float attributeValue = character != null ? TabletopBasicAbilityRules.GetValue(character.basicAbilities, ability) : 0f;
+            float specialtyValue = character != null && specialty.HasValue
+                ? CharacterCheckProfiles.GetSpecialtyValue(character, specialty.Value) : 0f;
+            float genericSkill = CharacterCheckProfiles.GetSkillValue(character, skillId);
+            return BasicAbilityCheckProfiles.BuildFromValues(attributeValue, specialtyValue, Rules,
+                situationalModifier, diceOverride, TabletopRollMode.Normal, null, genericSkill);
         }
 
         public TabletopCheckProfile BuildProfile(int characterId, TabletopAttribute attribute, string skillId = null,
@@ -81,6 +127,15 @@ namespace MyriadCreation.Simulation.Systems
             string checkId, int checkIndex = 0, int situationalModifier = 0, TabletopDiceExpression? diceOverride = null)
         {
             TabletopCheckProfile profile = BuildProfile(characterId, attribute, skillId, situationalModifier, diceOverride);
+            return ResolveSingle(profile, difficulty, checkId, checkIndex);
+        }
+
+        /// <summary>D256：新体系单项检定入口。</summary>
+        public TabletopCheckResult ResolveSingle(int characterId, TabletopBasicAbility ability, SpecialtyType? specialty,
+            string skillId, int difficulty, string checkId, int checkIndex = 0, int situationalModifier = 0,
+            TabletopDiceExpression? diceOverride = null)
+        {
+            TabletopCheckProfile profile = BuildProfile(characterId, ability, specialty, skillId, situationalModifier, diceOverride);
             return ResolveSingle(profile, difficulty, checkId, checkIndex);
         }
 
@@ -102,9 +157,18 @@ namespace MyriadCreation.Simulation.Systems
                 CharacterContestRequest request = requests[i];
                 if (request == null) throw new ArgumentException("requests contains null entry", nameof(requests));
                 CharacterData character = _world?.Characters?.GetCharacter(request.characterId);
-                TabletopCheckProfile profile = character != null
-                    ? CharacterCheckProfiles.Build(character, request.attribute, request.skillId, Rules, request.situationalModifier)
-                    : CharacterCheckProfiles.BuildFromValues(0f, 0f, Rules, request.situationalModifier);
+                TabletopCheckProfile profile;
+                if (request.usesBasicAbility)
+                {
+                    profile = BuildBasicProfile(character, request.basicAbility,
+                        request.hasSpecialty ? request.specialty : (SpecialtyType?)null, request.skillId, request.situationalModifier, null);
+                }
+                else
+                {
+                    profile = character != null
+                        ? CharacterCheckProfiles.Build(character, request.attribute, request.skillId, Rules, request.situationalModifier)
+                        : CharacterCheckProfiles.BuildFromValues(0f, 0f, Rules, request.situationalModifier);
+                }
                 string label = string.IsNullOrEmpty(request.label)
                     ? (character != null && !string.IsNullOrEmpty(character.fullName) ? character.fullName : "character#" + request.characterId)
                     : request.label;
@@ -153,6 +217,14 @@ namespace MyriadCreation.Simulation.Systems
             snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Management] = effManagement;
             snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Conspiracy] = effConspiracy;
             snapshot.specialtyValues[(int)MyriadCreation.Content.Definitions.SpecialtyType.Scholarship] = effScholarship;
+            for (int i = 0; i < 6; i++)
+            {
+                snapshot.specialtyPracticeValues[i] = character.GetSpecialtyExperience((SpecialtyType)i);
+            }
+            if (character.unlockedPerks != null)
+            {
+                for (int i = 0; i < character.unlockedPerks.Count; i++) snapshot.AddPerk(character.unlockedPerks[i]);
+            }
             if (character.skills != null)
             {
                 foreach (KeyValuePair<string, float> pair in character.skills)

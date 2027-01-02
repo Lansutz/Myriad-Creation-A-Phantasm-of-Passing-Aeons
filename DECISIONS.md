@@ -2320,3 +2320,10 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **B. 核心**：`TabletopAbilitySelection.cs`（解析/映射/校验）；`BasicAbilityCheckProfiles.BuildFromValues`；`TabletopChoice.cs` 快照三数组与新字段、`BuildPreview` 新路径；`EventDefinition` 三字段校验/复制；`EventDirector` 事实数组与快照复制；世界层与 `PlanCheckSystem` 填充。
 - **C. 内容/验证器**：Events.json 22 选项+2 条件补新字段；共享桩补齐 33 个旧验证器依赖；回归脚本改用真实退出码（修正自 D252 起被管道掩盖的旧验证器编译失败）。
 - **D. 测试/验证/文档**：EditMode `ChoiceEngine_MigratesLegacyAttributesToBasicAbilitiesAndSpecialties`；新增 `verifier/v83/BasicAttributeMigrationCheck`（Debug/Release `BASIC_ATTRIBUTE_MIGRATION_CHECK_OK assertions=19 wiring=2`）；`docs/plan-v3/D255_ATTRIBUTE_SYSTEM_MIGRATION.md`；v33–v83 全过、A2 正常。规划条件/硬编码调用与真实 Unity、D215 顺延。
+
+## D256 属性迁移收尾与专长细化接入（2027-01-02，核心验证通过／未验收）
+
+- **目标**：清完 D255 遗留的旧属性门槛/规划硬编码入口；把 P11.1 专长细化（专长值 + 真实实践 + 专精节点）接入 TRPG 快照、选项门槛、事件条件与规划系统。
+- **设计**：旧 AttributeAtLeast 阈值原比较 0–100 派生值，新快照映射后优先比较专长值（Management→管理专长），否则比较基本能力；新门槛显式 `BasicAttributeAtLeast/AbilityGroupAtLeast/SpecialtyAtLeast/SpecialtyPracticeAtLeast/PerkUnlocked`；专精节点不加平铺数值修正；规划新重载 `PlanCheckSystem.BuildProfile/ResolveSingle/CharacterContestRequest`（基本能力+专长+通用技能）。
+- **A. 核心**：`TabletopChoice.cs`（要求 4–12、快照实践与节点、对手新字段、预览来源）；`EventDefinition.cs`（条件 28–36、校验、对手字段）；`EventDirector.cs`（事实实践/节点、条件映射）；`GameWorld.ChoiceEvents.cs`/`PlanCheckSystem.cs` 快照填充；`CharacterCheckProfiles.GetSpecialtyValue`；研究 `Memory+Scholarship`、密谋 `insight+conspiracy` 显式迁移；旧注释清理。
+- **B. 验证/文档**：`verifier/v84/AttributeCompletionCheck` 59 assertions/10 wiring；EditMode `ChoiceRequirements_UseBasicAbilitySpecialtyPracticeAndUnlockedPerk`；`docs/plan-v3/D256_ATTRIBUTE_COMPLETION_AND_SPECIALTY_REFINEMENT.md`、研究笔记 §20；全量 Debug/Release 与 A2 见运行日志。

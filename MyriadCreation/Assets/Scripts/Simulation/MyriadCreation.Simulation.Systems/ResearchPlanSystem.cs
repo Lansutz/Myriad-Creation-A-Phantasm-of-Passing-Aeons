@@ -172,7 +172,7 @@ public sealed class ResearchPlanSystem
 		// 1d1000 保留旧有“每日突破概率”（每千分之一），属性/技能修正进入骰点画像；难度抵消修正，
 		// 使成功区间仍精确落在 [1001-targetBucket, 1000]，同时结果快照带区间概率。
 		TabletopDiceExpression dice = new TabletopDiceExpression(1, 1000, 0);
-		TabletopCheckProfile profile = _world.PlanChecks.BuildProfile(character, TabletopAttribute.Scholarship, PlanCheckSkills.Research, 0, dice);
+		TabletopCheckProfile profile = _world.PlanChecks.BuildProfile(character, TabletopBasicAbility.Memory, SpecialtyType.Scholarship, PlanCheckSkills.Research, 0, dice);
 		TabletopCheckResult check = _world.PlanChecks.ResolveSingle(profile, 1001 - targetBucket + profile.modifier,
 			"research.breakthrough." + innovationDef.innovationId, character.characterId);
 		if (!check.isSuccess)
@@ -267,8 +267,8 @@ public sealed class ResearchPlanSystem
 			return false;
 		}
 		// 学习是一次专业检定；失败不消耗知识，只表示本次学习未掌握。
-		TabletopCheckResult check = _world.PlanChecks.ResolveSingle(characterId, TabletopAttribute.Scholarship,
-			PlanCheckSkills.Study, CalculateStudyDifficulty(innovation, targetLevel),
+		TabletopCheckResult check = _world.PlanChecks.ResolveSingle(characterId, TabletopBasicAbility.Memory,
+			SpecialtyType.Scholarship, PlanCheckSkills.Study, CalculateStudyDifficulty(innovation, targetLevel),
 			"research.learn." + innovationId + "." + targetLevel, characterId);
 		if (!check.isSuccess)
 		{

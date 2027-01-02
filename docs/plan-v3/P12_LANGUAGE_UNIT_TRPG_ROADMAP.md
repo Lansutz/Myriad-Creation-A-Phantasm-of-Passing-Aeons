@@ -347,6 +347,14 @@
 - 验证：v83 Debug/Release `BASIC_ATTRIBUTE_MIGRATION_CHECK_OK assertions=19 wiring=2`；v33–v83 全过（修正回归脚本退出码捕获）；A2 正常；EditMode 增 `ChoiceEngine_MigratesLegacyAttributesToBasicAbilitiesAndSpecialties`。
 - 未做：规划条件/ResearchPlan/IntriguePlan 硬编码旧属性入口、TabletopCheck 旧注释、真实 Unity 验收。
 
+## D256 属性迁移收尾与专长细化接入（2027-01-02）
+
+- 迁移收尾：`TabletopChoiceRequirement` 新增 `BasicAttributeAtLeast/Below`、`AbilityGroupAtLeast/Below`、`SpecialtyAtLeast/Below`、`SpecialtyPracticeAtLeast/Below`、`PerkUnlocked`（kind 4–12）；旧 `AttributeAtLeast/Below` 在新快照下按映射优先比较专长值，旧快照仍回退旧数组。
+- 专长细化：快照/事件事实增 `specialtyPractice[6]` 与 `unlockedPerks`；事件条件增 28–36（含 `PerkUnlocked=36` 与 `SpecialtyPracticeAtLeast/Below`）；专精节点保持解锁动词/战术而非平铺加成。
+- 规划：`PlanCheckSystem` 增基本能力重载（`BuildProfile/ResolveSingle/CharacterContestRequest`），研究突破/学习改 `Memory+Scholarship`，密谋收网选项与对手显式 `insight+conspiracy`；`TabletopChoicePreview` 记录 `actorAbilitySource/targetAbilitySource`。
+- 验证：v84 Debug/Release `ATTRIBUTE_COMPLETION_CHECK_OK assertions=59 wiring=10`；EditMode `ChoiceRequirements_UseBasicAbilitySpecialtyPracticeAndUnlockedPerk`；全量 Debug/Release 与 A2。
+- 未做：真实 Unity 验收（D213 收口）、D215 兵种改进、状态来源自动并入选项 `additionalRollModes`。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

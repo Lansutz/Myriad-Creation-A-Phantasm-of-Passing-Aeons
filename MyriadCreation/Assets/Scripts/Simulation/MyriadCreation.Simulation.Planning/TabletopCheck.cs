@@ -3,7 +3,11 @@ using System.Collections.Generic;
 
 namespace MyriadCreation.Simulation.Planning
 {
-    /// <summary>可参与 TRPG 检定的角色侧属性入口；七维来自 CharacterData.GetEffectiveStats，另有三个合成能力。</summary>
+    /// <summary>
+    /// D255/D256 旧兼容枚举（0..9 不可重排）：旧存档、旧 Mod 与旧验证器仍按数字引用；
+    /// 新检定用 <see cref="TabletopBasicAbility"/>（12 项基本能力）与 <see cref="MyriadCreation.Content.Definitions.SpecialtyType"/>（6 项专长派生值/专精节点），
+    /// 旧属性经 TabletopAbilitySelectionRules.MapLegacy 映射为新体系，不再作为检定数值。
+    /// </summary>
     public enum TabletopAttribute
     {
         Prowess,

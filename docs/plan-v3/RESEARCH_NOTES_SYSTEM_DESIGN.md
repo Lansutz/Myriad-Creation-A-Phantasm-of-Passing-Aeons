@@ -212,3 +212,8 @@
 - 回退策略：快照携带 `hasBasicAbilityValues`；旧调用方/验证器只填旧属性数组时仍走旧画像路径，保证兼容；世界层事件事实与规划快照均填充 12 项基本能力 + 6 项专长有效值，新路径默认生效。
 - Events.json 22 个选项全部补写 `basicAttribute`/`specialtySkill`（保留旧 `attribute` 供旧 Mod 兼容）；事件定义校验拒绝非法名称。
 
+
+## 20. 属性迁移收尾与专长细化接入（D256）
+
+- 承接 §18–§19 与 P11.1 专长细化：专长不是单一数值，而是 `SpecialtyDerivation` 派生有效值 + `specialtyExperience[6]` 真实实践累计 + `SpecialtyPerkDef` 专精节点（满足“专长值 + 实践”后解锁动词/战术，不做平铺 +X%，避免 perk 通胀）。P11 参考文献已记录于该文档（Bourdieu 实践感、Lave & Wenger 实践共同体、Ericsson 刻意练习边界）。
+- 对 Myriad 的取舍：TRPG 快照/事件事实/规划快照完整携带专长有效值、实践累计、已解锁节点；选项门槛与事件条件增 `SpecialtyPracticeAtLeast/Below` 与 `PerkUnlocked`（读 `perkId`），仍保持“节点解锁动作/规则分支”语义；旧 `AttributeAtLeast` 数值原为 0–100 派生值，新快照映射后优先比较专长值，新内容用显式的 `BasicAttributeAtLeast/AbilityGroupAtLeast/SpecialtyAtLeast`；规划 `PlanCheckSystem` 新重载以基本能力 + 专长 + 通用技能构建画像，研究（Memory+Scholarship）与密谋（Insight+Conspiracy）不再硬编码旧枚举。

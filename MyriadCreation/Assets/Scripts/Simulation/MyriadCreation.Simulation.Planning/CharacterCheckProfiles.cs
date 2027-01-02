@@ -1,11 +1,12 @@
 using System;
+using MyriadCreation.Content.Definitions;
 using MyriadCreation.Simulation.State;
 
 namespace MyriadCreation.Simulation.Planning
 {
     /// <summary>
-    /// 把角色属性/技能翻译成通用 TRPG 检定画像。七维取 CharacterData.GetEffectiveStats（含特质/心疾修正），
-    /// 技能取 CharacterData.skills[skillId]；二者只提供点数修正，不改变骰子本身。
+    /// 旧兼容层：把旧 TabletopAttribute（0..9）与通用技能翻译成 TRPG 检定画像；
+    /// 新检定走 PlanCheckSystem.BuildProfile(CharacterData, TabletopBasicAbility, SpecialtyType?, skillId)（12 项基本能力 + 专长派生值 + 通用技能），旧入口只服务旧存档/旧 Mod 回退。
     /// </summary>
     public static class CharacterCheckProfiles
     {
@@ -42,6 +43,24 @@ namespace MyriadCreation.Simulation.Planning
             if (character == null || character.skills == null || string.IsNullOrEmpty(skillId)) return 0f;
             if (character.skills.TryGetValue(skillId, out float value)) return value;
             return 0f;
+        }
+
+        /// <summary>D256：专长派生有效值（含特质修正），与快照中的 specialtyValues 同源。</summary>
+        public static float GetSpecialtyValue(CharacterData character, SpecialtyType specialty)
+        {
+            if (character == null) return 0f;
+            character.GetEffectiveStats(out float prowess, out float social, out float military,
+                out float management, out float conspiracy, out float scholarship, out _);
+            switch (specialty)
+            {
+                case SpecialtyType.Prowess: return prowess;
+                case SpecialtyType.Social: return social;
+                case SpecialtyType.Military: return military;
+                case SpecialtyType.Management: return management;
+                case SpecialtyType.Conspiracy: return conspiracy;
+                case SpecialtyType.Scholarship: return scholarship;
+                default: return 0f;
+            }
         }
 
         public static TabletopCheckProfile Build(CharacterData character, TabletopAttribute attribute, string skillId,

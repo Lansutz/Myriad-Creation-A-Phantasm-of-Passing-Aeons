@@ -15,7 +15,7 @@ namespace MyriadCreation.Infrastructure.Save
     /// 为什么需要 DTO：CharacterData 未标记 [Serializable]，且含 Dictionary（bodyParts/relations/skills）、
     /// 非序列化缓存（dnaExpression/appearance）与派生属性，JsonUtility 无法直接落盘。
     /// 本 DTO 保留"读档后世界可继续演化"所必需的可序列化字段：
-    /// 身份/血缘/位置/阶层/六维/上限型数值/人格七维/遗传基因组；
+    /// 身份/血缘/位置/阶层/12 项基本能力与 6 项专长（含真实实践与专精节点）/旧兼容六维数值/上限型数值/人格七维/遗传基因组；
     /// SaveVersion 14/15 起追加运行态：性格特质（只存 traitId，定义由特质量表提供）、人际关系（含关系史）、
     /// 技能等级、进行中疾病、伤残（v14）；身体部位（部件→子结构→诊断条件三层拍平，v15）——
     /// 字典/列表全部拍平为并行数组，见文件下部 CaptureRuntimeState / CaptureBodyParts / RestoreBodyParts。

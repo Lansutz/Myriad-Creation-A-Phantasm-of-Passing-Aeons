@@ -1539,4 +1539,43 @@ namespace MyriadCreation.Tests.EditMode
         Assert.IsFalse(bad.Validate(out _));
     }
 
+    [Test]
+    public void ChoiceRequirements_UseBasicAbilitySpecialtyPracticeAndUnlockedPerk()
+    {
+        var actor = new TabletopChoiceActorSnapshot { actorId = "rich" };
+        float[] values = { 80f, 60f, 40f, 70f, 50f, 30f, 90f, 50f, 70f, 20f, 40f, 60f };
+        for (int i = 0; i < 12; i++) actor.SetBasicAbility((TabletopBasicAbility)i, values[i]);
+        actor.SetSpecialtyValue(SpecialtyType.Management, 55f);
+        actor.SetSpecialtyValue(SpecialtyType.Conspiracy, 65f);
+        actor.SetSpecialtyPracticeValue(SpecialtyType.Conspiracy, 320f);
+        actor.AddPerk("field_survey");
+
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.BasicAttributeAtLeast, basicAttribute = "logic", threshold = 50f }.IsSatisfied(actor));
+        Assert.IsFalse(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.BasicAttributeAtLeast, basicAttribute = "logic", threshold = 51f }.IsSatisfied(actor));
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.AbilityGroupAtLeast, abilityGroup = "mind", threshold = 50f }.IsSatisfied(actor));
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.SpecialtyAtLeast, specialtySkill = "conspiracy", threshold = 65f }.IsSatisfied(actor));
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.SpecialtyPracticeAtLeast, specialtySkill = "conspiracy", threshold = 320f }.IsSatisfied(actor));
+        Assert.IsFalse(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.SpecialtyPracticeAtLeast, specialtySkill = "conspiracy", threshold = 321f }.IsSatisfied(actor));
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.PerkUnlocked, perkId = "field_survey" }.IsSatisfied(actor));
+        Assert.IsFalse(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.PerkUnlocked, perkId = "night_raid" }.IsSatisfied(actor));
+        // 旧 AttributeAtLeast 的数值原本是 0–100 专长派生值：Management 映射到专长管理值而非基本能力 logic。
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.AttributeAtLeast, attribute = TabletopAttribute.Management, threshold = 55f }.IsSatisfied(actor));
+        Assert.IsFalse(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.AttributeAtLeast, attribute = TabletopAttribute.Management, threshold = 56f }.IsSatisfied(actor));
+
+        var facts = new EventActorFacts { characterId = 5 };
+        facts.basicAbilities[(int)TabletopBasicAbility.Logic] = 50f;
+        facts.basicAbilities[(int)TabletopBasicAbility.Memory] = 70f;
+        facts.basicAbilities[(int)TabletopBasicAbility.Inspiration] = 30f;
+        facts.hasBasicAbilities = true;
+        facts.specialties[(int)SpecialtyType.Conspiracy] = 65f;
+        facts.specialtyPractice[(int)SpecialtyType.Conspiracy] = 320f;
+        facts.unlockedPerks.Add("field_survey");
+        Assert.IsTrue(EventConditionEvaluator.Evaluate(new EventConditionDefinition { kind = EventConditionKind.BasicAttributeAtLeast, basicAttribute = "logic", threshold = 50f }, facts, null, null));
+        Assert.IsTrue(EventConditionEvaluator.Evaluate(new EventConditionDefinition { kind = EventConditionKind.AbilityGroupAtLeast, abilityGroup = "mind", threshold = 50f }, facts, null, null));
+        Assert.IsTrue(EventConditionEvaluator.Evaluate(new EventConditionDefinition { kind = EventConditionKind.SpecialtyPracticeAtLeast, specialtySkill = "conspiracy", threshold = 320f }, facts, null, null));
+        Assert.IsTrue(EventConditionEvaluator.Evaluate(new EventConditionDefinition { kind = EventConditionKind.PerkUnlocked, perkId = "field_survey" }, facts, null, null));
+        Assert.IsFalse(EventConditionEvaluator.Evaluate(new EventConditionDefinition { kind = EventConditionKind.PerkUnlocked, perkId = "night_raid" }, facts, null, null));
+
+    }
+
 }

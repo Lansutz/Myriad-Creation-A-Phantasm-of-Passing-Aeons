@@ -17,7 +17,21 @@ namespace MyriadCreation.Simulation.Planning
         AttributeAtLeast = 0,
         AttributeBelow = 1,
         SkillAtLeast = 2,
-        SkillBelow = 3
+        SkillBelow = 3,
+        /// <summary>D256：12 项基本能力门槛（basicAttribute 或用旧 attribute 映射）。</summary>
+        BasicAttributeAtLeast = 4,
+        BasicAttributeBelow = 5,
+        /// <summary>D256：四组均值门槛（abilityGroup）。</summary>
+        AbilityGroupAtLeast = 6,
+        AbilityGroupBelow = 7,
+        /// <summary>D256：专长派生值 0–100 门槛（specialtySkill 或旧 attribute 映射）。</summary>
+        SpecialtyAtLeast = 8,
+        SpecialtyBelow = 9,
+        /// <summary>D256：专长真实实践累计门槛（0 起）。</summary>
+        SpecialtyPracticeAtLeast = 10,
+        SpecialtyPracticeBelow = 11,
+        /// <summary>D256：专精节点（动词/战术）是否已解锁；读 perkId。</summary>
+        PerkUnlocked = 12
     }
 
     /// <summary>选项条件读取的角色快照；由 CharacterCheckProfiles 在 PlanCheckSystem 中填充。</summary>
@@ -32,6 +46,10 @@ namespace MyriadCreation.Simulation.Planning
         public bool hasBasicAbilityValues;
         /// <summary>D255：6 项专长派生值快照（下标 = SpecialtyType）；仅在 hasBasicAbilityValues 时参与新路径。</summary>
         public float[] specialtyValues = new float[6];
+        /// <summary>D256：6 项专长真实实践累计（下标 = SpecialtyType），供实践门槛判定；与专长值分开，不混为一项。</summary>
+        public float[] specialtyPracticeValues = new float[6];
+        /// <summary>D256：已解锁专精节点 id（动词/战术），供 PerkUnlocked 门槛判定。</summary>
+        public List<string> unlockedPerks = new List<string>();
 
         public float GetBasicAbility(TabletopBasicAbility ability)
         {
@@ -60,6 +78,32 @@ namespace MyriadCreation.Simulation.Planning
             if (specialtyValues == null || specialtyValues.Length < 6) specialtyValues = new float[6];
             int index = (int)specialty;
             if (index >= 0 && index < specialtyValues.Length) specialtyValues[index] = value;
+        }
+
+        public float GetSpecialtyPracticeValue(SpecialtyType specialty)
+        {
+            int index = (int)specialty;
+            if (specialtyPracticeValues == null || index < 0 || index >= specialtyPracticeValues.Length) return 0f;
+            return specialtyPracticeValues[index];
+        }
+
+        public void SetSpecialtyPracticeValue(SpecialtyType specialty, float value)
+        {
+            if (specialtyPracticeValues == null || specialtyPracticeValues.Length < 6) specialtyPracticeValues = new float[6];
+            int index = (int)specialty;
+            if (index >= 0 && index < specialtyPracticeValues.Length) specialtyPracticeValues[index] = value;
+        }
+
+        public void AddPerk(string perkId)
+        {
+            if (string.IsNullOrEmpty(perkId)) return;
+            if (unlockedPerks == null) unlockedPerks = new List<string>();
+            if (!unlockedPerks.Contains(perkId)) unlockedPerks.Add(perkId);
+        }
+
+        public bool HasPerk(string perkId)
+        {
+            return !string.IsNullOrEmpty(perkId) && unlockedPerks != null && unlockedPerks.Contains(perkId);
         }
 
         public float GetAttribute(TabletopAttribute attribute)
@@ -97,6 +141,12 @@ namespace MyriadCreation.Simulation.Planning
     {
         public TabletopChoiceRequirementKind kind = TabletopChoiceRequirementKind.AttributeAtLeast;
         public TabletopAttribute attribute = TabletopAttribute.Overall;
+        /// <summary>D256：新体系主属性/组/专长 token；为空时把旧 attribute 映射为新体系。</summary>
+        public string basicAttribute = string.Empty;
+        public string abilityGroup = string.Empty;
+        public string specialtySkill = string.Empty;
+        /// <summary>D256：PerkUnlocked 读的专精节点 id（动词/战术解锁，不是平铺数值加成）。</summary>
+        public string perkId = string.Empty;
         public string skillId = string.Empty;
         public float threshold;
         public bool hideWhenFailed;
@@ -104,21 +154,83 @@ namespace MyriadCreation.Simulation.Planning
 
         public bool IsSatisfied(TabletopChoiceActorSnapshot actor)
         {
-            float value;
+            if (actor == null)
+            {
+                return kind == TabletopChoiceRequirementKind.PerkUnlocked
+                    ? false
+                    : (kind == TabletopChoiceRequirementKind.AttributeBelow
+                        || kind == TabletopChoiceRequirementKind.SkillBelow
+                        || kind == TabletopChoiceRequirementKind.BasicAttributeBelow
+                        || kind == TabletopChoiceRequirementKind.AbilityGroupBelow
+                        || kind == TabletopChoiceRequirementKind.SpecialtyBelow
+                        || kind == TabletopChoiceRequirementKind.SpecialtyPracticeBelow) ? 0f < threshold : 0f >= threshold;
+            }
             switch (kind)
             {
                 case TabletopChoiceRequirementKind.AttributeAtLeast:
-                    value = actor != null ? actor.GetAttribute(attribute) : 0f;
-                    return value >= threshold;
                 case TabletopChoiceRequirementKind.AttributeBelow:
-                    value = actor != null ? actor.GetAttribute(attribute) : 0f;
-                    return value < threshold;
+                {
+                    float value;
+                    if (actor.hasBasicAbilityValues)
+                    {
+                        TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                            basicAttribute, abilityGroup, attribute, specialtySkill);
+                        // 旧 AttributeAtLeast 的数值原本就是 0–100 专长派生值（如 Management）；映射后优先比较专长值，
+                        // 只有无专长映射（如 Charm→魅力）时才比较基本能力值。新代码请用 BasicAttributeAtLeast/SpecialtyAtLeast。
+                        value = selection.hasSpecialty
+                            ? actor.GetSpecialtyValue(selection.specialty)
+                            : selection.GetAttributeValue(actor.basicAbilityValues);
+                    }
+                    else
+                    {
+                        value = actor.GetAttribute(attribute);
+                    }
+                    return kind == TabletopChoiceRequirementKind.AttributeAtLeast ? value >= threshold : value < threshold;
+                }
+                case TabletopChoiceRequirementKind.BasicAttributeAtLeast:
+                case TabletopChoiceRequirementKind.BasicAttributeBelow:
+                {
+                    float value = actor.hasBasicAbilityValues
+                        ? TabletopAbilitySelectionRules.Resolve(basicAttribute, string.Empty, attribute, string.Empty)
+                            .GetAttributeValue(actor.basicAbilityValues)
+                        : actor.GetAttribute(attribute);
+                    return kind == TabletopChoiceRequirementKind.BasicAttributeAtLeast ? value >= threshold : value < threshold;
+                }
+                case TabletopChoiceRequirementKind.AbilityGroupAtLeast:
+                case TabletopChoiceRequirementKind.AbilityGroupBelow:
+                {
+                    float value = actor.hasBasicAbilityValues
+                        ? TabletopAbilitySelectionRules.Resolve(string.Empty, abilityGroup, attribute, string.Empty)
+                            .GetAttributeValue(actor.basicAbilityValues)
+                        : actor.GetAttribute(attribute);
+                    return kind == TabletopChoiceRequirementKind.AbilityGroupAtLeast ? value >= threshold : value < threshold;
+                }
+                case TabletopChoiceRequirementKind.SpecialtyAtLeast:
+                case TabletopChoiceRequirementKind.SpecialtyBelow:
+                {
+                    TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                        string.Empty, string.Empty, attribute, specialtySkill);
+                    float value = selection.hasSpecialty
+                        ? actor.GetSpecialtyValue(selection.specialty)
+                        : actor.GetAttribute(attribute);
+                    return kind == TabletopChoiceRequirementKind.SpecialtyAtLeast ? value >= threshold : value < threshold;
+                }
+                case TabletopChoiceRequirementKind.SpecialtyPracticeAtLeast:
+                case TabletopChoiceRequirementKind.SpecialtyPracticeBelow:
+                {
+                    TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                        string.Empty, string.Empty, attribute, specialtySkill);
+                    float value = selection.hasSpecialty
+                        ? actor.GetSpecialtyPracticeValue(selection.specialty)
+                        : 0f;
+                    return kind == TabletopChoiceRequirementKind.SpecialtyPracticeAtLeast ? value >= threshold : value < threshold;
+                }
+                case TabletopChoiceRequirementKind.PerkUnlocked:
+                    return actor.HasPerk(perkId);
                 case TabletopChoiceRequirementKind.SkillAtLeast:
-                    value = actor != null ? actor.GetSkill(skillId) : 0f;
-                    return value >= threshold;
+                    return actor.GetSkill(skillId) >= threshold;
                 case TabletopChoiceRequirementKind.SkillBelow:
-                    value = actor != null ? actor.GetSkill(skillId) : 0f;
-                    return value < threshold;
+                    return actor.GetSkill(skillId) < threshold;
                 default:
                     return true;
             }
@@ -168,6 +280,10 @@ namespace MyriadCreation.Simulation.Planning
         /// <summary>D251/D252：附加优势/劣势来源（如特质/状态），与 rollMode 一并交 TabletopRollModeRules 合并（不叠加、互抵）。</summary>
         public List<TabletopRollMode> additionalRollModes = new List<TabletopRollMode>();
 
+        /// <summary>D256：拼点对手的新体系主属性/组/专长；为空时回退 targetAttribute 映射。</summary>
+        public string targetBasicAttribute = string.Empty;
+        public string targetAbilityGroup = string.Empty;
+        public string targetSpecialtySkill = string.Empty;
         public TabletopAttribute targetAttribute = TabletopAttribute.Overall;
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
@@ -215,6 +331,9 @@ namespace MyriadCreation.Simulation.Planning
         public TabletopRollModeResolution rollModeResolution = new TabletopRollModeResolution();
         /// <summary>与 bands / 拼点胜败对应的结果分支预览；数值与结算共用 FindBranch 规则，不额外隐藏后果。</summary>
         public List<TabletopChoiceOutcomePreview> outcomePreviews = new List<TabletopChoiceOutcomePreview>();
+        /// <summary>D256：本次预览实际采用的属性来源（basic:... / group:... / legacy:...），供 UI 与审计解释。</summary>
+        public string actorAbilitySource = string.Empty;
+        public string targetAbilitySource = string.Empty;
     }
 
     /// <summary>逐目标选项的单目标预览（D226）：每个目标各自的可用性、AI 权重与检定/胜率概率。</summary>
@@ -299,6 +418,7 @@ namespace MyriadCreation.Simulation.Planning
 
             TabletopAbilitySelection actorSelection = TabletopAbilitySelectionRules.Resolve(
                 option.basicAttribute, option.abilityGroup, option.attribute, option.specialtySkill);
+            preview.actorAbilitySource = actorSelection.source;
             if (actor != null && actor.hasBasicAbilityValues)
             {
                 float basicAttrValue = actorSelection.GetAttributeValue(actor.basicAbilityValues);
@@ -341,7 +461,8 @@ namespace MyriadCreation.Simulation.Planning
             if (target != null && target.hasBasicAbilityValues)
             {
                 TabletopAbilitySelection targetSelection = TabletopAbilitySelectionRules.Resolve(
-                    string.Empty, string.Empty, option.targetAttribute, null);
+                    option.targetBasicAttribute, option.targetAbilityGroup, option.targetAttribute, option.targetSpecialtySkill);
+                preview.targetAbilitySource = targetSelection.source;
                 float targetBasicValue = targetSelection.GetAttributeValue(target.basicAbilityValues);
                 float targetSpecialty = targetSelection.hasSpecialty ? target.GetSpecialtyValue(targetSelection.specialty) : 0f;
                 preview.targetProfile = BasicAbilityCheckProfiles.BuildFromValues(targetBasicValue, targetSpecialty, rules,

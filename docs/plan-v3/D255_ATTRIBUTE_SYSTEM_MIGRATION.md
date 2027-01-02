@@ -29,4 +29,4 @@
 
 ## 4. 未完成
 
-- 规划选项/门槛条件（`TabletopChoiceRequirement`、`PlanRequirement`、ResearchPlan/IntriguePlan 的硬编码 `TabletopAttribute` 调用）仍走旧属性枚举入口（会由快照回退路径或旧 `BuildProfile` 直接计算），尚未逐一改为基本能力；`TabletopCheck.cs` 旧注释仍写“七维”；真实 Unity 与 D215 顺延。
+- ~~规划选项/门槛条件、ResearchPlan/IntriguePlan 的硬编码旧属性入口；`TabletopCheck.cs` 旧“七维”注释~~（D256 已全部收尾，见 `D256_ATTRIBUTE_COMPLETION_AND_SPECIALTY_REFINEMENT.md`）；真实 Unity 与 D215 顺延。

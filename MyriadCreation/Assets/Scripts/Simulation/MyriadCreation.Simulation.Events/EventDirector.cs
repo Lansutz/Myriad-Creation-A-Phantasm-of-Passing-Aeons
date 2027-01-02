@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MyriadCreation.Content.Definitions;
 using MyriadCreation.Simulation.Planning;
 
 namespace MyriadCreation.Simulation.Events
@@ -17,6 +18,10 @@ namespace MyriadCreation.Simulation.Events
         public bool hasBasicAbilities;
         /// <summary>D255：6 项专长派生值快照（下标 = SpecialtyType）。</summary>
         public float[] specialties = new float[6];
+        /// <summary>D256：6 项专长真实实践累计（下标 = SpecialtyType），专长值之外的独立成长维度。</summary>
+        public float[] specialtyPractice = new float[6];
+        /// <summary>D256：已解锁专精节点 id（动词/战术），用于 PerkUnlocked 条件。</summary>
+        public HashSet<string> unlockedPerks = new HashSet<string>();
         public Dictionary<string, float> skills = new Dictionary<string, float>();
         public HashSet<string> traits = new HashSet<string>();
         public HashSet<string> officeKeys = new HashSet<string>();
@@ -39,6 +44,23 @@ namespace MyriadCreation.Simulation.Events
             int index = (int)attribute;
             if (attributes == null || attributes.Length <= index) Array.Resize(ref attributes, index + 1);
             attributes[index] = value;
+        }
+
+        public float GetSpecialty(SpecialtyType specialty)
+        {
+            int index = (int)specialty;
+            return specialties != null && index >= 0 && index < specialties.Length ? specialties[index] : 0f;
+        }
+
+        public float GetSpecialtyPractice(SpecialtyType specialty)
+        {
+            int index = (int)specialty;
+            return specialtyPractice != null && index >= 0 && index < specialtyPractice.Length ? specialtyPractice[index] : 0f;
+        }
+
+        public bool HasPerk(string perkId)
+        {
+            return !string.IsNullOrEmpty(perkId) && unlockedPerks != null && unlockedPerks.Contains(perkId);
         }
 
         public float GetSkill(string skillId)
@@ -74,6 +96,17 @@ namespace MyriadCreation.Simulation.Events
                 {
                     snapshot.specialtyValues[i] = specialties[i];
                 }
+            }
+            if (specialtyPractice != null)
+            {
+                for (int i = 0; i < 6 && i < specialtyPractice.Length; i++)
+                {
+                    snapshot.specialtyPracticeValues[i] = specialtyPractice[i];
+                }
+            }
+            if (unlockedPerks != null)
+            {
+                foreach (string perkId in unlockedPerks) snapshot.AddPerk(perkId);
             }
             if (skills != null)
             {
@@ -124,6 +157,36 @@ namespace MyriadCreation.Simulation.Events
             return true;
         }
 
+        /// <summary>旧 AttributeAtLeast/Below 的数值原本即 0–100 专长派生值；映射到新体系时优先比较专长值。</summary>
+        private static float GetLegacyAttributeValue(EventActorFacts subject, EventConditionDefinition condition)
+        {
+            if (subject == null) return 0f;
+            if (!subject.hasBasicAbilities) return subject.GetAttribute(condition.attribute);
+            TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                condition.basicAttribute, condition.abilityGroup, condition.attribute, condition.specialtySkill);
+            return selection.hasSpecialty
+                ? subject.GetSpecialty(selection.specialty)
+                : selection.GetAttributeValue(subject.basicAbilities);
+        }
+
+        private static float GetMappedAttribute(EventActorFacts subject, EventConditionDefinition condition)
+        {
+            if (subject == null) return 0f;
+            if (!subject.hasBasicAbilities) return subject.GetAttribute(condition.attribute);
+            TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                condition.basicAttribute, condition.abilityGroup, condition.attribute, condition.specialtySkill);
+            return selection.GetAttributeValue(subject.basicAbilities);
+        }
+
+        private static float GetSpecialtyValue(EventActorFacts subject, EventConditionDefinition condition, bool practice = false)
+        {
+            if (subject == null) return 0f;
+            TabletopAbilitySelection selection = TabletopAbilitySelectionRules.Resolve(
+                string.Empty, string.Empty, condition.attribute, condition.specialtySkill);
+            if (!selection.hasSpecialty) return 0f;
+            return practice ? subject.GetSpecialtyPractice(selection.specialty) : subject.GetSpecialty(selection.specialty);
+        }
+
         public static bool Evaluate(EventConditionDefinition condition, EventActorFacts actor,
             EventActorFacts target, EventRealmFacts realm, EventRealmFacts targetRealm = null,
             IList<EventActorFacts> allTargets = null)
@@ -147,13 +210,31 @@ namespace MyriadCreation.Simulation.Events
                 case EventConditionKind.TraitAbsent:
                     return subject != null && (subject.traits == null || !subject.traits.Contains(condition.id ?? string.Empty));
                 case EventConditionKind.AttributeAtLeast:
-                    return subject != null && subject.GetAttribute(condition.attribute) >= condition.threshold;
+                    return subject != null && GetLegacyAttributeValue(subject, condition) >= condition.threshold;
                 case EventConditionKind.AttributeBelow:
-                    return subject != null && subject.GetAttribute(condition.attribute) < condition.threshold;
+                    return subject != null && GetLegacyAttributeValue(subject, condition) < condition.threshold;
                 case EventConditionKind.SkillAtLeast:
                     return subject != null && subject.GetSkill(condition.skillId) >= condition.threshold;
                 case EventConditionKind.SkillBelow:
                     return subject != null && subject.GetSkill(condition.skillId) < condition.threshold;
+                case EventConditionKind.BasicAttributeAtLeast:
+                    return subject != null && GetMappedAttribute(subject, condition) >= condition.threshold;
+                case EventConditionKind.BasicAttributeBelow:
+                    return subject != null && GetMappedAttribute(subject, condition) < condition.threshold;
+                case EventConditionKind.AbilityGroupAtLeast:
+                    return subject != null && GetMappedAttribute(subject, condition) >= condition.threshold;
+                case EventConditionKind.AbilityGroupBelow:
+                    return subject != null && GetMappedAttribute(subject, condition) < condition.threshold;
+                case EventConditionKind.SpecialtyAtLeast:
+                    return subject != null && GetSpecialtyValue(subject, condition) >= condition.threshold;
+                case EventConditionKind.SpecialtyBelow:
+                    return subject != null && GetSpecialtyValue(subject, condition) < condition.threshold;
+                case EventConditionKind.SpecialtyPracticeAtLeast:
+                    return subject != null && GetSpecialtyValue(subject, condition, true) >= condition.threshold;
+                case EventConditionKind.SpecialtyPracticeBelow:
+                    return subject != null && GetSpecialtyValue(subject, condition, true) < condition.threshold;
+                case EventConditionKind.PerkUnlocked:
+                    return subject != null && subject.HasPerk(condition.perkId);
                 case EventConditionKind.StressAtLeast:
                     return subject != null && subject.stress >= condition.threshold;
                 case EventConditionKind.NotorietyAtLeast:

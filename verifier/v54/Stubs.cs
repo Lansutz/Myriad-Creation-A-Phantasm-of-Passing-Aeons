@@ -7,6 +7,14 @@ namespace MyriadCreation.Simulation.State
         public int characterId;
         public string fullName = string.Empty;
         public MyriadCreation.Content.Definitions.BasicAbilities basicAbilities = new MyriadCreation.Content.Definitions.BasicAbilities();
+        public float[] specialtyExperience = new float[6];
+        public List<string> unlockedPerks = new List<string>();
+
+        public float GetSpecialtyExperience(MyriadCreation.Content.Definitions.SpecialtyType specialty)
+        {
+            int index = (int)specialty;
+            return specialtyExperience != null && index >= 0 && index < specialtyExperience.Length ? specialtyExperience[index] : 0f;
+        }
         public float prowess = 50f;
         public float social = 50f;
         public float military = 50f;

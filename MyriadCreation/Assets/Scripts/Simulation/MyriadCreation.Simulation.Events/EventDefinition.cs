@@ -81,7 +81,21 @@ namespace MyriadCreation.Simulation.Events
         /// <summary>TargetRealm 与 Actor 同属至少一个活跃多国组织。</summary>
         TargetRealmSharesOrganization = 26,
         /// <summary>TargetRealm 在与 Actor 共有的某个活跃多国组织中拥有指定角色键（condition.id，去空白、忽略大小写）。</summary>
-        TargetRealmHasOrganizationRole = 27
+        TargetRealmHasOrganizationRole = 27,
+        /// <summary>D256：12 项基本能力门槛（basicAttribute 或旧 attribute 映射）。</summary>
+        BasicAttributeAtLeast = 28,
+        BasicAttributeBelow = 29,
+        /// <summary>D256：四组均值门槛（abilityGroup）。</summary>
+        AbilityGroupAtLeast = 30,
+        AbilityGroupBelow = 31,
+        /// <summary>D256：专长派生值 0–100 门槛（specialtySkill 或旧 attribute 映射）。</summary>
+        SpecialtyAtLeast = 32,
+        SpecialtyBelow = 33,
+        /// <summary>D256：专长真实实践累计门槛。</summary>
+        SpecialtyPracticeAtLeast = 34,
+        SpecialtyPracticeBelow = 35,
+        /// <summary>D256：专精节点（动词/战术）已解锁，condition.perkId。</summary>
+        PerkUnlocked = 36
     }
 
     public enum EventEffectKind
@@ -155,6 +169,12 @@ namespace MyriadCreation.Simulation.Events
         public EventConditionKind kind;
         public EventConditionSubject subject;
         public TabletopAttribute attribute;
+        /// <summary>D256：新体系基本能力/组/专长 token（为空时旧 attribute 映射）。</summary>
+        public string basicAttribute = string.Empty;
+        public string abilityGroup = string.Empty;
+        public string specialtySkill = string.Empty;
+        /// <summary>D256：PerkUnlocked 读取的专精节点 id。</summary>
+        public string perkId = string.Empty;
         public string skillId = string.Empty;
         /// <summary>特性 id / 官职槽位键 / 头衔键（按 kind 解释）。</summary>
         public string id = string.Empty;
@@ -285,6 +305,10 @@ namespace MyriadCreation.Simulation.Events
         public int situationalModifier;
         /// <summary>D247：行动方优势/劣势（0 普通、1 优势、2 劣势）。</summary>
         public TabletopRollMode rollMode = TabletopRollMode.Normal;
+        /// <summary>D256：拼点对手的新体系主属性/组/专长（为空时回退 targetAttribute 映射）。</summary>
+        public string targetBasicAttribute = string.Empty;
+        public string targetAbilityGroup = string.Empty;
+        public string targetSpecialtySkill = string.Empty;
         public TabletopAttribute targetAttribute;
         public string targetSkillId = string.Empty;
         public int targetSituationalModifier;
@@ -341,6 +365,9 @@ namespace MyriadCreation.Simulation.Events
                 additionalRollModes = additionalRollModes != null
                     ? additionalRollModes.FindAll(x => x >= 0 && x <= 2).ConvertAll(x => (TabletopRollMode)x)
                     : new List<TabletopRollMode>(),
+                targetBasicAttribute = targetBasicAttribute ?? string.Empty,
+                targetAbilityGroup = targetAbilityGroup ?? string.Empty,
+                targetSpecialtySkill = targetSpecialtySkill ?? string.Empty,
                 targetAttribute = targetAttribute,
                 targetSkillId = targetSkillId,
                 targetSituationalModifier = targetSituationalModifier,
@@ -434,6 +461,34 @@ namespace MyriadCreation.Simulation.Events
                 error = "event " + id + " has no options";
                 return false;
             }
+            if (conditions != null)
+            {
+                for (int c = 0; c < conditions.Count; c++)
+                {
+                    EventConditionDefinition condition = conditions[c];
+                    if (condition == null) continue;
+                    if (!EventOptionDefinition.IsValidAttributeToken(condition.basicAttribute, EventOptionDefinition.BasicAttributeTokens))
+                    {
+                        error = "event " + id + " condition has invalid basicAttribute '" + condition.basicAttribute + "'";
+                        return false;
+                    }
+                    if (!EventOptionDefinition.IsValidAttributeToken(condition.abilityGroup, EventOptionDefinition.AbilityGroupTokens))
+                    {
+                        error = "event " + id + " condition has invalid abilityGroup '" + condition.abilityGroup + "'";
+                        return false;
+                    }
+                    if (!EventOptionDefinition.IsValidAttributeToken(condition.specialtySkill, EventOptionDefinition.SpecialtySkillTokens))
+                    {
+                        error = "event " + id + " condition has invalid specialtySkill '" + condition.specialtySkill + "'";
+                        return false;
+                    }
+                    if (condition.kind == EventConditionKind.PerkUnlocked && string.IsNullOrWhiteSpace(condition.perkId))
+                    {
+                        error = "event " + id + " PerkUnlocked condition needs perkId";
+                        return false;
+                    }
+                }
+            }
             HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < options.Count; i++)
             {
@@ -468,6 +523,34 @@ namespace MyriadCreation.Simulation.Events
                     error = "event " + id + " option " + option.optionId + " has invalid specialtySkill '" + option.specialtySkill + "'";
                     return false;
                 }
+                if (option.requirements != null)
+                {
+                    for (int r = 0; r < option.requirements.Count; r++)
+                    {
+                        TabletopChoiceRequirement requirement = option.requirements[r];
+                        if (requirement == null) continue;
+                        if (!EventOptionDefinition.IsValidAttributeToken(requirement.basicAttribute, EventOptionDefinition.BasicAttributeTokens))
+                        {
+                            error = "event " + id + " option " + option.optionId + " requirement has invalid basicAttribute '" + requirement.basicAttribute + "'";
+                            return false;
+                        }
+                        if (!EventOptionDefinition.IsValidAttributeToken(requirement.abilityGroup, EventOptionDefinition.AbilityGroupTokens))
+                        {
+                            error = "event " + id + " option " + option.optionId + " requirement has invalid abilityGroup '" + requirement.abilityGroup + "'";
+                            return false;
+                        }
+                        if (!EventOptionDefinition.IsValidAttributeToken(requirement.specialtySkill, EventOptionDefinition.SpecialtySkillTokens))
+                        {
+                            error = "event " + id + " option " + option.optionId + " requirement has invalid specialtySkill '" + requirement.specialtySkill + "'";
+                            return false;
+                        }
+                        if (requirement.kind == TabletopChoiceRequirementKind.PerkUnlocked && string.IsNullOrWhiteSpace(requirement.perkId))
+                        {
+                            error = "event " + id + " option " + option.optionId + " PerkUnlocked requirement needs perkId";
+                            return false;
+                        }
+                    }
+                }
                 if (option.additionalRollModes != null)
                 {
                     for (int m = 0; m < option.additionalRollModes.Count; m++)
@@ -479,6 +562,21 @@ namespace MyriadCreation.Simulation.Events
                             return false;
                         }
                     }
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.targetBasicAttribute, EventOptionDefinition.BasicAttributeTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid targetBasicAttribute '" + option.targetBasicAttribute + "'";
+                    return false;
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.targetAbilityGroup, EventOptionDefinition.AbilityGroupTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid targetAbilityGroup '" + option.targetAbilityGroup + "'";
+                    return false;
+                }
+                if (!EventOptionDefinition.IsValidAttributeToken(option.targetSpecialtySkill, EventOptionDefinition.SpecialtySkillTokens))
+                {
+                    error = "event " + id + " option " + option.optionId + " has invalid targetSpecialtySkill '" + option.targetSpecialtySkill + "'";
+                    return false;
                 }
                 if (option.perTargetResolution && targetPolicy == EventTargetPolicy.None)
                 {

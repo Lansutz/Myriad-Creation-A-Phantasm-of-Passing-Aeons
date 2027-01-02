@@ -364,3 +364,4 @@
 - 不复制任何参考项目的代码/美术/数据格式（Azgaar MIT 仅借模型并注明；Earth Simulator/TTHTOM 只读分析）。
 - 不为“全量”硬填空内容；不新增平行系统；不用抽象加成替代因果链。
 - 不在没有消费者时引入新抽象层（F 的剩余部分按触发条件再开）。
+- D256（属性迁移收尾与专长细化接入）：`TabletopChoiceRequirementKind` 4–12（基本能力/四组/专长/专长实践/专精节点 PerkUnlocked），旧 AttributeAtLeast 阈值按专长优先映射；`EventConditionKind` 28–36（含 PerkUnlocked=36），`EventActorFacts`/`TabletopChoiceActorSnapshot` 增 `specialtyPractice[6]` 与 `unlockedPerks`；`TabletopChoiceOption` 对手显式 `targetBasicAttribute/targetAbilityGroup/targetSpecialtySkill`；`PlanCheckSystem` 基本能力重载（`BuildProfile/ResolveSingle/CharacterContestRequest`），研究改 Memory+Scholarship、密谋改 insight+conspiracy；见 `docs/plan-v3/D256_ATTRIBUTE_COMPLETION_AND_SPECIALTY_REFINEMENT.md`。

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using MyriadCreation.Content.Definitions;
 using MyriadCreation.Simulation.Planning;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.WorldState;
@@ -80,8 +81,12 @@ public sealed class IntriguePlanSystem
 					description = "密谋进入收网阶段：发起人与目标进行反制密谋拼点。",
 					aiWeight = 1,
 					resolution = TabletopChoiceResolution.Contest,
+					basicAttribute = "insight",
+					specialtySkill = "conspiracy",
 					attribute = TabletopAttribute.Conspiracy,
 					skillId = PlanCheckSkills.Intrigue,
+					targetBasicAttribute = "insight",
+					targetSpecialtySkill = "conspiracy",
 					targetAttribute = TabletopAttribute.Conspiracy,
 					targetSkillId = PlanCheckSkills.CounterIntrigue,
 					winsNeeded = _world.PlanChecks.Rules.defaultContestWinsNeeded,

@@ -16,7 +16,7 @@ namespace MyriadCreation.Simulation.Planning
     /// - 低健康（health ≤ lowHealthThreshold）只影响身体性检定（Prowess/Command），来源 id "condition_low_health"；
     /// - 高压力（stress ≥ highStressThreshold）只影响心智/社交性检定（Social/Charm/Management/Conspiracy/Scholarship），来源 id "condition_high_stress"；
     /// - Overall/Rule 等综合检定不自动追加（它们已平均各项属性，避免双重惩罚）；本批只产出劣势来源，不自动给优势。
-    /// 参考 D&amp;D 5e 力竭“属性检定劣势”的单向惩罚思路，但按 Myriad 的七维属性语义拆成身体/心智两类，而非全体起罚。
+    /// 参考 D&amp;D 5e 力竭“属性检定劣势”的单向惩罚思路，但按 Myriad 的属性语义拆成身体/心智两类，而非全体起罚；D254 起新检定用 12 项基本能力分组（Physique 受低健康、Mind+Diplomacy 受高压力），旧 TabletopAttribute 入口仅作兼容回退。
     /// </summary>
     [Serializable]
     public sealed class CharacterConditionRollSourcePolicy
