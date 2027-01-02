@@ -34,7 +34,7 @@ namespace MyriadCreation.Tests.EditMode
             };
             defs[102] = new UnitDef
             {
-                unitId = 102, category = GameEnums.UnitArmType.Infantry, tacticalRole = GameEnums.UnitTacticalRole.EliteInfantry,
+                unitId = 102, category = GameEnums.UnitArmType.Infantry, tacticalRole = GameEnums.UnitTacticalRole.HeavyInfantry,
                 countersRole = (int)GameEnums.UnitTacticalRole.ShockCavalry, counterStrength = 0.30f,
                 armor = 6f, defense = 22f, meleeAttack = 20f, manpowerCost = 120f, brace = 0.35f,
                 terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>()
@@ -127,19 +127,21 @@ namespace MyriadCreation.Tests.EditMode
             Assert.AreEqual(0.06f, UnitCombatRules.ComputeCombinedArmsBonus(three, defs), 0.0001f);
             var token = new Dictionary<int, float> { { 101, 100f }, { 110, 1f } };
             Assert.AreEqual(0f, UnitCombatRules.ComputeCombinedArmsBonus(token, defs), 0.0001f, "权重低于 8% 的陪衬兵种不应触发混编");
+            var heavyVariants = new Dictionary<int, float> { { 101, 10f }, { 102, 10f } };
+            Assert.AreEqual(0f, UnitCombatRules.ComputeCombinedArmsBonus(heavyVariants, defs), 0.0001f, "同为重装步兵的不同装备/质量不应被算作两个职能");
         }
 
         [Test]
-        public void ApplyWeightedLosses_GivesArmoredEliteFewerCasualties()
+        public void ApplyWeightedLosses_GivesArmoredHeavyInfantryFewerCasualties()
         {
             var defs = Defs();
             var roster = new Dictionary<int, float> { { 100, 10f }, { 102, 10f } };
             float lost = UnitCombatRules.ApplyWeightedLosses(roster, defs, 0.2f);
             Assert.AreEqual(4f, lost, 0.05f);
             float lightLoss = 10f - roster[100];
-            float eliteLoss = 10f - roster[102];
-            Assert.Greater(lightLoss, eliteLoss, "低防低甲单位应承担更多损失");
-            Assert.Less(eliteLoss, 2f);
+            float heavyLoss = 10f - roster[102];
+            Assert.Greater(lightLoss, heavyLoss, "低防低甲单位应承担更多损失");
+            Assert.Less(heavyLoss, 2f, "高甲重装步兵损失应低于平均");
         }
     }
 }

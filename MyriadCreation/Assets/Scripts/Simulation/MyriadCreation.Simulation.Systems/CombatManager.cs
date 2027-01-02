@@ -106,8 +106,8 @@ public class CombatManager
 			defender.UpdateCasualtyRates(_unitDefs, num7);
 			attacker.ApplyInstantCasualtyOrgShock();
 			defender.ApplyInstantCasualtyOrgShock();
-			float num8 = 1f - attacker.training / 100f * 0.5f;
-			float num9 = 1f - defender.training / 100f * 0.5f;
+			float num8 = UnitQualityRules.OrganizationDamageMultiplier(attacker.training);
+			float num9 = UnitQualityRules.OrganizationDamageMultiplier(defender.training);
 			attacker.organization = Mathf.Max(0f, attacker.organization - 8f * num8);
 			defender.organization = Mathf.Max(0f, defender.organization - 8f * num9);
 			attacker.CheckCombatIneffective();

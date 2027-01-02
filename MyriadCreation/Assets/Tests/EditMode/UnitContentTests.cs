@@ -42,7 +42,7 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.Greater(def.tier, 0);
                 Assert.Greater(def.manpowerCost, 0f);
                 Assert.Greater(def.recruitCost.Count, 0, "兵种应有招募物资: " + def.unitId);
-                Assert.IsTrue(Enum.IsDefined(typeof(GameEnums.UnitTacticalRole), def.tacticalRole), "D258 兵种缺少合法战术角色: " + def.unitId);
+                Assert.IsTrue(Enum.IsDefined(typeof(GameEnums.UnitTacticalRole), def.tacticalRole), "D260 兵种缺少合法战术职能: " + def.unitId);
                 Assert.GreaterOrEqual(def.armor, 0f);
                 Assert.GreaterOrEqual(def.armorPenetration, 0f);
                 Assert.GreaterOrEqual(def.shock, 0f);
@@ -51,7 +51,7 @@ namespace MyriadCreation.Tests.EditMode
                 Assert.LessOrEqual(def.brace, 1f);
                 Assert.IsNotNull(def.terrainModifiers);
                 Assert.Greater(def.terrainModifiers.Count, 0, "D258 兵种应声明至少一项地形修正: " + def.unitId);
-                Assert.IsTrue(def.countersRole == -1 || (def.countersRole >= 0 && def.countersRole < 9));
+                Assert.IsTrue(def.countersRole == -1 || (def.countersRole >= 0 && def.countersRole <= (int)GameEnums.UnitTacticalRole.Transport));
                 if (def.category == (int)GameEnums.UnitArmType.Navy)
                 {
                     Assert.Greater(def.cargoCapacity, 0f, "D258 海军兵种应保留载货量: " + def.unitId);

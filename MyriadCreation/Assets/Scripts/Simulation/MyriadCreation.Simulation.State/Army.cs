@@ -55,6 +55,14 @@ public class Army
 
 	public float training = 50f;
 
+	/// <summary>
+	/// D260：兵员质量等级（由 training 派生，不单独存档）。精锐是编制层质量档，不是兵种类型。
+	/// </summary>
+	public GameEnums.UnitQualityGrade QualityGrade
+	{
+		get { return UnitQualityRules.GradeFromTraining(training); }
+	}
+
 	/// <summary>斥候可达范围（地块，切比雪夫距离）；每日按兵力构成/状态/地形重算，D37。</summary>
 	public int scoutRange = 1;
 
@@ -123,7 +131,7 @@ public class Army
 		Dictionary<int, float> enemyCounts = enemy != null ? enemy.unitCounts : null;
 		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
 		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain, culture);
-		float num3 = 0.85f + training / 100f * 0.3f;
+		float num3 = UnitQualityRules.PowerMultiplier(training);
 		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3;
 		if (supply < 30f)
 		{
@@ -208,23 +216,7 @@ public class Army
 
 	public string GetTrainingLevel()
 	{
-		if (training >= 80f)
-		{
-			return "精锐";
-		}
-		if (training >= 60f)
-		{
-			return "老兵";
-		}
-		if (training >= 40f)
-		{
-			return "常备";
-		}
-		if (training >= 20f)
-		{
-			return "新兵";
-		}
-		return "民兵";
+		return UnitQualityRules.GetGradeName(training);
 	}
 
 	public void RecordBattleStartManpower(Dictionary<int, UnitDef> unitDefs)
@@ -280,7 +272,7 @@ public class Army
 	{
 		float num = 0.5f;
 		num += (50f - morale) / 100f * 0.4f;
-		num += (50f - training) / 100f * 0.2f;
+		num += UnitQualityRules.RetreatModifier(training);
 		float num2 = 1f - Mathf.Abs(commanderAbility - 50f) / 50f;
 		num *= 0.6f + num2 * 0.4f;
 		if (organization <= 5f)
@@ -297,7 +289,7 @@ public class Army
 			return 1f;
 		}
 		float num = 1f + (20f - enemy.organization) / 20f * 0.5f;
-		float num2 = 0.8f + training / 100f * 0.4f;
+		float num2 = UnitQualityRules.PursuitEfficiencyMultiplier(training);
 		return num * num2;
 	}
 

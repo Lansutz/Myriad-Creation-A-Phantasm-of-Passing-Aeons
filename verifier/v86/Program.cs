@@ -76,7 +76,7 @@ namespace UnitCombatCheck
                     Check(def.cargoCapacity > 0f, "海军兵种载货量丢失: " + def.unitId);
                 }
             }
-            Check(seenRoles.Count >= 7, "兵种角色覆盖面不足");
+            Check(seenRoles.Count == 8, "D260 战术职能应覆盖全部 8 项");
             Near(800f, UnitCatalog.All[303].cargoCapacity, 0.001f, "远洋贸易船载货量应为 800");
             Near(1.10f, UnitCatalog.All[100].terrainModifiers[GameEnums.TerrainTacticType.Forest], 0.001f, "轻装步兵森林修正");
             Near(1.15f, UnitCatalog.All[201].terrainModifiers[GameEnums.TerrainTacticType.Plain], 0.001f, "重骑兵平原修正");
@@ -132,9 +132,9 @@ namespace UnitCombatCheck
             float lost = UnitCombatRules.ApplyWeightedLosses(mixed, UnitCatalog.All, 0.2f);
             Near(4f, lost, 0.05f, "总损失单位数应等于 20 × 0.2");
             float lightLoss = 10f - mixed[100];
-            float eliteLoss = 10f - mixed[102];
-            Check(lightLoss > eliteLoss, "低防低甲兵种应承担更多损失");
-            Check(eliteLoss < 2f, "精锐步兵损失应低于平均");
+            float heavyLoss = 10f - mixed[102];
+            Check(lightLoss > heavyLoss, "低防低甲兵种应承担更多损失");
+            Check(heavyLoss < 2f, "钢甲重装步兵损失应低于平均");
             Check(lost > 0f, "ApplyWeightedLosses 应返回实际损失");
 
             // ===== 确定性：同种子同输入必得同结果 =====

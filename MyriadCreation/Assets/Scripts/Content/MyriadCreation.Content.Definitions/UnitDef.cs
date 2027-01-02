@@ -15,7 +15,7 @@ public struct UnitDef
 
 	public int tier;
 
-	/// <summary>D258 战术角色（数据驱动克制/组合加成/统计的最低公共分类）。</summary>
+	/// <summary>D260 战术职能（按主战装备/机动/用途划分的纯职能轴，不含兵员质量）；兵员质量见 Army.training → UnitQualityRules。</summary>
 	public GameEnums.UnitTacticalRole tacticalRole;
 
 	/// <summary>本兵种克制的敌方战术角色；-1 表示不克制任何角色。</summary>

@@ -288,3 +288,36 @@
 3. 所有乘区封顶并钳制（`0..+35%`、`0.5..1.5`、`0..+25%`），`warfare` 负值不会让兵种低于 1，`defense` 不影响海军，`combat_loss` 对陆海都生效；同键累加，键名大小写无关。
 4. 传统固化必须检查 `CanCultureHold`、`upgradesFrom` 与互斥（含族群传统），并用 `ContentLookupAdapter.Default` 避免重复添加族群已有传统；这不改变已有初始文化的传统，只收紧“新固化”路径。
 5. 验证方式：v87 纯核心验证器直接读取真实 `Units.json/Traditions.json/Ethos.json/Innovations.json/EthnicGroups.json`，断言映射、封顶、伤亡缩放、14 兵种全部被革新 `unlockRefs` 覆盖、所有传统/兵种革新引用存在、族群传统/气质引用有效、源码接线；EditMode 增 `UnitCultureLinkageTests`；全量回归与 A2 见日志。
+
+## 24. D260 兵种分类学重设计资料落点：兵科、战术职能、装备与兵员质量分轴（2027-01-02）
+
+### 24.1 军事组织与历史兵种分类：按“职能/装备/机动”分型，而非把“精锐”当兵种
+
+- 美军“combat arms（战斗兵种）”按主要任务区分步兵、装甲/骑兵、野战炮兵等兵种（branch/arm）；兵种（arm）与勤务（service）是不同层级，兵种内部再按装备/战术任务分型。<RichMediaReference>["http://www.shturl.cc/5668b000345313f728fb129e2cbdc965","https://lingua.lnu.edu.ua/wp-content/uploads/2020/03/mlitary-english.pdf"]</RichMediaReference>
+- 历史学通常把步兵按装备、防护与战术用途分为重步兵（密集阵线、披甲、冲击/守线）、轻步兵/散兵（机动、投射、袭扰、掩护）与投射步兵等；骑兵按机动/冲击/骑射等区分；战车是独立机动平台。<RichMediaReference>["http://www.shturl.cc/5ec9cf99915bc606e9ec40b89f639586","https://api.pageplace.de/preview/DT0400.9781472825728_A34293173/preview-9781472825728_A34293173.pdf","http://www.shturl.cc/7d040b9e927b5837d04567739bed57bf"]</RichMediaReference>
+- 但这套历史分类经常把“训练/质量”混进类型名：例如桌面战棋《Ancient Battles Deluxe》把 Light Infantry 描述成“常无人训练、装备差的乌合之众”，把 Heavy Infantry 描述成“训练良好的职业步兵”，又把“Knights”列为 extra-heavy cavalry。<RichMediaReference>["https://www.relativerange.com/_files/ugd/7c7ebf_ebe9e524889c4874b4221d87add59fe7.pdf"]</RichMediaReference> 这说明“轻/重/骑士=训练好坏”的旧惯例会把装备、职能、兵员素质搅成同一轴。Myriad 不能原样照搬这种混合分类，而应把人、装备、用途拆开。
+
+### 24.2 “精锐/禁卫/特种”是编制层的选拔、训练、凝聚与政治地位，不是兵科
+
+- 军事社会学与战史研究把“elite（精锐）”解释为选拔、训练、凝聚、适应性与身份的结果，而不是一种新的武器职能：琼斯（Mark L. Jones, 2026）对英国第 2 独立伞兵旅的研究指出，其“精锐”来自严格志愿选拔、远高于常规部队的训练时间、个体独立作战能力与适应性；该旅仍是步兵/空降步兵，而不是“伞兵”与“精锐”并列的新兵种。<RichMediaReference>["https://journals.sagepub.com/doi/10.1177/09683445251321657"]</RichMediaReference>
+- 历史上禁卫/精锐部队都附着在既有兵科上：奥斯曼禁卫军（Janissaries）是“elite infantry units / household troops”，以选拔（devşirme）、纪律与薪饷形成凝聚，其兵科仍是步兵；罗马禁卫军（Praetorian Guard）是皇帝的护卫/家兵编制；新加坡 Guards 是接受直升机/突击附加训练的步兵；英国 Household Cavalry 是执行装甲侦察/仪仗的骑兵团，被称为 elite cavalry unit——它们的“精锐”是身份、选拔与额外训练，不是兵种类型。<RichMediaReference>["http://www.shturl.cc/5723b3c6b0d12a642e441fc81bbd56ef","https://www.historytoday.com/archive/praetorian-guard","https://www.army.gov.sg/our-forces/formations/guards/","https://www.army.mod.uk/who-we-are/corps-regiments-and-units/royal-armoured-corps/household-cavalry-regiment/"]</RichMediaReference>
+- 军事效能研究同样把“人员技能/动机”与“装备质量”拆开：Risa Brooks 把军事效能拆成 integration、responsiveness、skill（人员动机与基本能力）与 quality（武器装备水准）四项；小单位凝聚研究强调稳定编制、领导与信任对战斗表现的作用；Cancian (2022) 对伊拉克库尔德部队的研究表明训练（Biddle 式 modern-system 小单位机动/利用地形）能独立改变战场参与与效能。<RichMediaReference>["https://supress.sites-pro.stanford.edu/sites/supress/files/media/file/9800_Chapter_1.pdf","https://isme.tamu.edu/JSCOPE98/HOOK98.HTM","https://journals.sagepub.com/doi/full/10.1177/00220027221078332?af=R&ai=1gvoi&mi=3ricys"]</RichMediaReference>
+  - 注：Cancian 的样本是现代步兵，不能直接套用到冷兵器；只能借“训练/凝聚相对装备与编制是独立维度”这一可迁移原则。
+
+### 24.3 参考游戏：类型与经验/质量分层
+
+- 《中世纪 2：全面战争》手册把单位类型（Light/Heavy Infantry、Spears、Missile、Light/Heavy/Missile Cavalry、Artillery）与单位经验（无 chevron / 铜 / 银 / 金）明确分开：经验是同一 unit type 上的独立成长/质量层，不是另一个 unit type。<RichMediaReference>["https://support.feralinteractive.com/docs/en/medieval2/latest/steam/manual/#!spread2"]</RichMediaReference>
+- 《全面战争：战锤》学院把单位按兵科/职能分成步兵、骑兵、投射、怪兽、飞行、法师、炮兵七类；精锐/高级兵是这些类型里的高 tier/高成本单位，而不是额外一个“精锐”职能类。<RichMediaReference>["https://academy.totalwar.com/category/basics/"]</RichMediaReference>
+- 《欧陆风云 4》兵种按步兵/骑兵/炮兵分型，战斗用 fire/shock/morale pips；质量由纪律、士气、军团传统、理念等全局/军队修正承担，而不是增加“精锐步兵”兵种。<RichMediaReference>["https://eu4.paradoxwikis.com/Land_fire_damage","https://forum.paradoxplaza.com/forum/developer-diary/europa-universalis-iv-development-diary-20th-of-december-2022-unit-pips-rebalance.1562834/"]</RichMediaReference>
+- 《十字军之王 3》Dev Diary #18 把征召兵（levies）与常备专业兵（Men-at-Arms）分开，MaA 的“类型”决定地形/克制；MaA 本身被描述为“in many ways your elite troops”，即“精锐”首先是常备/职业化与招募来源的差别，不是 MaA 列表里的一个类型。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/ck3-dev-diary-18-men-at-arms-mercenaries-and-cbs.1357939/","https://productionwiki-ck3.paradoxwikis.com/Men-at-Arms"]</RichMediaReference>
+- 批判性取舍：CK3 的 unique MaA（如 Varangian Veterans、Order Knights）会把精英色彩注入兵种模板，且 MaA 的克制/建筑叠乘导致单兵种堆叠争议（D258/D259 已讨论）；Total War 的高 tier“精锐”单位也多以独立兵种卡出现；我们不能百分百否定这些设计（它们在内容辨识度、付费/收集与可读性上有效），但 Myriad 是长时段世界模拟 + 大战略，若把“精锐”做成 unitId，会导致精锐无法由任何部队训练产生、混编协同把同职能不同质量误算成两个职能、存档里 101 与 102 永远无法互相转化。故 Myriad 保留“高装备内容”作为独立兵种（如钢甲步兵），但把“精锐”保留在编制质量层。
+
+### 24.4 对 D260 的约束（证据→设计）
+
+1. **三轴正交**：`UnitArmType`（兵科：步兵/骑兵/海军）、`UnitTacticalRole`（纯战术职能：LineInfantry/HeavyInfantry/MissileInfantry/LightCavalry/ShockCavalry/Chariot/Warship/Transport）、`UnitQualityGrade`（兵员质量：Militia/Recruit/Regular/Veteran/Elite）。质量不得进入 UnitTacticalRole、UnitDef 字段或 unitId 名称。
+2. **移除 `EliteInfantry`**：`UnitTacticalRole` 由 9 项减为 8 项并重排；102 “精锐步兵”改名为“钢甲步兵”（对应 203 渗碳炼钢的装备升级），职能划回 `HeavyInfantry`；兵员质量不再由 data 静态写死，而由 `Army.training` 派生。
+3. **精锐是编制档位不是拼合元件**：`UnitQualityRules` 把 `Army.training`（0–100）分为 5 档（20/40/60/80 与旧 `Army.GetTrainingLevel` 完全一致）；Elite 只是最高档名称。质量修正仍由连续 training 函数给出（战力 ×0.85–1.15、组织损失 ×1.0–0.5、溃退 ±0.10、追击 ×0.8–1.2），**不**给“精锐”再叠一层离散乘区，避免双重计权与阈值跳变，也避免把“精锐”做回拼合元件；跨 79→80 战力连续变化。
+4. **组成（混编/克制/权重）只按职能统计**：101 与 102 同为 HeavyInfantry，权重合并、克制池合并、混编只算一个职能；防止“带一队精锐/低甲变体白拿混编加成”。质量差异通过军队 `training` 的连续修正影响战力、组织损失、溃退与追击，不改变兵种克制关系。
+5. **兵科—职能一致性**：步兵职能 0..2、骑兵职能 3..5、海军职能 6..7；UnitArmType 继续服务部署域（海军仅沿海）与骑兵侦察等既有消费者；不修改 `UnitCategory` 运行时类别。
+6. **反辉格与 tier 边界**：`tier` 仅保留为内容/装备代际元数据，不直接产生战力；战力来自装备数值（armor/penetration/shock/brace 等）与职能/地形/克制，102 的数值优势解释为渗碳炼钢装备而非“精锐=自动更强”。
+7. **验证方式**：v88 纯核心直接读取真实 `Units.json`/`Traditions.json`/`Ethos.json`，断言 8 职能/5 质量档/14 条兵种映射与兵科一致、101+102 权重与混编合并、Laethis/steppe 文化加成对 102 的新归属、质量阈值与连续修正、Army/CombatManager/GameWorld 源码接线；v86/v87 同步更新并回归；全量回归 + A2 + EditMode 新增 `UnitQualityRulesTests`。真实 Unity 编译/PlayMode 仍未验收（D213）。

@@ -186,7 +186,7 @@ namespace CultureUnitLinkageCheck
             UnitCultureProfile laethis = ProfileOf(new[] { "trad_agrarian_rites", "trad_craft_guild", "trad_ancestor_cult", "trad_valley_elite" }, "ethos_scholarly");
             CheckLine("laethis", laethis, 100, 1.15f, 0.95f, 1f);
             CheckLine("laethis", laethis, 101, 1.15f, 0.95f, 1f);
-            CheckLine("laethis", laethis, 102, 1f, 0.95f, 1f);
+            CheckLine("laethis", laethis, 102, 1.15f, 0.95f, 1f); // D260：102 改属 HeavyInfantry，与 101 一样吃 levy
             CheckLine("laethis", laethis, 110, 1f, 0.95f, 1f);
             CheckLine("laethis", laethis, 200, 1f, 0.95f, 1f);
             CheckLine("laethis", laethis, 210, 1f, 0.95f, 1f);
@@ -197,7 +197,7 @@ namespace CultureUnitLinkageCheck
             UnitCultureProfile steppe = ProfileOf(new[] { "trad_pastoral_riding" }, "ethos_warlike");
             CheckLine("steppe", steppe, 100, 1.20f, 1f, 1.05f);
             CheckLine("steppe", steppe, 101, 1.20f, 1f, 1.05f);
-            CheckLine("steppe", steppe, 102, 1.05f, 1f, 1.05f);
+            CheckLine("steppe", steppe, 102, 1.20f, 1f, 1.05f); // D260：levy .15 + warfare .05
             CheckLine("steppe", steppe, 110, 1.05f, 1f, 1.05f);
             CheckLine("steppe", steppe, 200, 1.15f, 1f, 1.05f);
             CheckLine("steppe", steppe, 201, 1.15f, 1f, 1.05f);
@@ -225,7 +225,7 @@ namespace CultureUnitLinkageCheck
             UnitCultureProfile stacked = ProfileOf(new[] { "trad_valley_elite", "trad_war_bands", "trad_conqueror_legacy" }, "ethos_warlike");
             CheckLine("stacked", stacked, 100, 1.35f, 0.95f, 1f);
             CheckLine("stacked", stacked, 101, 1.35f, 0.95f, 1f);
-            CheckLine("stacked", stacked, 102, 1.05f, 0.95f, 1f);
+            CheckLine("stacked", stacked, 102, 1.35f, 0.95f, 1f); // D260：HeavyInfantry 吃满 levy+warfare 封顶
             CheckLine("stacked", stacked, 200, 1.05f, 0.95f, 1f);
             CheckLine("stacked", stacked, 300, 1.05f, 1f, 1f);
 
@@ -295,7 +295,7 @@ namespace CultureUnitLinkageCheck
                 }
                 Check(UnitUnlockRefs.ContainsKey(def.unitId) && UnitUnlockRefs[def.unitId].Count > 0, "兵种未被任何革新 unlockRefs(kind=2) 引用: " + def.unitId);
             }
-            Check(UnitUnlockRefs[101].Contains(202) && UnitUnlockRefs[102].Contains(203), "重装/精锐步兵革新引用");
+            Check(UnitUnlockRefs[101].Contains(202) && UnitUnlockRefs[102].Contains(203), "重装/钢甲步兵革新引用");
             Check(UnitUnlockRefs[110].Contains(907) && UnitUnlockRefs[111].Contains(304), "弓/弩革新引用");
             Check(UnitUnlockRefs[203].Contains(1006) && UnitUnlockRefs[210].Contains(1013), "超重装骑兵/战车革新引用");
             Check(UnitUnlockRefs[300].Contains(402) && UnitUnlockRefs[301].Contains(405), "桨帆/帆船革新引用");

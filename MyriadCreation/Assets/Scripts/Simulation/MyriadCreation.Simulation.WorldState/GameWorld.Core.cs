@@ -1075,7 +1075,7 @@ public partial class GameWorld : MonoBehaviour
 		}
 		AddUnitDef(100, "轻装步兵", GameEnums.UnitArmType.Infantry, 1, 10f, 0f, 8f, 60f, 2f, 1f, 50f, 1f);
 		AddUnitDef(101, "重装步兵", GameEnums.UnitArmType.Infantry, 2, 15f, 0f, 15f, 70f, 1.5f, 1.5f, 80f, 1.5f, 202);
-		AddUnitDef(102, "精锐步兵", GameEnums.UnitArmType.Infantry, 3, 20f, 0f, 22f, 80f, 1.2f, 2f, 120f, 2f, 203);
+		AddUnitDef(102, "钢甲步兵", GameEnums.UnitArmType.Infantry, 3, 20f, 0f, 22f, 80f, 1.2f, 2f, 120f, 2f, 203);
 		AddUnitDef(110, "弓箭手", GameEnums.UnitArmType.Infantry, 1, 5f, 12f, 6f, 50f, 2f, 0.8f, 40f, 1f, 907);
 		AddUnitDef(111, "弩手", GameEnums.UnitArmType.Infantry, 2, 6f, 18f, 8f, 55f, 1.5f, 1f, 60f, 1.2f, 304);
 		AddUnitDef(200, "轻骑兵", GameEnums.UnitArmType.Cavalry, 1, 12f, 5f, 8f, 65f, 4f, 1.5f, 60f, 1f, 923);
@@ -1104,30 +1104,30 @@ public partial class GameWorld : MonoBehaviour
 	/// <summary>D258：内容表未加载时的代码兜底——与 Units.json 的 14 条角色/克制/装甲/地形保持一致。</summary>
 	private void ApplyFallbackUnitProfiles()
 	{
-		SetUnitCombatProfile(100, GameEnums.UnitTacticalRole.LineInfantry, 3, 0.30f, 1f, 0f, 0.05f, 0.10f,
+		SetUnitCombatProfile(100, GameEnums.UnitTacticalRole.LineInfantry, 2, 0.30f, 1f, 0f, 0.05f, 0.10f,
 			(GameEnums.TerrainTacticType.Forest, 1.10f), (GameEnums.TerrainTacticType.Mountain, 0.95f), (GameEnums.TerrainTacticType.Wetland, 1.05f));
-		SetUnitCombatProfile(101, GameEnums.UnitTacticalRole.HeavyInfantry, 5, 0.40f, 5f, 1f, 0f, 0.30f,
+		SetUnitCombatProfile(101, GameEnums.UnitTacticalRole.HeavyInfantry, 4, 0.40f, 5f, 1f, 0f, 0.30f,
 			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.85f), (GameEnums.TerrainTacticType.Mountain, 0.80f), (GameEnums.TerrainTacticType.Fortress, 1.05f));
-		SetUnitCombatProfile(102, GameEnums.UnitTacticalRole.EliteInfantry, 5, 0.30f, 6f, 2f, 0.05f, 0.35f,
+		SetUnitCombatProfile(102, GameEnums.UnitTacticalRole.HeavyInfantry, 4, 0.30f, 6f, 2f, 0.05f, 0.35f,
 			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.95f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
 		SetUnitCombatProfile(110, GameEnums.UnitTacticalRole.MissileInfantry, 0, 0.25f, 1f, 1f, 0f, 0.05f,
 			(GameEnums.TerrainTacticType.Forest, 1.05f), (GameEnums.TerrainTacticType.Mountain, 0.90f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
 		SetUnitCombatProfile(111, GameEnums.UnitTacticalRole.MissileInfantry, 1, 0.35f, 2f, 7f, 0f, 0.05f,
 			(GameEnums.TerrainTacticType.Plain, 1.05f), (GameEnums.TerrainTacticType.Forest, 0.95f), (GameEnums.TerrainTacticType.Fortress, 1.10f));
-		SetUnitCombatProfile(200, GameEnums.UnitTacticalRole.LightCavalry, 3, 0.30f, 2f, 1f, 0.15f, 0f,
+		SetUnitCombatProfile(200, GameEnums.UnitTacticalRole.LightCavalry, 2, 0.30f, 2f, 1f, 0.15f, 0f,
 			(GameEnums.TerrainTacticType.Plain, 1.10f), (GameEnums.TerrainTacticType.Forest, 0.80f), (GameEnums.TerrainTacticType.Mountain, 0.70f), (GameEnums.TerrainTacticType.Desert, 1.05f));
-		SetUnitCombatProfile(201, GameEnums.UnitTacticalRole.ShockCavalry, 3, 0.35f, 4f, 2f, 0.25f, 0f,
+		SetUnitCombatProfile(201, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.35f, 4f, 2f, 0.25f, 0f,
 			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.80f), (GameEnums.TerrainTacticType.Mountain, 0.70f));
-		SetUnitCombatProfile(202, GameEnums.UnitTacticalRole.ShockCavalry, 3, 0.35f, 8f, 3f, 0.30f, 0f,
+		SetUnitCombatProfile(202, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.35f, 8f, 3f, 0.30f, 0f,
 			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.75f), (GameEnums.TerrainTacticType.Mountain, 0.65f));
-		SetUnitCombatProfile(203, GameEnums.UnitTacticalRole.ShockCavalry, 3, 0.40f, 10f, 4f, 0.35f, 0f,
+		SetUnitCombatProfile(203, GameEnums.UnitTacticalRole.ShockCavalry, 2, 0.40f, 10f, 4f, 0.35f, 0f,
 			(GameEnums.TerrainTacticType.Plain, 1.15f), (GameEnums.TerrainTacticType.Forest, 0.70f), (GameEnums.TerrainTacticType.Mountain, 0.60f));
 		SetUnitCombatProfile(210, GameEnums.UnitTacticalRole.Chariot, 0, 0.35f, 3f, 1f, 0.30f, 0.05f,
 			(GameEnums.TerrainTacticType.Plain, 1.10f), (GameEnums.TerrainTacticType.Forest, 0.65f), (GameEnums.TerrainTacticType.Mountain, 0.55f));
-		SetUnitCombatProfile(300, GameEnums.UnitTacticalRole.Warship, 8, 0.35f, 4f, 2f, 0.05f, 0f,
+		SetUnitCombatProfile(300, GameEnums.UnitTacticalRole.Warship, 7, 0.35f, 4f, 2f, 0.05f, 0f,
 			(GameEnums.TerrainTacticType.Amphibious, 1.05f), (GameEnums.TerrainTacticType.River, 1.05f));
-		SetUnitCombatProfile(301, GameEnums.UnitTacticalRole.Warship, 7, 0.25f, 5f, 3f, 0.05f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.10f));
-		SetUnitCombatProfile(302, GameEnums.UnitTacticalRole.Warship, 7, 0.40f, 5f, 5f, 0.30f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.05f));
+		SetUnitCombatProfile(301, GameEnums.UnitTacticalRole.Warship, 6, 0.25f, 5f, 3f, 0.05f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.10f));
+		SetUnitCombatProfile(302, GameEnums.UnitTacticalRole.Warship, 6, 0.40f, 5f, 5f, 0.30f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.05f));
 		SetUnitCombatProfile(303, GameEnums.UnitTacticalRole.Transport, -1, 0f, 3f, 0f, 0f, 0f, (GameEnums.TerrainTacticType.Amphibious, 1.05f), (GameEnums.TerrainTacticType.River, 0.95f));
 		if (unitDefs.TryGetValue(300, out UnitDef ship300)) { ship300.cargoCapacity = 150f; unitDefs[300] = ship300; }
 		if (unitDefs.TryGetValue(301, out UnitDef ship301)) { ship301.cargoCapacity = 250f; unitDefs[301] = ship301; }

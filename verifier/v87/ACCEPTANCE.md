@@ -26,3 +26,7 @@
 - `UnitCultureLinkageTests` 依赖 `UnitDef`/`GameEnums.UnitTacticalRole`/`UnitCombatRules` 与 `NUnit`，未在 Unity Test Runner 中执行；若 `UnitDef.terrainModifiers` 或 `ApplyWeightedLosses` 签名后续变化需同步该测试。
 - 传统 `factors`、`linkedInnovationIds`、建筑对兵种加成、文化 `innovationAffinities` 对研究速率的联动、兵种面板加成来源展示、AI 对文化乘区的招募偏好未做。
 - `Traditions.json` 中 `linkedInnovationIds` 与 `effects` 的其余键（trade/fertility/unity/loyalty/aggression/piety/learning/culture/farming 等）仍无消费者，留待经济/社会/宗教/科研系统。
+
+## D260 后续变更（2027-01-02）
+
+D260 将 102“精锐步兵”改名“钢甲步兵”并划回 `HeavyInfantry`（精锐改为编制质量档），`UnitTacticalRole` 删 `EliteInfantry` 并重排。v87 中 102 的三处断言已同步：Laethis 战力 1.15、steppe 1.20、stacked 1.35（伤亡/速度不变），v87 仍为 `CULTURE_UNIT_LINKAGE_CHECK_OK assertions=290`。其余 13 个兵种及 101 的断言不变。

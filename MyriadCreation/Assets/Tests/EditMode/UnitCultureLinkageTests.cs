@@ -14,7 +14,7 @@ namespace MyriadCreation.Tests.EditMode
             return new Dictionary<int, UnitDef>
             {
                 { 100, new UnitDef { unitId = 100, tacticalRole = GameEnums.UnitTacticalRole.LineInfantry, defense = 8f, meleeAttack = 10f, manpowerCost = 50f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } },
-                { 102, new UnitDef { unitId = 102, tacticalRole = GameEnums.UnitTacticalRole.EliteInfantry, defense = 22f, meleeAttack = 20f, manpowerCost = 120f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } },
+                { 102, new UnitDef { unitId = 102, tacticalRole = GameEnums.UnitTacticalRole.HeavyInfantry, defense = 22f, meleeAttack = 20f, manpowerCost = 120f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } },
                 { 110, new UnitDef { unitId = 110, tacticalRole = GameEnums.UnitTacticalRole.MissileInfantry, defense = 6f, rangedAttack = 12f, manpowerCost = 40f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } },
                 { 201, new UnitDef { unitId = 201, tacticalRole = GameEnums.UnitTacticalRole.ShockCavalry, defense = 18f, meleeAttack = 20f, manpowerCost = 100f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } },
                 { 300, new UnitDef { unitId = 300, tacticalRole = GameEnums.UnitTacticalRole.Warship, defense = 18f, meleeAttack = 12f, manpowerCost = 80f, terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>() } }

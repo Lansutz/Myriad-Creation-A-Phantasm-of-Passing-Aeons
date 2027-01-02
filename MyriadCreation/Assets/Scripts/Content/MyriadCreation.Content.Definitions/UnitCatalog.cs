@@ -35,7 +35,7 @@ public sealed class UnitContentDef
 
 	public int tier = 1;
 
-	/// <summary>D258：GameEnums.UnitTacticalRole 的 int 值。</summary>
+	/// <summary>D260：GameEnums.UnitTacticalRole 的 int 值（纯职能轴，8 项，不含质量等级）。</summary>
 	public int tacticalRole;
 
 	/// <summary>D258：克制目标角色（GameEnums.UnitTacticalRole）；-1 表示无克制。</summary>

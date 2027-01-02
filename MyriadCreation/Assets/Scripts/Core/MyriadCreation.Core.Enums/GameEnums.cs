@@ -298,20 +298,34 @@ public static class GameEnums
 	}
 
 	/// <summary>
-	/// D258 战术角色：数据驱动克制/地形/装甲规则的最低公共分类，不与 UnitArmType 的军种大类混用。
-	/// 角色值只用于统计与克制匹配（UnitDef.countersRole 指向本枚举）；不创建树级抽象数值。
+	/// D260 战术职能：按主战装备、机动方式与战术用途划分的纯职能轴，不含兵员质量/训练等级。
+	/// 与 UnitArmType（步兵/骑兵/海军兵科）和质量轴 UnitQualityGrade 正交；
+	/// 角色值只用于统计、混编与克制匹配（UnitDef.countersRole 指向本枚举），不创建树级抽象数值。
 	/// </summary>
 	public enum UnitTacticalRole
 	{
 		LineInfantry = 0,
 		HeavyInfantry = 1,
-		EliteInfantry = 2,
-		MissileInfantry = 3,
-		LightCavalry = 4,
-		ShockCavalry = 5,
-		Chariot = 6,
-		Warship = 7,
-		Transport = 8
+		MissileInfantry = 2,
+		LightCavalry = 3,
+		ShockCavalry = 4,
+		Chariot = 5,
+		Warship = 6,
+		Transport = 7
+	}
+
+	/// <summary>
+	/// D260 兵员质量等级：军队/编制层的训练、纪律与经验分档，按 Army.training 连续值派生。
+	/// 精锐（Elite）只是最高一档的质量状态，不是兵种类型、不是战术职能、不是 UnitDef 字段；
+	/// 同一兵种可由民兵/新兵/常备/老兵/精锐任何等级编成。
+	/// </summary>
+	public enum UnitQualityGrade
+	{
+		Militia = 0,
+		Recruit = 1,
+		Regular = 2,
+		Veteran = 3,
+		Elite = 4
 	}
 
 	public enum GoodsCategory
