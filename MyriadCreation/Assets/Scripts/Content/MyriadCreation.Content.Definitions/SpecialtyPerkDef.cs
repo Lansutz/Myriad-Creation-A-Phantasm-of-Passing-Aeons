@@ -15,6 +15,8 @@ namespace MyriadCreation.Content.Definitions
         public string perkId = "";
         public string perkName = "";
         public SpecialtyType specialty;
+        /// <summary>D257：所属技能树/子专长 token（SpecialtySkillTypeExtensions.GetToken）；空 = 只按父专精归类。</summary>
+        public string specialtySkill = "";
         public float requiredSkill = 50f;
         public float requiredPractice = 100f;
         public string unlocksAction = "";
@@ -54,8 +56,28 @@ namespace MyriadCreation.Content.Definitions
             foreach (SpecialtyPerkDef def in wrapper.perks)
             {
                 if (def == null || string.IsNullOrEmpty(def.perkId)) continue;
+                // D257：mod 可写树 token；未识别或与父专精不匹配时退回“只按父专精归类”，不把节点挂错树。
+                if (!string.IsNullOrEmpty(def.specialtySkill)
+                    && (!SpecialtySkillTypeExtensions.TryParse(def.specialtySkill, out SpecialtySkillType tree)
+                        || tree.GetSpecialty() != def.specialty))
+                {
+                    def.specialtySkill = "";
+                }
                 _perks[def.perkId] = def;
             }
+        }
+
+        /// <summary>D257：按技能树/子专长筛选专精节点（前置仍是专精值+真实实践）。</summary>
+        public static List<SpecialtyPerkDef> ForSpecialtySkill(SpecialtySkillType skill)
+        {
+            string token = skill.GetToken();
+            var result = new List<SpecialtyPerkDef>();
+            foreach (SpecialtyPerkDef def in _perks.Values)
+            {
+                if (def != null && def.specialty == skill.GetSpecialty() && def.specialtySkill == token) result.Add(def);
+            }
+            result.Sort((a, b) => a.requiredPractice.CompareTo(b.requiredPractice));
+            return result;
         }
 
         public static List<SpecialtyPerkDef> ForSpecialty(SpecialtyType specialty)

@@ -355,6 +355,14 @@
 - 验证：v84 Debug/Release `ATTRIBUTE_COMPLETION_CHECK_OK assertions=59 wiring=10`；EditMode `ChoiceRequirements_UseBasicAbilitySpecialtyPracticeAndUnlockedPerk`；全量 Debug/Release 与 A2。
 - 未做：真实 Unity 验收（D213 收口）、D215 兵种改进、状态来源自动并入选项 `additionalRollModes`。
 
+## D257 专长技能树层（19 棵子专长树）（2027-01-02）
+
+- 技能树：六专精下 19 棵树（社交=外务/人际/家庭；阴谋=密谋/威吓/操纵/煽动；军事=统御/军略/后勤；管理=财政/建设/行政；学识=医学/技艺/义理/文学；勇武=战斗/生存），树名/职责按 2026-09-13 设计记录，不编造具体招式节点。
+- 契约：`SpecialtySkillType`（token/父映射/显示名/职责）；`specialtySkill` 合法名=6 父专精+19 树；树检定/门槛/实践沿用父专长值；`TabletopChoicePreview.actorSpecialtySkill/targetSpecialtySkill` 记录命中树。
+- 专精节点：`SpecialtyPerkDef.specialtySkill` 归属树，`SpecialtyPerkCatalog.ForSpecialtySkill` 过滤，`SpecialtyPerkSystem.TryUnlockTree` 按树扫描；初始化校验父专精匹配，不匹配退回父专精归类；`SpecialtyPerks.json` 8 节点补树归属。
+- 验证：v85 Debug/Release `SPECIALTY_TREE_CHECK_OK assertions=32 wiring=4`；35 个旧验证器补 `SpecialtySkillType.cs` 依赖；EditMode 新增 2 例；全量 Debug/Release 与 A2 通过。
+- 未做：树级独立实践/存档列、UI 展示、Events.json 旧内容改写、真实 Unity 验收、D215 兵种改进。
+
 ## D213 收口仍未完成
 
 真实 Unity COMPILE_OK / EditMode / PlayMode、整世界存档往返、WebGL 构建冒烟、独立复核仍在 D214–D216 之后；不得用 core verifier 全绿替代上述验收。

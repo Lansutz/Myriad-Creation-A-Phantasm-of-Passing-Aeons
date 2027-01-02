@@ -28,6 +28,24 @@ namespace MyriadCreation.Simulation.Systems
             return unlocked;
         }
 
+        /// <summary>D257：按技能树/子专长扫描该树下所有达标节点（父专精值 + 真实实践门槛不变）。</summary>
+        public static List<string> TryUnlockTree(CharacterData character, SpecialtySkillType tree)
+        {
+            var unlocked = new List<string>();
+            if (character == null) return unlocked;
+            float skill = character.GetSpecialtySkill(tree.GetSpecialty());
+            float practice = character.GetSpecialtyExperience(tree.GetSpecialty());
+            foreach (SpecialtyPerkDef def in SpecialtyPerkCatalog.ForSpecialtySkill(tree))
+            {
+                if (def == null || character.HasPerk(def.perkId)) continue;
+                if (skill < def.requiredSkill || practice < def.requiredPractice) continue;
+                if (character.unlockedPerks == null) character.unlockedPerks = new List<string>();
+                character.unlockedPerks.Add(def.perkId);
+                unlocked.Add(def.perkId);
+            }
+            return unlocked;
+        }
+
         /// <summary>全专精扫描（人物成长/读档后调用）。</summary>
         public static List<string> TryUnlockAll(CharacterData character)
         {

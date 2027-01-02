@@ -13,6 +13,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="UnityStubs.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtyType.cs" Link="SpecialtyType.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtySkillType.cs" Link="SpecialtySkillType.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtyDerivation.cs" Link="SpecialtyDerivation.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/BasicAbilities.cs" Link="BasicAbilities.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopBasicAbilities.cs" Link="TabletopBasicAbilities.cs" />

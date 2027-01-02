@@ -1007,7 +1007,6 @@ namespace MyriadCreation.Tests.EditMode
             };
             Assert.IsTrue(def.Validate(out string error), error);
         }
-    }
 
     [Test]
     public void EventSituation_ProgressClockStagesResolveAndFail()
@@ -1578,4 +1577,29 @@ namespace MyriadCreation.Tests.EditMode
 
     }
 
+
+    [Test]
+    public void SpecialtyTreeTokens_UseParentSpecialtyValueAndGateChoices()
+    {
+        var actor = new TabletopChoiceActorSnapshot { actorId = "trees" };
+        for (int i = 0; i < 12; i++) actor.SetBasicAbility((TabletopBasicAbility)i, 50f);
+        actor.SetSpecialtyValue(SpecialtyType.Military, 45f);
+        actor.SetSpecialtyValue(SpecialtyType.Management, 55f);
+        actor.SetSpecialtyPracticeValue(SpecialtyType.Management, 200f);
+
+        var option = new TabletopChoiceOption
+        {
+            optionId = "logi", resolution = TabletopChoiceResolution.SingleCheck,
+            basicAttribute = "logic", specialtySkill = "logistics", difficulty = 15
+        };
+        TabletopChoicePreview preview = TabletopChoiceEngine.BuildPreview(option, actor, null, TabletopCheckRules.CreateDefault());
+        Assert.AreEqual(45f, preview.actorProfile.skillValue);
+        Assert.AreEqual("logistics", preview.actorSpecialtySkill);
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.SpecialtyAtLeast, specialtySkill = "strategy", threshold = 45f }.IsSatisfied(actor));
+        Assert.IsTrue(new TabletopChoiceRequirement { kind = TabletopChoiceRequirementKind.SpecialtyPracticeAtLeast, specialtySkill = "finance", threshold = 200f }.IsSatisfied(actor));
+        Assert.AreEqual(55f, actor.GetSpecialtyTreeValue(SpecialtySkillType.Finance));
+        var def = new EventOptionDefinition { optionId = "o", label = "o", specialtySkill = "foreign_affairs" };
+        Assert.IsTrue(new EventDefinition { id = "tree", weight = 1, options = new List<EventOptionDefinition> { def } }.Validate(out _));
+    }
+    }
 }

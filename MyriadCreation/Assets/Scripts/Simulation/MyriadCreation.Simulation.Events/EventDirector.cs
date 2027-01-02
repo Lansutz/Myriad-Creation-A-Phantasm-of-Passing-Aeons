@@ -52,6 +52,12 @@ namespace MyriadCreation.Simulation.Events
             return specialties != null && index >= 0 && index < specialties.Length ? specialties[index] : 0f;
         }
 
+        /// <summary>D257：技能树/子专长数值——沿用父专精派生值。</summary>
+        public float GetSpecialtyTree(SpecialtySkillType skill)
+        {
+            return GetSpecialty(skill.GetSpecialty());
+        }
+
         public float GetSpecialtyPractice(SpecialtyType specialty)
         {
             int index = (int)specialty;

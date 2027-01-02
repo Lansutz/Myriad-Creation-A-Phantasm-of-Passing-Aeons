@@ -80,6 +80,12 @@ namespace MyriadCreation.Simulation.Planning
             if (index >= 0 && index < specialtyValues.Length) specialtyValues[index] = value;
         }
 
+        /// <summary>D257：技能树/子专长数值——沿用父专精派生值（不给每棵树另造平铺数值）。</summary>
+        public float GetSpecialtyTreeValue(SpecialtySkillType skill)
+        {
+            return GetSpecialtyValue(skill.GetSpecialty());
+        }
+
         public float GetSpecialtyPracticeValue(SpecialtyType specialty)
         {
             int index = (int)specialty;
@@ -334,6 +340,9 @@ namespace MyriadCreation.Simulation.Planning
         /// <summary>D256：本次预览实际采用的属性来源（basic:... / group:... / legacy:...），供 UI 与审计解释。</summary>
         public string actorAbilitySource = string.Empty;
         public string targetAbilitySource = string.Empty;
+        /// <summary>D257：实际选中的技能树/子专长 token（为空表示只选父专精或未选专长）。</summary>
+        public string actorSpecialtySkill = string.Empty;
+        public string targetSpecialtySkill = string.Empty;
     }
 
     /// <summary>逐目标选项的单目标预览（D226）：每个目标各自的可用性、AI 权重与检定/胜率概率。</summary>
@@ -419,6 +428,7 @@ namespace MyriadCreation.Simulation.Planning
             TabletopAbilitySelection actorSelection = TabletopAbilitySelectionRules.Resolve(
                 option.basicAttribute, option.abilityGroup, option.attribute, option.specialtySkill);
             preview.actorAbilitySource = actorSelection.source;
+            preview.actorSpecialtySkill = actorSelection.hasSpecialtyTree ? actorSelection.specialtyTree.GetToken() : string.Empty;
             if (actor != null && actor.hasBasicAbilityValues)
             {
                 float basicAttrValue = actorSelection.GetAttributeValue(actor.basicAbilityValues);
@@ -463,6 +473,7 @@ namespace MyriadCreation.Simulation.Planning
                 TabletopAbilitySelection targetSelection = TabletopAbilitySelectionRules.Resolve(
                     option.targetBasicAttribute, option.targetAbilityGroup, option.targetAttribute, option.targetSpecialtySkill);
                 preview.targetAbilitySource = targetSelection.source;
+                preview.targetSpecialtySkill = targetSelection.hasSpecialtyTree ? targetSelection.specialtyTree.GetToken() : string.Empty;
                 float targetBasicValue = targetSelection.GetAttributeValue(target.basicAbilityValues);
                 float targetSpecialty = targetSelection.hasSpecialty ? target.GetSpecialtyValue(targetSelection.specialty) : 0f;
                 preview.targetProfile = BasicAbilityCheckProfiles.BuildFromValues(targetBasicValue, targetSpecialty, rules,

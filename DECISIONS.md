@@ -2327,3 +2327,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **设计**：旧 AttributeAtLeast 阈值原比较 0–100 派生值，新快照映射后优先比较专长值（Management→管理专长），否则比较基本能力；新门槛显式 `BasicAttributeAtLeast/AbilityGroupAtLeast/SpecialtyAtLeast/SpecialtyPracticeAtLeast/PerkUnlocked`；专精节点不加平铺数值修正；规划新重载 `PlanCheckSystem.BuildProfile/ResolveSingle/CharacterContestRequest`（基本能力+专长+通用技能）。
 - **A. 核心**：`TabletopChoice.cs`（要求 4–12、快照实践与节点、对手新字段、预览来源）；`EventDefinition.cs`（条件 28–36、校验、对手字段）；`EventDirector.cs`（事实实践/节点、条件映射）；`GameWorld.ChoiceEvents.cs`/`PlanCheckSystem.cs` 快照填充；`CharacterCheckProfiles.GetSpecialtyValue`；研究 `Memory+Scholarship`、密谋 `insight+conspiracy` 显式迁移；旧注释清理。
 - **B. 验证/文档**：`verifier/v84/AttributeCompletionCheck` 59 assertions/10 wiring；EditMode `ChoiceRequirements_UseBasicAbilitySpecialtyPracticeAndUnlockedPerk`；`docs/plan-v3/D256_ATTRIBUTE_COMPLETION_AND_SPECIALTY_REFINEMENT.md`、研究笔记 §20；全量 Debug/Release 与 A2 见运行日志。
+
+## D257 专长技能树层（19 棵子专长树）接入（2027-01-02，核心验证通过／未验收）
+
+- **目标**：把六专精之下的“子专长/技能树”层落为可引用契约：军事=统御/军略/后勤、社交=外务/人际/家庭、阴谋=密谋/威吓/操纵/煽动、管理=财政/建设/行政、学识=医学/技艺/义理/文学、勇武=战斗/生存，共 19 棵；接入 `specialtySkill` token、事件校验、TRPG 门槛/preview、专精节点归属与按树解锁。
+- **设计**：树是领域标识，不是独立 0–100 数值；树 token 的检定/门槛沿用父专长有效值与实践累计，避免数值通胀；不杜撰招式/节点；`specialtySkill` 同时接受 6 父专精名 + 19 树 token（共 25 个合法名）；专精节点增 `specialtySkill` 归属并只在所属树扫描解锁，mod 错挂父专精时退回父专精归类；`TabletopChoicePreview` 记录 actor/target 树 token。批判性借鉴 CK3 生活方式树（保留树+节点解锁动词结构，不照搬平铺百分比与事件脱节）、不复制 D&D 子技能点通胀、不做 BG3 式隐蔽随机分支。
+- **A. 核心**：新增 `SpecialtySkillType.cs`（19 项、父映射/token/显示名/职责/解析）；`TabletopAbilitySelection.cs` 树解析；`EventDefinition.cs` 25 token 白名单；`TabletopChoice.cs` 快照树取值与 preview 树 token；`EventDirector.cs` 事实树取值；`SpecialtyPerkDef.cs` 节点树字段/ForSpecialtySkill/Init 防错挂；`SpecialtyPerkSystem.cs` `TryUnlockTree`；`SpecialtyPerks.json` 8 节点补树归属。
+- **B. 验证/文档**：`verifier/v85/SpecialtyTreeCheck` 32 assertions/4 wiring，Debug/Release `SPECIALTY_TREE_CHECK_OK assertions=32 wiring=4`；35 个旧验证器 csproj 补 `SpecialtySkillType.cs`；EditMode 增上述 2 例并修复 `KnowledgeAndEventTests.cs` 测试脱离类体的既有结构问题；`docs/plan-v3/D257_SPECIALTY_SKILL_TREES.md`、研究笔记 §21；全量 Debug/Release 与 A2 见 `verifier/runs/v85-runs.log`。
+- **未做**：树级独立实践/存档列、UI 展示、Events.json 旧内容改写；真实 Unity 验收与 D215 顺延。

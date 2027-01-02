@@ -331,7 +331,17 @@ namespace MyriadCreation.Simulation.Events
             "eloquence", "insight", "charisma", "observation", "intuition", "reaction", "overall"
         };
         internal static readonly string[] AbilityGroupTokens = { "physique", "mind", "diplomacy", "perception" };
-        internal static readonly string[] SpecialtySkillTokens = { "prowess", "social", "military", "management", "conspiracy", "scholarship" };
+        /// <summary>D257：6 项专精名 + 19 棵技能树 token 均可作为 specialtySkill（树数值取父专精）。</summary>
+        internal static readonly string[] SpecialtySkillTokens =
+        {
+            "prowess", "social", "military", "management", "conspiracy", "scholarship",
+            "foreign_affairs", "interpersonal", "family",
+            "plotting", "intimidation", "manipulation", "incitement",
+            "command", "strategy", "logistics",
+            "finance", "construction", "administration",
+            "medicine", "craft", "philosophy", "literature",
+            "combat", "survival"
+        };
 
         internal static bool IsValidAttributeToken(string value, string[] allowed)
         {

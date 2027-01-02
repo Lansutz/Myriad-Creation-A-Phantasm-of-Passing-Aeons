@@ -22,6 +22,7 @@
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Systems/PlanCheckSystem.cs" Link="PlanCheckSystem.cs" />
     <Compile Include="$(PROJECT_ROOT)/verifier/shared/BasicAbilitiesStub.cs" Link="BasicAbilitiesStub.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtyType.cs" Link="SpecialtyType.cs" />
+    <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/SpecialtySkillType.cs" Link="SpecialtySkillType.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopRollModeRules.cs" Link="TabletopRollModeRules.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopBasicAbilities.cs" Link="TabletopBasicAbilities.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Planning/TabletopAbilitySelection.cs" Link="TabletopAbilitySelection.cs" />

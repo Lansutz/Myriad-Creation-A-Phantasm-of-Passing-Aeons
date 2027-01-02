@@ -74,6 +74,25 @@ namespace MyriadCreation.Tests.EditMode
             Assert.IsTrue(restored.HasPerk("scout_detach"));
         }
 
+        [Test]
+        public void SkillTrees_PartitionSpecialtiesAndScanOwnPerks()
+        {
+            Assert.AreEqual(19, SpecialtySkillTypeExtensions.All.Length);
+            Assert.AreEqual(3, SpecialtySkillTypeExtensions.CountForSpecialty(SpecialtyType.Military));
+            Assert.AreEqual(3, SpecialtySkillTypeExtensions.CountForSpecialty(SpecialtyType.Social));
+            Assert.AreEqual(SpecialtyType.Military, SpecialtySkillType.Strategy.GetSpecialty());
+
+            CharacterData c = Soldier(80f, 330f);
+            List<string> strategyPerks = SpecialtyPerkSystem.TryUnlockTree(c, SpecialtySkillType.Strategy);
+            CollectionAssert.Contains(strategyPerks, "scout_detach");
+            CollectionAssert.Contains(strategyPerks, "feigned_retreat");
+            CollectionAssert.DoesNotContain(strategyPerks, "night_raid");
+            Assert.IsFalse(c.HasPerk("night_raid"), "统御树节点不应被军略树扫描解锁");
+
+            List<string> commandPerks = SpecialtyPerkSystem.TryUnlockTree(c, SpecialtySkillType.Command);
+            CollectionAssert.Contains(commandPerks, "night_raid");
+        }
+
         private static int CountPerk(CharacterData c, string perkId)
         {
             int count = 0;
@@ -81,4 +100,5 @@ namespace MyriadCreation.Tests.EditMode
             return count;
         }
     }
+
 }

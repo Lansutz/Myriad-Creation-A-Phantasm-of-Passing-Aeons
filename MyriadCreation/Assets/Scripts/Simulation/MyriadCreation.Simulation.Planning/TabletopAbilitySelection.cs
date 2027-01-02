@@ -18,6 +18,9 @@ namespace MyriadCreation.Simulation.Planning
         public TabletopAbilityGroup group;
         public bool hasSpecialty;
         public SpecialtyType specialty;
+        /// <summary>D257：是否由技能树/子专长 token 选中（数值仍取父专精派生值，不另造平铺数值）。</summary>
+        public bool hasSpecialtyTree;
+        public SpecialtySkillType specialtyTree;
         public string source;
 
         public float GetAttributeValue(float[] basicAbilityValues)
@@ -100,10 +103,38 @@ namespace MyriadCreation.Simulation.Planning
             }
         }
 
+        /// <summary>D257：解析专长 token——既可是 6 项专精名，也可是 19 棵技能树名（树映射到父专精）。</summary>
+        public static bool TryResolveSpecialtySkill(string value, out SpecialtyType specialty, out bool hasTree, out SpecialtySkillType tree)
+        {
+            hasTree = false;
+            tree = SpecialtySkillType.ForeignAffairs;
+            if (TryParseSpecialty(value, out specialty)) return true;
+            if (SpecialtySkillTypeExtensions.TryParse(value, out SpecialtySkillType parsedTree))
+            {
+                tree = parsedTree;
+                hasTree = true;
+                specialty = parsedTree.GetSpecialty();
+                return true;
+            }
+            specialty = SpecialtyType.Social;
+            return false;
+        }
+
+        private static void ApplySpecialtySkill(ref TabletopAbilitySelection selection, string token)
+        {
+            if (!TryResolveSpecialtySkill(token, out SpecialtyType specialty, out bool hasTree, out SpecialtySkillType tree)) return;
+            selection.hasSpecialty = true;
+            selection.specialty = specialty;
+            selection.hasSpecialtyTree = hasTree;
+            selection.specialtyTree = tree;
+        }
+
         public static TabletopAbilitySelection MapLegacy(TabletopAttribute attribute, string specialtyOverride = null)
         {
             TabletopAbilitySelection s = new TabletopAbilitySelection { source = "legacy:" + attribute };
-            bool hasExplicitSpecialty = TryParseSpecialty(specialtyOverride, out SpecialtyType explicitSpecialty);
+            bool hasExplicitSpecialty = TryResolveSpecialtySkill(specialtyOverride, out SpecialtyType explicitSpecialty, out bool explicitTree, out SpecialtySkillType explicitSkill);
+            s.hasSpecialtyTree = explicitTree;
+            s.specialtyTree = explicitSkill;
             switch (attribute)
             {
                 case TabletopAttribute.Prowess:
@@ -139,13 +170,13 @@ namespace MyriadCreation.Simulation.Planning
             if (TryParseBasicAttribute(basicAttribute, out TabletopAbilitySelectionKind kind, out TabletopBasicAbility ability))
             {
                 s = new TabletopAbilitySelection { kind = kind, basicAbility = ability, source = "basic:" + kind };
-                if (TryParseSpecialty(specialtySkill, out SpecialtyType sp)) { s.hasSpecialty = true; s.specialty = sp; }
+                ApplySpecialtySkill(ref s, specialtySkill);
                 return s;
             }
             if (TryParseGroup(abilityGroup, out TabletopAbilityGroup group))
             {
                 s = new TabletopAbilitySelection { kind = TabletopAbilitySelectionKind.Group, group = group, source = "group:" + group };
-                if (TryParseSpecialty(specialtySkill, out SpecialtyType sp2)) { s.hasSpecialty = true; s.specialty = sp2; }
+                ApplySpecialtySkill(ref s, specialtySkill);
                 return s;
             }
             return MapLegacy(legacyAttribute, specialtySkill);
@@ -162,7 +193,7 @@ namespace MyriadCreation.Simulation.Planning
             {
                 error = "invalid abilityGroup '" + abilityGroup + "'"; return false;
             }
-            if (!string.IsNullOrWhiteSpace(specialtySkill) && !TryParseSpecialty(specialtySkill, out _))
+            if (!string.IsNullOrWhiteSpace(specialtySkill) && !TryResolveSpecialtySkill(specialtySkill, out _, out _, out _))
             {
                 error = "invalid specialtySkill '" + specialtySkill + "'"; return false;
             }
