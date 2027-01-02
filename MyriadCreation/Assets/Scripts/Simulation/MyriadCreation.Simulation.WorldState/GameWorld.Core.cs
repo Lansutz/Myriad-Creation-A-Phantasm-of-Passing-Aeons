@@ -798,7 +798,7 @@ public partial class GameWorld : MonoBehaviour
 		_taxSystem = new TaxSystem();
 		_economyManager = new EconomyManager(tiles, tradeCenters, goodsDefs, _currencySystem, _taxSystem, realms, mapWidth, settlements);
 		_politicalManager = new PoliticalManager(tiles, realms);
-		_combatManager = new CombatManager(tiles, unitDefs, _seaLandGenerator, SimulationEvents, mapWidth, randomSeed);
+		_combatManager = new CombatManager(tiles, unitDefs, _seaLandGenerator, SimulationEvents, mapWidth, randomSeed, ResolveUnitCultureProfile);
 		_diplomacyManager = new DiplomacyManager(realms);
 		_organizations = new DiplomaticOrganizationManager();
 		_characterManager = new CharacterManager();
@@ -1669,6 +1669,91 @@ public partial class GameWorld : MonoBehaviour
 		InitializeDenominations();
 		_religionSimulationEvents?.Dispose();
 		_religionSimulationEvents = new ReligionSimulationEventHandler(_faithSystems, _simulationEvents);
+	}
+
+	/// <summary>
+	/// D259：政权主文化的传统（含族群传统）与族群气质 effect 汇总为兵种乘区。
+	/// 纯规则在 UnitCultureProfile；本方法只做数据来源解析，找不到文化时返回 Identity。
+	/// </summary>
+	public UnitCultureProfile ResolveUnitCultureProfile(int realmId)
+	{
+		if (realmId < 0 || realms == null || !realms.TryGetValue(realmId, out RealmData realm) || realm == null)
+		{
+			return UnitCultureProfile.Identity;
+		}
+		if (realm.primaryCultureId < 0 || cultures == null || !cultures.TryGetValue(realm.primaryCultureId, out CultureData culture) || culture == null)
+		{
+			return UnitCultureProfile.Identity;
+		}
+		Dictionary<string, float> effects = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+		HashSet<string> traditionIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		if (culture.traditionIds != null)
+		{
+			for (int i = 0; i < culture.traditionIds.Count; i++)
+			{
+				if (!string.IsNullOrEmpty(culture.traditionIds[i]))
+				{
+					traditionIds.Add(culture.traditionIds[i]);
+				}
+			}
+		}
+		string ethosId = culture.ethosId ?? "";
+		if (ContentResolvers.EthnicGroups != null)
+		{
+			foreach (EthnicGroupDef group in ContentResolvers.EthnicGroups.All)
+			{
+				if (group == null || group.cultureId != culture.cultureId)
+				{
+					continue;
+				}
+				if (group.traditionIds != null)
+				{
+					for (int j = 0; j < group.traditionIds.Count; j++)
+					{
+						if (!string.IsNullOrEmpty(group.traditionIds[j]))
+						{
+							traditionIds.Add(group.traditionIds[j]);
+						}
+					}
+				}
+				if (string.IsNullOrEmpty(ethosId) && !string.IsNullOrEmpty(group.ethosId))
+				{
+					ethosId = group.ethosId;
+				}
+			}
+		}
+		foreach (string traditionId in traditionIds)
+		{
+			if (ContentResolvers.Traditions.TryGet(traditionId, out TraditionDef tradition) && tradition != null && tradition.effects != null)
+			{
+				AddCultureEffects(effects, tradition.effects);
+			}
+		}
+		if (!string.IsNullOrEmpty(ethosId) && ContentResolvers.Ethos.TryGet(ethosId, out EthosDef ethos) && ethos != null && ethos.effects != null)
+		{
+			AddCultureEffects(effects, ethos.effects);
+		}
+		return effects.Count == 0 ? UnitCultureProfile.Identity : new UnitCultureProfile(effects);
+	}
+
+	private static void AddCultureEffects(Dictionary<string, float> target, List<EffectEntry> effects)
+	{
+		for (int i = 0; i < effects.Count; i++)
+		{
+			EffectEntry effect = effects[i];
+			if (effect == null || string.IsNullOrEmpty(effect.key) || float.IsNaN(effect.value) || float.IsInfinity(effect.value))
+			{
+				continue;
+			}
+			if (target.TryGetValue(effect.key, out float existing))
+			{
+				target[effect.key] = existing + effect.value;
+			}
+			else
+			{
+				target[effect.key] = effect.value;
+			}
+		}
 	}
 
 	private void Awake()

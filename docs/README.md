@@ -65,6 +65,7 @@
 | `D256_ATTRIBUTE_COMPLETION_AND_SPECIALTY_REFINEMENT.md` | P3.6 / S15（D256） | 属性迁移收尾与专长细化接入：门槛/规划硬编码旧属性全部迁移，快照/条件/选项接入专长实践与已解锁专精节点 |
 | `D257_SPECIALTY_SKILL_TREES.md` | P3.6 / S15（D257） | 专长技能树层：六专精下 19 棵子专长树接入 `specialtySkill` 校验、TRPG 门槛/preview、专精节点归属与按树解锁，数值沿用父专精 |
 | `D258_UNIT_SYSTEM_REDESIGN.md` | S9/P12（D258） | 兵种系统重设计：14 个既有兵种扩战术角色/克制/地形/装甲/冲击/混编协同；纯核心 `UnitCombatRules` 与确定性战斗、差异化伤亡、`cargoCapacity`/`terrainModifiers` 加载修复 |
+| `D259_UNIT_CULTURE_DATA_LINKAGE.md` | S9/P12（D259） | 兵种—文化传统/族群气质/革新联动：纯核心 `UnitCultureProfile` 有封顶乘区接入战斗/行军/伤亡，传统固化专属/升级/族群互斥修复，革新 `unlockRefs` 补齐 14/14 兵种 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

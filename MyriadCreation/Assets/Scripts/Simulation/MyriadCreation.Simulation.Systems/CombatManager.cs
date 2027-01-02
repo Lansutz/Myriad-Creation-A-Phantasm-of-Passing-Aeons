@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MyriadCreation.Core;
 using MyriadCreation.Core.Data;
@@ -27,6 +28,9 @@ public class CombatManager
 
 	private readonly int _seed;
 
+	/// <summary>D259：按政权解析文化传统/族群气质的兵种乘区；为空时全部按 Identity 处理（旧测试/无文化宿主）。</summary>
+	private readonly Func<int, UnitCultureProfile> _cultureProfileResolver;
+
 	private int _lastBattleDay = -1;
 
 	private int _dayBattleOrdinal;
@@ -39,7 +43,7 @@ public class CombatManager
 	/// <summary>最近一场战斗的遭遇变量（形态/地形/设防/侦察先手）。</summary>
 	public EncounterContext LastEncounter { get; private set; }
 
-	public CombatManager(TileData[] tiles, Dictionary<int, UnitDef> unitDefs, SeaLandGenerator seaLand, SimulationEventBus events = null, int mapWidth = 0, int seed = 42)
+	public CombatManager(TileData[] tiles, Dictionary<int, UnitDef> unitDefs, SeaLandGenerator seaLand, SimulationEventBus events = null, int mapWidth = 0, int seed = 42, Func<int, UnitCultureProfile> cultureProfileResolver = null)
 	{
 		_tiles = tiles;
 		_unitDefs = unitDefs;
@@ -47,6 +51,7 @@ public class CombatManager
 		_events = events;
 		_mapWidth = mapWidth;
 		_seed = seed;
+		_cultureProfileResolver = cultureProfileResolver;
 	}
 
 	public BattleResult ResolveBattle(Army attacker, Army defender)
@@ -71,8 +76,11 @@ public class CombatManager
 		defender.RecordBattleStartManpower(_unitDefs);
 		EncounterContext encounter = DetectionContactService.BuildEncounter(attacker, defender, _tiles, 0);
 		LastEncounter = encounter;
-		float num = attacker.CalculateCombatPowerAgainst(_unitDefs, _tiles[attacker.currentTileIndex], defender) * encounter.attackerPowerMultiplier;
-		float num2 = defender.CalculateCombatPowerAgainst(_unitDefs, _tiles[defender.currentTileIndex], attacker) * encounter.defenderPowerMultiplier;
+		// D259：双方政权的主文化传统/族群气质折算为兵种乘区（战力与伤亡）。
+		UnitCultureProfile attackerCulture = _cultureProfileResolver != null ? _cultureProfileResolver(attacker.ownerRealmId) : UnitCultureProfile.Identity;
+		UnitCultureProfile defenderCulture = _cultureProfileResolver != null ? _cultureProfileResolver(defender.ownerRealmId) : UnitCultureProfile.Identity;
+		float num = attacker.CalculateCombatPowerAgainst(_unitDefs, _tiles[attacker.currentTileIndex], defender, attackerCulture) * encounter.attackerPowerMultiplier;
+		float num2 = defender.CalculateCombatPowerAgainst(_unitDefs, _tiles[defender.currentTileIndex], attacker, defenderCulture) * encounter.defenderPowerMultiplier;
 		num2 *= 1.2f;
 		float num3 = num * (1f + (DeterministicRandom.Value01(_seed, day, idA, idB, salt) * 0.3f - 0.1f));
 		num2 *= 1f + (DeterministicRandom.Value01(_seed, day, idA, idB, salt + 1) * 0.3f - 0.1f);
@@ -90,8 +98,8 @@ public class CombatManager
 			float num5 = 1f / (float)(5 - i);
 			float lossRate = (result.attackerWins ? (Mathf.Clamp(0.1f / num4, 0.05f, 0.3f) * num5) : (Mathf.Clamp(0.2f * num4, 0.1f, 0.5f) * num5));
 			float lossRate2 = (result.attackerWins ? (Mathf.Clamp(0.2f * num4, 0.1f, 0.5f) * num5) : (Mathf.Clamp(0.1f / num4, 0.05f, 0.3f) * num5));
-			float num6 = ApplyLosses(attacker, lossRate);
-			float num7 = ApplyLosses(defender, lossRate2);
+			float num6 = ApplyLosses(attacker, lossRate, attackerCulture);
+			float num7 = ApplyLosses(defender, lossRate2, defenderCulture);
 			result.attackerLosses += num6;
 			result.defenderLosses += num7;
 			attacker.UpdateCasualtyRates(_unitDefs, num6);
@@ -107,14 +115,14 @@ public class CombatManager
 			if (defender.isCombatIneffective)
 			{
 				float num10 = attacker.CalculatePursuitEfficiency(defender);
-				float num11 = ApplyLosses(defender, 0.1f * num10);
+				float num11 = ApplyLosses(defender, 0.1f * num10, defenderCulture);
 				result.defenderLosses += num11;
 				defender.UpdateCasualtyRates(_unitDefs, num11);
 			}
 			if (attacker.isCombatIneffective)
 			{
 				float num12 = defender.CalculatePursuitEfficiency(attacker);
-				float num13 = ApplyLosses(attacker, 0.1f * num12);
+				float num13 = ApplyLosses(attacker, 0.1f * num12, attackerCulture);
 				result.attackerLosses += num13;
 				attacker.UpdateCasualtyRates(_unitDefs, num13);
 			}
@@ -203,10 +211,10 @@ public class CombatManager
 		}
 	}
 
-	private float ApplyLosses(Army army, float lossRate)
+	private float ApplyLosses(Army army, float lossRate, UnitCultureProfile culture = null)
 	{
-		// D258：按兵种防御/装甲差异化分配伤亡，替代旧版全兵种同比例扣减。
-		return UnitCombatRules.ApplyWeightedLosses(army.unitCounts, _unitDefs, lossRate);
+		// D258/D259：按兵种防御/装甲差异化分配伤亡，并按文化 defense/combat_loss 修正缩放总损失。
+		return UnitCombatRules.ApplyWeightedLosses(army.unitCounts, _unitDefs, lossRate, culture);
 	}
 
 	/// <summary>

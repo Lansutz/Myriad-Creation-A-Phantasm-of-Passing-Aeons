@@ -30,6 +30,8 @@
 ## D215 兵种系统改进【D258 已落数据/战斗核心，命名与海战编制顺延】
 
 > 2027-01-02 **D258（已完成核心验证）**：`GameEnums.UnitTacticalRole` 9 角色 + `UnitDef/UnitContentDef` 扩 `tacticalRole/countersRole/counterStrength/armor/armorPenetration/shock/brace/cargoCapacity/terrainModifiers` 清洗加载；纯核心 `UnitCombatRules`（克制覆盖率≤45%、混编协同≥8%权重/+3%封顶+12%、地形乘区、破甲/装甲60%减免封顶、冲击/结阵、差异化伤亡守恒）；`Army`/`CombatManager` 接入 `CalculateCombatPowerAgainst`、加权伤亡、`DeterministicRandom.Value01`；`RecruitmentSystem` 陆海军部署域门禁/不混编；`Units.json` 14 条补数据并修复 `cargoCapacity`/`terrainModifiers` 丢失（303=800）；`verifier/v86` Debug/Release `UNIT_COMBAT_CHECK_OK assertions=193 data=14`；文档 `docs/plan-v3/D258_UNIT_SYSTEM_REDESIGN.md`、研究笔记 §22。**仍顺延**：兵种名走 `LanguageEngine` 本地化与 Mod 按 unitId 合并专项、`Navy` 编制/海战专用规则、战斗宽度/前后排/多阶段、UI/AI 构筑、真实 Unity 验收。
+>
+> 2027-01-02 **D259（已完成核心验证）**：兵种数据与文化传统/族群气质/革新联动——纯核心 `UnitCultureProfile` 消费既有 `effects` 7 键（warfare/levy/cavalry/navy/defense/combat_loss/mobility），战力≤+35%、伤亡 0.5–1.5、速度≤+25%；`UnitCombatRules`/`Army`/`CombatManager`/`ArmySchedule` 可选注入 profile，`GameWorld.ResolveUnitCultureProfile` 合并文化与同文化族群传统/气质；`TraditionConversionSystem` 固化前查 `CanCultureHold`/`upgradesFrom`/含族群互斥；`Innovations.json` 补 10 条兵种 `unlockRefs`（14/14 覆盖），`Traditions.json` `trad_war_bands` 300→995；`verifier/v87` Debug/Release `CULTURE_UNIT_LINKAGE_CHECK_OK assertions=290`，v86 回归通过；文档 `docs/plan-v3/D259_UNIT_CULTURE_DATA_LINKAGE.md`、研究笔记 §23。**仍顺延**：传统 `factors`/`linkedInnovationIds`、建筑对兵种加成、`innovationAffinities` 研究联动、兵种面板展示加成来源、D215 命名/海战编制/战斗宽度与真实 Unity 验收。
 
 ### 已观察到的候选缺口（读码确认后取舍）
 

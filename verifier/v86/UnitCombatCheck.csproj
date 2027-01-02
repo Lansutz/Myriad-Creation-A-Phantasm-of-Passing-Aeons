@@ -16,5 +16,6 @@
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/UnitDef.cs" Link="UnitDef.cs" />
     <Compile Include="$(GAME_SRC)/Content/MyriadCreation.Content.Definitions/UnitCatalog.cs" Link="UnitCatalog.cs" />
     <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/UnitCombatRules.cs" Link="UnitCombatRules.cs" />
+    <Compile Include="$(GAME_SRC)/Simulation/MyriadCreation.Simulation.Units/UnitCultureProfile.cs" Link="UnitCultureProfile.cs" />
   </ItemGroup>
 </Project>

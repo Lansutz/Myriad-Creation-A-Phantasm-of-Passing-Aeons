@@ -104,16 +104,16 @@ public class Army
 	}
 
 	/// <summary>D258：无对手预览战力（兼容旧调用）。有实际对手时 CombatManager 改用 CalculateCombatPowerAgainst。</summary>
-	public float CalculateCombatPower(Dictionary<int, UnitDef> unitDefs, TileData tile, int raceId = -1)
+	public float CalculateCombatPower(Dictionary<int, UnitDef> unitDefs, TileData tile, int raceId = -1, UnitCultureProfile culture = null)
 	{
-		return CalculateCombatPowerAgainst(unitDefs, tile, null);
+		return CalculateCombatPowerAgainst(unitDefs, tile, null, culture);
 	}
 
 	/// <summary>
-	/// D258：按 UnitCombatRules 计算战力——地形×克制×破甲×冲击×混编协同，
+	/// D258/D259：按 UnitCombatRules 计算战力——地形×克制×破甲×冲击×混编协同×文化传统/气质乘区，
 	/// 再乘组织/士气/训练/补给等军队级状态修正。enemy 为空时退化为无克制无装甲预览。
 	/// </summary>
-	public float CalculateCombatPowerAgainst(Dictionary<int, UnitDef> unitDefs, TileData tile, Army enemy)
+	public float CalculateCombatPowerAgainst(Dictionary<int, UnitDef> unitDefs, TileData tile, Army enemy, UnitCultureProfile culture = null)
 	{
 		if (unitDefs == null)
 		{
@@ -122,7 +122,7 @@ public class Army
 		GameEnums.TerrainTacticType terrain = GetTerrainTacticType(tile);
 		Dictionary<int, float> enemyCounts = enemy != null ? enemy.unitCounts : null;
 		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
-		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain);
+		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain, culture);
 		float num3 = 0.85f + training / 100f * 0.3f;
 		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3;
 		if (supply < 30f)
@@ -132,7 +132,7 @@ public class Army
 		return num;
 	}
 
-	public void DailyTick(Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand)
+	public void DailyTick(Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand, UnitCultureProfile culture = null)
 	{
 		if (unitDefs == null)
 		{
@@ -160,7 +160,7 @@ public class Army
 		}
 		if (state == GameEnums.CombatState.Marching && movePath.Count > 0)
 		{
-			MoveTick(unitDefs, tiles, seaLand);
+			MoveTick(unitDefs, tiles, seaLand, culture);
 		}
 		if (state == GameEnums.CombatState.Idle && supply > 30f)
 		{
@@ -301,7 +301,7 @@ public class Army
 		return num * num2;
 	}
 
-	private void MoveTick(Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand)
+	private void MoveTick(Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand, UnitCultureProfile culture = null)
 	{
 		if (movePath.Count == 0)
 		{
@@ -312,7 +312,8 @@ public class Army
 		{
 			if (unitDefs.TryGetValue(unitCount.Key, out var value))
 			{
-				num = Mathf.Min(num, value.speed);
+				// D259：mobility（迁徙/游牧习俗）为行军速度提供有上限的乘区。
+				num = Mathf.Min(num, value.speed * (culture != null ? culture.GetSpeedMultiplier(value) : 1f));
 			}
 		}
 		if (num == float.MaxValue)

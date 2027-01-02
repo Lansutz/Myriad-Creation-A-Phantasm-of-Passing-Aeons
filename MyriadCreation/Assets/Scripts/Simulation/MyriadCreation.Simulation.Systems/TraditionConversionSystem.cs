@@ -4,6 +4,7 @@ using MyriadCreation.Content.Modding;
 using MyriadCreation.Core.Contracts;
 using MyriadCreation.Simulation.ContentHost;
 using MyriadCreation.Simulation.Culture;
+using MyriadCreation.Simulation.CultureHost;
 using MyriadCreation.Simulation.Faith;
 using MyriadCreation.Simulation.State;
 using MyriadCreation.Simulation.WorldState;
@@ -25,13 +26,17 @@ namespace MyriadCreation.Simulation.Systems
             if (!world.cultures.TryGetValue(realm.primaryCultureId, out CultureData culture) || culture == null) return added;
 
             HashSet<int> owned = world.Innovations.GetRealmInnovations(realmId);
+            IContentLookup lookup = ContentLookupAdapter.Default;
             foreach (TraditionDef def in ContentResolvers.Traditions.All)
             {
                 if (def == null || string.IsNullOrEmpty(def.traditionId)) continue;
-                if (culture.HasTradition(def.traditionId, null)) continue;
+                if (culture.HasTradition(def.traditionId, lookup)) continue;
+                // D259：传统固化必须尊重数据中的文化专属性与升级来源，不能把专属传统刷给任意文化。
+                if (!def.CanCultureHold(culture.cultureId)) continue;
+                if (!string.IsNullOrEmpty(def.upgradesFrom) && !culture.HasTradition(def.upgradesFrom, lookup)) continue;
                 if (culture.maturity < def.solidification) continue;
                 if (!PrerequisitesMet(def, owned)) continue;
-                if (HasIncompatible(def, culture)) continue;
+                if (HasIncompatible(def, culture, lookup)) continue;
                 culture.traditionIds.Add(def.traditionId);
                 added.Add(def.traditionId);
             }
@@ -46,7 +51,8 @@ namespace MyriadCreation.Simulation.Systems
             if (world == null || string.IsNullOrEmpty(traditionId)) return false;
             if (!world.realms.TryGetValue(realmId, out RealmData realm) || realm == null) return false;
             if (!world.cultures.TryGetValue(realm.primaryCultureId, out CultureData culture) || culture == null) return false;
-            if (!culture.HasTradition(traditionId, null)) return false;
+            IContentLookup lookup = ContentLookupAdapter.Default;
+            if (!culture.HasTradition(traditionId, lookup)) return false;
 
             foreach (TraditionConversionDef def in TraditionConversionCatalog.ForTradition(traditionId))
             {
@@ -83,12 +89,12 @@ namespace MyriadCreation.Simulation.Systems
             return true;
         }
 
-        private static bool HasIncompatible(TraditionDef def, CultureData culture)
+        private static bool HasIncompatible(TraditionDef def, CultureData culture, IContentLookup lookup)
         {
-            if (def.incompatibleWith == null || culture.traditionIds == null) return false;
+            if (def.incompatibleWith == null) return false;
             for (int i = 0; i < def.incompatibleWith.Count; i++)
             {
-                if (culture.traditionIds.Contains(def.incompatibleWith[i])) return true;
+                if (culture.HasTradition(def.incompatibleWith[i], lookup)) return true;
             }
             return false;
         }

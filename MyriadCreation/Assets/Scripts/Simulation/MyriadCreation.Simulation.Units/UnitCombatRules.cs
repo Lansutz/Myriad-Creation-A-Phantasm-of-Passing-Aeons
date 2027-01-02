@@ -204,7 +204,7 @@ public static class UnitCombatRules
 	/// 再乘混编协同。防御与装甲不直接加战力，而是通过 ApplyWeightedLosses 降低单位损失，避免重复计权。
 	/// enemyRoster 为空/null 时按无克制、无装甲、无结阵处理（用于无对手的预览与旧接口）。
 	/// </summary>
-	public static float EvaluatePower(Dictionary<int, float> ownRoster, Dictionary<int, float> enemyRoster, IReadOnlyDictionary<int, UnitDef> unitDefs, GameEnums.TerrainTacticType terrain)
+	public static float EvaluatePower(Dictionary<int, float> ownRoster, Dictionary<int, float> enemyRoster, IReadOnlyDictionary<int, UnitDef> unitDefs, GameEnums.TerrainTacticType terrain, UnitCultureProfile culture = null)
 	{
 		if (ownRoster == null || unitDefs == null)
 		{
@@ -225,7 +225,9 @@ public static class UnitCombatRules
 			float attack = Math.Max(0f, def.meleeAttack) + Math.Max(0f, def.rangedAttack);
 			float armorFactor = ArmorDamageMultiplier(enemyArmor, def.armorPenetration);
 			float shockFactor = 1f + Math.Max(0f, def.shock) * (1f - enemyBrace);
-			total += attack * pair.Value * TerrainMultiplier(def, terrain) * counterFactor * armorFactor * shockFactor;
+			// D259：文化传统/族群气质只提供有上限的乘区，不替代兵种数据与地形/克制。
+			float cultureFactor = culture != null ? culture.GetPowerMultiplier(def) : 1f;
+			total += attack * pair.Value * TerrainMultiplier(def, terrain) * counterFactor * armorFactor * shockFactor * cultureFactor;
 		}
 		return total * (1f + ComputeCombinedArmsBonus(ownRoster, unitDefs));
 	}
@@ -243,7 +245,7 @@ public static class UnitCombatRules
 	/// 但按 UnitVulnerability 归一化分配给各兵种（高防高甲兵种存活更多）。
 	/// 原地修改 roster，返回实际损失单位总数（与旧 ApplyLosses 返回值口径一致）。
 	/// </summary>
-	public static float ApplyWeightedLosses(Dictionary<int, float> roster, IReadOnlyDictionary<int, UnitDef> unitDefs, float lossRate)
+	public static float ApplyWeightedLosses(Dictionary<int, float> roster, IReadOnlyDictionary<int, UnitDef> unitDefs, float lossRate, UnitCultureProfile culture = null)
 	{
 		if (roster == null || roster.Count == 0 || lossRate <= 0f)
 		{
@@ -265,7 +267,14 @@ public static class UnitCombatRules
 			roster.Clear();
 			return totalUnits;
 		}
-		float intended = totalUnits * lossRate;
+		// D259：文化防御/坚韧修正缩放全军总损失（按当前构成加权），兵种间仍按脆弱度分配。
+		float cultureCasualty = culture != null ? culture.GetArmyCasualtyMultiplier(roster, unitDefs) : 1f;
+		float intended = totalUnits * lossRate * cultureCasualty;
+		if (intended >= totalUnits)
+		{
+			roster.Clear();
+			return totalUnits;
+		}
 		float totalWeight = 0f;
 		float[] weights = new float[ids.Count];
 		for (int i = 0; i < ids.Count; i++)

@@ -266,3 +266,25 @@
 5. 伤亡按 `defense + armor` 的脆弱度差异化分配，总单位损失守恒；装甲/破甲为连续减免，破甲可抵消装甲，减免上限 60%。
 6. 征兵补部署域门禁（海军仅沿海、陆军不可在水域、不混编海军与陆军进同一 Army 队列），不改变海军独立 `Navy` 架构的既有边界。
 7. 验收采用纯核心 verifier（无需 Unity）覆盖数据加载、地形、装甲、克制/封顶、混编、差异化伤亡、确定性；真实 Unity/PlayMode 仍未验收（D213 收口）。
+
+## 23. D259 兵种—文化传统/族群气质/革新联动资料落点（2027-01-02）
+
+### 23.1 CK3：革新、传统与兵种的制度关系
+
+- CK3 Wiki 与官方开发日志：文化革新（Innovation）是“文化掌握某项能力”的载体，可解锁特定 Men-at-Arms 或提供军事加成；文化传统（Tradition）则给文化附加风味与玩法修正，部分传统直接允许招募传统兵种/提供驻地兵种加成；文化传统上限与成本受时代、Ethos 影响。<RichMediaReference>["https://productionwiki-ck3.paradoxwikis.com/Men-at-Arms_(innovation)"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/ckiii-dev-diary-27-cultures-cultural-innovations.1391886/page-18"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/ck3-dev-diary-64-cultures-are-forever.1479565/page-3"]</RichMediaReference>
+- 开发日志 #128（1.9 Lance）明确：Stables/Smiths/Hillside Grazing/Warrior Lodges 等建筑给驻防 MAA 加成；Horse Pastures 由“马主”传统解锁；Wootz Steel 革新给特定重装兵种加成。这说明 CK3 的“传统/革新/建筑/兵种”是显式数据链，而非单兵种数值表。<RichMediaReference>["https://forum.paradoxplaza.com/forum/developer-diary/dev-diary-128-ck3-1-9-0-lance-update.1583293/page-2"]</RichMediaReference>
+- 2026-03 的平衡开发贴：官方明确把“可被建筑无限堆叠的 MAA 数量加成”（Strength in Numbers、Frugal Armorers、Seafarers）改掉，换成“不能轻易无限叠加的直白加成”（直接给征召兵加成、把 MAA 上限放回传统自身等）。玩家批评的传统“数值堆叠”与官方修正说明：文化传统给兵种加成必须**有上限、不可无脑叠乘**。<RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/dev-corner-a-small-talk-about-balancing.1912508/"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/why-change-the-strength-in-numbers-culture-tenet.1919621/"]</RichMediaReference>
+- 对 Myriad 的取舍：承认“文化→兵种”连边有必要，但不照搬“某传统独占某兵种”的硬锁。Myriad 的 14 个既有兵种是通用战术角色（线列/重装/精锐步兵、弓弩、轻骑/冲击骑、战车、战舰、运输船），已由 `requiredInnovations` 与革新 `unlockRefs` 把关；若再叠传统硬锁，会让缺传统的文化永远无法组建基础兵种，与“大战略+世界模拟”需要所有文化都能进行基本战争相冲突。故 D259 用**有封顶的乘区**把已有传统/气质 `effects` 接到兵种上（战力 +35% 封顶、伤亡 0.5–1.5、速度 +25% 封顶），并保留传统固化时的专属/升级来源约束来修正数据侧的“传统乱刷”问题。
+
+### 23.2 Myriad 自身数据审计（`docs/plan-v3/audit/E-culture-faith.md`）
+
+- 审计已指出：`Traditions.json` 13 条的传统 `effects` 共 27 条**零消费者**；`exclusiveToCultureIds` 读取方 `CanCultureHold` **零调用**；`EthosDef.effects` 8 条**零消费者**；族群 `traditionIds`/`ethosId` **零读取**。D259 直接将这条链的消费端补上：`GameWorld.ResolveUnitCultureProfile` 汇总“文化自身 traditionIds + 族群 traditionIds + 文化/族群 ethosId”的 effects，`UnitCultureProfile` 处理为兵种乘区，`CombatManager`/`Army`/`ArmySchedule` 消费。
+- 审计还发现 `trad_war_bands.requiredInnovations=[300]` 引用**不存在的革新 300**；本批修正为同属军事制度的 `995 军队编制`（与 `trad_valley_elite`/`trad_conqueror_legacy` 的升级链一致）。另外 10 个既有兵种在 `Innovations.json` 中没有 `unlockRefs(kind=2)`，本批补齐到各自 `requiredInnovations` 对应革新（如 111→304、203→1006、300→402、303→1008），不改变原有解锁逻辑，只让“兵种-革新”双向可查。
+
+### 23.3 对 D259 的约束（证据→设计）
+
+1. 不新增平行文化军力数值：只消费已有 `effects` 键 `levy/cavalry/navy/defense/warfare/combat_loss/mobility`；`trade/fertility/unity/loyalty/aggression` 等键继续留给经济、宗教、社会系统，不硬塞给兵种。
+2. 映射按战术角色而非 `tier`：`levy`→线列/重装步兵，`cavalry`→轻骑/冲击骑，`navy`→战舰/运输船，`warfare`→全体，`defense`→陆战伤亡，`combat_loss`→全体伤亡，`mobility`→全军行军速度；不按时代给“后期兵自动更强”的辉格加成。
+3. 所有乘区封顶并钳制（`0..+35%`、`0.5..1.5`、`0..+25%`），`warfare` 负值不会让兵种低于 1，`defense` 不影响海军，`combat_loss` 对陆海都生效；同键累加，键名大小写无关。
+4. 传统固化必须检查 `CanCultureHold`、`upgradesFrom` 与互斥（含族群传统），并用 `ContentLookupAdapter.Default` 避免重复添加族群已有传统；这不改变已有初始文化的传统，只收紧“新固化”路径。
+5. 验证方式：v87 纯核心验证器直接读取真实 `Units.json/Traditions.json/Ethos.json/Innovations.json/EthnicGroups.json`，断言映射、封顶、伤亡缩放、14 兵种全部被革新 `unlockRefs` 覆盖、所有传统/兵种革新引用存在、族群传统/气质引用有效、源码接线；EditMode 增 `UnitCultureLinkageTests`；全量回归与 A2 见日志。

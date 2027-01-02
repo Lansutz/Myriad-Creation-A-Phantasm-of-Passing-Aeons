@@ -5,6 +5,7 @@ using MyriadCreation.Core.Data;
 using MyriadCreation.Core.Enums;
 using MyriadCreation.Simulation.Scheduling;
 using MyriadCreation.Simulation.State;
+using MyriadCreation.Simulation.Units;
 using MyriadCreation.World.Terrain;
 
 namespace MyriadCreation.Simulation.Systems
@@ -14,7 +15,7 @@ public static class ArmySchedule
 {
 	public const string ScheduleId = "army.daily";
 
-	public static void Register(ISimulationScheduler scheduler, Dictionary<int, Army> armies, Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand, Action<Army> afterTick, InnovationTree innovations = null)
+	public static void Register(ISimulationScheduler scheduler, Dictionary<int, Army> armies, Dictionary<int, UnitDef> unitDefs, TileData[] tiles, SeaLandGenerator seaLand, Action<Army> afterTick, InnovationTree innovations = null, Func<int, UnitCultureProfile> cultureProfileResolver = null)
 	{
 		if (scheduler == null) throw new ArgumentNullException("scheduler");
 		if (armies == null) throw new ArgumentNullException("armies");
@@ -28,7 +29,7 @@ public static class ArmySchedule
 				{
 					continue;
 				}
-				army.DailyTick(unitDefs, tiles, seaLand);
+				army.DailyTick(unitDefs, tiles, seaLand, cultureProfileResolver != null ? cultureProfileResolver(army.ownerRealmId) : null);
 				if (innovations != null && army.ownerRealmId >= 0)
 				{
 					float manpower = army.GetTotalManpower(unitDefs);

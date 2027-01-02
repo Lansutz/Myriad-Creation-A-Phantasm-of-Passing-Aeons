@@ -439,6 +439,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_iron_saber"
+    },
+    {
+     "kind": 2,
+     "id": 101,
+     "key": ""
     }
    ]
   },
@@ -491,6 +496,11 @@
      "kind": 11,
      "id": 0,
      "key": "make_steel"
+    },
+    {
+     "kind": 2,
+     "id": 102,
+     "key": ""
     }
    ]
   },
@@ -780,6 +790,13 @@
    "associatedGoods": [
     30,
     52
+   ],
+   "unlockRefs": [
+    {
+     "kind": 2,
+     "id": 111,
+     "key": ""
+    }
    ]
   },
   {
@@ -1012,6 +1029,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_oar_sail_ship"
+    },
+    {
+     "kind": 2,
+     "id": 300,
+     "key": ""
     }
    ],
    "contentSchemaVersion": 2,
@@ -1156,6 +1178,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_ocean_cargo"
+    },
+    {
+     "kind": 2,
+     "id": 301,
+     "key": ""
     }
    ],
    "contentSchemaVersion": 2,
@@ -2985,6 +3012,13 @@
     {
      "prerequisiteId": 906,
      "rationale": "缺少标枪，无法形成弓箭的必要条件"
+    }
+   ],
+   "unlockRefs": [
+    {
+     "kind": 2,
+     "id": 110,
+     "key": ""
     }
    ]
   },
@@ -7104,6 +7138,11 @@
      "kind": 5,
      "id": 0,
      "key": "national_army"
+    },
+    {
+     "kind": 2,
+     "id": 203,
+     "key": ""
     }
    ]
   },
@@ -7143,6 +7182,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_ram_ship"
+    },
+    {
+     "kind": 2,
+     "id": 302,
+     "key": ""
     }
    ]
   },
@@ -7197,6 +7241,11 @@
      "kind": 5,
      "id": 0,
      "key": "border_trade"
+    },
+    {
+     "kind": 2,
+     "id": 303,
+     "key": ""
     }
    ]
   },
@@ -7442,6 +7491,11 @@
      "kind": 11,
      "id": 0,
      "key": "craft_two_horse_chariot"
+    },
+    {
+     "kind": 2,
+     "id": 210,
+     "key": ""
     }
    ]
   },
