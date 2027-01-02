@@ -79,6 +79,7 @@ Azgaar 的“城镇预览”实测是 `watabou.github.io/city-generator` 的 ifr
 ### P7.5 板块漂移与长期地质/气候（最后做）
 
 - **D263 已落地第一步（2027-01-02，见 `D263_TERRAIN_CATEGORY_BIOME_MAPPING_CRYO_GEOLOGY.md`）**：100 年 `EpochYears` 的陆地高程标量演化（板块边界抬升 0.0015/百年、坡度×降水侵蚀 0.0007、低地河流沉积 0.0004，钳 [0.02,1]）+ `TileData.plateId/plateBoundary` 写入 + `geology.epoch.century` LongTerm 调度 + 脏块交气候重算；河湖海季节封冻/积雪（`CryosphereRules`）与内陆湖识别已接入气候/通行。**剩余**：海平面变化、板块速度/漂移方向、造山带侧向迁移、长期气候带迁移、冰川/河流耦合长期演化、封冻解冻风险事件。
+- **D264/D265 更新（2027-01-02）**：D264 为纯规划（高度真值 `surfaceElevationMeters`、垂直层各最多 3 层、stream power m=0.5/n 0.8–2.6、欧拉极、海平面 AR6 情景区间、性能预算），不写生产代码；D265 落地季节气候第一步（12 月温度/降水画像、生长季、UNEP AI、Köppen 31 类、`TileData` 6 字段、`PlanetClimateSimulator` 接入），未改变 P7.5 百年地质标量本身；上述 D264 规划项仍待实施。
 - 生成期：板块边界、造山/裂谷/热点；运行时：极慢 tick（10/100/1000 年压缩），只更新构造应力/海平面/侵蚀/沉积/河流改道。
 - 数据：板块速度、造山速率、海平面变化、侵蚀速率；全部内容表 + 可关闭。
 - 性能：长期 tick 只跑区域聚合与 dirty 河段；默认关闭/低频，避免每帧。

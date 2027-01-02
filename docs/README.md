@@ -70,6 +70,8 @@
 | `D261_ARMY_MODIFIERS_AND_SPECIALIZATION.md` | S9/P12（D261） | 军队特质/修正（长期+短期）与专门兵种特化：保持人口块，`Army.traitIds`/`temporaryModifiers` + `ArmyModifierRules` + `ArmyModifiers.json` 5 条，山地战专精与文化全域小加成分层相乘，±40% 封顶 |
 | `D262_ARMY_MODIFIER_SYSTEM.md` | S9/P12（D262） | 军务修正体系：术语改为常设教范（Doctrine）/临时军况（Condition）；8 地形×（专精+适应）16 条 + 4 通用教范 + 3 通用军况共 23 条；槽 3/8 与唯一地形专精/适应槽、成本 120/80/30 与训练门槛 40/30、国库扣款 API；地形识别补 River/Amphibious；评分/推荐/Describe；D260/D261 未完成项重规划表 |
 | `D263_TERRAIN_CATEGORY_BIOME_MAPPING_CRYO_GEOLOGY.md` | S9/P12（D263） | 地形类别映射 + 冰冻圈 + 地质变迁第一步：删除旧 TerrainTacticType，9 类 TerrainCategory 全映射 92 群系；要塞改为攻坚情境而非地形；27 条军务修正；河/湖/海封冻与积雪；P7.5 百年陆地高程演化 + 气候脏块调度 |
+| `D264_VERTICAL_LAYERS_HEIGHT_PARAMETER_PLAN.md` | S9/P12（D264） | 垂直层世界规划与参数基线（纯规划）：地表 `surfaceElevationMeters` 真值与高度口径修正；地下 3 层/天空 3 层稀疏可选（默认 0）；生成/侵蚀/板块/气候/海平面国际参数证据基线与 P1–P6 路线；civ-atlas/atlas-forge 许可与参考边界 |
+| `D265_SEASONAL_CLIMATE_SYSTEM.md` | S9/P12（D265） | 季节气候系统第一步：`SeasonalClimateRules` 12 月温度/降水画像、≥5℃生长季、UNEP 干旱指数 5 级、Beck 2018 Köppen 31 类；TileData 6 字段与 PlanetClimateSimulator 年度/换季/旧档懒初始化；v92 2623 断言 |
 | `MOD_SEMANTICS_MERGE.md` | S11（D212） | 语义概念 Mod 加载顺序、按 `conceptId` 覆盖/追加 schema、示例与验证入口 |
 | `NAME_SAVE_MIGRATION.md` | S11（D212） | 旧存档姓名迁移策略：存储字段不改写、显示字段默认值、旧占位名与新语言边界 |
 | `RELIGION_V2.md` | WP2/WP3 | 宗教 v2：拆 CK3 五缺陷、教义组→档→参数→八接线点、数值三桶 |

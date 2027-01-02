@@ -19,6 +19,10 @@ public class PlanetClimateSimulator
 	private readonly int _height;
 	private AtmosphericCirculation _circulation;
 
+	// D265：12 个月气候画像复用缓冲（年度/换季重算顺序执行，不产生每地块数组分配）。
+	private readonly float[] _monthlyTempBuffer = new float[SeasonalClimateRules.Months];
+	private readonly float[] _monthlyPrecipBuffer = new float[SeasonalClimateRules.Months];
+
 	/// <summary>世界历法（自转／公转）；为空时按地球基准。</summary>
 	public MyriadCreation.Core.Data.GameCalendar Calendar;
 
@@ -68,6 +72,8 @@ public class PlanetClimateSimulator
 				ApplySeasonalHumidity(i);
 				// D263：季节温度/积雪/河湖海封冻（EU5 式冬季封冻；由年温+季节振幅+水体类型决定）。
 				ApplySeasonalCryosphere(i, dayFraction, stepDays);
+				// D265：当季降水/干旱指数与旧档惰性季节气候画像。
+				ApplySeasonalClimate(i);
 			}
 		}
 	}
@@ -152,6 +158,42 @@ public class PlanetClimateSimulator
 		{
 			InitializeSeasonalState(ref tile);
 		}
+		BuildSeasonalClimatology(ref tile, index, ResolveDaysPerYear());
+	}
+
+	/// <summary>D265：当季 UNEP 干旱指数与当季降水（旧档若无年度季节气候画像则惰性补齐）。</summary>
+	private void ApplySeasonalClimate(int index)
+	{
+		ref TileData tile = ref _tiles[index];
+		int daysPerYear = ResolveDaysPerYear();
+		if (!tile.seasonalClimateInitialized)
+		{
+			BuildSeasonalClimatology(ref tile, index, daysPerYear);
+		}
+		tile.seasonalPrecipMm = _circulation.Precipitation[index];
+		tile.seasonalAridityIndex = SeasonalClimateRules.AridityIndex(tile.seasonalPrecipMm, tile.currentTemp);
+	}
+
+	/// <summary>
+	/// D265：12 个月温度/降水 → 生长季天数、年干旱指数、Köppen 分类。
+	/// 只写气候派生字段，不改写 annual 基准、既有 Holdridge biome 或肥力。
+	/// </summary>
+	private void BuildSeasonalClimatology(ref TileData tile, int index, int daysPerYear)
+	{
+		float latitude = GetTileLatitude(index);
+		SeasonalClimateRules.FillMonthlyTemperatures(tile.annualTemp, latitude, tile.isLand, tile.isCoast,
+			daysPerYear, _monthlyTempBuffer);
+		SeasonalClimateRules.FillMonthlyPrecipitation(tile.annualPrecipMm, latitude, tile.isLand, tile.isCoast,
+			_monthlyPrecipBuffer);
+		tile.growingSeasonDays = SeasonalClimateRules.GrowingSeasonDays(_monthlyTempBuffer, daysPerYear);
+		tile.aridityIndex = SeasonalClimateRules.AridityIndex(tile.annualPrecipMm, tile.annualTemp);
+		tile.koppenClimate = SeasonalClimateRules.ClassifyKoppen(_monthlyTempBuffer, _monthlyPrecipBuffer, latitude);
+		tile.seasonalClimateInitialized = true;
+	}
+
+	private int ResolveDaysPerYear()
+	{
+		return Calendar != null ? Math.Max(1, Calendar.daysPerYear) : 365;
 	}
 
 	/// <summary>D263：首次生成/旧档/重算后的基准季节状态；之后由 UpdateForSeason 推进。</summary>

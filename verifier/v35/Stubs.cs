@@ -50,6 +50,7 @@ namespace MyriadCreation.Core.Enums
 {
     public static class GameEnums
     {
+        public enum KoppenClimate { Af = 0, EF = 30 }
         public enum RoadLevel { None = 0, DirtRoad = 1, OfficialRoad = 2, ImperialHighway = 3 }
         public enum OceanTier { None = 0, Land = 1, Coast = 2, NearSea = 3, MidSea = 4, FarSea = 5, DeepSea = 6 }
         public enum GoodsCategory
@@ -129,6 +130,12 @@ namespace MyriadCreation.Core.Data
         public bool seasonalStateInitialized;
         public int plateId;
         public bool plateBoundary;
+        public float seasonalPrecipMm;
+        public float seasonalAridityIndex;
+        public float aridityIndex;
+        public float growingSeasonDays;
+        public GameEnums.KoppenClimate koppenClimate;
+        public bool seasonalClimateInitialized;
 
     }
 }

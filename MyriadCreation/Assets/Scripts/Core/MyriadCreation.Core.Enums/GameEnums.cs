@@ -401,5 +401,52 @@ public static class GameEnums
 		VassalTribute,
 		Foreign
 	}
+
+	/// <summary>D265：Beck et al. (2018) / Kottek et al. (2006) 更新 Köppen-Geiger 气候分类（31 类，含第三字母）。</summary>
+	public enum KoppenClimate
+	{
+		Af = 0,
+		Am = 1,
+		As = 2,
+		Aw = 3,
+		BWh = 4,
+		BWk = 5,
+		BSh = 6,
+		BSk = 7,
+		Csa = 8,
+		Csb = 9,
+		Csc = 10,
+		Cwa = 11,
+		Cwb = 12,
+		Cwc = 13,
+		Cfa = 14,
+		Cfb = 15,
+		Cfc = 16,
+		Dsa = 17,
+		Dsb = 18,
+		Dsc = 19,
+		Dsd = 20,
+		Dwa = 21,
+		Dwb = 22,
+		Dwc = 23,
+		Dwd = 24,
+		Dfa = 25,
+		Dfb = 26,
+		Dfc = 27,
+		Dfd = 28,
+		ET = 29,
+		EF = 30
+	}
+
+	/// <summary>D265：UNEP (1992) 干旱指数分级：AI &lt;0.05 极旱、0.05–0.20 干旱、0.20–0.50 半干旱、0.50–0.65 半湿润干旱、≥0.65 湿润。</summary>
+	public enum AridityZone
+	{
+		HyperArid = 0,
+		Arid = 1,
+		SemiArid = 2,
+		DrySubhumid = 3,
+		Humid = 4
+	}
 }
+
 }

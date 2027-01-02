@@ -109,6 +109,24 @@ public struct TileData
 
 	public GameEnums.ClimateZone climateZone;
 
+	/// <summary>D265：当季降水量 mm（由季节大气环流写入；年度基准仍为 annualPrecipMm）。</summary>
+	public float seasonalPrecipMm;
+
+	/// <summary>D265：当季 UNEP 干旱指数 AI = P/PET（P 为当季降水，PET 用当季均温）。</summary>
+	public float seasonalAridityIndex;
+
+	/// <summary>D265：年尺度 UNEP 干旱指数 AI = annualPrecipMm / PET(annualTemp)。</summary>
+	public float aridityIndex;
+
+	/// <summary>D265：≥5℃ 生长季天数（月均温线性年循环→12 月积分；新增指标，保留旧 frostFreeDays 兼容）。</summary>
+	public float growingSeasonDays;
+
+	/// <summary>D265：Beck et al. (2018) 更新 Köppen-Geiger 分类（仅供气候/生态/UI；不改写既有 Holdridge biome）。</summary>
+	public GameEnums.KoppenClimate koppenClimate;
+
+	/// <summary>D265：季节气候画像是否已初始化（旧档缺省 false，在下一次年/季重算时惰性补齐）。</summary>
+	public bool seasonalClimateInitialized;
+
 	public GameEnums.BiomeType biome;
 
 	public float fertility;

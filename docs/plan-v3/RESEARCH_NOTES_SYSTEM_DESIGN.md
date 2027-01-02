@@ -470,3 +470,63 @@
 5. 地质：`GeologicalChangeRules` + `GeologicalDynamics.ApplyEpoch`（100 年抬升/侵蚀/沉积），`GameWorld.Simulation` 注册 `geology.epoch.century` 并在改道/地质纪元后 `MarkClimateDirty`；`PlanetTerrainGenerator` 写 `plateId/plateBoundary`。
 6. 数据：`Units.json` 舰船旧地形 7 改为 8（Coast）；`Army`/`UnitCombatRules`/`UnitCatalog`/`UnitDef`/`GameWorld.Core` fallback profiles 全部迁移到 `TerrainCategory`；旧 `TerrainTacticType` 从生产代码彻底删除。
 7. 验证：新增 `verifier/v91`（地形映射 92 条、设防情境、封冻/积雪、地质规则与源码接线）；v86–v90 适配后全量回归；Unity EditMode 测试同步适配但本环境无 Unity，未执行 Test Runner。
+
+## 28. D264/D265 证据笔记：垂直层、地表高度层、生成/板块/气候参数与季节气候
+
+### 28.1 需求盘点与参考路由
+
+- 用户要求：参考 [civ-atlas](https://github.com/guaner-334/civ-atlas) 与 [atlas-forge](https://github.com/UnknownGlyph/atlas-forge)，参数取国际上最先进的；计划加入地下层与天空层（各最多 3 层），先规划处理既有地表高度层问题；地形/群系/地形生成/板块迁移/地形变化参数要尽可能好且保证优化；气候季节提上日程；按项目全流程推进。
+- 自身属性仍是五类复合：大战略策略 + 世界模拟 + 上帝模拟 + 模拟经营 + RPG（不宜窄化为“历史模拟 + RPG”）。因此参考按模块路由：世界生成/侵蚀/气候/地质参考地理模拟与这两个仓库；层间通行/战役/探索/事件仍优先参考 CK3、D&D/TRPG、Baldur's Gate 3，EU/EU5/Stellaris/Victoria 3/Civ7 作大战略与经营补充。
+- 代码盘点（D263 后）：
+  - `TileData.elevation01` 在 `PlanetTerrainGenerator` 是 `QuantileNormalize` 后的 0..1（阈值 0.5=海平面），生成期用 `LandElevationAboveSea` 折成 0..1 陆地高程给温度；`SeaLandGenerator.RecalculateSingleTile` 之后把 `elevation01` 改成**相对阈值的有符号值**（0=海平面，陆地约 0..0.5，海洋 −1..0），`RaiseSelectionCommand` 允许 −1..1；`PlanetClimateSimulator.BuildTerrainArrays` 直接用 `Clamp01(elevation01)` 传温度，`AnnualClimateModel` 乘以 45℃，而 `WorldConfig.lapseRate=6.5℃/km` 未接入。
+  - `SphericalVoronoi` 当前只做球面最远点采样+Lloyd 松弛的 12 板块静态分区与边界，没有欧拉极/速度向量。
+  - `HydraulicErosion` 为粒子式水力侵蚀；长期 `GeologicalChangeRules` 为百年归一化标量（抬升 0.0015、侵蚀≤0.0007、沉积 0.0004）。
+  - 季节：D263 已接入 `CryosphereRules`（河/湖/海冰点、0–1 冰盖、积雪）；D265 追加 12 月气候画像/生长季/干旱指数/Köppen。
+- 范围决策：D264 为**纯规划**（垂直层、高度层真值、参数基线、分阶段）；D265 为**已实现可验证第一步**（季节气候规则）；两者同日提交，不把规划说成已完成。
+
+### 28.2 两个参考仓库（提交号、许可、可借鉴点）
+
+- **civ-atlas**：仓库 https://github.com/guaner-334/civ-atlas ，AGPL-3.0（LICENSE 头为 GNU AFFERO GENERAL PUBLIC LICENSE Version 3），本地浅克隆提交 `cc91447`（2026-12-07）。`src/gen/params.ts` 默认 `cells: 36000, landFraction: 0.33, plates: 30, mountains: 1, temperature: 0, rainfall: 1, continents: 0, gather: 0, rugged: 1, hardness: 1, north: 0`；`src/gen/erosion.ts` 采用 stream power `dh/dt = U − K·A^m·S` 的隐式更新 `h[i] = (h[i] + dt·uplift[i] + F·hr)/(1+F)`，`F = K·dt·A^m / dist`；`src/gen/world.ts` 侵蚀参数 `{ steps: STEPS/2, dt: 0.9, K: 1, m: 0.5 }`；`src/gen/climate.ts` 使用 `TEMP_BY_LAT`、季节振幅 `SEASON_TEMP_LAND=0.22`、`SEASON_TEMP_SEA=0.08`、风带位移 `SEASON_WIND=6`、地形雨 `ORO=0.00018`、再循环 `RECYCLE=0.7`。**只借鉴思想与量级，不复制 AGPL 代码/文本/资源**；其 36k 球面网格与 20 万规模作为我的宏观层评估参照，不强加给现有栅格。
+- **atlas-forge**：仓库 https://github.com/UnknownGlyph/atlas-forge ，MIT License，本地浅克隆提交 `ab7ee75`（2026-12-12）。其 `crates/map_core/src/climate/model.rs` 常量：`RESTORE=3.8 W/m²/K`、`OCEAN_HEAT=4.2e6*50≈2.1e8 J/m²/K`、`LAND_HEAT=OCEAN_HEAT/60`、`LAKE_HEAT=OCEAN_HEAT*0.3`、`DIFFUSION=0.3`、`MIXING=6`、`EVAPORATION=2.6 mm/day`、`RAIN_RATE=0.45`、`SINKING=0.013`、`BELT_FOLLOWS=0.5`、`BELT_WIDTH=0.23`、`STORMS=0.45`、`STORMS_AT=1.73`、`RECYCLING=0.17`、`EDDY=3.4e5`、`THERMAL_WIND=1.05`、`HARMONICS=5`；注释指出无来源者是在粗网格地球（`tests/climate_earth.rs`）上拟合的。`crates/map_core/src/erosion.rs` 默认 `Spec { m: 0.45, iterations: 10, strength: 0.75, measure: true }`；`worldgen.rs` 默认 `WorldSpec { radius_km: 6371, land: 0.32, continents: 3, roughness: 0.5, erosion: 0.75 }`。MIT 允许合规借鉴，仍须保留声明与验证记录。
+- 对比结论：civ-atlas 强在球面不规则网格与侵蚀/水文生成流程，atlas-forge 强在月度能量平衡/水汽收支与可解释常量；两者都不含地下/天空垂直层，垂直层须由 Myriad 依据大气/地质分层资料自行规划。
+
+### 28.3 地形、侵蚀与板块
+
+- **Stream power law**：河流下切常用 `E = K·A^m·S^n`，工程与地貌建模常取凹度 `m/n≈0.5`、`n≈1`；Braun & Willett (2013) 给出 O(N)、隐式、可并行的求解算法，时间步长大也稳定（FastScape）。[Braun & Willett 2013 介绍](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2023JF007140)
+- **参数不确定性**：Harel et al. (2016) 汇总全球 1457 个 10Be 流域剥蚀率、59 个区域，以参考凹度 `m/n=0.5` 归一后指出 `n` 与 `K` 变化很大；ESurf 2022 预印本提到 Harel 的拟合 `n≈2.6` 但离散度大，陡峭河段/裂点可接近 1。[Harel et al. 2016 作者稿](https://www.research.ed.ac.uk/files/25670599/25669129._Harel_et_al_2016_author_accepted_manuscript_002_.pdf)、[ESurf 2022 预印本](https://esurf.copernicus.org/preprints/esurf-2022-54/esurf-2022-54-manuscript-version3.pdf)
+- 对 D264 的约束：不把 `m=0.5, n=1` 宣称为唯一“国际最佳”，而是将 `m=0.5` 作为凹度基线、`n` 做成可调参数（初版 1，区间覆盖 0.8–2.6），并用河网/坡度—面积/高度分布校准；先做隐式求解 + Priority-Flood，取代粒子式侵蚀；保留 D263 百年标量规则作为性能降级模式。
+- **板块运动**：civ-atlas 用绕欧拉轴旋转板块，意味着 D264 的 `plateId` 只是静态分区不够；规划增加每板块欧拉极+角速度，以地球板块约 2–10 cm/yr（局部更高）量级换算百年位移。D263 现有 `plateBoundary bool` 扩展为汇聚/离散/转换/被动边界，以相对速度法向/切向分量驱动造山/裂谷/错位，与岩性（影响 K）耦合。具体速度分布应作为可配置参数并在后续阶段用造山带/裂谷分布验证，不声称已实现板块动力学。
+
+### 28.4 垂直分层与地表高度层
+
+- **大气垂直分层**：NASA 指出对流层从地表延伸约 8–14.5 km（NASA Science）或平均约 12 km、赤道高极地低；平流层从对流层顶延伸至约 50 km，中间层至约 85 km；UCAR 教材卡片给出对流层 0–2 km/5–15 km、平流层 10–50 km 的教学带。[NASA Earth's Atmospheric Layers](https://www.nasa.gov/image-article/earths-atmospheric-layers-3/)、[UCAR Atmosphere Layers Trading Cards](https://scied.ucar.edu/sites/default/files/documents/Atmosphere%20Layers_TradingCards.pdf)、[NASA Science 大气文章（转载镜像）](http://www.shturl.cc/2477a63b783f6384769c2273ae507045)
+- **分层大气模拟**：Vimont et al. (2020, Computer Graphics Forum) 提出地形+大气的分层模型：水平层为 2D 网格、垂直层高可独立设定，层间做对流/热湿交换；层可打包纹理并 GPU 加速 2D 层内平流，显著降低内存需求。[Wiley 摘要](https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.13954)、[HAL 作者稿](https://hal.science/hal-02517935v1/file/vimont2020skyscapes.pdf)
+- **多层高度场渲染**：Vangers 多层可编辑高度场论文比较多种 GPU 绘制路径，指出多层会显著增加几何与三角化成本（某基准约 319 MiB GPU geometry/535 MiB CPU triangulation），说明垂直层必须稀疏/按需构建，不能简单复制整张地表网格。[arXiv 2608.17390](https://arxiv.org/html/2608.17390v1)
+- **地下深度与温度**：Kola 超深钻孔 SG-3 深 12,262 m；实测 10 km 约 180℃、约 12 km 约 205–212℃，高于早期 8–10℃/km 的预期；平均大陆地温梯度约 25℃/km 量级。[SG-3 50 周年论文](https://core.ac.uk/download/490938602.pdf)、[GJI 2014 Kola 热流研究](https://academic.oup.com/gji/article/199/2/829/617464?searchresult=1)
+- 对 D264 的约束：天空 3 层基线 0–3 km、3–12 km、12–50 km（以 NASA/UCAR 范围兼容，游戏高度图上限 2000m 另作地表基准）；地下 3 层基线 0–200 m、200–2000 m、2000–10000 m（参考 SG-3 深度与地温梯度；具体温度模型可配置）；每类 0..3 层、默认 0 层、旧档零迁移成本；层数据用稀疏分块，不复制 `TileData`；层间必须显式连接器，层语境作为与地形正交的 `LayerContext`，不塞进 `TerrainCategory`。
+
+### 28.5 地表高度口径（必须修）
+
+- 现有代码证据：`PlanetTerrainGenerator` 注释与实现显示生成期温度用 `LandElevationAboveSea`（0=海岸、1=最高点），`QuantileNormalize` 以 0.5 为阈值；`SeaLandGenerator.RecalculateSingleTile` 随后把 `elevation01` 改成 `elevation01 - seaThreshold`（有符号，钳 −1..1），`ApplyCoastFragmentation` 写 −0.03/+0.02；`PlanetClimateSimulator.BuildTerrainArrays` 用 `Mathf.Clamp01(tile.elevation01)` 调 `AnnualClimateModel.ComputeBaseTemperature`，而后者 `elevationTerm = Clamp01(elevationForTemperature) * 45f`；`WorldConfig.lapseRate=6.5f` 未在该公式使用；`RaiseSelectionCommand` 允许 −1..1。这是 D264 规划中“先修高度口径再加层”的直接依据。
+- 设计结论：以 `surfaceElevationMeters`（海平面=0；与高度图 0–2000m 严格线性约定对齐）为真值；`elevation01` 保留为渲染/旧存档归一化投影；所有换算集中到 `SurfaceHeightModel`；温度改为 `lapseRate(6.5℃/km)×米制高程`；`RaiseSelectionCommand` 改米制输入。D265 为避免破坏旧验证器（v8 等依赖旧 45℃ 公式）暂不迁移该公式，列入 P1 并同步更新旧验证器。
+
+### 28.6 气候与季节（D265）证据
+
+- **能量平衡热容**：North & Coakley (1979) 季节 EBM 方程以及爱丁堡讲义：季节尺度海洋混合层取约 40m（热容约 1.6×10⁸ J/m²/K），数百年尺度用深海 4km（约 1.6×10¹⁰ J/m²/K）；NYU 零维 EBM 取 70m 混合层得约 2.08×10⁸ J/m²/K；ESD 2020 指出有效热容对温度模拟很关键。atlas-forge 的 50m 混合层（≈2.1×10⁸）处于合理区间。[North & Coakley PDF](http://faculty.washington.edu/battisti/589paleo2005/Papers/NorthCoakley.pdf)、[PoC04 讲义](https://www.geos.ed.ac.uk/~hcp/poc/PoC04_handouts.pdf)、[ESD 2020](https://esd.copernicus.org/articles/11/1195/2020/)、[NYU 零维 EBM](https://math.nyu.edu/~kleeman/zero_dim_ebm.html)
+- **D265 简化**：因无法在本环境运行完整 2D 月能量平衡并验证长期平衡，D265 用“纬度振幅 + 下垫面热容缩放（内陆 1.15 / 海岸 0.68 / 海洋 0.51）+ 相位滞后（25/35/55 天）”的单正弦年循环，确保年均守恒、半球/季节翻转可验、月较差排序符合热容物理；完整能量平衡与风带位移列入 D264 P6。
+- **Köppen-Geiger 更新**：Beck et al. (2018) 提供 1km 全球图（1980–2016 及 2071–2100 投影），采用更新判据（C/D 最冷月 0℃ 界线）；Kottek et al. (2006) 是旧版（−3℃ 界线）数字图。D265 采用 Beck 更新判据，31 分类含第三字母，构造测试覆盖全部类别与边界。[Beck et al. 2018, Scientific Data](https://www.nature.com/articles/sdata2018214)、[Kottek et al. 2006 PDF](https://koeppen-geiger.vu-wien.ac.at/pdf/kottek_et_al_2006_A4.pdf)
+- **干旱指数**：UNEP (1992) `AI=P/PET`，IPCC AR6 WG2 CCP3 图注给出干湿区：半湿润干旱 0.50≤AI<0.65、半干旱 0.20≤AI<0.50、干旱 0.05≤AI<0.20、极旱 AI<0.05，湿润 AI>0.65；Science 2017 补充材料同值。[IPCC AR6 WG2 CCP3 Figure 1](https://www.ipcc.ch/report/ar6/wg2/figures/chapter-ccp3/figure-ccp3-001/)、[Science 2017 补充材料](https://www.science.org/doi/suppl/10.1126/science.aam6527/suppl_file/aam6527-bastin-sm.pdf)
+- **海平面（长期，不在 D265）**：IPCC AR6 WGI Ch9 给出 2100 年 GMSL 相对 1995–2014 上升 0.38m（SSP1-1.9，可能范围 0.28–0.55）至 0.77m（SSP5-8.5，0.63–1.01）；2300 年 SSP5-8.5 无 MICI 约 1.7–6.8m，考虑 MICI 上限可达 16m（低置信）；4℃/5℃ 峰值 2000 年承诺约 12–16m/19–22m。[IPCC AR6 WGI Ch9](https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/)、[AR6 WGI Ch9 FGD](https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_FGD_Chapter09.pdf)
+- **D265 气象近似边界**：D265 不声称实现能量平衡/水汽收支；月度降水按气候型（热带季风/地中海冬雨/内陆对流/近均匀）分配并守恒；当季降水/AI 仍取既有环流，Köppen/生长季/年 AI 基于月序列计算；既不覆盖 `biome` 也不改写 `frostFreeDays/accumulatedTemp`。
+
+### 28.7 游戏设计原则与批判性借鉴（CK3 / DND / BG3）
+
+- CK3：可借鉴角色/关系/修正驱动与事件-条件-效果组合，但社区长期批评事件刷屏、事件与当前处境脱节、重复事件破坏代入感；D264/D265 的垂直层/气候规则因此只做**可解释状态与因果**，不为了“有事发生”而随机生成事件；RPG 层接入（地下/天空探索）需在上层事件系统中用冷却、情境过滤、可读原因约束，而不是让底层地形随机掷骰。
+- D&D/TRPG：bounded accuracy 争议在“数值压缩与成长感”之间；D264 参数基线不把一切压成抽象小加成，保持物理量（温度、深度、坡度、降水、侵蚀）可解释，同时 TRPG 检定仍只用于规划/事件层。
+- Baldur's Gate 3：red check 读档焦虑说明高随机失败会诱导存档刷取；D265 气候/季节规则完全不掷骰，层间环境风险若未来用于 RPG 需可预告/可规避/可解释，不用隐藏惩罚。
+- 多类型定位：垂直层不只是“加地图层”，而是同时服务大战略（层间通道/关隘）、世界模拟（地质/气候/热湿交换）、上帝模拟（米制编辑/层数据）、模拟经营（分层资源/环境）、RPG（探索/遭遇/环境情境）；参数取舍必须逐项说明对五类玩法的影响，不窄化成单一类型。
+
+### 28.8 证据→机制映射（D264 / D265）
+
+- D264：`elevation01` 双口径 → `surfaceElevationMeters` 真值 + `SurfaceHeightModel`（指标：换算往返、温度同源、旧档迁移、RaiseSelection 钳制）；参数基线表 → 4.1 生成/侵蚀（m=0.5、n 可调 0.8–2.6、隐式 stream power、Priority-Flood、36k–200k 宏观层评估）、4.2 气候（6.5℃/km、1361 W/m²、23.44°、热容/restore 等常量）、4.3 板块（欧拉极、2–10 cm/yr 量级、边界类型、岩性）、4.4 垂直层（U1 0–200m / U2 200–2000m / U3 2000–10000m；S1 0–3km / S2 3–12km / S3 12–50km；0..3 层默认 0；稀疏块+连接器）；优化（只渲染可见层、sparse chunk、脏块增量、性能预算）。
+- D265：`SeasonalClimateRules`（月温/月降水/生长季/AI/Köppen）+ `GameEnums.KoppenClimate`(31)/`AridityZone`(5) + `TileData` 6 字段 + `PlanetClimateSimulator` 年度/换季/旧档懒初始化 + 2 个 12-float 复用缓冲；v92 2623 断言覆盖 31 类 Köppen、边界、守恒、接线；旧验证器 19 个 Stubs 补字段；全量回归/A2 记录于 `verifier/runs/v92-runs.log`。
