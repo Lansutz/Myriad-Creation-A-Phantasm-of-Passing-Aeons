@@ -12,6 +12,16 @@ public sealed class UnitCostDef
 	public float amount;
 }
 
+/// <summary>D258：Units.json 的地形修正条目（Unity JsonUtility 不支持字典，故用列表声明再转字典）。</summary>
+[Serializable]
+public sealed class UnitTerrainModifierDef
+{
+	/// <summary>GameEnums.TerrainTacticType 的 int 值。</summary>
+	public int terrain;
+
+	public float multiplier = 1f;
+}
+
 /// <summary>兵种内容表行（JSON 形态；UnitDef 的字典字段为 NonSerialized，故分开声明）。</summary>
 [Serializable]
 public sealed class UnitContentDef
@@ -24,6 +34,22 @@ public sealed class UnitContentDef
 	public int category;
 
 	public int tier = 1;
+
+	/// <summary>D258：GameEnums.UnitTacticalRole 的 int 值。</summary>
+	public int tacticalRole;
+
+	/// <summary>D258：克制目标角色（GameEnums.UnitTacticalRole）；-1 表示无克制。</summary>
+	public int countersRole = -1;
+
+	public float counterStrength;
+
+	public float armor;
+
+	public float armorPenetration;
+
+	public float shock;
+
+	public float brace;
 
 	public float meleeAttack;
 
@@ -39,9 +65,15 @@ public sealed class UnitContentDef
 
 	public float manpowerCost;
 
+	/// <summary>D258：载货量（运输/船只）；此前 JSON 已有但未进入 DTO，导致加载后丢失。</summary>
+	public float cargoCapacity;
+
 	public List<UnitCostDef> recruitCost = new List<UnitCostDef>();
 
 	public List<int> requiredInnovations = new List<int>();
+
+	/// <summary>D258：地形修正列表（terrain 为 TerrainTacticType 的 int 值）。</summary>
+	public List<UnitTerrainModifierDef> terrainModifiers = new List<UnitTerrainModifierDef>();
 }
 
 /// <summary>
@@ -81,12 +113,39 @@ public static class UnitCatalog
 					}
 				}
 			}
+			Dictionary<GameEnums.TerrainTacticType, float> terrain = new Dictionary<GameEnums.TerrainTacticType, float>();
+			if (def.terrainModifiers != null)
+			{
+				for (int i = 0; i < def.terrainModifiers.Count; i++)
+				{
+					UnitTerrainModifierDef mod = def.terrainModifiers[i];
+					if (mod == null || mod.terrain < 0 || mod.terrain > (int)GameEnums.TerrainTacticType.Amphibious)
+					{
+						continue;
+					}
+					float multiplier = mod.multiplier <= 0f ? 1f : Math.Min(2f, Math.Max(0.25f, mod.multiplier));
+					terrain[(GameEnums.TerrainTacticType)mod.terrain] = multiplier;
+				}
+			}
+			GameEnums.UnitTacticalRole role = ClampRole(def.tacticalRole);
+			int countersRole = -1;
+			if (def.countersRole >= 0 && def.countersRole <= (int)GameEnums.UnitTacticalRole.Transport && def.counterStrength > 0f)
+			{
+				countersRole = def.countersRole;
+			}
 			_defs[def.unitId] = new UnitDef
 			{
 				unitId = def.unitId,
 				unitName = def.unitName ?? "",
 				category = (GameEnums.UnitArmType)ClampCategory(def.category),
 				tier = def.tier <= 0 ? 1 : def.tier,
+				tacticalRole = role,
+				countersRole = countersRole,
+				counterStrength = countersRole < 0 ? 0f : Math.Min(0.45f, Math.Max(0f, def.counterStrength)),
+				armor = Math.Max(0f, def.armor),
+				armorPenetration = Math.Max(0f, def.armorPenetration),
+				shock = Math.Min(1f, Math.Max(0f, def.shock)),
+				brace = Math.Min(1f, Math.Max(0f, def.brace)),
 				meleeAttack = def.meleeAttack,
 				rangedAttack = def.rangedAttack,
 				defense = def.defense,
@@ -94,8 +153,9 @@ public static class UnitCatalog
 				speed = def.speed,
 				supplyConsumption = def.supplyConsumption,
 				manpowerCost = def.manpowerCost,
+				cargoCapacity = Math.Max(0f, def.cargoCapacity),
 				recruitCost = costs,
-				terrainModifiers = new Dictionary<GameEnums.TerrainTacticType, float>(),
+				terrainModifiers = terrain,
 				requiredInnovations = def.requiredInnovations != null ? new List<int>(def.requiredInnovations) : new List<int>()
 			};
 		}
@@ -109,6 +169,15 @@ public static class UnitCatalog
 	private static int ClampCategory(int value)
 	{
 		return value < 0 || value > (int)GameEnums.UnitArmType.Navy ? (int)GameEnums.UnitArmType.Infantry : value;
+	}
+
+	private static GameEnums.UnitTacticalRole ClampRole(int value)
+	{
+		if (value < 0 || value > (int)GameEnums.UnitTacticalRole.Transport)
+		{
+			return GameEnums.UnitTacticalRole.LineInfantry;
+		}
+		return (GameEnums.UnitTacticalRole)value;
 	}
 }
 }

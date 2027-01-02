@@ -5,6 +5,13 @@
    "unitName": "轻装步兵",
    "category": 0,
    "tier": 1,
+   "tacticalRole": 0,
+   "countersRole": 3,
+   "counterStrength": 0.3,
+   "armor": 1,
+   "armorPenetration": 0,
+   "shock": 0.05,
+   "brace": 0.1,
    "meleeAttack": 10.0,
    "rangedAttack": 0.0,
    "defense": 8.0,
@@ -21,13 +28,42 @@
    "requiredInnovations": [
     906
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 1,
+     "multiplier": 1.1
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 4,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 5,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.9
+    }
+   ]
   },
   {
    "unitId": 101,
    "unitName": "重装步兵",
    "category": 0,
    "tier": 2,
+   "tacticalRole": 1,
+   "countersRole": 5,
+   "counterStrength": 0.4,
+   "armor": 5,
+   "armorPenetration": 1,
+   "shock": 0.0,
+   "brace": 0.3,
    "meleeAttack": 15.0,
    "rangedAttack": 0.0,
    "defense": 15.0,
@@ -48,13 +84,46 @@
    "requiredInnovations": [
     202
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.85
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.8
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.8
+    },
+    {
+     "terrain": 5,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 6,
+     "multiplier": 1.05
+    }
+   ]
   },
   {
    "unitId": 102,
    "unitName": "精锐步兵",
    "category": 0,
    "tier": 3,
+   "tacticalRole": 2,
+   "countersRole": 5,
+   "counterStrength": 0.3,
+   "armor": 6,
+   "armorPenetration": 2,
+   "shock": 0.05,
+   "brace": 0.35,
    "meleeAttack": 20.0,
    "rangedAttack": 0.0,
    "defense": 22.0,
@@ -75,13 +144,46 @@
    "requiredInnovations": [
     203
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.9
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.85
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.0
+    },
+    {
+     "terrain": 6,
+     "multiplier": 1.1
+    }
+   ]
   },
   {
    "unitId": 110,
    "unitName": "弓箭手",
    "category": 0,
    "tier": 1,
+   "tacticalRole": 3,
+   "countersRole": 0,
+   "counterStrength": 0.25,
+   "armor": 1,
+   "armorPenetration": 1,
+   "shock": 0.0,
+   "brace": 0.05,
    "meleeAttack": 5.0,
    "rangedAttack": 12.0,
    "defense": 6.0,
@@ -98,13 +200,38 @@
    "requiredInnovations": [
     907
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 1,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.9
+    },
+    {
+     "terrain": 3,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 6,
+     "multiplier": 1.1
+    }
+   ]
   },
   {
    "unitId": 111,
    "unitName": "弩手",
    "category": 0,
    "tier": 2,
+   "tacticalRole": 3,
+   "countersRole": 1,
+   "counterStrength": 0.35,
+   "armor": 2,
+   "armorPenetration": 7,
+   "shock": 0.0,
+   "brace": 0.05,
    "meleeAttack": 6.0,
    "rangedAttack": 18.0,
    "defense": 8.0,
@@ -121,13 +248,38 @@
    "requiredInnovations": [
     304
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.95
+    },
+    {
+     "terrain": 6,
+     "multiplier": 1.1
+    }
+   ]
   },
   {
    "unitId": 200,
    "unitName": "轻骑兵",
    "category": 1,
    "tier": 1,
+   "tacticalRole": 4,
+   "countersRole": 3,
+   "counterStrength": 0.3,
+   "armor": 2,
+   "armorPenetration": 1,
+   "shock": 0.15,
+   "brace": 0.0,
    "meleeAttack": 12.0,
    "rangedAttack": 5.0,
    "defense": 8.0,
@@ -148,13 +300,46 @@
    "requiredInnovations": [
     923
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.1
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.8
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.7
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.75
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.85
+    }
+   ]
   },
   {
    "unitId": 201,
    "unitName": "重骑兵",
    "category": 1,
    "tier": 2,
+   "tacticalRole": 5,
+   "countersRole": 3,
+   "counterStrength": 0.35,
+   "armor": 4,
+   "armorPenetration": 2,
+   "shock": 0.25,
+   "brace": 0.0,
    "meleeAttack": 20.0,
    "rangedAttack": 8.0,
    "defense": 18.0,
@@ -179,13 +364,46 @@
    "requiredInnovations": [
     924
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.15
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.8
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.7
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.7
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.85
+    }
+   ]
   },
   {
    "unitId": 202,
    "unitName": "具装甲骑",
    "category": 1,
    "tier": 3,
+   "tacticalRole": 5,
+   "countersRole": 3,
+   "counterStrength": 0.35,
+   "armor": 8,
+   "armorPenetration": 3,
+   "shock": 0.3,
+   "brace": 0.0,
    "meleeAttack": 28.0,
    "rangedAttack": 10.0,
    "defense": 25.0,
@@ -210,13 +428,46 @@
    "requiredInnovations": [
     303
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.15
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.75
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.65
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.65
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.8
+    }
+   ]
   },
   {
    "unitId": 203,
    "unitName": "超重装骑兵",
    "category": 1,
    "tier": 4,
+   "tacticalRole": 5,
+   "countersRole": 3,
+   "counterStrength": 0.4,
+   "armor": 10,
+   "armorPenetration": 4,
+   "shock": 0.35,
+   "brace": 0.0,
    "meleeAttack": 36.0,
    "rangedAttack": 12.0,
    "defense": 32.0,
@@ -241,13 +492,46 @@
    "requiredInnovations": [
     1006
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.15
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.7
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.6
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.6
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.0
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.75
+    }
+   ]
   },
   {
    "unitId": 210,
    "unitName": "战车兵",
    "category": 1,
    "tier": 2,
+   "tacticalRole": 6,
+   "countersRole": 0,
+   "counterStrength": 0.35,
+   "armor": 3,
+   "armorPenetration": 1,
+   "shock": 0.3,
+   "brace": 0.05,
    "meleeAttack": 20.0,
    "rangedAttack": 6.0,
    "defense": 14.0,
@@ -268,13 +552,46 @@
    "requiredInnovations": [
     1013
    ],
-   "cargoCapacity": 0
+   "cargoCapacity": 0,
+   "terrainModifiers": [
+    {
+     "terrain": 0,
+     "multiplier": 1.1
+    },
+    {
+     "terrain": 1,
+     "multiplier": 0.65
+    },
+    {
+     "terrain": 2,
+     "multiplier": 0.55
+    },
+    {
+     "terrain": 4,
+     "multiplier": 0.55
+    },
+    {
+     "terrain": 5,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 6,
+     "multiplier": 0.75
+    }
+   ]
   },
   {
    "unitId": 300,
    "unitName": "桨帆船",
    "category": 2,
    "tier": 1,
+   "tacticalRole": 7,
+   "countersRole": 8,
+   "counterStrength": 0.35,
+   "armor": 4,
+   "armorPenetration": 2,
+   "shock": 0.05,
+   "brace": 0.0,
    "meleeAttack": 15.0,
    "rangedAttack": 10.0,
    "defense": 10.0,
@@ -295,13 +612,30 @@
    "requiredInnovations": [
     402
    ],
-   "cargoCapacity": 150
+   "cargoCapacity": 150,
+   "terrainModifiers": [
+    {
+     "terrain": 3,
+     "multiplier": 1.05
+    },
+    {
+     "terrain": 7,
+     "multiplier": 1.05
+    }
+   ]
   },
   {
    "unitId": 301,
    "unitName": "帆船战舰",
    "category": 2,
    "tier": 2,
+   "tacticalRole": 7,
+   "countersRole": 7,
+   "counterStrength": 0.25,
+   "armor": 5,
+   "armorPenetration": 3,
+   "shock": 0.05,
+   "brace": 0.0,
    "meleeAttack": 20.0,
    "rangedAttack": 15.0,
    "defense": 15.0,
@@ -322,13 +656,26 @@
    "requiredInnovations": [
     405
    ],
-   "cargoCapacity": 250
+   "cargoCapacity": 250,
+   "terrainModifiers": [
+    {
+     "terrain": 7,
+     "multiplier": 1.1
+    }
+   ]
   },
   {
    "unitId": 302,
    "unitName": "撞角战船",
    "category": 2,
    "tier": 2,
+   "tacticalRole": 7,
+   "countersRole": 7,
+   "counterStrength": 0.4,
+   "armor": 5,
+   "armorPenetration": 5,
+   "shock": 0.3,
+   "brace": 0.0,
    "meleeAttack": 28.0,
    "rangedAttack": 4.0,
    "defense": 14.0,
@@ -349,13 +696,26 @@
    "requiredInnovations": [
     1007
    ],
-   "cargoCapacity": 80
+   "cargoCapacity": 80,
+   "terrainModifiers": [
+    {
+     "terrain": 7,
+     "multiplier": 1.05
+    }
+   ]
   },
   {
    "unitId": 303,
    "unitName": "远洋贸易船",
    "category": 2,
    "tier": 3,
+   "tacticalRole": 8,
+   "countersRole": -1,
+   "counterStrength": 0.0,
+   "armor": 3,
+   "armorPenetration": 0,
+   "shock": 0.0,
+   "brace": 0.0,
    "meleeAttack": 8.0,
    "rangedAttack": 2.0,
    "defense": 18.0,
@@ -376,7 +736,13 @@
    "requiredInnovations": [
     1008
    ],
-   "cargoCapacity": 800
+   "cargoCapacity": 800,
+   "terrainModifiers": [
+    {
+     "terrain": 7,
+     "multiplier": 1.05
+    }
+   ]
   }
  ]
 }

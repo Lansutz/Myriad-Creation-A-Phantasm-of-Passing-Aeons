@@ -223,3 +223,46 @@
 - 设计来源：用户 2026-09-13 的六专精技能树设计记录（任务记忆 `mem://task/55278780286326786` 等）：技能树挂在专精之下，军事拆为统御/军略/后勤、社交拆为外务/人际/家庭、阴谋拆为密谋/威吓/操纵/煽动、管理拆为财政/建设/行政、学识拆为医学/技艺/义理/文学、勇武拆为战斗/生存（共 19 棵，用户称“十八棵”但清单实际为 19 个）；用户后续明确反对杜撰“剑术/枪术/刀术”等招式细节，树名与职责保留，具体节点不编造。
 - 批判性参考：CK3 生活方式专精树（同一生活方式下多方向 + 节点解锁动作/战术，被诟病节点平铺百分比与事件内容脱节）、D&D 子技能/技能点（细拆导致点数通胀与边界争议）、BG3 分支检定（隐蔽分支/读档焦虑）。Myriad 取舍：树只作领域标识，检定/门槛/实践沿用父专长单一数值（树 token 读父专长），避免 19 套平行数值与加点通胀；节点仅在所属树扫描解锁且保持“解锁动词/战术”而非平铺加成；树字段进入事件条件/选项门槛/preview 而不只停留在 UI；宣战等政权行动不进个人技能树。
 - 已有 D256 专长细化文献（Bourdieu 实践感、Lave & Wenger 实践共同体、Ericsson 刻意练习边界）继续适用：实践累计仍按父专精 6 项统一记录，不为树层拆散。
+
+## 22. 兵种系统重设计（D258 资料落点）
+
+### 22.1 CK3 Men-at-Arms 与玩家批评
+
+- CK3 Wiki 的 MAA 条目：每个 MAA 团有 `Damage/Toughness/Pursuit/Screen` 四值、`Counters` 克制与有利/不利地形；克制按数量比例降低被克制方伤害（1:1 约 -45%，2:1 最高 -90%，某些克制效率 ×2 或 ×0.5）；地形修正为恒定值而非百分比；驻扎建筑可给 MAA 加值。<RichMediaReference>["https://ck3.paradoxwikis.com/index.php?diff=cur&oldid=15759&title=Army"]</RichMediaReference>
+- 玩家批评集中在三点：① 单一 MAA 堆叠可以稀释克制（敌方克制兵力占被克制方比例小）并同时放大自己的克制，导致“最优解是不要混编”；② 征召兵过弱、AI 不会按同一套构筑，被玩家几百 MAA 打穿数倍征召兵；③ 驻扎/建筑/荣誉的乘区叠乘造成后期数值膨胀与角色扮演压制。<RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/the-problem-with-war-a-small-critique-of-combat-in-crusader-kings-3.1514680/"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/improving-combat-balance.1698049/"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/what-is-the-current-or-intended-balance-between-levies-and-men-at-arms.1704385/"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/men-at-arms-without-levies.1692462/page-2"]</RichMediaReference><RichMediaReference>["https://forum.paradoxplaza.com/forum/threads/should-the-game-just-get-rid-of-levies.1838340/page-3"]</RichMediaReference>
+- 对 Myriad 的取舍：保留“角色克制 + 地形情境 + 单位差异”，但不照搬按 regiment 数量的克制比例与建筑叠乘；改为按**人力权重覆盖率**折算 + 45% 封顶 + 混编协同（见 §22.7）。玩家反馈的“单兵种最优”恰是必须用规则防止的反例，而不是要复制的设定。
+
+### 22.2 EU4 陆战：多阶段与情境修正
+
+- EU4 Wiki：陆军单位以 Fire/Shock/Morale 的攻防 pips 参与战斗，战斗按阶段结算；地形给进攻方掷骰惩罚与移动/补给影响；战斗宽度限制同时接战单位，骑兵/炮兵有侧翼范围，预备队逐日补位。玩家资料把“多阶段、宽度、地形、侧翼、预备”视为冷兵器到火器时代共有的结构层。<RichMediaReference>["https://eu4.paradoxwikis.com/River"]</RichMediaReference><RichMediaReference>["https://eu4.paradoxwikis.com/Troops"]</RichMediaReference><RichMediaReference>["https://eu4.paradoxwikis.com/Army"]</RichMediaReference>
+- 对 Myriad 的取舍：D258 只借“同一兵种在不同阶段/地形下的表现不同”和“不要让单一数值代表全部战力”的结构；**不**引入以军事科技等级线性提升 pips 的辉格式成长链（违反反辉格原则），也暂不引入全战棋式战斗宽度/方格阵型（留给后续战场层）。
+
+### 22.3 Civ6 反骑与“克制职业被反噬”的教训
+
+- CivFanatics 讨论：反骑兵单位（矛/长枪）虽对骑兵有克制，但对通用近战明显吃亏、成本并不低，且骑兵可绕过防区，导致反骑兵在实战中长期偏弱；玩家同时指出固定“职业克制”不应取代单位职责/地形/成本的多维取舍。<RichMediaReference>["https://forums.civfanatics.com/threads/is-anti-cav-underrated.663493/"]</RichMediaReference><RichMediaReference>["https://forums.civfanatics.com/threads/is-anti-cav-underrated.663493/page-2"]</RichMediaReference><RichMediaReference>["https://forums.civfanatics.com/threads/combat-and-promotions-in-civ-v-vs-civ-vi.661496/"]</RichMediaReference>
+- 对 Myriad 的取舍：克制只做**伤害压低**（最高 45%）而非免疫或禁用；被克制单位仍是完整战斗力，仍可通过装甲/地形/数量/其它角色翻盘；同时用成本、人力、地形、克制覆盖与混编协同共同构成取舍，不让“反克制”成为唯一胜负按钮。
+
+### 22.4 游戏平衡理论：有意义的选择与反主导策略
+
+- Schreiber & Romero《Game Balance》相关梳理与游戏平衡综述：资源存在机会成本与“影子成本”，平衡应提供多个可行选项，避免支配策略；纯数值平衡不足以保证多样性；克制循环/反制可以提供 counter-play，但不能以“某元素完全无效”为代价；全局胜率不是唯一平衡指标。<RichMediaReference>["https://paradigmplus.itiud.org/volume1/number1/becker/"]</RichMediaReference><RichMediaReference>["https://vbn.aau.dk/ws/files/534400349/Game_Balance_Ceponis_Bragi.pdf"]</RichMediaReference><RichMediaReference>["https://dl.acm.org/doi/full/10.1145/3675807"]</RichMediaReference>
+- 对 Myriad 的取舍：D258 将“可行选项”具体化为：14 个既有兵种全部有角色、克制/被克制、至少一项地形倾向与明确成本；任何兵种不得有 `damageFactor=0` 的无用状态；混编协同与克制覆盖率共同奖励多样编成，但不强制（仍保留单兵种作为有代价的极端解）。
+
+### 22.5 军事学术：兵力使用方式与合成兵种
+
+- Stephen Biddle 的 Modern System 研究（Military Power，2004；后续检验与 2026 综述）：战斗效能并不只由人数/技术/单件装备决定，而由 force employment——掩护、分散、小单位机动、压制、合成兵种协同及纵深预备——中介；技术是力量倍增器而非自治决定因素。<RichMediaReference>["https://www.tandfonline.com/doi/full/10.1080/14702436.2026.2672089"]</RichMediaReference>
+- 用于 Myriad 的边界：Biddle 的经验样本是 20 世纪战争，不可直接套用到冷兵器/中世纪；只借“组织方式/合成兵种/地形利用能改变同等数量级的战力对比”这一可迁移原则，落到本批的 `combinedArmsBonus`、角色克制与地形修正，不引入现代技术或线性进步链。
+
+### 22.6 随机性、确定性与可复现平衡探针
+
+- 桌面游戏随机性研究（Seeding for Success / Measuring Randomness in Tabletop Games）：随机性过高会让技巧被噪声淹没，过低则减少变化；评价平衡需要固定种子的可复现实验/大量重复采样，种子本身会改变胜率分布。<RichMediaReference>["https://arxiv.org/pdf/2503.02686?"]</RichMediaReference><RichMediaReference>["https://tabletopgames.ai/assets/pdf/Goodman2024RandomAnalysis.pdf"]</RichMediaReference>
+- 对 Myriad 的取舍：战斗内一切随机改为 `DeterministicRandom.Value01(seed, day, armyIdA, armyIdB, salt)` 派生，禁止 `UnityEngine.Random`；保留小幅初始波动（±10%/+20% 区间）与溃退概率，但同种子同输入必然复现，便于 verifier 与平衡探针。设计上不把随机当平衡手段，数值与克制关系本身即决定大部分结果。
+
+### 22.7 对 D258 的约束（证据→设计）
+
+1. 保留 14 个 `unitId` 与既有基础值（存档/内容兼容），新增的是数据字段（`tacticalRole/countersRole/counterStrength/armor/armorPenetration/shock/brace/cargoCapacity/terrainModifiers`）与消费逻辑，不推倒重来。
+2. 克制按人力权重覆盖率折算，封顶 45%；不是 CK3 式 2:1 -90% 的硬压制，避免 Civ6 式“反制单位之外全无用”与 CK3 式单兵种堆叠。
+3. 混编协同只对权重 ≥8% 的陆战角色计数，每多一个 +3%，封顶 +12%；纯海军不计，防止陪衬兵种骗加成。
+4. 地形用显式 JSON 列表落地（修复旧 `terrainModifiers` 恒空），修正为乘法且限定 0.25–2.0；`cargoCapacity` 进 DTO 并随海军条目恢复（修复 800 货船变 0 的加载丢失）。
+5. 伤亡按 `defense + armor` 的脆弱度差异化分配，总单位损失守恒；装甲/破甲为连续减免，破甲可抵消装甲，减免上限 60%。
+6. 征兵补部署域门禁（海军仅沿海、陆军不可在水域、不混编海军与陆军进同一 Army 队列），不改变海军独立 `Navy` 架构的既有边界。
+7. 验收采用纯核心 verifier（无需 Unity）覆盖数据加载、地形、装甲、克制/封顶、混编、差异化伤亡、确定性；真实 Unity/PlayMode 仍未验收（D213 收口）。

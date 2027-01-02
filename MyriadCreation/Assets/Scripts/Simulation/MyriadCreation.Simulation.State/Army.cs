@@ -103,23 +103,26 @@ public class Army
 		return num;
 	}
 
+	/// <summary>D258：无对手预览战力（兼容旧调用）。有实际对手时 CombatManager 改用 CalculateCombatPowerAgainst。</summary>
 	public float CalculateCombatPower(Dictionary<int, UnitDef> unitDefs, TileData tile, int raceId = -1)
+	{
+		return CalculateCombatPowerAgainst(unitDefs, tile, null);
+	}
+
+	/// <summary>
+	/// D258：按 UnitCombatRules 计算战力——地形×克制×破甲×冲击×混编协同，
+	/// 再乘组织/士气/训练/补给等军队级状态修正。enemy 为空时退化为无克制无装甲预览。
+	/// </summary>
+	public float CalculateCombatPowerAgainst(Dictionary<int, UnitDef> unitDefs, TileData tile, Army enemy)
 	{
 		if (unitDefs == null)
 		{
 			return 0f;
 		}
-		float num = 0f;
-		GameEnums.TerrainTacticType terrainTacticType = GetTerrainTacticType(tile);
-		foreach (KeyValuePair<int, float> unitCount in unitCounts)
-		{
-			if (unitDefs.TryGetValue(unitCount.Key, out var value))
-			{
-				float num2 = (value.meleeAttack + value.rangedAttack + value.defense) * unitCount.Value;
-				float valueOrDefault = value.terrainModifiers.GetValueOrDefault(terrainTacticType, 1f);
-				num += num2 * valueOrDefault;
-			}
-		}
+		GameEnums.TerrainTacticType terrain = GetTerrainTacticType(tile);
+		Dictionary<int, float> enemyCounts = enemy != null ? enemy.unitCounts : null;
+		// 敌方若在不同地块，其平均装甲/结阵仍按敌军兵种构成统计；地形修正只取本方所在战场。
+		float num = UnitCombatRules.EvaluatePower(unitCounts, enemyCounts, unitDefs, terrain);
 		float num3 = 0.85f + training / 100f * 0.3f;
 		num *= (0.5f + organization / 200f) * (0.5f + morale / 200f) * num3;
 		if (supply < 30f)
@@ -269,6 +272,12 @@ public class Army
 
 	public bool ShouldRetreat(float commanderAbility = 50f)
 	{
+		return ShouldRetreat(commanderAbility, Random.value);
+	}
+
+	/// <summary>D258：确定性溃退判定入口——由 CombatManager 传入 (seed,day,双方 id) 派生的 roll01，保证同输入同结果。</summary>
+	public bool ShouldRetreat(float commanderAbility, float roll01)
+	{
 		float num = 0.5f;
 		num += (50f - morale) / 100f * 0.4f;
 		num += (50f - training) / 100f * 0.2f;
@@ -278,7 +287,7 @@ public class Army
 		{
 			num = 1f;
 		}
-		return Random.value < Mathf.Clamp01(num);
+		return roll01 < Mathf.Clamp01(num);
 	}
 
 	public float CalculatePursuitEfficiency(Army enemy)

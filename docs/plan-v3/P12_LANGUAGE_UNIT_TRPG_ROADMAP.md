@@ -27,7 +27,9 @@
 - **边界**：`DynamicGoodsRegistry` 仍走旧可选 `GoodsNaming` 调用；`ConvertCandidatesToForagerCamps` 仍有旧中文「采集营地」拼接（属于锚点/营地命名缺口，可并入 D215 或单独清）；未新增内置现实语言包；未做真实 Unity 验收。
 - **文档**：`docs/plan-v3/P12_LANGUAGE_UNIT_TRPG_ROADMAP.md`、`DECISIONS.md` D214、`verifier/v43/ACCEPTANCE.md`。
 
-## D215 兵种系统改进【待读码细化，未开始】
+## D215 兵种系统改进【D258 已落数据/战斗核心，命名与海战编制顺延】
+
+> 2027-01-02 **D258（已完成核心验证）**：`GameEnums.UnitTacticalRole` 9 角色 + `UnitDef/UnitContentDef` 扩 `tacticalRole/countersRole/counterStrength/armor/armorPenetration/shock/brace/cargoCapacity/terrainModifiers` 清洗加载；纯核心 `UnitCombatRules`（克制覆盖率≤45%、混编协同≥8%权重/+3%封顶+12%、地形乘区、破甲/装甲60%减免封顶、冲击/结阵、差异化伤亡守恒）；`Army`/`CombatManager` 接入 `CalculateCombatPowerAgainst`、加权伤亡、`DeterministicRandom.Value01`；`RecruitmentSystem` 陆海军部署域门禁/不混编；`Units.json` 14 条补数据并修复 `cargoCapacity`/`terrainModifiers` 丢失（303=800）；`verifier/v86` Debug/Release `UNIT_COMBAT_CHECK_OK assertions=193 data=14`；文档 `docs/plan-v3/D258_UNIT_SYSTEM_REDESIGN.md`、研究笔记 §22。**仍顺延**：兵种名走 `LanguageEngine` 本地化与 Mod 按 unitId 合并专项、`Navy` 编制/海战专用规则、战斗宽度/前后排/多阶段、UI/AI 构筑、真实 Unity 验收。
 
 ### 已观察到的候选缺口（读码确认后取舍）
 

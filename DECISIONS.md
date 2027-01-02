@@ -2335,3 +2335,11 @@ INeedQuery.GetReports(NeedAxis) -> IReadOnlyList<NeedReport>
 - **A. 核心**：新增 `SpecialtySkillType.cs`（19 项、父映射/token/显示名/职责/解析）；`TabletopAbilitySelection.cs` 树解析；`EventDefinition.cs` 25 token 白名单；`TabletopChoice.cs` 快照树取值与 preview 树 token；`EventDirector.cs` 事实树取值；`SpecialtyPerkDef.cs` 节点树字段/ForSpecialtySkill/Init 防错挂；`SpecialtyPerkSystem.cs` `TryUnlockTree`；`SpecialtyPerks.json` 8 节点补树归属。
 - **B. 验证/文档**：`verifier/v85/SpecialtyTreeCheck` 32 assertions/4 wiring，Debug/Release `SPECIALTY_TREE_CHECK_OK assertions=32 wiring=4`；35 个旧验证器 csproj 补 `SpecialtySkillType.cs`；EditMode 增上述 2 例并修复 `KnowledgeAndEventTests.cs` 测试脱离类体的既有结构问题；`docs/plan-v3/D257_SPECIALTY_SKILL_TREES.md`、研究笔记 §21；全量 Debug/Release 与 A2 见 `verifier/runs/v85-runs.log`。
 - **未做**：树级独立实践/存档列、UI 展示、Events.json 旧内容改写；真实 Unity 验收与 D215 顺延。
+
+## D258 兵种系统重设计（2027-01-02，核心验证通过／未验收）
+
+- **目标**：在保留既有 14 个 `unitId` 与基础数值的前提下，重设计兵种数据契约与战斗规则：战术角色、数据驱动克制、地形修正落地、装甲/破甲、冲击/结阵、混编协同、差异化伤亡、确定性战斗随机，并修正 `cargoCapacity` 与 `terrainModifiers` 加载缺失。
+- **资料/取舍**：研究笔记 §22——CK3 MAA 克制按 regiment 数量可到 -90% 且被诟病单兵种堆叠/征召兵无用/建筑叠乘；EU4 的多阶段/地形/宽度作结构参考但不搬科技等级线性成长；Civ6 反骑职业被反噬教训 → 克制最高仅压 45%、不免疫；Biddle force employment → 混编协同只对 ≥8% 权重角色生效、+3%/角色封顶 +12%；确定性随机 → 改用 `DeterministicRandom.Value01`。
+- **A. 核心**：`GameEnums.UnitTacticalRole`（9 角色）；`UnitDef`/`UnitContentDef` 增 `tacticalRole/countersRole/counterStrength/armor/armorPenetration/shock/brace/cargoCapacity` 与 `List<UnitTerrainModifierDef>`→字典；`UnitCatalog.LoadFromContent` 清洗加载；新增 `UnitCombatRules`（`EvaluatePower/ComputeCounterReduction/ComputeCombinedArmsBonus/ArmorDamageMultiplier/ApplyWeightedLosses`）；`Army.CalculateCombatPowerAgainst`；`CombatManager` 可选 seed/确定性 roll/`CalculateCombatPowerAgainst`/`ApplyWeightedLosses`；`Army.ShouldRetreat` 确定性重载；`RecruitmentSystem` 部署域门禁与不混编；`GameWorld` 兜底角色配置与传 `randomSeed`；`Units.json` 14 条补数据。
+- **B. 验证/文档**：新增 `verifier/v86/UnitCombatCheck`（Debug/Release `UNIT_COMBAT_CHECK_OK assertions=193 data=14`）；EditMode 更新 `UnitContentTests` 并新增 `UnitCombatRulesTests`；`docs/plan-v3/D258_UNIT_SYSTEM_REDESIGN.md`、研究笔记 §22；全量 Debug/Release 与 A2 见 `verifier/runs/v86-runs.log`。
+- **未做**：海战专用规则/`Navy` 编制、战斗宽度/前后排/多阶段结算、兵种名本地化/Mod 合并专项、战报 UI/AI 构筑；真实 Unity 验收与 D215 命名部分顺延。

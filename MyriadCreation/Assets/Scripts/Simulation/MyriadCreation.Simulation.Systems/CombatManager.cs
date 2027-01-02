@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using MyriadCreation.Core;
 using MyriadCreation.Core.Data;
 using MyriadCreation.Core.Enums;
 using MyriadCreation.Core.Events;
 using MyriadCreation.Simulation.State;
+using MyriadCreation.Simulation.Units;
 using MyriadCreation.World.Terrain;
 using UnityEngine;
 using MyriadCreation.Content.Definitions;
@@ -23,6 +25,12 @@ public class CombatManager
 
 	private readonly List<DetectionContact> _lastContacts = new List<DetectionContact>();
 
+	private readonly int _seed;
+
+	private int _lastBattleDay = -1;
+
+	private int _dayBattleOrdinal;
+
 	public const float VictoryScore = 100f;
 
 	/// <summary>当日探测接触结果（观察者视角，可能双向重复）；供 AI 选目标/UI 展示，不落盘。</summary>
@@ -31,27 +39,43 @@ public class CombatManager
 	/// <summary>最近一场战斗的遭遇变量（形态/地形/设防/侦察先手）。</summary>
 	public EncounterContext LastEncounter { get; private set; }
 
-	public CombatManager(TileData[] tiles, Dictionary<int, UnitDef> unitDefs, SeaLandGenerator seaLand, SimulationEventBus events = null, int mapWidth = 0)
+	public CombatManager(TileData[] tiles, Dictionary<int, UnitDef> unitDefs, SeaLandGenerator seaLand, SimulationEventBus events = null, int mapWidth = 0, int seed = 42)
 	{
 		_tiles = tiles;
 		_unitDefs = unitDefs;
 		_seaLand = seaLand;
 		_events = events;
 		_mapWidth = mapWidth;
+		_seed = seed;
 	}
 
 	public BattleResult ResolveBattle(Army attacker, Army defender)
 	{
+		return ResolveBattle(attacker, defender, _lastBattleDay < 0 ? 0 : _lastBattleDay);
+	}
+
+	/// <summary>D258：战斗随机数全部由 (世界 seed, day, 双方 armyId, 战斗内序号) 派生，不再使用 UnityEngine.Random。</summary>
+	public BattleResult ResolveBattle(Army attacker, Army defender, int day)
+	{
 		BattleResult result = default;
+		if (_lastBattleDay != day)
+		{
+			_lastBattleDay = day;
+			_dayBattleOrdinal = 0;
+		}
+		int stream = _dayBattleOrdinal++;
+		int idA = attacker.armyId <= defender.armyId ? attacker.armyId : defender.armyId;
+		int idB = attacker.armyId <= defender.armyId ? defender.armyId : attacker.armyId;
+		int salt = 1100 + stream * 16;
 		attacker.RecordBattleStartManpower(_unitDefs);
 		defender.RecordBattleStartManpower(_unitDefs);
 		EncounterContext encounter = DetectionContactService.BuildEncounter(attacker, defender, _tiles, 0);
 		LastEncounter = encounter;
-		float num = attacker.CalculateCombatPower(_unitDefs, _tiles[attacker.currentTileIndex]) * encounter.attackerPowerMultiplier;
-		float num2 = defender.CalculateCombatPower(_unitDefs, _tiles[defender.currentTileIndex]) * encounter.defenderPowerMultiplier;
+		float num = attacker.CalculateCombatPowerAgainst(_unitDefs, _tiles[attacker.currentTileIndex], defender) * encounter.attackerPowerMultiplier;
+		float num2 = defender.CalculateCombatPowerAgainst(_unitDefs, _tiles[defender.currentTileIndex], attacker) * encounter.defenderPowerMultiplier;
 		num2 *= 1.2f;
-		float num3 = num * (1f + Random.Range(-0.1f, 0.2f));
-		num2 *= 1f + Random.Range(-0.1f, 0.2f);
+		float num3 = num * (1f + (DeterministicRandom.Value01(_seed, day, idA, idB, salt) * 0.3f - 0.1f));
+		num2 *= 1f + (DeterministicRandom.Value01(_seed, day, idA, idB, salt + 1) * 0.3f - 0.1f);
 		float num4 = num3 / Mathf.Max(1f, num2);
 		result.attackerWins = num4 > 1.1f;
 		bool flag = false;
@@ -110,7 +134,7 @@ public class CombatManager
 			attacker.morale = Mathf.Min(100f, attacker.morale + 5f);
 			defender.organization = Mathf.Max(0f, defender.organization - 20f);
 			defender.morale = Mathf.Max(0f, defender.morale - 20f);
-			result.defenderRetreated = defender.ShouldRetreat();
+			result.defenderRetreated = defender.ShouldRetreat(50f, DeterministicRandom.Value01(_seed, day, idA, idB, salt + 5));
 			if (result.defenderRetreated)
 			{
 				defender.state = GameEnums.CombatState.Retreating;
@@ -132,7 +156,7 @@ public class CombatManager
 			attacker.morale = Mathf.Max(0f, attacker.morale - 20f);
 			defender.organization = Mathf.Max(0f, defender.organization - 5f);
 			defender.morale = Mathf.Min(100f, defender.morale + 5f);
-			result.attackerRetreated = attacker.ShouldRetreat();
+			result.attackerRetreated = attacker.ShouldRetreat(50f, DeterministicRandom.Value01(_seed, day, idA, idB, salt + 6));
 			if (result.attackerRetreated)
 			{
 				attacker.state = GameEnums.CombatState.Retreating;
@@ -181,18 +205,8 @@ public class CombatManager
 
 	private float ApplyLosses(Army army, float lossRate)
 	{
-		float num = 0f;
-		foreach (int item in new List<int>(army.unitCounts.Keys))
-		{
-			float num2 = army.unitCounts[item] * lossRate;
-			army.unitCounts[item] = Mathf.Max(0f, army.unitCounts[item] - num2);
-			num += num2;
-			if (army.unitCounts[item] <= 0f)
-			{
-				army.unitCounts.Remove(item);
-			}
-		}
-		return num;
+		// D258：按兵种防御/装甲差异化分配伤亡，替代旧版全兵种同比例扣减。
+		return UnitCombatRules.ApplyWeightedLosses(army.unitCounts, _unitDefs, lossRate);
 	}
 
 	/// <summary>
@@ -278,7 +292,7 @@ public class CombatManager
 					}
 					if (distance == 0)
 					{
-						BattleResult battleResult = ResolveBattle(value, value2);
+						BattleResult battleResult = ResolveBattle(value, value2, day);
 						RecordBattlePractice(value);
 						RecordBattlePractice(value2);
 						item.lastBattleDay = day;

@@ -297,6 +297,23 @@ public static class GameEnums
 		Navy
 	}
 
+	/// <summary>
+	/// D258 战术角色：数据驱动克制/地形/装甲规则的最低公共分类，不与 UnitArmType 的军种大类混用。
+	/// 角色值只用于统计与克制匹配（UnitDef.countersRole 指向本枚举）；不创建树级抽象数值。
+	/// </summary>
+	public enum UnitTacticalRole
+	{
+		LineInfantry = 0,
+		HeavyInfantry = 1,
+		EliteInfantry = 2,
+		MissileInfantry = 3,
+		LightCavalry = 4,
+		ShockCavalry = 5,
+		Chariot = 6,
+		Warship = 7,
+		Transport = 8
+	}
+
 	public enum GoodsCategory
 	{
 		Food,

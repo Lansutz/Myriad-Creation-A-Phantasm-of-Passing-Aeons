@@ -35,6 +35,23 @@ public static class RecruitmentSystem
 			reason = "征召数量必须大于 0";
 			return false;
 		}
+		if (tileIndex < 0 || tileIndex >= world.tiles.Length)
+		{
+			reason = "地块无效";
+			return false;
+		}
+		// D258：陆海军部署域门禁——海军兵种仅可在沿海地块征召，陆军兵种不可在水域征召，且不混编进不同域军队。
+		bool navyUnit = def.category == GameEnums.UnitArmType.Navy;
+		if (navyUnit && (!world.tiles[tileIndex].isLand || !world.tiles[tileIndex].isCoast))
+		{
+			reason = "海军兵种只能沿海地块征召";
+			return false;
+		}
+		if (!navyUnit && !world.tiles[tileIndex].isLand)
+		{
+			reason = "陆军兵种只能在内陆地块征召";
+			return false;
+		}
 		if (def.requiredInnovations != null && world.Innovations != null)
 		{
 			foreach (int innovationId in def.requiredInnovations)
@@ -65,7 +82,8 @@ public static class RecruitmentSystem
 
 		foreach (Army candidate in world.armies.Values)
 		{
-			if (candidate != null && candidate.ownerRealmId == realmId && candidate.currentTileIndex == tileIndex && candidate.state != GameEnums.CombatState.Dead)
+			if (candidate != null && candidate.ownerRealmId == realmId && candidate.currentTileIndex == tileIndex
+				&& candidate.state != GameEnums.CombatState.Dead && IsSameDeploymentDomain(candidate, navyUnit, world.unitDefs))
 			{
 				army = candidate;
 				break;
@@ -78,6 +96,23 @@ public static class RecruitmentSystem
 		army.unitCounts[unitId] = army.unitCounts.GetValueOrDefault(unitId) + count;
 		army.organization = Mathf.Min(100f, army.organization + 5f);
 		army.morale = Mathf.Min(100f, army.morale + 5f);
+		return true;
+	}
+
+	/// <summary>D258：现有军队是否与待征召兵种属于同一部署域（海军/陆上）；空军队视为可承接任意域。</summary>
+	private static bool IsSameDeploymentDomain(Army army, bool navyUnit, Dictionary<int, UnitDef> unitDefs)
+	{
+		if (army.unitCounts == null || army.unitCounts.Count == 0 || unitDefs == null)
+		{
+			return true;
+		}
+		foreach (KeyValuePair<int, float> pair in army.unitCounts)
+		{
+			if (pair.Value > 0f && unitDefs.TryGetValue(pair.Key, out UnitDef existing))
+			{
+				return (existing.category == GameEnums.UnitArmType.Navy) == navyUnit;
+			}
+		}
 		return true;
 	}
 
